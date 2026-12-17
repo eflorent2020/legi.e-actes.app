@@ -9,7 +9,7 @@ COPY src src
 RUN --mount=type=cache,target=/root/.m2 ./mvnw -B -q package -DskipTests \
  && java -Djarmode=tools -jar target/legi-api-*.jar extract --layers --launcher --destination /app
 
-FROM eclipse-temurin:25.0.5.1_2-jre-noble
+FROM eclipse-temurin:26.0.2.1_1-jre-noble
 # curl: container healthcheck (the Temurin JRE image ships neither curl nor wget).
 RUN apt-get update && apt-get install -y --no-install-recommends curl && rm -rf /var/lib/apt/lists/* \
  && groupadd --system --gid 10001 legi && useradd --system --uid 10001 --gid legi legi
