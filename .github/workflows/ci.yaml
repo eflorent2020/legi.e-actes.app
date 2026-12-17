@@ -1,0 +1,99 @@
+name: CI
+
+# Backend (Maven tests), frontend (unit tests + production build), workflow lint and, on pull requests,
+# both images built and smoke tested against real Postgres + Elasticsearch (scripts/ci_smoke.sh).
+# build.yaml calls this workflow before publishing images, so a push to main is never tested twice.
+on:
+  pull_request:
+    branches: [main]
+  workflow_call:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  # workflow_call runs inherit the caller's event (push): keep them in their own group
+  group: ci-${{ github.event_name }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  backend:
+    name: Backend tests
+    runs-on: ubuntu-26.04
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: "25"  # same as the image (eclipse-temurin:25-jre)
+          cache: maven
+          cache-dependency-path: backend/pom.xml
+
+      - name: Maven verify
+        run: ./mvnw -B -ntp verify
+
+  frontend:
+    name: Frontend tests and build
+    runs-on: ubuntu-26.04
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "24"  # same as the image (node:24-alpine)
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+
+      - run: npm ci --no-audit --no-fund
+      - run: npx ng test --watch=false
+      - run: npx ng build --configuration production
+
+  workflows:
+    name: Workflow lint
+    runs-on: ubuntu-26.04
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: actionlint (+ shellcheck of run blocks)
+        run: docker run --rm -v "$PWD:/repo" -w /repo rhysd/actionlint:1.7.7 -color
+
+  images:
+    name: Image build and smoke test
+    # On pushes, build.yaml builds (and smoke tests) the images it publishes.
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-26.04
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: docker/setup-buildx-action@v4
+        with:
+          cleanup: false
+
+      - name: Build legi-api (not pushed)
+        uses: docker/build-push-action@v7
+        with:
+          context: backend
+          load: true
+          provenance: false
+          tags: legi-api:ci
+          cache-from: type=gha,scope=api
+
+      - name: Build legi-web (not pushed)
+        uses: docker/build-push-action@v7
+        with:
+          context: frontend
+          load: true
+          provenance: false
+          tags: legi-web:ci
+          cache-from: type=gha,scope=web
+
+      - name: Smoke test
+        run: scripts/ci_smoke.sh legi-api:ci legi-web:ci

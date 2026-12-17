@@ -1,0 +1,58 @@
+# Deployment (poney.pianoml.org)
+
+The stack runs in `/opt/legi` (Compose project `legi`) behind the host's shared edge Caddy, the same way as
+the OCR API (`/opt/ocr`) and PianoML.
+
+- **The edge is not ours.** `/opt/pianoml/edge/caddy/Caddyfile` (Ansible-managed by PianoML) ends with
+  `import sites/*.caddy`. We only add `sites/legi.caddy` (from `deploy/caddy/legi.caddy`), then
+  **`caddy validate` before `caddy reload`**: a broken site file blocks reloads for every site on the host.
+- **No published ports** in production (`docker-compose.prod.yml`): published ports bypass the host
+  firewall. `api` and `web` join the `pianoml-edge` network as `legi-api` / `legi-web`; `db` and `es` stay on
+  the stack's private network (the edge network is flat and shared with other stacks).
+- **Data on the host disk:** `/opt/legi/data/postgres` and `/opt/legi/data/elasticsearch` (bind mounts;
+  the latter owned by uid 1000). Not covered by any host backup job yet.
+- **Secrets:** `/opt/legi/.env` (chmod 600), created once by `install.sh` with generated passwords.
+
+## Install / update
+
+Images come from GHCR (`ghcr.io/eflorent2020/legi-api`, `ghcr.io/eflorent2020/legi-web`, public), built by
+`.github/workflows/build.yaml`. One idempotent script, run as root on the host; it fetches the compose files
+and the Caddy site from GitHub, so the host needs no source checkout:
+
+```bash
+# from the repository root
+ssh root@poney.pianoml.org 'bash -s' < deploy/install.sh                         # follow :main
+ssh root@poney.pianoml.org 'LEGI_IMAGE_TAG=1.0.0 bash -s' < deploy/install.sh    # pin a release
+```
+
+It checks prerequisites (edge hook, network, Caddy container, DNS of both names, `vm.max_map_count`),
+fetches `docker-compose.yml`, `docker-compose.prod.yml`, `deploy/caddy/legi.caddy` at `LEGI_REF` (default
+`main`), creates `.env` and the data directories once (later runs only rewrite `LEGI_API_IMAGE` /
+`LEGI_WEB_IMAGE`), runs `docker compose pull && up -d --no-build`, waits for every service to be healthy,
+installs the Caddy site (validate → reload, revert on failure) and checks both public URLs.
+Then run the e2e workflow: `gh workflow run e2e.yaml --repo eflorent2020/legi.e-actes.app`.
+
+Roll back by re-running with the previous `LEGI_IMAGE_TAG` (a release or `sha-<12>`). Migrations only move
+forward: roll back across one only with a database backup.
+
+## Operations
+
+```bash
+cd /opt/legi
+docker compose ps
+docker compose logs -f api
+docker compose exec db psql -U legi legi
+docker compose exec es sh -c 'curl -su elastic:$ELASTIC_PASSWORD localhost:9200/_cat/indices?v'
+```
+
+Health: `https://api.legi.e-actes.app/healthz/readiness` (api + Postgres + Elasticsearch),
+`/healthz/liveness` (process only, used by the container healthcheck).
+
+## Removing it
+
+```bash
+rm /opt/pianoml/edge/caddy/sites/legi.caddy
+docker exec pianoml-edge-caddy-1 caddy validate --config /etc/caddy/Caddyfile \
+  && docker exec pianoml-edge-caddy-1 caddy reload --config /etc/caddy/Caddyfile
+cd /opt/legi && docker compose down      # data stays in /opt/legi/data
+```

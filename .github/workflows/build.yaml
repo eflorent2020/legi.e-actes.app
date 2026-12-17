@@ -1,0 +1,150 @@
+name: Build and publish images
+
+# CI first, then both images are built, smoke tested together in the runner's daemon and only then
+# pushed to GHCR (ghcr.io/<owner>/legi-api, ghcr.io/<owner>/legi-web). Tags:
+#   push to main  -> :main, :sha-<12>
+#   tag vX.Y.Z    -> :X.Y.Z, :X.Y, :latest, :sha-<12>
+# Deploying is a separate, manual step on the host (deploy/install.sh, DEPLOY.md).
+on:
+  push:
+    branches: [main]
+    tags: ["v*.*.*"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# A newer push to main supersedes an in-flight build, so an older run can never finish last
+# and leave :main pointing at stale code. Release tags are never cancelled.
+concurrency:
+  group: build-${{ github.ref }}
+  cancel-in-progress: ${{ !startsWith(github.ref, 'refs/tags/') }}
+
+env:
+  REGISTRY: ghcr.io
+
+jobs:
+  ci:
+    name: CI
+    uses: ./.github/workflows/ci.yaml
+
+  images:
+    name: Images
+    needs: ci
+    runs-on: ubuntu-26.04
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Image names and tags
+        id: meta
+        env:
+          OWNER: ${{ github.repository_owner }}
+          REF_TYPE: ${{ github.ref_type }}
+          REF_NAME: ${{ github.ref_name }}
+          SHA: ${{ github.sha }}
+        run: |
+          set -euo pipefail
+          tags_for() {  # image -> comma-separated tags
+            local image="$1" tags="$1:sha-${SHA:0:12}"
+            if [ "$REF_TYPE" = tag ]; then
+              local version="${REF_NAME#v}"
+              tags="${tags},${image}:${version},${image}:${version%.*},${image}:latest"
+            elif [ "$REF_NAME" = main ]; then
+              tags="${tags},${image}:main"
+            fi
+            echo "$tags"
+          }
+          base="${REGISTRY}/${OWNER,,}"
+          {
+            echo "api_tags=$(tags_for "${base}/legi-api")"
+            echo "web_tags=$(tags_for "${base}/legi-web")"
+            echo "created=$(date -u +%Y-%m-%dT%H:%M:%SZ)"
+          } >> "$GITHUB_OUTPUT"
+
+      - uses: docker/setup-buildx-action@v4
+        with:
+          cleanup: false
+
+      - name: Login to GHCR
+        uses: docker/login-action@v4
+        with:
+          registry: ${{ env.REGISTRY }}
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      # Build into the local daemon first and smoke test, so a broken image is never pushed.
+      - name: Build legi-api (local)
+        uses: docker/build-push-action@v7
+        with:
+          context: backend
+          load: true
+          provenance: false
+          tags: legi-api:smoke
+          cache-from: type=gha,scope=api
+          cache-to: type=gha,scope=api,mode=max
+
+      - name: Build legi-web (local)
+        uses: docker/build-push-action@v7
+        with:
+          context: frontend
+          load: true
+          provenance: false
+          tags: legi-web:smoke
+          cache-from: type=gha,scope=web
+          cache-to: type=gha,scope=web,mode=max
+
+      - name: Smoke test
+        run: scripts/ci_smoke.sh legi-api:smoke legi-web:smoke
+
+      # Same inputs, fully cached: these only export the tested layers with the final tags.
+      - name: Push legi-api
+        id: push_api
+        uses: docker/build-push-action@v7
+        with:
+          context: backend
+          push: true
+          provenance: false
+          tags: ${{ steps.meta.outputs.api_tags }}
+          cache-from: type=gha,scope=api
+          labels: |
+            org.opencontainers.image.source=${{ github.server_url }}/${{ github.repository }}
+            org.opencontainers.image.revision=${{ github.sha }}
+            org.opencontainers.image.created=${{ steps.meta.outputs.created }}
+            org.opencontainers.image.title=legi-api
+
+      - name: Push legi-web
+        id: push_web
+        uses: docker/build-push-action@v7
+        with:
+          context: frontend
+          push: true
+          provenance: false
+          tags: ${{ steps.meta.outputs.web_tags }}
+          cache-from: type=gha,scope=web
+          labels: |
+            org.opencontainers.image.source=${{ github.server_url }}/${{ github.repository }}
+            org.opencontainers.image.revision=${{ github.sha }}
+            org.opencontainers.image.created=${{ steps.meta.outputs.created }}
+            org.opencontainers.image.title=legi-web
+
+      - name: Summary
+        env:
+          API_TAGS: ${{ steps.meta.outputs.api_tags }}
+          WEB_TAGS: ${{ steps.meta.outputs.web_tags }}
+          API_DIGEST: ${{ steps.push_api.outputs.digest }}
+          WEB_DIGEST: ${{ steps.push_web.outputs.digest }}
+        run: |
+          {
+            echo "### Images pushed"
+            echo
+            echo "legi-api \`${API_DIGEST}\`"
+            tr ',' '\n' <<< "$API_TAGS" | while read -r tag; do echo "- \`${tag}\`"; done
+            echo
+            echo "legi-web \`${WEB_DIGEST}\`"
+            tr ',' '\n' <<< "$WEB_TAGS" | while read -r tag; do echo "- \`${tag}\`"; done
+            echo
+            echo "Deploy: \`ssh root@poney.pianoml.org 'bash -s' < deploy/install.sh\`"
+          } >> "$GITHUB_STEP_SUMMARY"

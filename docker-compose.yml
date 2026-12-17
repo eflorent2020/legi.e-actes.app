@@ -1,0 +1,99 @@
+# legi.e-actes.app: Postgres + Elasticsearch + backend (Spring) + frontend (Angular, static).
+#
+# This base file is the local stack: services publish on 127.0.0.1 only. On the server, .env sets
+#   COMPOSE_FILE=docker-compose.yml:docker-compose.prod.yml
+# which removes every published port, joins the edge network and caps resources (see DEPLOY.md).
+#
+# Images: GHCR builds (.github/workflows/build.yaml); `docker compose up --build` builds them locally instead.
+# State lives on the host disk under ${LEGI_DATA_DIR} (bind mounts, not Docker volumes): back it up.
+
+name: legi
+
+services:
+  db:
+    image: postgres:19.0-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: legi
+      POSTGRES_USER: legi
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
+    volumes:
+      # Postgres 18+ keeps its data in /var/lib/postgresql/<major>/docker: mount the parent, so a major
+      # upgrade (pg_upgrade --link) finds both versions on the same mount.
+      - ${LEGI_DATA_DIR:-./data}/postgres:/var/lib/postgresql
+    # Sized for the bulk LEGI import (large WAL, big maintenance memory). Keep in line with mem_limit.
+    command: >
+      postgres
+      -c shared_buffers=${PG_SHARED_BUFFERS:-1GB}
+      -c effective_cache_size=${PG_EFFECTIVE_CACHE_SIZE:-3GB}
+      -c maintenance_work_mem=512MB
+      -c work_mem=32MB
+      -c max_wal_size=8GB
+      -c checkpoint_timeout=15min
+      -c wal_compression=zstd
+      -c max_connections=50
+    shm_size: 1g
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U legi -d legi"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+    ports:
+      - "127.0.0.1:5432:5432"
+
+  es:
+    image: docker.elastic.co/elasticsearch/elasticsearch:9.5.8
+    restart: unless-stopped
+    environment:
+      discovery.type: single-node
+      cluster.name: legi
+      bootstrap.memory_lock: "true"
+      # Security on (password auth); TLS off: ES is only on this stack's private network, never on the edge.
+      xpack.security.enabled: "true"
+      xpack.security.http.ssl.enabled: "false"
+      xpack.security.transport.ssl.enabled: "false"
+      xpack.ml.enabled: "false"
+      ELASTIC_PASSWORD: ${ELASTIC_PASSWORD:?set ELASTIC_PASSWORD in .env}
+      ES_JAVA_OPTS: -Xms${ES_HEAP:-1g} -Xmx${ES_HEAP:-1g}
+    ulimits:
+      memlock: { soft: -1, hard: -1 }
+      nofile: { soft: 65536, hard: 65536 }
+    volumes:
+      # Must belong to uid 1000 (the elasticsearch user): deploy/install.sh creates it so.
+      - ${LEGI_DATA_DIR:-./data}/elasticsearch:/usr/share/elasticsearch/data
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS -u elastic:$$ELASTIC_PASSWORD 'http://127.0.0.1:9200/_cluster/health?wait_for_status=yellow&timeout=4s' >/dev/null"]
+      interval: 10s
+      timeout: 6s
+      retries: 30
+      start_period: 30s
+    ports:
+      - "127.0.0.1:9200:9200"
+
+  api:
+    build: ./backend
+    image: ${LEGI_API_IMAGE:-ghcr.io/eflorent2020/legi-api:main}
+    restart: unless-stopped
+    environment:
+      LEGI_DB_URL: jdbc:postgresql://db:5432/legi
+      LEGI_DB_USER: legi
+      LEGI_DB_PASSWORD: ${POSTGRES_PASSWORD}
+      LEGI_ES_URL: http://es:9200
+      LEGI_ES_USER: elastic
+      LEGI_ES_PASSWORD: ${ELASTIC_PASSWORD}
+      LEGI_CORS_ORIGINS: ${LEGI_CORS_ORIGINS:-http://localhost:4200,http://localhost:8081}
+    depends_on:
+      db: { condition: service_healthy }
+      es: { condition: service_healthy }
+    ports:
+      - "127.0.0.1:${LEGI_API_PORT:-8090}:8080"
+
+  web:
+    build: ./frontend
+    image: ${LEGI_WEB_IMAGE:-ghcr.io/eflorent2020/legi-web:main}
+    restart: unless-stopped
+    environment:
+      # The API base URL the browser calls (served as /config.json).
+      API_URL: ${LEGI_API_URL:-http://localhost:8090}
+    ports:
+      - "127.0.0.1:${LEGI_WEB_PORT:-8081}:8080"

@@ -1,0 +1,60 @@
+# legi.e-actes.app
+
+Goal: serve the same API as Légifrance
+([PISTE swagger](https://raw.githubusercontent.com/betagouv/api_gouv_swaggers/main/swaggers/api-legifrance-v2.json))
+from the DILA LEGI open data (`https://echanges.dila.gouv.fr/OPENDATA/LEGI/`: a full `Freemium_legi_global_*.tar.gz`
+plus incremental `LEGI_*.tar.gz` deltas, the latter handy for tests).
+
+| Directory | What |
+|---|---|
+| [`backend/`](backend/) | API, Spring Boot 4.2 / Java 25 → https://api.legi.e-actes.app |
+| [`frontend/`](frontend/) | web client, Angular 22 (static build served by Caddy) → https://legi.e-actes.app |
+| [`deploy/`](deploy/) | edge Caddy site file, host install script |
+| [`scripts/`](scripts/) | CI image smoke test |
+| [`.github/`](.github/) | CI/CD workflows, Dependabot |
+
+```
+Internet ─443─► edge Caddy (shared, /opt/pianoml/edge; TLS + Let's Encrypt)
+                  │ sites/legi.caddy
+                  ├─ legi.e-actes.app      → legi-web:8080  (Caddy, Angular static + /config.json)
+                  └─ api.legi.e-actes.app  → legi-api:8080  (Spring Boot)
+                                               ├─ db  postgres:19   (private network)
+                                               └─ es  elasticsearch:9.5 (private network)
+```
+
+State is on the host disk (bind mounts): `$LEGI_DATA_DIR/postgres`, `$LEGI_DATA_DIR/elasticsearch`.
+
+## Local
+
+```bash
+cp .env.example .env            # set the two passwords
+mkdir -p data/postgres data/elasticsearch
+docker compose up -d --build
+curl localhost:8090/healthz/readiness     # api: {"status":"UP"} once db + es are up
+open http://localhost:8081                # web
+```
+
+Without Docker: `cd backend && ./mvnw spring-boot:run` (needs db + es: `docker compose up -d db es`),
+`cd frontend && npm start` (http://localhost:4200; set `LEGI_API_URL` for the container only).
+
+## Branches, CI/CD
+
+Same flow as the OCR API (`eflorent2020/openpaddle`): trunk-based on `main`.
+
+- Work on a branch, open a pull request to `main`: **CI** (`.github/workflows/ci.yaml`) runs backend tests,
+  frontend tests + production build, actionlint, and builds both images and smoke tests them against real
+  Postgres + Elasticsearch (`scripts/ci_smoke.sh`).
+- Merge to `main`: **Build** (`build.yaml`) re-runs CI, builds, smoke tests, then pushes
+  `ghcr.io/eflorent2020/legi-{api,web}:main` and `:sha-<12>`.
+- Release: tag `vX.Y.Z` on `main` → `:X.Y.Z`, `:X.Y`, `:latest`.
+- Deploy is manual (`deploy/install.sh`, [DEPLOY.md](DEPLOY.md)), followed by **E2E** (`e2e.yaml`, also daily)
+  against production. `cleanup-ghcr.yaml` keeps the last 20 versions of each image; Dependabot updates
+  Maven, npm, Docker base images and actions weekly.
+
+## Deploy
+
+```bash
+ssh root@poney.pianoml.org 'bash -s' < deploy/install.sh
+```
+
+See [DEPLOY.md](DEPLOY.md).

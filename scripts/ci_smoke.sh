@@ -1,0 +1,75 @@
+#!/usr/bin/env bash
+# Smoke test of the two built images together (CI, before any push; also runnable locally):
+#   scripts/ci_smoke.sh legi-api:ci legi-web:ci
+# Real Postgres + Elasticsearch (the images of docker-compose.yml) on a throwaway network:
+#   1. api: container healthcheck healthy, /healthz/readiness UP (db + es), / answers, Flyway ran
+#   2. web: index.html served, /config.json reflects API_URL, SPA fallback on a deep link
+set -euo pipefail
+
+API_IMAGE=${1:?usage: ci_smoke.sh <api-image> <web-image>}
+WEB_IMAGE=${2:?usage: ci_smoke.sh <api-image> <web-image>}
+ROOT=$(cd "$(dirname "$0")/.." && pwd)
+PG_IMAGE=$(awk '/image: postgres:/ {print $2; exit}' "$ROOT/docker-compose.yml")
+ES_IMAGE=$(awk '/image: docker.elastic.co/ {print $2; exit}' "$ROOT/docker-compose.yml")
+API_PORT=${SMOKE_API_PORT:-18090}
+WEB_PORT=${SMOKE_WEB_PORT:-18091}
+P=legi-smoke-$$
+PASS=smoke-$(date +%s)
+
+cleanup() {
+    for c in "$P-api" "$P-web" "$P-db" "$P-es"; do
+        if docker inspect "$c" >/dev/null 2>&1; then
+            [ "${SMOKE_FAILED:-0}" = 1 ] && { echo "--- logs of $c"; docker logs "$c" 2>&1 | tail -40 || true; }
+            docker rm -f "$c" >/dev/null 2>&1 || true
+        fi
+    done
+    docker network rm "$P" >/dev/null 2>&1 || true
+}
+trap cleanup EXIT
+fail() { SMOKE_FAILED=1; echo "SMOKE FAILED: $*" >&2; exit 1; }
+
+docker network create "$P" >/dev/null
+docker run -d --name "$P-db" --network "$P" --network-alias db \
+    -e POSTGRES_DB=legi -e POSTGRES_USER=legi -e POSTGRES_PASSWORD="$PASS" "$PG_IMAGE" >/dev/null
+docker run -d --name "$P-es" --network "$P" --network-alias es \
+    -e discovery.type=single-node -e xpack.security.enabled=true -e xpack.security.http.ssl.enabled=false \
+    -e xpack.ml.enabled=false -e ELASTIC_PASSWORD="$PASS" -e ES_JAVA_OPTS="-Xms512m -Xmx512m" "$ES_IMAGE" >/dev/null
+
+echo "== waiting for Elasticsearch"
+for _ in $(seq 90); do
+    docker exec "$P-es" curl -fsS -u "elastic:$PASS" \
+        'http://127.0.0.1:9200/_cluster/health?wait_for_status=yellow&timeout=2s' >/dev/null 2>&1 && break
+    sleep 2
+done
+
+echo "== 1. api ($API_IMAGE)"
+docker run -d --name "$P-api" --network "$P" -p "127.0.0.1:$API_PORT:8080" \
+    -e LEGI_DB_URL=jdbc:postgresql://db:5432/legi -e LEGI_DB_USER=legi -e LEGI_DB_PASSWORD="$PASS" \
+    -e LEGI_ES_URL=http://es:9200 -e LEGI_ES_USER=elastic -e LEGI_ES_PASSWORD="$PASS" \
+    -e LEGI_CORS_ORIGINS="http://127.0.0.1:$WEB_PORT" "$API_IMAGE" >/dev/null
+ready=""
+for _ in $(seq 90); do
+    ready=$(curl -fsS "http://127.0.0.1:$API_PORT/healthz/readiness" 2>/dev/null || true)
+    [ "$ready" = '{"status":"UP"}' ] && break
+    sleep 2
+done
+[ "$ready" = '{"status":"UP"}' ] || fail "readiness: '$ready'"
+curl -fsS "http://127.0.0.1:$API_PORT/" | grep -q '"service":"legi-api"' || fail "root banner"
+docker exec "$P-db" psql -U legi -d legi -tAc 'select 1 from flyway_schema_history limit 1' >/dev/null \
+    || fail "flyway did not run"
+for _ in $(seq 30); do
+    [ "$(docker inspect -f '{{.State.Health.Status}}' "$P-api")" = healthy ] && break
+    sleep 2
+done
+[ "$(docker inspect -f '{{.State.Health.Status}}' "$P-api")" = healthy ] || fail "api container healthcheck"
+echo "api: ready (db + es), healthcheck healthy"
+
+echo "== 2. web ($WEB_IMAGE)"
+docker run -d --name "$P-web" -p "127.0.0.1:$WEB_PORT:8080" -e API_URL=https://api.example.test "$WEB_IMAGE" >/dev/null
+for _ in $(seq 30); do curl -fsS "http://127.0.0.1:$WEB_PORT/healthz" >/dev/null 2>&1 && break; sleep 1; done
+curl -fsS "http://127.0.0.1:$WEB_PORT/" | grep -q '<app-root' || fail "index.html"
+curl -fsS "http://127.0.0.1:$WEB_PORT/config.json" | grep -qF '"apiUrl":"https://api.example.test"' || fail "config.json"
+curl -fsS "http://127.0.0.1:$WEB_PORT/some/deep/link" | grep -q '<app-root' || fail "SPA fallback"
+echo "web: index, config.json, SPA fallback"
+
+echo "SMOKE OK: $API_IMAGE $WEB_IMAGE"

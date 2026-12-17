@@ -1,0 +1,51 @@
+name: E2E (production)
+
+# Checks the live deployment over HTTPS: API readiness (Postgres + Elasticsearch), the frontend and its
+# runtime config, CORS for the frontend origin. Deploys run on the host (deploy/install.sh), not in CI,
+# so this is triggered right after a deploy (`gh workflow run e2e.yaml`) and daily as a health check.
+# It grows with the Légifrance-compatible endpoints.
+on:
+  workflow_dispatch:
+    inputs:
+      api_url:
+        description: "API URL"
+        default: "https://api.legi.e-actes.app"
+      web_url:
+        description: "Frontend URL"
+        default: "https://legi.e-actes.app"
+  schedule:
+    - cron: "30 6 * * *"  # daily 06:30 UTC
+
+permissions:
+  contents: read
+
+concurrency:
+  group: e2e
+  cancel-in-progress: false
+
+jobs:
+  e2e:
+    name: Public checks
+    runs-on: ubuntu-26.04
+    timeout-minutes: 10
+    env:
+      API_URL: ${{ inputs.api_url || 'https://api.legi.e-actes.app' }}
+      WEB_URL: ${{ inputs.web_url || 'https://legi.e-actes.app' }}
+    steps:
+      - name: API ready
+        run: |
+          curl -fsS --retry 5 --retry-delay 10 --retry-all-errors "$API_URL/healthz/readiness" | tee /dev/stderr \
+            | grep -q '"status":"UP"'
+          curl -fsS "$API_URL/" | grep -q '"service":"legi-api"'
+
+      - name: Frontend and its runtime config
+        run: |
+          curl -fsS "$WEB_URL/" | grep -q '<app-root'
+          curl -fsS "$WEB_URL/config.json" | tee /dev/stderr | grep -qF "\"apiUrl\":\"$API_URL\""
+
+      - name: CORS for the frontend origin only
+        run: |
+          curl -fsS -D - -o /dev/null -H "Origin: $WEB_URL" "$API_URL/healthz/readiness" \
+            | grep -qi "^access-control-allow-origin: $WEB_URL"
+          code=$(curl -s -o /dev/null -w '%{http_code}' -H 'Origin: https://evil.example' "$API_URL/healthz/readiness")
+          [ "$code" = 403 ] || { echo "foreign origin got $code"; exit 1; }

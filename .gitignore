@@ -1,0 +1,8 @@
+# Repository-wide ignores. backend/ and frontend/ keep their own .gitignore.
+.env
+data/
+node_modules/
+.DS_Store
+.idea/
+.vscode/
+*.swp

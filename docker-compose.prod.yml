@@ -1,0 +1,42 @@
+# Production override for poney.pianoml.org (DEPLOY.md). Applied through .env:
+#   COMPOSE_FILE=docker-compose.yml:docker-compose.prod.yml
+#
+# - NO published port anywhere. Published ports are DNATed before the host firewall, so they would expose
+#   plain HTTP (and the databases) to the internet. The only way in is the host's edge Caddy, over HTTPS.
+# - api and web join the shared edge network under the aliases deploy/caddy/legi.caddy proxies to.
+#   db and es stay on this stack's private network: the edge network is flat and shared with other stacks.
+# - Resource caps: the host (12 cores / 31 GB) also runs PianoML and the OCR API.
+
+services:
+  db:
+    ports: !reset []
+    mem_limit: ${PG_MEM_LIMIT:-4g}
+    cpus: ${PG_CPUS:-3}
+
+  es:
+    ports: !reset []
+    mem_limit: ${ES_MEM_LIMIT:-6g}
+    cpus: ${ES_CPUS:-4}
+
+  api:
+    ports: !reset []
+    mem_limit: ${API_MEM_LIMIT:-2g}
+    cpus: ${API_CPUS:-2}
+    networks:
+      default:
+      edge:
+        aliases: ["legi-api"]
+
+  web:
+    ports: !reset []
+    mem_limit: 128m
+    cpus: 0.5
+    networks:
+      default:
+      edge:
+        aliases: ["legi-web"]
+
+networks:
+  edge:
+    external: true
+    name: ${EDGE_NETWORK:?set EDGE_NETWORK in .env (the edge Caddy's shared Docker network)}

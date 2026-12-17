@@ -1,0 +1,30 @@
+# Static server inside the frontend container (the host's edge Caddy terminates TLS in front of it).
+{
+	admin off
+	auto_https off
+}
+
+:8080 {
+	root * /srv
+	encode zstd gzip
+
+	# Runtime settings, from the container environment (docker-compose.yml): one image for every environment.
+	handle /config.json {
+		header Content-Type application/json
+		header Cache-Control no-store
+		respond `{"apiUrl":"{$API_URL}"}`
+	}
+
+	handle /healthz {
+		respond "ok"
+	}
+
+	handle {
+		# Hashed bundles are immutable; index.html must always be revalidated.
+		@hashed path_regexp -[0-9A-Z]{8}\.(js|css)$
+		header @hashed Cache-Control "public, max-age=31536000, immutable"
+		header /index.html Cache-Control no-cache
+		try_files {path} /index.html
+		file_server
+	}
+}

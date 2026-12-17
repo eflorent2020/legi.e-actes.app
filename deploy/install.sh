@@ -1,0 +1,140 @@
+#!/usr/bin/env bash
+# Install or update legi.e-actes.app ON THE HOST, behind its shared edge Caddy (DEPLOY.md). As root, e.g.:
+#   ssh root@poney.pianoml.org 'bash -s' < deploy/install.sh                        # follow :main
+#   ssh root@poney.pianoml.org 'LEGI_IMAGE_TAG=1.0.0 bash -s' < deploy/install.sh   # pin a release
+# Idempotent. Steps (each one checks before it changes anything):
+#   1. prerequisites: the edge Caddyfile imports sites/*.caddy, edge network + Caddy container exist,
+#      both DNS names point here
+#   2. compose files + Caddy site fetched from GitHub (LEGI_REF); .env created once (generated passwords,
+#      chmod 600), on updates only the image lines are rewritten; data directories on the host disk
+#   3. docker compose pull + up (never builds on the host), wait until every service is healthy
+#   4. Caddy site installed, `caddy validate` BEFORE `caddy reload` (the edge serves other sites: on a
+#      validation failure our file is reverted and nothing is reloaded)
+#   5. public checks over HTTPS
+set -euo pipefail
+
+REPO=${LEGI_REPO:-eflorent2020/legi.e-actes.app}
+REF=${LEGI_REF:-main}                             # git ref for the compose files + Caddy site
+IMAGE_TAG=${LEGI_IMAGE_TAG:-main}                 # :main follows main; pin X.Y.Z for releases
+DIR=${LEGI_DIR:-/opt/legi}
+WEB_DOMAIN=${LEGI_WEB_DOMAIN:-legi.e-actes.app}
+API_DOMAIN=${LEGI_API_DOMAIN:-api.legi.e-actes.app}
+DATA_DIR=${LEGI_DATA_DIR:-$DIR/data}
+CADDY_DIR=${CADDY_DIR:-/opt/pianoml/edge/caddy}
+CADDY_CONTAINER=${CADDY_CONTAINER:-pianoml-edge-caddy-1}
+EDGE_NETWORK=${EDGE_NETWORK:-pianoml-edge}
+
+log() { printf '\n== %s\n' "$*"; }
+die() { printf 'ERROR: %s\n' "$*" >&2; exit 1; }
+[ "$(id -u)" = 0 ] || die "run as root"
+OWNER=${REPO%%/*}
+API_IMAGE="ghcr.io/${OWNER,,}/legi-api:${IMAGE_TAG}"
+WEB_IMAGE="ghcr.io/${OWNER,,}/legi-web:${IMAGE_TAG}"
+RAW="https://raw.githubusercontent.com/${REPO}/${REF}"
+
+log "1. prerequisites"
+grep -q '^[[:space:]]*import sites/\*\.caddy' "$CADDY_DIR/Caddyfile" \
+    || die "$CADDY_DIR/Caddyfile does not import sites/*.caddy"
+docker network inspect "$EDGE_NETWORK" >/dev/null 2>&1 || die "docker network $EDGE_NETWORK missing"
+[ "$(docker inspect -f '{{.State.Running}}' "$CADDY_CONTAINER" 2>/dev/null)" = true ] \
+    || die "Caddy container $CADDY_CONTAINER is not running"
+for domain in "$WEB_DOMAIN" "$API_DOMAIN"; do
+    resolved=$(getent ahostsv4 "$domain" | awk 'NR==1 {print $1}')
+    [ -n "$resolved" ] || die "$domain does not resolve (create the A record first: Let's Encrypt rate limits)"
+    grep -qx "$resolved" < <(hostname -I | tr ' ' '\n') || die "$domain resolves to $resolved, not this host"
+done
+[ "$(sysctl -n vm.max_map_count)" -ge 262144 ] || die "vm.max_map_count < 262144 (Elasticsearch)"
+echo "ok"
+
+log "2. files in $DIR (ref $REF)"
+install -d -m 0755 "$DIR" "$DIR/deploy/caddy"
+tmp=$(mktemp -d)
+trap 'rm -rf "$tmp"' EXIT
+for file in docker-compose.yml docker-compose.prod.yml deploy/caddy/legi.caddy; do
+    curl -fsSL "$RAW/$file" -o "$tmp/$(basename "$file")" || die "cannot fetch $RAW/$file"
+done
+install -m 0644 "$tmp/docker-compose.yml" "$tmp/docker-compose.prod.yml" "$DIR/"
+install -m 0644 "$tmp/legi.caddy" "$DIR/deploy/caddy/legi.caddy"
+cd "$DIR"
+
+set_env() {  # key value: rewrite or append one .env line
+    if grep -q "^$1=" .env; then sed -i "s|^$1=.*|$1=$2|" .env; else echo "$1=$2" >> .env; fi
+}
+if [ ! -f .env ]; then
+    umask 077
+    cat > .env <<ENV
+# Created by deploy/install.sh on $(date -u +%Y-%m-%dT%H:%M:%SZ). Reference: .env.example
+COMPOSE_PROJECT_NAME=legi
+COMPOSE_FILE=docker-compose.yml:docker-compose.prod.yml
+EDGE_NETWORK=$EDGE_NETWORK
+LEGI_DATA_DIR=$DATA_DIR
+POSTGRES_PASSWORD=$(openssl rand -hex 24)
+ELASTIC_PASSWORD=$(openssl rand -hex 24)
+LEGI_API_URL=https://$API_DOMAIN
+LEGI_CORS_ORIGINS=https://$WEB_DOMAIN
+# Host: 12 cores / 31 GB shared with PianoML and the OCR API.
+ES_HEAP=3g
+ES_MEM_LIMIT=6g
+PG_SHARED_BUFFERS=1GB
+PG_EFFECTIVE_CACHE_SIZE=3GB
+PG_MEM_LIMIT=4g
+API_MEM_LIMIT=2g
+ENV
+    umask 022
+    echo "created .env (passwords generated)"
+else
+    echo "kept existing .env"
+fi
+set_env LEGI_API_IMAGE "$API_IMAGE"
+set_env LEGI_WEB_IMAGE "$WEB_IMAGE"
+chmod 600 .env
+install -d -m 0700 -o 70 -g 70 "$DATA_DIR/postgres"      # postgres (alpine) runs as uid 70; 18+ only chowns PGDATA below it
+install -d -m 0770 -o 1000 -g 0 "$DATA_DIR/elasticsearch"  # elasticsearch runs as uid 1000, gid 0
+
+# </dev/null on every docker call: when this script is piped in (`ssh ... 'bash -s' < install.sh`),
+# stdin IS the script, and a docker command would swallow the rest of it.
+log "3. pull + up ($API_IMAGE, $WEB_IMAGE)"
+docker compose pull --quiet </dev/null
+docker compose up -d --no-build --remove-orphans </dev/null
+echo -n "waiting for healthy services"
+for _ in $(seq 90); do
+    unhealthy=$(docker compose ps --format '{{.Service}} {{.Health}}' </dev/null | awk '$2 != "healthy"')
+    [ -z "$unhealthy" ] && break
+    echo -n .; sleep 3
+done
+echo
+docker compose ps </dev/null
+[ -z "$unhealthy" ] || { docker compose logs --tail 30 </dev/null; die "not healthy: $unhealthy"; }
+docker compose exec -T api curl -fsS http://127.0.0.1:8080/healthz/readiness </dev/null && echo
+
+log "4. Caddy site"
+site="$CADDY_DIR/sites/legi.caddy"
+previous=""
+[ -f "$site" ] && previous=$(cat "$site")
+if [ "$previous" = "$(cat deploy/caddy/legi.caddy)" ]; then
+    echo "site file unchanged: no reload"
+else
+    install -m 0644 deploy/caddy/legi.caddy "$site"
+    if docker exec "$CADDY_CONTAINER" caddy validate --config /etc/caddy/Caddyfile </dev/null >/dev/null 2>&1; then
+        docker exec "$CADDY_CONTAINER" caddy reload --config /etc/caddy/Caddyfile </dev/null
+        echo "validated + reloaded"
+    else
+        if [ -n "$previous" ]; then printf '%s\n' "$previous" > "$site"; else rm -f "$site"; fi
+        docker exec "$CADDY_CONTAINER" caddy validate --config /etc/caddy/Caddyfile </dev/null || true
+        die "caddy validate failed: our site file was reverted, nothing reloaded"
+    fi
+fi
+
+log "5. public checks"
+for _ in $(seq 30); do
+    curl -fsS "https://$API_DOMAIN/healthz" >/dev/null 2>&1 && break
+    sleep 2  # first load: Let's Encrypt issuance
+done
+curl -fsS "https://$API_DOMAIN/healthz/readiness" && echo
+curl -fsS "https://$WEB_DOMAIN/config.json" && echo
+cat <<EOF
+
+Deployed $API_IMAGE + $WEB_IMAGE: https://$WEB_DOMAIN  https://$API_DOMAIN
+Next, from a workstation with the GitHub CLI:
+  gh workflow run e2e.yaml --repo $REPO && gh run watch --repo $REPO
+EOF

@@ -1,0 +1,39 @@
+name: Cleanup old GHCR images
+
+# Keep the registry bounded. Release tags stay reachable as long as they are among the kept versions;
+# bump min-versions-to-keep before that matters.
+on:
+  schedule:
+    - cron: "0 3 * * 1"  # Mondays 03:00 UTC
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  cleanup:
+    name: ${{ matrix.package }}
+    runs-on: ubuntu-26.04
+    permissions:
+      packages: write
+    strategy:
+      matrix:
+        package: [legi-api, legi-web]
+    steps:
+      - name: Delete untagged versions
+        uses: actions/delete-package-versions@v5
+        with:
+          package-name: ${{ matrix.package }}
+          package-type: container
+          delete-only-untagged-versions: true
+          min-versions-to-keep: 0
+          token: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Keep only the last 20 tagged versions
+        uses: actions/delete-package-versions@v5
+        with:
+          package-name: ${{ matrix.package }}
+          package-type: container
+          delete-only-untagged-versions: false
+          min-versions-to-keep: 20
+          token: ${{ secrets.GITHUB_TOKEN }}
