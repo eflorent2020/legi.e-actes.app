@@ -1,6 +1,6 @@
 # syntax=docker/dockerfile:1
 # legi-api: Spring Boot (Java 25). Build: docker build -t legi-api backend/
-FROM maven:3.9.16-eclipse-temurin-25-noble AS build
+FROM maven:3.10.0-eclipse-temurin-26-noble AS build
 WORKDIR /src
 COPY .mvn .mvn
 COPY mvnw pom.xml ./
