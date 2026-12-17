@@ -1,0 +1,140 @@
+{
+ "settings": {
+  "number_of_shards": 1,
+  "number_of_replicas": 0,
+  "refresh_interval": "-1",
+  "analysis": {
+   "filter": {
+    "fr_elision": {
+     "type": "elision",
+     "articles_case": true,
+     "articles": [
+      "l",
+      "m",
+      "t",
+      "qu",
+      "n",
+      "s",
+      "j",
+      "d",
+      "c",
+      "jusqu",
+      "quoiqu",
+      "lorsqu",
+      "puisqu"
+     ]
+    },
+    "fr_stop": {
+     "type": "stop",
+     "stopwords": "_french_"
+    },
+    "fr_stem": {
+     "type": "stemmer",
+     "language": "light_french"
+    }
+   },
+   "analyzer": {
+    "fr": {
+     "tokenizer": "standard",
+     "filter": [
+      "fr_elision",
+      "lowercase",
+      "asciifolding",
+      "fr_stop",
+      "fr_stem"
+     ]
+    },
+    "fr_exact": {
+     "tokenizer": "standard",
+     "filter": [
+      "fr_elision",
+      "lowercase",
+      "asciifolding"
+     ]
+    }
+   },
+   "normalizer": {
+    "folded": {
+     "type": "custom",
+     "filter": [
+      "lowercase",
+      "asciifolding"
+     ]
+    }
+   }
+  }
+ },
+ "mappings": {
+  "dynamic": "strict",
+  "properties": {
+   "id": {
+    "type": "keyword"
+   },
+   "cid": {
+    "type": "keyword"
+   },
+   "fond": {
+    "type": "keyword"
+   },
+   "nature": {
+    "type": "keyword"
+   },
+   "num": {
+    "type": "keyword",
+    "normalizer": "folded"
+   },
+   "nor": {
+    "type": "keyword"
+   },
+   "etat": {
+    "type": "keyword"
+   },
+   "date_publi": {
+    "type": "date",
+    "format": "strict_date"
+   },
+   "date_texte": {
+    "type": "date",
+    "format": "strict_date"
+   },
+   "date_debut": {
+    "type": "date",
+    "format": "strict_date"
+   },
+   "date_fin": {
+    "type": "date",
+    "format": "strict_date"
+   },
+   "titre": {
+    "type": "text",
+    "analyzer": "fr",
+    "fields": {
+     "exact": {
+      "type": "text",
+      "analyzer": "fr_exact"
+     }
+    }
+   },
+   "titrefull": {
+    "type": "text",
+    "analyzer": "fr",
+    "fields": {
+     "exact": {
+      "type": "text",
+      "analyzer": "fr_exact"
+     }
+    }
+   },
+   "nota": {
+    "type": "text",
+    "analyzer": "fr",
+    "fields": {
+     "exact": {
+      "type": "text",
+      "analyzer": "fr_exact"
+     }
+    }
+   }
+  }
+ }
+}

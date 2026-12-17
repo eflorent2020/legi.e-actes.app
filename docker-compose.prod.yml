@@ -27,6 +27,10 @@ services:
       edge:
         aliases: ["legi-api"]
 
+  importer:
+    mem_limit: ${IMPORTER_MEM_LIMIT:-4g}
+    cpus: ${IMPORTER_CPUS:-4}
+
   web:
     ports: !reset []
     mem_limit: 128m

@@ -1,0 +1,11 @@
+# Nightly: DILA publishes the LEGI delta of the day between ~21:30 and ~22:30 (Paris time).
+[Unit]
+Description=legi.e-actes.app: nightly DILA LEGI sync
+
+[Timer]
+OnCalendar=*-*-* 23:45:00 Europe/Paris
+RandomizedDelaySec=10min
+Persistent=true
+
+[Install]
+WantedBy=timers.target

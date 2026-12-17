@@ -1,0 +1,56 @@
+# LEGI data model and import pipeline
+
+Source: the DILA open data `https://echanges.dila.gouv.fr/OPENDATA/LEGI/`: one full dump
+(`Freemium_legi_global_YYYYMMDD-HHMMSS.tar.gz`, 1.26 GB, ~2.9 M files) and a delta every evening
+(`LEGI_YYYYMMDD-HHMMSS.tar.gz`, whole documents + `liste_suppression_legi.dat`). XML grammar: the LEGI DTDs of
+`DTD_LEGIFRANCE_20181017.7z` (`legi/*.dtd`); the 2026 data matches them.
+
+## Documents → tables
+
+| Archive path (under `legi/global/code_et_TNC_*/<fond>/…/TEXT/…/<texte_dir>/`) | XML root | Table(s) |
+|---|---|---|
+| `texte/version/LEGITEXT….xml` | `TEXTE_VERSION` | `texte_version` (+ `lien`) |
+| `texte/struct/LEGITEXT….xml` | `TEXTELR` | `texte_struct` (+ `structure_item`) |
+| `section_ta/…/LEGISCTA….xml` | `SECTION_TA` | `section_ta` (+ `structure_item`) |
+| `article/…/LEGIARTI….xml` | `ARTICLE` | `article` (+ `lien`) |
+| `legi/global/eli/…/versions.xml` | `VERSIONS` | `eli_version` |
+| `legi/global/eli/<nature>/<y>/<m>/<d>/<num>` (symbolic link → NOR) | – | `eli_alias` |
+
+- One row per file, keyed like its path: `(id, fond, texte_dir)`. `fond` is the branch
+  (`code_en_vigueur`, `code_non_vigueur`, `TNC_en_vigueur`, `TNC_non_vigueur`), `texte_dir` the TEXT folder.
+- Repeated or nested elements that are always read with their document are `jsonb`: `versions` (every version
+  of an article / text), `contexte` (the text and the section titles above an article or a section).
+  Lists that are queried on their own are tables: `structure_item` (table of contents, in order), `lien`
+  (citations, modifications… with a reverse index on the target).
+- HTML (`CONTENU`) is stored verbatim (`<br/>`, tables…), lz4-compressed.
+- `2999-01-01` (DILA's "no end") is kept as is.
+- Schema: `backend/src/main/resources/db/migration/V1__legi_schema.sql` (Flyway, applied at API/importer start).
+
+## What the real dump taught us (full dump of 2026-11-08)
+
+| Fact | Handling |
+|---|---|
+| 15,542 documents shipped twice: 99 % a `TNC_en_vigueur` copy next to a `TNC_non_vigueur` one, and they differ (the `en_vigueur` copy says `ABROGE_DIFF`, the other `ABROGE`, abrogation date passed); 42 twice in the same branch under two texts | every copy kept (key includes `fond`, `texte_dir`); views `texte_courant`, `article_courant`, `section_courante` give one per id: the copy whose text was modified last, then the `*_non_vigueur` one, then `texte_dir` |
+| `eli/` tree: 415 k `versions.xml` + symbolic links (alias by number → NOR) | `eli_version`, `eli_alias` (for the ELI endpoints) |
+| 108 empty `versions.xml` | no rows, not an error |
+| no DOCTYPE, only numeric character references | StAX without DTD |
+
+## Import
+
+`backend/src/main/java/app/eactes/legi/importer/` (same image as the API, command mode):
+
+1. The `.tar.gz` is streamed (never extracted). Parser threads (`LEGI_IMPORT_THREADS`, default 4) turn each
+   document into rows; one writer thread sends them with `COPY` (8 MB batches).
+2. **Full**: one transaction: `TRUNCATE`, drop the secondary indexes, `COPY` into the tables, recreate the
+   indexes, commit, `ANALYZE`. The API keeps reading the previous data until the commit.
+3. **Delta**: `COPY` into temporary staging tables, then in one transaction: deletions of the listed files,
+   each staged document replaces its copy (children follow), touched ids queued in `search_outbox`.
+4. `import_run` records every archive (`DONE` ones are never applied twice; a `FAILED` one is retried).
+   An unparseable document is skipped and listed in `import_run.error` instead of blocking the nightly run.
+5. Elasticsearch is fed from Postgres (never from XML): after a full import, `legi_articles` and `legi_textes`
+   are rebuilt into new indices swapped behind the aliases; after a delta, only the outbox ids are re-indexed.
+   French analyzer (elision, ASCII folding, light French stemmer) + `.exact` sub-fields.
+
+Commands (`docker compose run --rm importer <command>`): `sync` (what the nightly timer runs: the full dump if
+none was imported, then the deltas newer than the last imported archive, then Elasticsearch),
+`import <archive>…`, `reindex`, `search-sync`. Archives are kept in `$LEGI_DATA_DIR/dila/` to replay.

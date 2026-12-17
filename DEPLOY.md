@@ -35,6 +35,18 @@ Then run the e2e workflow: `gh workflow run e2e.yaml --repo eflorent2020/legi.e-
 Roll back by re-running with the previous `LEGI_IMAGE_TAG` (a release or `sha-<12>`). Migrations only move
 forward: roll back across one only with a database backup.
 
+## Data import (DILA LEGI)
+
+Pipeline and data model: [docs/DATAMODEL.md](docs/DATAMODEL.md). On the host:
+
+- `legi-sync.timer` (installed by `install.sh`) runs `legi-sync.service` every night at 23:45 Paris time:
+  `docker compose run --rm importer sync`. The first run imports the full dump.
+- Run it now: `systemctl start legi-sync.service`; follow: `journalctl -u legi-sync.service -f`.
+- History: `docker compose exec db psql -U legi legi -c 'select * from import_run order by id'`.
+- Replay one archive: `docker compose run --rm importer import LEGI_20261216-221227.tar.gz`
+  (a `DONE` archive is skipped). Rebuild the search indices: `docker compose run --rm importer reindex`.
+- Archives: `/opt/legi/data/dila/` (kept; owned by uid 10001, the image's user).
+
 ## Operations
 
 ```bash
@@ -44,6 +56,9 @@ docker compose logs -f api
 docker compose exec db psql -U legi legi
 docker compose exec es sh -c 'curl -su elastic:$ELASTIC_PASSWORD localhost:9200/_cat/indices?v'
 ```
+
+API contract: `https://api.legi.e-actes.app/swagger-ui.html` (the Légifrance swagger, served from
+`/legifrance-v2.json`; operations answer 501 until implemented).
 
 Health: `https://api.legi.e-actes.app/healthz/readiness` (api + Postgres + Elasticsearch),
 `/healthz/liveness` (process only, used by the container healthcheck).

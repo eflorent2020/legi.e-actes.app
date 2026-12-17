@@ -23,7 +23,26 @@ server:
   # Caddy (edge) terminates TLS and sets X-Forwarded-*.
   forward-headers-strategy: framework
 
+# Generated Légifrance interfaces (pom.xml): mounted at the root, e.g. POST /consult/getArticle.
+openapi:
+  dILALgifrance:
+    base-path: ""
+
+# Swagger UI over the vendored contract (SpecController), not over springdoc's own generated spec.
+springdoc:
+  api-docs:
+    enabled: false
+  swagger-ui:
+    path: /swagger-ui.html
+    url: /legifrance-v2.json
+
 legi:
+  dila:
+    url: ${LEGI_DILA_URL:https://echanges.dila.gouv.fr/OPENDATA/LEGI/}
+    dir: ${LEGI_DILA_DIR:./data/dila}
+  import:
+    threads: ${LEGI_IMPORT_THREADS:4}
+  public-host: ${LEGI_PUBLIC_HOST:api.legi.e-actes.app}
   # Browser origins allowed to call the API (the Angular frontend).
   cors-origins: ${LEGI_CORS_ORIGINS:http://localhost:4200}
 
