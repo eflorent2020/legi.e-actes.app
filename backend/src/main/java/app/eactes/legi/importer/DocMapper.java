@@ -110,6 +110,12 @@ final class DocMapper {
     }
 
     private List<Row> eliVersions(LegiPath p, XNode versions) {
+        if (versions.name.equals("ID")) {
+            // /eli/jo/<y>/<m>/<d>: a Journal officiel issue, the file holds its container id only
+            String id = XNode.blankToNull(versions.text.toString());
+            return id == null ? List.of()
+                    : List.of(new Row(Table.ELI_VERSION, new Object[] { p.eli(), 0, id, null, null, null }));
+        }
         List<Row> rows = new ArrayList<>();
         int pos = 0;
         for (XNode v : versions.all("VERSION")) {

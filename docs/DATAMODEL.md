@@ -1,6 +1,7 @@
 # LEGI data model and import pipeline
 
-Source: the DILA open data `https://echanges.dila.gouv.fr/OPENDATA/LEGI/`: one full dump
+Source (measured on the full dump of 2026-11-08: 1,845,958 articles, 249,955 sections, 155,512 texts,
+409,210 ELI version lists): the DILA open data `https://echanges.dila.gouv.fr/OPENDATA/LEGI/`: one full dump
 (`Freemium_legi_global_YYYYMMDD-HHMMSS.tar.gz`, 1.26 GB, ~2.9 M files) and a delta every evening
 (`LEGI_YYYYMMDD-HHMMSS.tar.gz`, whole documents + `liste_suppression_legi.dat`). XML grammar: the LEGI DTDs of
 `DTD_LEGIFRANCE_20181017.7z` (`legi/*.dtd`); the 2026 data matches them.
@@ -13,7 +14,7 @@ Source: the DILA open data `https://echanges.dila.gouv.fr/OPENDATA/LEGI/`: one f
 | `texte/struct/LEGITEXT….xml` | `TEXTELR` | `texte_struct` (+ `structure_item`) |
 | `section_ta/…/LEGISCTA….xml` | `SECTION_TA` | `section_ta` (+ `structure_item`) |
 | `article/…/LEGIARTI….xml` | `ARTICLE` | `article` (+ `lien`) |
-| `legi/global/eli/…/versions.xml` | `VERSIONS` | `eli_version` |
+| `legi/global/eli/…/versions.xml` | `VERSIONS` (`ID` for a JO issue, `/eli/jo/<y>/<m>/<d>`) | `eli_version` |
 | `legi/global/eli/<nature>/<y>/<m>/<d>/<num>` (symbolic link → NOR) | – | `eli_alias` |
 
 - One row per file, keyed like its path: `(id, fond, texte_dir)`. `fond` is the branch
@@ -33,6 +34,9 @@ Source: the DILA open data `https://echanges.dila.gouv.fr/OPENDATA/LEGI/`: one f
 | 15,542 documents shipped twice: 99 % a `TNC_en_vigueur` copy next to a `TNC_non_vigueur` one, and they differ (the `en_vigueur` copy says `ABROGE_DIFF`, the other `ABROGE`, abrogation date passed); 42 twice in the same branch under two texts | every copy kept (key includes `fond`, `texte_dir`); views `texte_courant`, `article_courant`, `section_courante` give one per id: the copy whose text was modified last, then the `*_non_vigueur` one, then `texte_dir` |
 | `eli/` tree: 415 k `versions.xml` + symbolic links (alias by number → NOR) | `eli_version`, `eli_alias` (for the ELI endpoints) |
 | 108 empty `versions.xml` | no rows, not an error |
+| 5,801 `eli/jo/<y>/<m>/<d>/versions.xml` hold only `<ID>JORFCONT…</ID>` (a JO issue), not in the DTD | one `eli_version` row |
+| title nesting up to 12 levels (`TM` in `TM`) | `contexte.tm` is a list of levels, any depth |
+| the largest article body is 2.9 MB of HTML | lz4 TOAST; no size limit in the pipeline |
 | no DOCTYPE, only numeric character references | StAX without DTD |
 
 ## Import

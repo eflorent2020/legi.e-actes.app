@@ -65,7 +65,7 @@ class ArchiveImporterIntegrationTest {
         Path archive = pack(FIXTURES.resolve("full"), "Freemium_legi_global_20200101-000000.tar.gz");
         ArchiveImporter.Result r = importer.importArchive(archive);
 
-        assertThat(r.files()).isEqualTo(9);   // 8 documents + 1 non-empty ELI versions.xml
+        assertThat(r.files()).isEqualTo(10);   // 8 documents + 2 non-empty ELI versions.xml
         assertThat(r.failed()).isZero();
         assertThat(count("article")).isEqualTo(1);
         assertThat(count("section_ta")).isEqualTo(1);
@@ -92,6 +92,8 @@ class ArchiveImporterIntegrationTest {
         // ELI: versions + alias; the empty versions.xml is no error
         assertThat(jdbc.queryForObject("SELECT id FROM eli_version WHERE eli = ?", String.class,
                 "/eli/loi_organique/2004/2/27/DOMX0300085L/jo/article_198")).isEqualTo("JORFARTI000001917771");
+        assertThat(jdbc.queryForObject("SELECT id FROM eli_version WHERE eli = ?", String.class,
+                "/eli/jo/2013/10/30")).isEqualTo("JORFCONT000028133656");   // a JO issue: <ID> root
         assertThat(jdbc.queryForObject("SELECT target FROM eli_alias WHERE alias = ?", String.class,
                 "/eli/loi_organique/2004/2/27/2004-192")).isEqualTo("DOMX0300085L");
 
