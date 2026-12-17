@@ -28,10 +28,9 @@ openapi:
   dILALgifrance:
     base-path: ""
 
-# Swagger UI over the vendored contract (SpecController), not over springdoc's own generated spec.
+# Swagger UI over the vendored contract (SpecController). springdoc's own generated spec has to stay
+# enabled (disabling it also disables the UI); it lives at /v3/api-docs, the UI never shows it.
 springdoc:
-  api-docs:
-    enabled: false
   swagger-ui:
     path: /swagger-ui.html
     url: /legifrance-v2.json
