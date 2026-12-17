@@ -1,0 +1,17 @@
+# Applies the new DILA LEGI archives: full dump if the database is empty, then every newer daily delta, then
+# the Elasticsearch sync. Installed by deploy/install.sh; started by legi-sync.timer.
+#   systemctl start legi-sync.service      # run now
+#   journalctl -u legi-sync.service -f     # follow
+[Unit]
+Description=legi.e-actes.app: import new DILA LEGI archives (Postgres + Elasticsearch)
+Requires=docker.service
+After=docker.service network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+WorkingDirectory=/opt/legi
+ExecStart=/usr/bin/docker compose run --rm importer sync
+# The first run imports the full dump (2.9M files): allow hours.
+TimeoutStartSec=6h
+Nice=10

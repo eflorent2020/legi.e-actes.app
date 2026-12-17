@@ -2,8 +2,10 @@
 # Smoke test of the two built images together (CI, before any push; also runnable locally):
 #   scripts/ci_smoke.sh legi-api:ci legi-web:ci
 # Real Postgres + Elasticsearch (the images of docker-compose.yml) on a throwaway network:
-#   1. api: container healthcheck healthy, /healthz/readiness UP (db + es), / answers, Flyway ran
-#   2. web: index.html served, /config.json reflects API_URL, SPA fallback on a deep link
+#   1. api: container healthcheck healthy, /healthz/readiness UP (db + es), / answers, Flyway ran,
+#      a Légifrance operation answers 501, the contract is served
+#   2. importer (same image): the test fixtures packed as a full dump then a delta -> Postgres -> Elasticsearch
+#   3. web: index.html served, /config.json reflects API_URL, SPA fallback on a deep link
 set -euo pipefail
 
 API_IMAGE=${1:?usage: ci_smoke.sh <api-image> <web-image>}
@@ -62,9 +64,38 @@ for _ in $(seq 30); do
     sleep 2
 done
 [ "$(docker inspect -f '{{.State.Health.Status}}' "$P-api")" = healthy ] || fail "api container healthcheck"
-echo "api: ready (db + es), healthcheck healthy"
+code=$(curl -s -o /dev/null -w '%{http_code}' -X POST -H 'Content-Type: application/json' -d '{}' \
+    "http://127.0.0.1:$API_PORT/consult/getArticle")
+[ "$code" = 501 ] || fail "POST /consult/getArticle: $code (expected 501)"
+curl -fsS "http://127.0.0.1:$API_PORT/legifrance-v2.json" | grep -q '"swagger"' || fail "contract not served"
+echo "api: ready (db + es), healthcheck healthy, stub contract served"
 
-echo "== 2. web ($WEB_IMAGE)"
+echo "== 2. importer"
+ARCHIVES=$(mktemp -d)
+chmod 755 "$ARCHIVES"
+FIX="$ROOT/backend/src/test/resources/legi-archive"
+tar czf "$ARCHIVES/Freemium_legi_global_20200101-000000.tar.gz" -C "$FIX/full" legi
+tar czf "$ARCHIVES/LEGI_20200102-000000.tar.gz" -C "$FIX/delta" 20200102-000000
+chmod 644 "$ARCHIVES"/*.tar.gz
+docker run --rm --network "$P" -v "$ARCHIVES:/data/dila:ro" \
+    -e LEGI_DB_URL=jdbc:postgresql://db:5432/legi -e LEGI_DB_USER=legi -e LEGI_DB_PASSWORD="$PASS" \
+    -e LEGI_ES_URL=http://es:9200 -e LEGI_ES_USER=elastic -e LEGI_ES_PASSWORD="$PASS" -e LEGI_DILA_DIR=/data/dila \
+    "$API_IMAGE" import Freemium_legi_global_20200101-000000.tar.gz LEGI_20200102-000000.tar.gz \
+    > "$ARCHIVES/import.log" 2>&1 || { tail -40 "$ARCHIVES/import.log"; fail "importer exited with an error"; }
+runs=$(docker exec "$P-db" psql -U legi -d legi -tAc "select string_agg(kind || ':' || status, ',' order by id) from import_run")
+[ "$runs" = "FULL:DONE,DELTA:DONE" ] || fail "import runs: $runs"
+etat=$(docker exec "$P-db" psql -U legi -d legi -tAc "select etat from article where id = 'LEGIARTI000006584697'")
+[ "$etat" = ABROGE ] || fail "article state after the delta: $etat"
+es_count() {
+    docker exec "$P-es" curl -fsS -u "elastic:$PASS" "http://127.0.0.1:9200/$1/_count" \
+        | python3 -c 'import json, sys; print(json.load(sys.stdin)["count"])' 2>/dev/null || echo error
+}
+[ "$(es_count legi_articles)" = 1 ] || fail "legi_articles count: $(es_count legi_articles)"
+[ "$(es_count legi_textes)" = 2 ] || fail "legi_textes count: $(es_count legi_textes)"
+rm -rf "$ARCHIVES"
+echo "importer: full + delta into Postgres, Elasticsearch indexed"
+
+echo "== 3. web ($WEB_IMAGE)"
 docker run -d --name "$P-web" -p "127.0.0.1:$WEB_PORT:8080" -e API_URL=https://api.example.test "$WEB_IMAGE" >/dev/null
 for _ in $(seq 30); do curl -fsS "http://127.0.0.1:$WEB_PORT/healthz" >/dev/null 2>&1 && break; sleep 1; done
 curl -fsS "http://127.0.0.1:$WEB_PORT/" | grep -q '<app-root' || fail "index.html"

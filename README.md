@@ -9,7 +9,8 @@ plus incremental `LEGI_*.tar.gz` deltas, the latter handy for tests).
 |---|---|
 | [`backend/`](backend/) | API, Spring Boot 4.2 / Java 25 → https://api.legi.e-actes.app |
 | [`frontend/`](frontend/) | web client, Angular 22 (static build served by Caddy) → https://legi.e-actes.app |
-| [`deploy/`](deploy/) | edge Caddy site file, host install script |
+| [`deploy/`](deploy/) | edge Caddy site file, systemd nightly sync, host install script |
+| [`docs/`](docs/) | [data model and import pipeline](docs/DATAMODEL.md) |
 | [`scripts/`](scripts/) | CI image smoke test |
 | [`.github/`](.github/) | CI/CD workflows, Dependabot |
 
@@ -21,6 +22,11 @@ Internet ─443─► edge Caddy (shared, /opt/pianoml/edge; TLS + Let's Encrypt
                                                ├─ db  postgres:19   (private network)
                                                └─ es  elasticsearch:9.5 (private network)
 ```
+
+The API serves the Légifrance contract at the root (`POST /consult/getArticle`, …; Swagger UI at
+`/swagger-ui.html`): every operation answers `501 Not Implemented` until implemented. The data comes from the
+DILA LEGI archives through the importer (same image, `docker compose run --rm importer sync`, nightly on the
+server): see [docs/DATAMODEL.md](docs/DATAMODEL.md).
 
 State is on the host disk (bind mounts): `$LEGI_DATA_DIR/postgres`, `$LEGI_DATA_DIR/elasticsearch`.
 

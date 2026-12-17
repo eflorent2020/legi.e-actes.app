@@ -88,6 +88,31 @@ services:
     ports:
       - "127.0.0.1:${LEGI_API_PORT:-8090}:8080"
 
+  # One-shot importer (same image as api, a command instead of the web server). Never started by `up`:
+  #   docker compose run --rm importer sync              # new DILA archives -> Postgres -> Elasticsearch
+  #   docker compose run --rm importer import <file>     # one archive from $LEGI_DATA_DIR/dila
+  #   docker compose run --rm importer reindex           # rebuild the Elasticsearch indices from Postgres
+  # On the server a systemd timer runs `sync` nightly (deploy/systemd).
+  importer:
+    image: ${LEGI_API_IMAGE:-ghcr.io/eflorent2020/legi-api:main}
+    profiles: ["tools"]
+    command: ["sync"]
+    environment:
+      LEGI_DB_URL: jdbc:postgresql://db:5432/legi
+      LEGI_DB_USER: legi
+      LEGI_DB_PASSWORD: ${POSTGRES_PASSWORD}
+      LEGI_ES_URL: http://es:9200
+      LEGI_ES_USER: elastic
+      LEGI_ES_PASSWORD: ${ELASTIC_PASSWORD}
+      LEGI_DILA_DIR: /data/dila
+      LEGI_IMPORT_THREADS: ${LEGI_IMPORT_THREADS:-4}
+    volumes:
+      # DILA archives (kept: the source of truth to replay). Owned by the image's user (uid 10001).
+      - ${LEGI_DATA_DIR:-./data}/dila:/data/dila
+    depends_on:
+      db: { condition: service_healthy }
+      es: { condition: service_healthy }
+
   web:
     build: ./frontend
     image: ${LEGI_WEB_IMAGE:-ghcr.io/eflorent2020/legi-web:main}

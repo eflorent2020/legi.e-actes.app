@@ -8,9 +8,10 @@
 #   2. compose files + Caddy site fetched from GitHub (LEGI_REF); .env created once (generated passwords,
 #      chmod 600), on updates only the image lines are rewritten; data directories on the host disk
 #   3. docker compose pull + up (never builds on the host), wait until every service is healthy
-#   4. Caddy site installed, `caddy validate` BEFORE `caddy reload` (the edge serves other sites: on a
+#   4. nightly sync: systemd legi-sync.service + legi-sync.timer installed and enabled
+#   5. Caddy site installed, `caddy validate` BEFORE `caddy reload` (the edge serves other sites: on a
 #      validation failure our file is reverted and nothing is reloaded)
-#   5. public checks over HTTPS
+#   6. public checks over HTTPS
 set -euo pipefail
 
 REPO=${LEGI_REPO:-eflorent2020/legi.e-actes.app}
@@ -50,11 +51,14 @@ log "2. files in $DIR (ref $REF)"
 install -d -m 0755 "$DIR" "$DIR/deploy/caddy"
 tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT
-for file in docker-compose.yml docker-compose.prod.yml deploy/caddy/legi.caddy; do
+for file in docker-compose.yml docker-compose.prod.yml deploy/caddy/legi.caddy \
+        deploy/systemd/legi-sync.service deploy/systemd/legi-sync.timer; do
     curl -fsSL "$RAW/$file" -o "$tmp/$(basename "$file")" || die "cannot fetch $RAW/$file"
 done
 install -m 0644 "$tmp/docker-compose.yml" "$tmp/docker-compose.prod.yml" "$DIR/"
 install -m 0644 "$tmp/legi.caddy" "$DIR/deploy/caddy/legi.caddy"
+install -d -m 0755 "$DIR/deploy/systemd"
+install -m 0644 "$tmp/legi-sync.service" "$tmp/legi-sync.timer" "$DIR/deploy/systemd/"
 cd "$DIR"
 
 set_env() {  # key value: rewrite or append one .env line
@@ -90,6 +94,8 @@ set_env LEGI_WEB_IMAGE "$WEB_IMAGE"
 chmod 600 .env
 install -d -m 0700 -o 70 -g 70 "$DATA_DIR/postgres"      # postgres (alpine) runs as uid 70; 18+ only chowns PGDATA below it
 install -d -m 0770 -o 1000 -g 0 "$DATA_DIR/elasticsearch"  # elasticsearch runs as uid 1000, gid 0
+install -d -m 0755 -o 10001 -g 10001 "$DATA_DIR/dila"      # importer (legi-api image user) keeps the DILA archives
+chown -R 10001:10001 "$DATA_DIR/dila"
 
 # </dev/null on every docker call: when this script is piped in (`ssh ... 'bash -s' < install.sh`),
 # stdin IS the script, and a docker command would swallow the rest of it.
@@ -107,7 +113,16 @@ docker compose ps </dev/null
 [ -z "$unhealthy" ] || { docker compose logs --tail 30 </dev/null; die "not healthy: $unhealthy"; }
 docker compose exec -T api curl -fsS http://127.0.0.1:8080/healthz/readiness </dev/null && echo
 
-log "4. Caddy site"
+log "4. nightly sync (systemd)"
+if ! cmp -s deploy/systemd/legi-sync.service /etc/systemd/system/legi-sync.service \
+        || ! cmp -s deploy/systemd/legi-sync.timer /etc/systemd/system/legi-sync.timer; then
+    install -m 0644 deploy/systemd/legi-sync.service deploy/systemd/legi-sync.timer /etc/systemd/system/
+    systemctl daemon-reload
+fi
+systemctl enable --now legi-sync.timer
+systemctl list-timers legi-sync.timer --no-pager | head -2
+
+log "5. Caddy site"
 site="$CADDY_DIR/sites/legi.caddy"
 previous=""
 [ -f "$site" ] && previous=$(cat "$site")
@@ -125,16 +140,19 @@ else
     fi
 fi
 
-log "5. public checks"
+log "6. public checks"
 for _ in $(seq 30); do
     curl -fsS "https://$API_DOMAIN/healthz" >/dev/null 2>&1 && break
     sleep 2  # first load: Let's Encrypt issuance
 done
 curl -fsS "https://$API_DOMAIN/healthz/readiness" && echo
 curl -fsS "https://$WEB_DOMAIN/config.json" && echo
+curl -fsS -o /dev/null -w "swagger: %{http_code}\n" "https://$API_DOMAIN/legifrance-v2.json"
 cat <<EOF
 
 Deployed $API_IMAGE + $WEB_IMAGE: https://$WEB_DOMAIN  https://$API_DOMAIN
+Data: the timer imports new DILA archives nightly; to run it now: systemctl start legi-sync.service
+  (follow with journalctl -u legi-sync.service -f)
 Next, from a workstation with the GitHub CLI:
   gh workflow run e2e.yaml --repo $REPO && gh run watch --repo $REPO
 EOF

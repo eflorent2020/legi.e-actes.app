@@ -21,6 +21,8 @@ class RootController {
         return Map.of(
                 "service", "legi-api",
                 "version", version,
-                "health", "/healthz/readiness");
+                "health", "/healthz/readiness",
+                "docs", "/swagger-ui.html",
+                "spec", "/legifrance-v2.json");
     }
 }
