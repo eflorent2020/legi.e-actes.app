@@ -68,6 +68,9 @@ code=$(curl -s -o /dev/null -w '%{http_code}' -X POST -H 'Content-Type: applicat
     "http://127.0.0.1:$API_PORT/consult/getArticle")
 [ "$code" = 501 ] || fail "POST /consult/getArticle: $code (expected 501)"
 curl -fsS "http://127.0.0.1:$API_PORT/legifrance-v2.json" | grep -q '"swagger"' || fail "contract not served"
+curl -fsS "http://127.0.0.1:$API_PORT/v3/api-docs/swagger-config" | grep -q '"url":"/legifrance-v2.json"' \
+    || fail "Swagger UI not configured on the vendored contract"
+curl -fsSL -o /dev/null "http://127.0.0.1:$API_PORT/swagger-ui.html" || fail "Swagger UI not served"
 echo "api: ready (db + es), healthcheck healthy, stub contract served"
 
 echo "== 2. importer"

@@ -38,6 +38,14 @@ jobs:
             | grep -q '"status":"UP"'
           curl -fsS "$API_URL/" | grep -q '"service":"legi-api"'
 
+      - name: Légifrance contract (stub operations, Swagger UI)
+        run: |
+          curl -fsS "$API_URL/legifrance-v2.json" | grep -q '"swagger"'
+          curl -fsSL -o /dev/null "$API_URL/swagger-ui.html"
+          code=$(curl -s -o /dev/null -w '%{http_code}' -X POST -H 'Content-Type: application/json' -d '{}' \
+            "$API_URL/consult/getArticle")
+          [ "$code" = 501 ] || { echo "getArticle: $code"; exit 1; }
+
       - name: Frontend and its runtime config
         run: |
           curl -fsS "$WEB_URL/" | grep -q '<app-root'
