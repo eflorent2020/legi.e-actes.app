@@ -1,6 +1,6 @@
 # syntax=docker/dockerfile:1
 # legi-web: Angular static build served by Caddy. Build: docker build -t legi-web frontend/
-FROM node:24.24.0-alpine AS build
+FROM node:26.14.0-alpine AS build
 WORKDIR /src
 COPY package.json package-lock.json ./
 RUN --mount=type=cache,target=/root/.npm npm ci --no-audit --no-fund
