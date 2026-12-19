@@ -9,7 +9,10 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
 import org.springframework.http.MediaType;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
+
+import app.eactes.legi.consult.ArticleService;
 
 /** Web layer only: no Postgres or Elasticsearch needed. */
 @WebMvcTest
@@ -18,6 +21,9 @@ class LegiApiApplicationTests {
     @Autowired
     MockMvc mvc;
 
+    @MockitoBean
+    ArticleService articles;   // data access is covered against the real API by tools/piste/compare.py
+
     @Test
     void rootAnswers() throws Exception {
         mvc.perform(get("/")).andExpect(status().isOk()).andExpect(jsonPath("$.service").value("legi-api"));
@@ -25,12 +31,12 @@ class LegiApiApplicationTests {
 
     @Test
     void contractOperationsAnswer501UntilImplemented() throws Exception {
-        mvc.perform(post("/consult/getArticle").contentType(MediaType.APPLICATION_JSON)
+        mvc.perform(post("/consult/jorf").contentType(MediaType.APPLICATION_JSON)
                         .header("Authorization", "Bearer piste-token-ignored")
-                        .content("{\"id\":\"LEGIARTI000006584697\"}"))
+                        .content("{\"textCid\":\"JORFTEXT000000886460\"}"))
                 .andExpect(status().isNotImplemented())
                 .andExpect(jsonPath("$.error").value("NOT_IMPLEMENTED"))
-                .andExpect(jsonPath("$.operation").value("POST /consult/getArticle"));
+                .andExpect(jsonPath("$.operation").value("POST /consult/jorf"));
         mvc.perform(post("/search").contentType(MediaType.APPLICATION_JSON).content("{}"))
                 .andExpect(status().isNotImplemented());
         mvc.perform(get("/misc/commitId")).andExpect(status().isNotImplemented());
