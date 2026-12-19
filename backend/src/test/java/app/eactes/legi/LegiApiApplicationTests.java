@@ -34,6 +34,9 @@ class LegiApiApplicationTests {
         mvc.perform(post("/search").contentType(MediaType.APPLICATION_JSON).content("{}"))
                 .andExpect(status().isNotImplemented());
         mvc.perform(get("/misc/commitId")).andExpect(status().isNotImplemented());
+        // an operation that only exists since contract 2.4.2
+        mvc.perform(post("/consult/legi/tableMatieres").contentType(MediaType.APPLICATION_JSON).content("{}"))
+                .andExpect(status().isNotImplemented());
     }
 
     @Test
@@ -41,6 +44,7 @@ class LegiApiApplicationTests {
         mvc.perform(get("/legifrance-v2.json"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.swagger").value("2.0"))
+                .andExpect(jsonPath("$.info.version").value("2.4.2"))
                 .andExpect(jsonPath("$.host").value("api.legi.e-actes.app"))
                 .andExpect(jsonPath("$.basePath").value("/"))
                 .andExpect(jsonPath("$.securityDefinitions").doesNotExist())

@@ -23,11 +23,6 @@ server:
   # Caddy (edge) terminates TLS and sets X-Forwarded-*.
   forward-headers-strategy: framework
 
-# Generated Légifrance interfaces (pom.xml): mounted at the root, e.g. POST /consult/getArticle.
-openapi:
-  dILALgifrance:
-    base-path: ""
-
 # Swagger UI over the vendored contract (SpecController). springdoc's own generated spec has to stay
 # enabled (disabling it also disables the UI); it lives at /v3/api-docs, the UI never shows it.
 springdoc:
