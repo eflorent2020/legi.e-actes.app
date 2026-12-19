@@ -14,7 +14,7 @@
       "url" : "https://www.etalab.gouv.fr/wp-content/uploads/2017/04/ETALAB-Licence-Ouverte-v2.0.pdf"
     }
   },
-  "host" : "sandbox-api.piste.gouv.fr",
+  "host" : "api.piste.gouv.fr",
   "basePath" : "/dila/legifrance/lf-engine-app",
   "tags" : [ {
     "name" : "Chrono Controller",
@@ -35,7 +35,7 @@
     "name" : "Suggest Controller",
     "description" : "Autosuggestion/Autocompletion sur les textes et articles"
   } ],
-  "schemes" : [ "https", "http" ],
+  "schemes" : [ "http", "https" ],
   "security" : [ {
     "SecurityProfile.OAuthImplicit" : [ "openid" ]
   }, {
@@ -237,6 +237,36 @@
         }
       }
     },
+    "/misc/commitId" : {
+      "get" : {
+        "tags" : [ "Misc Controller" ],
+        "summary" : "Informations déploiement et versionning",
+        "description" : "Récupère les informations relatives au déploiement et au versionning de l'application",
+        "operationId" : "getCommitIdUsingGET",
+        "produces" : [ "application/json" ],
+        "parameters" : [ ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "schema" : {
+              "type" : "object",
+              "additionalProperties" : {
+                "type" : "string"
+              }
+            }
+          },
+          "401" : {
+            "description" : "Unauthorized"
+          },
+          "403" : {
+            "description" : "Forbidden"
+          },
+          "404" : {
+            "description" : "Not Found"
+          }
+        }
+      }
+    },
     "/list/dossiersLegislatifs" : {
       "post" : {
         "tags" : [ "List Controller" ],
@@ -302,36 +332,6 @@
           },
           "201" : {
             "description" : "Created"
-          },
-          "401" : {
-            "description" : "Unauthorized"
-          },
-          "403" : {
-            "description" : "Forbidden"
-          },
-          "404" : {
-            "description" : "Not Found"
-          }
-        }
-      }
-    },
-    "/misc/commitId" : {
-      "get" : {
-        "tags" : [ "Misc Controller" ],
-        "summary" : "Informations déploiement et versionning",
-        "description" : "Récupère les informations relatives au déploiement et au versionning de l'application",
-        "operationId" : "getCommitIdUsingGET",
-        "produces" : [ "application/json" ],
-        "parameters" : [ ],
-        "responses" : {
-          "200" : {
-            "description" : "OK",
-            "schema" : {
-              "type" : "object",
-              "additionalProperties" : {
-                "type" : "string"
-              }
-            }
           },
           "401" : {
             "description" : "Unauthorized"
@@ -867,45 +867,6 @@
         }
       }
     },
-    "/consult/getArticleByCid" : {
-      "post" : {
-        "tags" : [ "Consult Controller" ],
-        "summary" : "Contenu des versions d'un article",
-        "description" : "Récupère la liste des articles par leur identifiant commun",
-        "operationId" : "getArticleByCidUsingPOST",
-        "consumes" : [ "application/json" ],
-        "produces" : [ "application/json" ],
-        "parameters" : [ {
-          "in" : "body",
-          "name" : "request",
-          "description" : "Identifiant technique de l'article",
-          "required" : false,
-          "schema" : {
-            "$ref" : "#/definitions/ArticleCidRequest"
-          }
-        } ],
-        "responses" : {
-          "200" : {
-            "description" : "OK",
-            "schema" : {
-              "$ref" : "#/definitions/GetListArticleResponse"
-            }
-          },
-          "201" : {
-            "description" : "Created"
-          },
-          "401" : {
-            "description" : "Unauthorized"
-          },
-          "403" : {
-            "description" : "Forbidden"
-          },
-          "404" : {
-            "description" : "Not Found"
-          }
-        }
-      }
-    },
     "/suggest" : {
       "post" : {
         "tags" : [ "Suggest Controller" ],
@@ -945,28 +906,28 @@
         }
       }
     },
-    "/list/code" : {
+    "/consult/getArticleByCid" : {
       "post" : {
-        "tags" : [ "List Controller" ],
-        "summary" : "Liste paginée des codes",
-        "description" : "Récupère les codes dans une liste paginée",
-        "operationId" : "listCodeUsingPOST",
+        "tags" : [ "Consult Controller" ],
+        "summary" : "Contenu des versions d'un article",
+        "description" : "Récupère la liste des articles par leur identifiant commun",
+        "operationId" : "getArticleByCidUsingPOST",
         "consumes" : [ "application/json" ],
         "produces" : [ "application/json" ],
         "parameters" : [ {
           "in" : "body",
           "name" : "request",
-          "description" : "Critères de pagination de la liste code",
+          "description" : "Identifiant technique de l'article",
           "required" : false,
           "schema" : {
-            "$ref" : "#/definitions/CodeListRequest"
+            "$ref" : "#/definitions/ArticleCidRequest"
           }
         } ],
         "responses" : {
           "200" : {
             "description" : "OK",
             "schema" : {
-              "$ref" : "#/definitions/CodeListResponse"
+              "$ref" : "#/definitions/GetListArticleResponse"
             }
           },
           "201" : {
@@ -1023,45 +984,6 @@
         }
       }
     },
-    "/consult/getJuriPlanClassement" : {
-      "post" : {
-        "tags" : [ "Consult Controller" ],
-        "summary" : "Contenu texte fonds JURI",
-        "description" : "Récupère le contenu d'un texte du fonds JURI à partir de son identifiant",
-        "operationId" : "displayJuriPlanClassementUsingPOST",
-        "consumes" : [ "application/json" ],
-        "produces" : [ "application/json" ],
-        "parameters" : [ {
-          "in" : "body",
-          "name" : "request",
-          "description" : "Identifiant technique du texte",
-          "required" : false,
-          "schema" : {
-            "$ref" : "#/definitions/JuriPlanClassementRequest"
-          }
-        } ],
-        "responses" : {
-          "200" : {
-            "description" : "OK",
-            "schema" : {
-              "$ref" : "#/definitions/GetListPlanClassementJuriResponse"
-            }
-          },
-          "201" : {
-            "description" : "Created"
-          },
-          "401" : {
-            "description" : "Unauthorized"
-          },
-          "403" : {
-            "description" : "Forbidden"
-          },
-          "404" : {
-            "description" : "Not Found"
-          }
-        }
-      }
-    },
     "/consult/servicePublicLinksArticle" : {
       "post" : {
         "tags" : [ "Consult Controller" ],
@@ -1084,6 +1006,84 @@
             "description" : "OK",
             "schema" : {
               "$ref" : "#/definitions/ServicePublicLinksArticleResponse"
+            }
+          },
+          "201" : {
+            "description" : "Created"
+          },
+          "401" : {
+            "description" : "Unauthorized"
+          },
+          "403" : {
+            "description" : "Forbidden"
+          },
+          "404" : {
+            "description" : "Not Found"
+          }
+        }
+      }
+    },
+    "/list/code" : {
+      "post" : {
+        "tags" : [ "List Controller" ],
+        "summary" : "Liste paginée des codes",
+        "description" : "Récupère les codes dans une liste paginée",
+        "operationId" : "listCodeUsingPOST",
+        "consumes" : [ "application/json" ],
+        "produces" : [ "application/json" ],
+        "parameters" : [ {
+          "in" : "body",
+          "name" : "request",
+          "description" : "Critères de pagination de la liste code",
+          "required" : false,
+          "schema" : {
+            "$ref" : "#/definitions/CodeListRequest"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "schema" : {
+              "$ref" : "#/definitions/CodeListResponse"
+            }
+          },
+          "201" : {
+            "description" : "Created"
+          },
+          "401" : {
+            "description" : "Unauthorized"
+          },
+          "403" : {
+            "description" : "Forbidden"
+          },
+          "404" : {
+            "description" : "Not Found"
+          }
+        }
+      }
+    },
+    "/consult/getJuriPlanClassement" : {
+      "post" : {
+        "tags" : [ "Consult Controller" ],
+        "summary" : "Contenu texte fonds JURI",
+        "description" : "Récupère le contenu d'un texte du fonds JURI à partir de son identifiant",
+        "operationId" : "displayJuriPlanClassementUsingPOST",
+        "consumes" : [ "application/json" ],
+        "produces" : [ "application/json" ],
+        "parameters" : [ {
+          "in" : "body",
+          "name" : "request",
+          "description" : "Identifiant technique du texte",
+          "required" : false,
+          "schema" : {
+            "$ref" : "#/definitions/JuriPlanClassementRequest"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "schema" : {
+              "$ref" : "#/definitions/GetListPlanClassementJuriResponse"
             }
           },
           "201" : {
@@ -1350,6 +1350,39 @@
         }
       }
     },
+    "/chrono/textCid/{textCid}" : {
+      "get" : {
+        "tags" : [ "Chrono Controller" ],
+        "summary" : "Vérifie si un texte possède des versions",
+        "description" : "Indique si un texte possède des versions chrono à partir de l'identifiant du texte",
+        "operationId" : "hasVersionByTextCidUsingGET",
+        "produces" : [ "application/json" ],
+        "parameters" : [ {
+          "name" : "textCid",
+          "in" : "path",
+          "description" : "Chronical ID",
+          "required" : true,
+          "type" : "string"
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "schema" : {
+              "$ref" : "#/definitions/HasChronolegiResponse"
+            }
+          },
+          "401" : {
+            "description" : "Unauthorized"
+          },
+          "403" : {
+            "description" : "Forbidden"
+          },
+          "404" : {
+            "description" : "Not Found"
+          }
+        }
+      }
+    },
     "/consult/jorfCont" : {
       "post" : {
         "tags" : [ "Consult Controller" ],
@@ -1376,39 +1409,6 @@
           },
           "201" : {
             "description" : "Created"
-          },
-          "401" : {
-            "description" : "Unauthorized"
-          },
-          "403" : {
-            "description" : "Forbidden"
-          },
-          "404" : {
-            "description" : "Not Found"
-          }
-        }
-      }
-    },
-    "/chrono/textCid/{textCid}" : {
-      "get" : {
-        "tags" : [ "Chrono Controller" ],
-        "summary" : "Vérifie si un texte possède des versions",
-        "description" : "Indique si un texte possède des versions chrono à partir de l'identifiant du texte",
-        "operationId" : "hasVersionByTextCidUsingGET",
-        "produces" : [ "application/json" ],
-        "parameters" : [ {
-          "name" : "textCid",
-          "in" : "path",
-          "description" : "Chronical ID",
-          "required" : true,
-          "type" : "string"
-        } ],
-        "responses" : {
-          "200" : {
-            "description" : "OK",
-            "schema" : {
-              "$ref" : "#/definitions/HasChronolegiResponse"
-            }
           },
           "401" : {
             "description" : "Unauthorized"
@@ -1461,45 +1461,6 @@
         }
       }
     },
-    "/chrono/textCid" : {
-      "post" : {
-        "tags" : [ "Chrono Controller" ],
-        "summary" : "Version d'un texte",
-        "description" : "Récupère une version spécifique d'un texte à partir de l'identifiant du texte",
-        "operationId" : "getVersionByTextCidUsingPOST",
-        "consumes" : [ "application/json" ],
-        "produces" : [ "application/json" ],
-        "parameters" : [ {
-          "in" : "body",
-          "name" : "request",
-          "description" : "Identifiant technique du texte",
-          "required" : true,
-          "schema" : {
-            "$ref" : "#/definitions/ChronoLegiTextRequest"
-          }
-        } ],
-        "responses" : {
-          "200" : {
-            "description" : "OK",
-            "schema" : {
-              "$ref" : "#/definitions/ChronolegiResponse"
-            }
-          },
-          "201" : {
-            "description" : "Created"
-          },
-          "401" : {
-            "description" : "Unauthorized"
-          },
-          "403" : {
-            "description" : "Forbidden"
-          },
-          "404" : {
-            "description" : "Not Found"
-          }
-        }
-      }
-    },
     "/consult/juri" : {
       "post" : {
         "tags" : [ "Consult Controller" ],
@@ -1522,6 +1483,45 @@
             "description" : "OK",
             "schema" : {
               "$ref" : "#/definitions/ConsultJuriTextResponse"
+            }
+          },
+          "201" : {
+            "description" : "Created"
+          },
+          "401" : {
+            "description" : "Unauthorized"
+          },
+          "403" : {
+            "description" : "Forbidden"
+          },
+          "404" : {
+            "description" : "Not Found"
+          }
+        }
+      }
+    },
+    "/chrono/textCid" : {
+      "post" : {
+        "tags" : [ "Chrono Controller" ],
+        "summary" : "Version d'un texte",
+        "description" : "Récupère une version spécifique d'un texte à partir de l'identifiant du texte",
+        "operationId" : "getVersionByTextCidUsingPOST",
+        "consumes" : [ "application/json" ],
+        "produces" : [ "application/json" ],
+        "parameters" : [ {
+          "in" : "body",
+          "name" : "request",
+          "description" : "Identifiant technique du texte",
+          "required" : true,
+          "schema" : {
+            "$ref" : "#/definitions/ChronoLegiTextRequest"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "schema" : {
+              "$ref" : "#/definitions/ChronolegiResponse"
             }
           },
           "201" : {
@@ -1878,6 +1878,37 @@
         }
       }
     },
+    "/list/legislatures" : {
+      "post" : {
+        "tags" : [ "List Controller" ],
+        "summary" : "Liste des législatures",
+        "description" : "Récupère les législatures",
+        "operationId" : "listLegislaturesUsingPOST",
+        "consumes" : [ "application/json" ],
+        "produces" : [ "application/json" ],
+        "parameters" : [ ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "schema" : {
+              "$ref" : "#/definitions/LegislaturesListResponse"
+            }
+          },
+          "201" : {
+            "description" : "Created"
+          },
+          "401" : {
+            "description" : "Unauthorized"
+          },
+          "403" : {
+            "description" : "Forbidden"
+          },
+          "404" : {
+            "description" : "Not Found"
+          }
+        }
+      }
+    },
     "/consult/kaliCont" : {
       "post" : {
         "tags" : [ "Consult Controller" ],
@@ -1900,37 +1931,6 @@
             "description" : "OK",
             "schema" : {
               "$ref" : "#/definitions/ConsultKaliContResponse"
-            }
-          },
-          "201" : {
-            "description" : "Created"
-          },
-          "401" : {
-            "description" : "Unauthorized"
-          },
-          "403" : {
-            "description" : "Forbidden"
-          },
-          "404" : {
-            "description" : "Not Found"
-          }
-        }
-      }
-    },
-    "/list/legislatures" : {
-      "post" : {
-        "tags" : [ "List Controller" ],
-        "summary" : "Liste des législatures",
-        "description" : "Récupère les législatures",
-        "operationId" : "listLegislaturesUsingPOST",
-        "consumes" : [ "application/json" ],
-        "produces" : [ "application/json" ],
-        "parameters" : [ ],
-        "responses" : {
-          "200" : {
-            "description" : "OK",
-            "schema" : {
-              "$ref" : "#/definitions/LegislaturesListResponse"
             }
           },
           "201" : {
@@ -2293,45 +2293,6 @@
         }
       }
     },
-    "/consult/getArticleWithIdAndNum" : {
-      "post" : {
-        "tags" : [ "Consult Controller" ],
-        "summary" : "Contenu d'un article en vigueur en fonction de son identifiant ( ID ) et son numéro d'article",
-        "description" : "Récupère uniquement les versions d'un article qui est en vigueur au moment de la recherche en fonction de son ID et de son numéro d'article\nLimitation : seuls les articles ne comportant pas de version en vigueur différée peuvent être trouvés par cette méthode",
-        "operationId" : "getArticleWithIdAndNumUsingPOST",
-        "consumes" : [ "application/json" ],
-        "produces" : [ "application/json" ],
-        "parameters" : [ {
-          "in" : "body",
-          "name" : "request",
-          "description" : "Id et Num",
-          "required" : false,
-          "schema" : {
-            "$ref" : "#/definitions/ArticleConsultWithIdAndNum"
-          }
-        } ],
-        "responses" : {
-          "200" : {
-            "description" : "OK",
-            "schema" : {
-              "$ref" : "#/definitions/GetArticleResponse"
-            }
-          },
-          "201" : {
-            "description" : "Created"
-          },
-          "401" : {
-            "description" : "Unauthorized"
-          },
-          "403" : {
-            "description" : "Forbidden"
-          },
-          "404" : {
-            "description" : "Not Found"
-          }
-        }
-      }
-    },
     "/consult/lawDecree" : {
       "post" : {
         "tags" : [ "Consult Controller" ],
@@ -2354,6 +2315,45 @@
             "description" : "OK",
             "schema" : {
               "$ref" : "#/definitions/ConsultTextResponse"
+            }
+          },
+          "201" : {
+            "description" : "Created"
+          },
+          "401" : {
+            "description" : "Unauthorized"
+          },
+          "403" : {
+            "description" : "Forbidden"
+          },
+          "404" : {
+            "description" : "Not Found"
+          }
+        }
+      }
+    },
+    "/consult/getArticleWithIdAndNum" : {
+      "post" : {
+        "tags" : [ "Consult Controller" ],
+        "summary" : "Contenu d'un article en vigueur en fonction de son identifiant ( ID ) et son numéro d'article",
+        "description" : "Récupère uniquement les versions d'un article qui est en vigueur au moment de la recherche en fonction de son ID et de son numéro d'article\nLimitation : seuls les articles ne comportant pas de version en vigueur différée peuvent être trouvés par cette méthode",
+        "operationId" : "getArticleWithIdAndNumUsingPOST",
+        "consumes" : [ "application/json" ],
+        "produces" : [ "application/json" ],
+        "parameters" : [ {
+          "in" : "body",
+          "name" : "request",
+          "description" : "Id et Num",
+          "required" : false,
+          "schema" : {
+            "$ref" : "#/definitions/ArticleConsultWithIdAndNum"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "schema" : {
+              "$ref" : "#/definitions/GetArticleResponse"
             }
           },
           "201" : {
@@ -2515,45 +2515,6 @@
         }
       }
     },
-    "/consult/circulaire" : {
-      "post" : {
-        "tags" : [ "Consult Controller" ],
-        "summary" : "Contenu d'une circualire",
-        "description" : "Récupère le contenu d'une circulaire à partir de son identifiant",
-        "operationId" : "displayCirculaireUsingPOST",
-        "consumes" : [ "application/json" ],
-        "produces" : [ "application/json" ],
-        "parameters" : [ {
-          "in" : "body",
-          "name" : "request",
-          "description" : "Identifiant technique de la circualire",
-          "required" : false,
-          "schema" : {
-            "$ref" : "#/definitions/CirculaireConsultRequest"
-          }
-        } ],
-        "responses" : {
-          "200" : {
-            "description" : "OK",
-            "schema" : {
-              "$ref" : "#/definitions/ConsultCirculaireResponse"
-            }
-          },
-          "201" : {
-            "description" : "Created"
-          },
-          "401" : {
-            "description" : "Unauthorized"
-          },
-          "403" : {
-            "description" : "Forbidden"
-          },
-          "404" : {
-            "description" : "Not Found"
-          }
-        }
-      }
-    },
     "/consult/relatedLinksArticle" : {
       "post" : {
         "tags" : [ "Consult Controller" ],
@@ -2592,13 +2553,52 @@
           }
         }
       }
+    },
+    "/consult/circulaire" : {
+      "post" : {
+        "tags" : [ "Consult Controller" ],
+        "summary" : "Contenu d'une circualire",
+        "description" : "Récupère le contenu d'une circulaire à partir de son identifiant",
+        "operationId" : "displayCirculaireUsingPOST",
+        "consumes" : [ "application/json" ],
+        "produces" : [ "application/json" ],
+        "parameters" : [ {
+          "in" : "body",
+          "name" : "request",
+          "description" : "Identifiant technique de la circualire",
+          "required" : false,
+          "schema" : {
+            "$ref" : "#/definitions/CirculaireConsultRequest"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "schema" : {
+              "$ref" : "#/definitions/ConsultCirculaireResponse"
+            }
+          },
+          "201" : {
+            "description" : "Created"
+          },
+          "401" : {
+            "description" : "Unauthorized"
+          },
+          "403" : {
+            "description" : "Forbidden"
+          },
+          "404" : {
+            "description" : "Not Found"
+          }
+        }
+      }
     }
   },
   "securityDefinitions" : {
     "SecurityProfile.OAuthImplicit" : {
       "description" : "OAuth",
       "type" : "oauth2",
-      "authorizationUrl" : "https://sandbox-oauth.piste.gouv.fr/api/oauth/authorize",
+      "authorizationUrl" : "https://oauth.piste.gouv.fr/api/oauth/authorize",
       "flow" : "implicit",
       "scopes" : {
         "openid" : ""
@@ -2607,8 +2607,8 @@
     "SecurityProfile.OAuthAccessCode" : {
       "description" : "OAuth",
       "type" : "oauth2",
-      "authorizationUrl" : "https://sandbox-oauth.piste.gouv.fr/api/oauth/authorize",
-      "tokenUrl" : "https://sandbox-oauth.piste.gouv.fr/api/oauth/token",
+      "authorizationUrl" : "https://oauth.piste.gouv.fr/api/oauth/authorize",
+      "tokenUrl" : "https://oauth.piste.gouv.fr/api/oauth/token",
       "flow" : "accessCode",
       "scopes" : {
         "openid" : ""
