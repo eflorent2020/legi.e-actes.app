@@ -3,7 +3,8 @@
 #   scripts/ci_smoke.sh legi-api:ci legi-web:ci
 # Real Postgres + Elasticsearch (the images of docker-compose.yml) on a throwaway network:
 #   1. api: container healthcheck healthy, /healthz/readiness UP (db + es), / answers, Flyway ran,
-#      a Légifrance operation answers 501, the contract is served
+#      getArticle answers like PISTE (200, article null on an empty body), an unimplemented
+#      operation answers 501, the contract is served
 #   2. importer (same image): the test fixtures packed as a full dump then a delta -> Postgres -> Elasticsearch
 #   3. web: index.html served, /config.json reflects API_URL, SPA fallback on a deep link
 set -euo pipefail
@@ -64,14 +65,17 @@ for _ in $(seq 30); do
     sleep 2
 done
 [ "$(docker inspect -f '{{.State.Health.Status}}' "$P-api")" = healthy ] || fail "api container healthcheck"
-code=$(curl -s -o /dev/null -w '%{http_code}' -X POST -H 'Content-Type: application/json' -d '{}' \
+body=$(curl -fsS -X POST -H 'Content-Type: application/json' -d '{}' \
     "http://127.0.0.1:$API_PORT/consult/getArticle")
-[ "$code" = 501 ] || fail "POST /consult/getArticle: $code (expected 501)"
+echo "$body" | grep -q '"article":null' || fail "POST /consult/getArticle: $body (expected article null)"
+code=$(curl -s -o /dev/null -w '%{http_code}' -X POST -H 'Content-Type: application/json' -d '{}' \
+    "http://127.0.0.1:$API_PORT/consult/getSectionByCid")
+[ "$code" = 501 ] || fail "POST /consult/getSectionByCid: $code (expected 501)"
 curl -fsS "http://127.0.0.1:$API_PORT/legifrance-v2.json" | grep -q '"swagger"' || fail "contract not served"
 curl -fsS "http://127.0.0.1:$API_PORT/v3/api-docs/swagger-config" | grep -q '"url":"/legifrance-v2.json"' \
     || fail "Swagger UI not configured on the vendored contract"
 curl -fsSL -o /dev/null "http://127.0.0.1:$API_PORT/swagger-ui.html" || fail "Swagger UI not served"
-echo "api: ready (db + es), healthcheck healthy, stub contract served"
+echo "api: ready (db + es), healthcheck healthy, getArticle like PISTE, contract served"
 
 echo "== 2. importer"
 ARCHIVES=$(mktemp -d)
