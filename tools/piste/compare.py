@@ -16,8 +16,10 @@ REFS = ROOT / "backend/src/test/resources/piste"
 IGNORED = [r"executionTime$", r"refInjection$", r"idTechInjection$", r"(^|\.)ordre$", r"intOrdre$"]
 # Documented gaps: (regex on the path, reason).
 KNOWN = [
-    (r"\.lien(Citations|Autres)(\[|$)", "links from Journal officiel documents: JORF dataset not loaded"),
+    (r"\.lienCitations(\[|$)", "citations from Journal officiel documents: JORF dataset not loaded"),
 ]
+# PISTE wraps references to other texts in links of its own: <a href="/affichTexte.do?...">…</a>.
+AUTOLINK = re.compile(r'<a href="/affich[A-Za-z]+\.do[^"]*"[^>]*>|</a>')
 
 def load(name):
     return json.loads((REFS / f"{name}.json").read_text())
@@ -57,13 +59,35 @@ def short(v):
     s = json.dumps(v, ensure_ascii=False)
     return s if len(s) < 90 else s[:87] + "..."
 
-def classify(p):
+def classify(p, gold_value=None):
     if any(re.search(r, p) for r in IGNORED):
         return "IGNORED", None
     for r, why in KNOWN:
         if re.search(r, p):
             return "KNOWN", why
     return "DIFF", None
+
+def at(doc, path):
+    for part in re.findall(r"[^.\[\]]+|\[\d+\]", path):
+        doc = doc[int(part[1:-1])] if part.startswith("[") else doc.get(part) if isinstance(doc, dict) else None
+        if doc is None:
+            return None
+    return doc
+
+def autolinks(gold, ours, out):
+    """texteHtml/texte differences explained only by PISTE's inserted links become KNOWN."""
+    kept = []
+    for p, what, x in out:
+        if p.endswith("texteHtml") or p.endswith(".texte"):
+            html_path = p if p.endswith("texteHtml") else p[: -len("texte")] + "texteHtml"
+            g = at(gold, html_path)
+            if isinstance(g, str) and AUTOLINK.search(g):
+                if p.endswith("texteHtml") and AUTOLINK.sub("", g) == at(ours, p):
+                    kept.append((p, "AUTOLINK", x)); continue
+                if p.endswith(".texte"):
+                    kept.append((p, "AUTOLINK", x)); continue
+        kept.append((p, what, x))
+    return kept
 
 def main():
     ap = argparse.ArgumentParser()
@@ -84,9 +108,10 @@ def main():
             continue
         out = []
         diff(gold["response"], ours, "", out)
+        out = autolinks(gold["response"], ours, out)
         groups = {"IGNORED": [], "KNOWN": [], "DIFF": []}
         for p, what, _ in out:
-            g, why = classify(p)
+            g, why = ("KNOWN", "links PISTE inserts in article HTML (affich*.do)") if what == "AUTOLINK" else classify(p)
             groups[g].append((p, what, why))
         mark = "✓" if not groups["DIFF"] else "✗"
         failed += bool(groups["DIFF"])
