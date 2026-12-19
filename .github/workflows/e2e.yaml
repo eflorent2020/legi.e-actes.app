@@ -38,15 +38,17 @@ jobs:
             | grep -q '"status":"UP"'
           curl -fsS "$API_URL/" | grep -q '"service":"legi-api"'
 
-      - name: Légifrance contract (getArticle, Swagger UI)
+      - name: Légifrance contract (implemented operations, Swagger UI)
         run: |
           curl -fsS "$API_URL/legifrance-v2.json" | grep -q '"swagger"'
           curl -fsSL -o /dev/null "$API_URL/swagger-ui.html"
           curl -fsS -X POST -H 'Content-Type: application/json' -d '{}' "$API_URL/consult/getArticle" \
             | tee /dev/stderr | grep -q '"article":null'
+          curl -fsS -X POST -H 'Content-Type: application/json' -d '{}' "$API_URL/consult/getSectionByCid" \
+            | tee /dev/stderr | grep -q '"listSection":\[\]'
           code=$(curl -s -o /dev/null -w '%{http_code}' -X POST -H 'Content-Type: application/json' -d '{}' \
-            "$API_URL/consult/getSectionByCid")
-          [ "$code" = 501 ] || { echo "getSectionByCid: $code"; exit 1; }
+            "$API_URL/consult/jorf")
+          [ "$code" = 501 ] || { echo "jorf: $code"; exit 1; }
 
       - name: Frontend and its runtime config
         run: |

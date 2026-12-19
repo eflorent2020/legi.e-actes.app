@@ -13,6 +13,8 @@ import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 
 import app.eactes.legi.consult.ArticleService;
+import app.eactes.legi.consult.ArticleLinkService;
+import app.eactes.legi.consult.SectionService;
 
 /** Web layer only: no Postgres or Elasticsearch needed. */
 @WebMvcTest
@@ -23,6 +25,12 @@ class LegiApiApplicationTests {
 
     @MockitoBean
     ArticleService articles;   // data access is covered against the real API by tools/piste/compare.py
+
+    @MockitoBean
+    SectionService sections;
+
+    @MockitoBean
+    ArticleLinkService links;
 
     @Test
     void rootAnswers() throws Exception {
@@ -43,6 +51,16 @@ class LegiApiApplicationTests {
         // an operation that only exists since contract 2.4.2
         mvc.perform(post("/consult/legi/tableMatieres").contentType(MediaType.APPLICATION_JSON).content("{}"))
                 .andExpect(status().isNotImplemented());
+    }
+
+    @Test
+    void implementedSectionAndLinkEndpointsAnswer() throws Exception {
+        // mocked services answer null bodies here; the field-level parity is compare.py's job
+        for (String path : new String[] { "/consult/getSectionByCid", "/consult/relatedLinksArticle",
+                "/consult/concordanceLinksArticle", "/consult/sameNumArticle" }) {
+            mvc.perform(post(path).contentType(MediaType.APPLICATION_JSON).content("{}"))
+                    .andExpect(status().isOk());
+        }
     }
 
     @Test

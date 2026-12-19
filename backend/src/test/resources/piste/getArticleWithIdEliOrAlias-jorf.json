@@ -1,0 +1,182 @@
+{
+ "request": {
+  "path": "/consult/getArticleWithIdEliOrAlias",
+  "body": {
+   "idEliOrAlias": "/eli/loi_organique/2004/2/27/DOMX0300085L/jo/article_1"
+  }
+ },
+ "why": "the ELIs of the LEGI dataset point to JORF articles: PISTE resolves this JO ELI to the JORFARTI document",
+ "status": 200,
+ "recorded": "2026-12-19",
+ "response": {
+  "executionTime": 0,
+  "dereferenced": false,
+  "article": {
+   "id": "JORFARTI000002055932",
+   "idTexte": null,
+   "type": null,
+   "texte": "La Polynésie française comprend les îles du Vent, les îles Sous-le-Vent, les îles Tuamotu, les îles Gambier, les îles Marquises et les îles Australes, ainsi que les espaces maritimes adjacents. Pays d'outre-mer au sein de la République, la Polynésie française constitue une collectivité d'outre-mer dont l'autonomie est régie par l'article 74 de la Constitution. La Polynésie française se gouverne librement et démocratiquement, par ses représentants élus et par la voie du référendum local, dans les conditions prévues par la présente loi organique. La République garantit l'autonomie de la Polynésie française ; elle favorise l'évolution de cette autonomie, de manière à conduire durablement la Polynésie française au développement économique, social et culturel, dans le respect de ses intérêts propres, de ses spécificités géographiques et de l'identité de sa population. La Polynésie française détermine librement les signes distinctifs permettant de marquer sa personnalité dans les manifestations publiques officielles aux côtés de l'emblème national et des signes de la République. Elle peut créer un ordre spécifique reconnaissant les mérites de ses habitants et de ses hôtes.",
+   "texteHtml": "<p align=\"left\"><br/>La Polynésie française comprend les îles du Vent, les îles Sous-le-Vent, les îles Tuamotu, les îles Gambier, les îles Marquises et les îles Australes, ainsi que les espaces maritimes adjacents.<br/> Pays d'outre-mer au sein de la République, la Polynésie française constitue une collectivité d'outre-mer dont l'autonomie est régie par l'article 74 de la Constitution.<br/> La Polynésie française se gouverne librement et démocratiquement, par ses représentants élus et par la voie du référendum local, dans les conditions prévues par la présente loi organique.<br/> La République garantit l'autonomie de la Polynésie française ; elle favorise l'évolution de cette autonomie, de manière à conduire durablement la Polynésie française au développement économique, social et culturel, dans le respect de ses intérêts propres, de ses spécificités géographiques et de l'identité de sa population.<br/> La Polynésie française détermine librement les signes distinctifs permettant de marquer sa personnalité dans les manifestations publiques officielles aux côtés de l'emblème national et des signes de la République. Elle peut créer un ordre spécifique reconnaissant les mérites de ses habitants et de ses hôtes.</p>",
+   "num": "1",
+   "origine": "JORF",
+   "nature": "Article",
+   "versionArticle": "INITIALE",
+   "etat": "INITIALE",
+   "dateDebut": 32472144000000,
+   "dateFin": 32472144000000,
+   "dateDebutExtension": 32472144000000,
+   "dateFinExtension": 32472144000000,
+   "inap": "0",
+   "ordre": 85898,
+   "context": {
+    "titresTM": [
+     {
+      "debut": "2999-01-01",
+      "fin": "2999-01-01",
+      "titre": "TITRE Ier :   DE L'AUTONOMIE",
+      "xPath": "/ARTICLE/CONTEXTE/TEXTE/TM/TITRE_TM",
+      "cid": "JORFSCTA000000894165",
+      "id": "JORFSCTA000000894165",
+      "etat": ""
+     }
+    ],
+    "nombreVersionParent": 1,
+    "longeurChemin": 35,
+    "titreTxt": [
+     {
+      "debut": "2999-01-01",
+      "fin": "2999-01-01",
+      "titre": "Loi organique n° 2004-192 du 27 février 2004 portant statut d'autonomie de la Polynésie française (1)",
+      "xPath": "/ARTICLE/CONTEXTE/TEXTE/TITRE_TXT",
+      "cid": "JORFTEXT000000435515",
+      "id": "JORFTEXT000000435515",
+      "etat": ""
+     },
+     {
+      "debut": "2004-03-02",
+      "fin": "2999-01-01",
+      "titre": "Loi organique n° 2004-192 du 27 février 2004 portant statut d'autonomie de la Polynésie française (1).",
+      "xPath": "/ARTICLE/CONTEXTE/TEXTE/TITRE_TXT",
+      "cid": "JORFTEXT000000435515",
+      "id": "LEGITEXT000005765456",
+      "etat": "VIGUEUR"
+     }
+    ]
+   },
+   "cid": null,
+   "cidTexte": null,
+   "sectionParentCid": "JORFSCTA000000894165",
+   "sectionParentId": "JORFSCTA000000894165",
+   "sectionParentTitre": "TITRE Ier :   DE L'AUTONOMIE",
+   "fullSectionsTitre": "TITRE Ier :   DE L'AUTONOMIE",
+   "refInjection": "IG-20261020",
+   "idTechInjection": "JORFARTI000002055932",
+   "idEli": "/eli/loi_organique/2004/2/27/DOMX0300085L/jo/article_1",
+   "idEliAlias": null,
+   "calipsos": [],
+   "textTitles": [
+    {
+     "id": "JORFTEXT000000435515",
+     "titre": "Loi organique n° 2004-192 du 27 février 2004",
+     "titreLong": "Loi organique n° 2004-192 du 27 février 2004 portant statut d'autonomie de la Polynésie française (1)",
+     "etat": "",
+     "dateDebut": 32472144000000,
+     "dateFin": 32472144000000,
+     "cid": "JORFTEXT000000435515",
+     "datePubli": 1078185600000,
+     "datePubliComputed": 1078185600000,
+     "dateTexte": 1077840000000,
+     "dateTexteComputed": 1077840000000,
+     "nature": "LOI_ORGANIQUE",
+     "nor": "DOMX0300085L",
+     "num": "2004-192",
+     "numParution": "0052",
+     "originePubli": "JORF n° 0052 du 02 mars 2004",
+     "appliGeo": null,
+     "codesNomenclatures": [],
+     "visas": null,
+     "nota": null,
+     "notice": null,
+     "travauxPreparatoires": null,
+     "signataires": null,
+     "dossiersLegislatifs": [],
+     "ancienId": null,
+     "appellations": null
+    },
+    {
+     "id": "LEGITEXT000005765456",
+     "titre": "Loi organique n° 2004-192 du 27 février 2004",
+     "titreLong": "Loi organique n° 2004-192 du 27 février 2004 portant statut d'autonomie de la Polynésie française (1).",
+     "etat": "VIGUEUR",
+     "dateDebut": 1078185600000,
+     "dateFin": 32472144000000,
+     "cid": "JORFTEXT000000435515",
+     "datePubli": 1078185600000,
+     "datePubliComputed": 1078185600000,
+     "dateTexte": 1077840000000,
+     "dateTexteComputed": 1077840000000,
+     "nature": "LOI",
+     "nor": "DOMX0300085L",
+     "num": "2004-192",
+     "numParution": "0052",
+     "originePubli": "JORF n° 0052 du 02 mars 2004",
+     "appliGeo": null,
+     "codesNomenclatures": [],
+     "visas": null,
+     "nota": null,
+     "notice": null,
+     "travauxPreparatoires": null,
+     "signataires": null,
+     "dossiersLegislatifs": [],
+     "ancienId": null,
+     "appellations": null
+    }
+   ],
+   "nota": null,
+   "notaHtml": null,
+   "activitePro": [],
+   "numeroBrochure": [],
+   "numeroBo": null,
+   "conteneurs": [],
+   "lienModifications": [],
+   "lienCitations": [],
+   "lienConcordes": [],
+   "lienAutres": [
+    {
+     "textCid": "JORFTEXT000018090051",
+     "textTitle": "Décret n°2008-122 du 7 février 2008, v. init.",
+     "linkType": "APPLICATION",
+     "linkOrientation": "cible",
+     "articleNum": "",
+     "articleId": "JORFTEXT000018090051",
+     "natureText": "DECRET"
+    }
+   ],
+   "articleVersions": [
+    {
+     "id": "JORFARTI000002055932",
+     "etat": "",
+     "version": "INITIALE",
+     "dateDebut": 32472144000000,
+     "dateFin": 32472144000000,
+     "numero": null,
+     "ordre": null
+    }
+   ],
+   "computedNums": [
+    "1"
+   ],
+   "versionPrecedente": null,
+   "conditionDiffere": null,
+   "historique": null,
+   "surtitre": null,
+   "renvoi": null,
+   "infosComplementaires": null,
+   "infosComplementairesHtml": null,
+   "infosRestructurationBranche": null,
+   "infosRestructurationBrancheHtml": null,
+   "isMultipleVersions": false,
+   "comporteLiensSP": false
+  }
+ }
+}

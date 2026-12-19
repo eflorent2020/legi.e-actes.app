@@ -20,6 +20,10 @@ KNOWN = [
 ]
 # PISTE wraps references to other texts in links of its own: <a href="/affichTexte.do?...">…</a>.
 AUTOLINK = re.compile(r'<a href="/affich[A-Za-z]+\.do[^"]*"[^>]*>|</a>')
+# Lists whose items carry an id and whose PISTE order is internal (indexing batches): matched by id,
+# not by position. Gold-only items with a JORF id come from citing JORF documents (dataset not loaded).
+KEYED = {"liensCite", "liensCitePar", "oldTexts", "newTexts"}
+JORF_GAP = "citing JORF documents: JORF dataset not loaded"
 
 def load(name):
     return json.loads((REFS / f"{name}.json").read_text())
@@ -48,6 +52,24 @@ def diff(a, b, path, out):
             else:
                 diff(a[k], b[k], p, out)
     elif isinstance(a, list) and isinstance(b, list):
+        leaf = path.rsplit(".", 1)[-1]
+        if leaf in KEYED and all(isinstance(x, dict) and "id" in x for x in a + b):
+            ours_by_id = {}
+            for y in b:
+                ours_by_id.setdefault(y["id"], y)
+            seen = set()
+            for x in a:
+                seen.add(x["id"])
+                p = f"{path}[id={x['id']}]"
+                if x["id"] not in ours_by_id:
+                    what = "JORF-ONLY" if str(x["id"]).startswith("JORF") else "missing in ours"
+                    out.append((p, what, x))
+                else:
+                    diff(x, ours_by_id[x["id"]], p, out)
+            for y in b:
+                if y["id"] not in seen:
+                    out.append((f"{path}[id={y['id']}]", "extra in ours", y))
+            return
         if len(a) != len(b):
             out.append((path, f"length {len(a)} vs ours {len(b)}", None))
         for i, (x, y) in enumerate(zip(a, b)):
@@ -100,6 +122,10 @@ def main():
     for ref in refs:
         if args.filter not in ref["name"]:
             continue
+        if ref.get("known"):
+            status, _ = call(args.api, ref["path"], ref["body"])
+            print(f"◐ {ref['name']}: KNOWN GAP — {ref['known']} (ours: status {status})")
+            continue
         gold = load(ref["name"])
         status, ours = call(args.api, ref["path"], ref["body"])
         if status != gold["status"]:
@@ -111,7 +137,12 @@ def main():
         out = autolinks(gold["response"], ours, out)
         groups = {"IGNORED": [], "KNOWN": [], "DIFF": []}
         for p, what, _ in out:
-            g, why = ("KNOWN", "links PISTE inserts in article HTML (affich*.do)") if what == "AUTOLINK" else classify(p)
+            if what == "AUTOLINK":
+                g, why = "KNOWN", "links PISTE inserts in article HTML (affich*.do)"
+            elif what == "JORF-ONLY":
+                g, why = "KNOWN", JORF_GAP
+            else:
+                g, why = classify(p)
             groups[g].append((p, what, why))
         mark = "✓" if not groups["DIFF"] else "✗"
         failed += bool(groups["DIFF"])
@@ -121,7 +152,7 @@ def main():
         # collapse list indexes so one rule shows once
         seen = {}
         for p, what, _ in groups["DIFF"]:
-            key = re.sub(r"\[\d+\]", "[]", p)
+            key = re.sub(r"\[(\d+|id=[^\]]*)\]", "[]", p)
             seen.setdefault(key, []).append((p, what))
         for key, items in list(seen.items())[: args.show]:
             p, what = items[0]
