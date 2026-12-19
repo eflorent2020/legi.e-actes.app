@@ -1,0 +1,171 @@
+[
+ {
+  "name": "getArticle-code-current",
+  "path": "/consult/getArticle",
+  "body": {
+   "id": "LEGIARTI000031282231"
+  },
+  "why": "Code rural L641-7 in force: 6 versions, 400+ incoming citations, modification + concordance links"
+ },
+ {
+  "name": "getArticle-code-old-version",
+  "path": "/consult/getArticle",
+  "body": {
+   "id": "LEGIARTI000006584697"
+  },
+  "why": "an old (MODIFIE) version of the same article"
+ },
+ {
+  "name": "getArticle-code-nota",
+  "path": "/consult/getArticle",
+  "body": {
+   "id": "LEGIARTI000006221571"
+  },
+  "why": "code article in force with a NOTA"
+ },
+ {
+  "name": "getArticle-loda-current",
+  "path": "/consult/getArticle",
+  "body": {
+   "id": "LEGIARTI000037822962"
+  },
+  "why": "loi 78-17 art. 1 in force (non-codified text)"
+ },
+ {
+  "name": "getArticle-loda-abroge",
+  "path": "/consult/getArticle",
+  "body": {
+   "id": "LEGIARTI000006199729"
+  },
+  "why": "abrogated article of a non-codified text"
+ },
+ {
+  "name": "getArticle-duplicate",
+  "path": "/consult/getArticle",
+  "body": {
+   "id": "LEGIARTI000006201471"
+  },
+  "why": "shipped twice by DILA (TNC_en_vigueur ABROGE_DIFF / TNC_non_vigueur ABROGE): which copy PISTE serves"
+ },
+ {
+  "name": "getArticleWithIdAndNum-code",
+  "path": "/consult/getArticleWithIdAndNum",
+  "body": {
+   "id": "LEGITEXT000006071367",
+   "num": "L641-7"
+  }
+ },
+ {
+  "name": "getArticleWithIdAndNum-loda",
+  "path": "/consult/getArticleWithIdAndNum",
+  "body": {
+   "id": "LEGITEXT000006068624",
+   "num": "1"
+  }
+ },
+ {
+  "name": "getArticleByCid",
+  "path": "/consult/getArticleByCid",
+  "body": {
+   "cid": "LEGIARTI000006584694"
+  }
+ },
+ {
+  "name": "getSectionByCid",
+  "path": "/consult/getSectionByCid",
+  "body": {
+   "cid": "LEGISCTA000006183154"
+  }
+ },
+ {
+  "name": "legiPart-loda",
+  "path": "/consult/legiPart",
+  "body": {
+   "textId": "JORFTEXT000000886460",
+   "date": "2026-12-01"
+  }
+ },
+ {
+  "name": "legiPart-loda-abroge",
+  "path": "/consult/legiPart",
+  "body": {
+   "textId": "JORFTEXT000033736655",
+   "date": "2020-01-01"
+  }
+ },
+ {
+  "name": "lawDecree",
+  "path": "/consult/lawDecree",
+  "body": {
+   "textId": "JORFTEXT000000886460",
+   "date": "2026-12-01"
+  }
+ },
+ {
+  "name": "code-section",
+  "path": "/consult/code",
+  "body": {
+   "textId": "LEGITEXT000006070666",
+   "date": "2026-12-01",
+   "sctCid": "LEGISCTA000006135575"
+  },
+  "why": "PISTE returns the whole code tree, content only in the consulted section (sectionConsultee). Without sctCid PISTE answers 500 (2026-12-19)."
+ },
+ {
+  "name": "code-tableMatieres",
+  "path": "/consult/code/tableMatieres",
+  "body": {
+   "textId": "LEGITEXT000006070666",
+   "date": "2026-12-01"
+  }
+ },
+ {
+  "name": "legi-tableMatieres-code",
+  "path": "/consult/legi/tableMatieres",
+  "body": {
+   "textId": "LEGITEXT000006070666",
+   "date": "2026-12-01",
+   "nature": "CODE"
+  }
+ },
+ {
+  "name": "legi-tableMatieres-loda",
+  "path": "/consult/legi/tableMatieres",
+  "body": {
+   "textId": "JORFTEXT000000886460",
+   "date": "2026-12-01",
+   "nature": "LOI"
+  }
+ },
+ {
+  "name": "getCodeWithAncienId",
+  "path": "/consult/getCodeWithAncienId",
+  "body": {
+   "ancienId": "ABA"
+  }
+ },
+ {
+  "name": "relatedLinksArticle",
+  "path": "/consult/relatedLinksArticle",
+  "body": {
+   "articleId": "LEGIARTI000031282231"
+  }
+ },
+ {
+  "name": "concordanceLinksArticle",
+  "path": "/consult/concordanceLinksArticle",
+  "body": {
+   "articleId": "LEGIARTI000031282231"
+  }
+ },
+ {
+  "name": "sameNumArticle",
+  "path": "/consult/sameNumArticle",
+  "body": {
+   "textCid": "LEGITEXT000006071367",
+   "articleCid": "LEGIARTI000006584694",
+   "articleNum": "L641-7",
+   "date": "2026-12-01"
+  }
+ }
+]

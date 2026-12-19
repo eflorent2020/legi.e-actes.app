@@ -1,0 +1,27 @@
+{
+ "request": {
+  "path": "/consult/concordanceLinksArticle",
+  "body": {
+   "articleId": "LEGIARTI000031282231"
+  }
+ },
+ "why": null,
+ "status": 200,
+ "recorded": "2026-12-19",
+ "response": {
+  "executionTime": 0,
+  "oldTexts": [
+   {
+    "name": "Loi 90-558 1990-07-02 art. 2",
+    "id": "JORFTEXT000000167733",
+    "cid": null,
+    "idText": "JORFTEXT000000167733",
+    "nature": "LODA",
+    "dateDebut": null,
+    "dateFin": null,
+    "modifications": []
+   }
+  ],
+  "newTexts": []
+ }
+}
