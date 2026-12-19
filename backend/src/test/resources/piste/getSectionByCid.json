@@ -1,0 +1,215 @@
+{
+ "request": {
+  "path": "/consult/getSectionByCid",
+  "body": {
+   "cid": "LEGISCTA000006183154"
+  }
+ },
+ "why": null,
+ "status": 200,
+ "recorded": "2026-12-19",
+ "response": {
+  "executionTime": 0,
+  "listSection": [
+   {
+    "liensArticle": [
+     {
+      "id": "LEGIARTI000006584688",
+      "url": "/LEGI/ARTI/00/00/06/58/46/LEGIARTI000006584688.xml",
+      "dateDebut": 1167609600000,
+      "dateFin": 1273276800000,
+      "etat": "MODIFIE"
+     },
+     {
+      "id": "LEGIARTI000022190244",
+      "url": "/LEGI/ARTI/00/00/22/19/02/LEGIARTI000022190244.xml",
+      "dateDebut": 1273276800000,
+      "dateFin": 1467331200000,
+      "etat": "MODIFIE"
+     },
+     {
+      "id": "LEGIARTI000049070141",
+      "url": "/LEGI/ARTI/00/00/49/07/01/LEGIARTI000049070141.xml",
+      "dateDebut": 1467331200000,
+      "dateFin": 32472144000000,
+      "etat": "VIGUEUR"
+     },
+     {
+      "id": "LEGIARTI000006584693",
+      "url": "/LEGI/ARTI/00/00/06/58/46/LEGIARTI000006584693.xml",
+      "dateDebut": 1167609600000,
+      "dateFin": 1273276800000,
+      "etat": "MODIFIE"
+     },
+     {
+      "id": "LEGIARTI000022190241",
+      "url": "/LEGI/ARTI/00/00/22/19/02/LEGIARTI000022190241.xml",
+      "dateDebut": 1273276800000,
+      "dateFin": 1413331200000,
+      "etat": "MODIFIE"
+     },
+     {
+      "id": "LEGIARTI000029594058",
+      "url": "/LEGI/ARTI/00/00/29/59/40/LEGIARTI000029594058.xml",
+      "dateDebut": 1413331200000,
+      "dateFin": 1444348800000,
+      "etat": "MODIFIE"
+     },
+     {
+      "id": "LEGIARTI000031282236",
+      "url": "/LEGI/ARTI/00/00/31/28/22/LEGIARTI000031282236.xml",
+      "dateDebut": 1444348800000,
+      "dateFin": 32472144000000,
+      "etat": "VIGUEUR"
+     },
+     {
+      "id": "LEGIARTI000006584697",
+      "url": "/LEGI/ARTI/00/00/06/58/46/LEGIARTI000006584697.xml",
+      "dateDebut": 1167609600000,
+      "dateFin": 1242259200000,
+      "etat": "MODIFIE"
+     },
+     {
+      "id": "LEGIARTI000020627746",
+      "url": "/LEGI/ARTI/00/00/20/62/77/LEGIARTI000020627746.xml",
+      "dateDebut": 1242259200000,
+      "dateFin": 1444348800000,
+      "etat": "MODIFIE"
+     },
+     {
+      "id": "LEGIARTI000031282231",
+      "url": "/LEGI/ARTI/00/00/31/28/22/LEGIARTI000031282231.xml",
+      "dateDebut": 1444348800000,
+      "dateFin": 32472144000000,
+      "etat": "VIGUEUR"
+     },
+     {
+      "id": "LEGIARTI000006584703",
+      "url": "/LEGI/ARTI/00/00/06/58/47/LEGIARTI000006584703.xml",
+      "dateDebut": 1167609600000,
+      "dateFin": 32472144000000,
+      "etat": "VIGUEUR"
+     },
+     {
+      "id": "LEGIARTI000006584709",
+      "url": "/LEGI/ARTI/00/00/06/58/47/LEGIARTI000006584709.xml",
+      "dateDebut": 1167609600000,
+      "dateFin": 1467331200000,
+      "etat": "MODIFIE"
+     },
+     {
+      "id": "LEGIARTI000032361054",
+      "url": "/LEGI/ARTI/00/00/32/36/10/LEGIARTI000032361054.xml",
+      "dateDebut": 1467331200000,
+      "dateFin": 32472144000000,
+      "etat": "VIGUEUR"
+     },
+     {
+      "id": "LEGIARTI000006584719",
+      "url": "/LEGI/ARTI/00/00/06/58/47/LEGIARTI000006584719.xml",
+      "dateDebut": 1167609600000,
+      "dateFin": 1273276800000,
+      "etat": "MODIFIE"
+     },
+     {
+      "id": "LEGIARTI000022190239",
+      "url": "/LEGI/ARTI/00/00/22/19/02/LEGIARTI000022190239.xml",
+      "dateDebut": 1273276800000,
+      "dateFin": 1444348800000,
+      "etat": "MODIFIE"
+     },
+     {
+      "id": "LEGIARTI000031282227",
+      "url": "/LEGI/ARTI/00/00/31/28/22/LEGIARTI000031282227.xml",
+      "dateDebut": 1444348800000,
+      "dateFin": 32472144000000,
+      "etat": "VIGUEUR"
+     }
+    ],
+    "liensSection": [],
+    "liensModification": [],
+    "id": "LEGISCTA000006183154.xml",
+    "titre": "Sous-section 2 : L'appellation d'origine.",
+    "commentaire": null,
+    "dateDebut": 1167609600000,
+    "dateFin": 32472144000000,
+    "cid": "LEGISCTA000006183154",
+    "refInjection": "MD-20261124_212243_920_BDJQUOT",
+    "idTechInjection": "index_DATA_NEXT_SECTION_LEGISCTA000006183154",
+    "nota": null,
+    "notaHtml": null,
+    "context": {
+     "titresTM": [
+      {
+       "debut": "1982-12-01",
+       "fin": "2999-01-01",
+       "titre": "Partie législative",
+       "xPath": "/SECTION_TA/CONTEXTE/TEXTE/TM/TITRE_TM",
+       "cid": "LEGISCTA000006098262",
+       "id": "LEGISCTA000006098262",
+       "etat": ""
+      },
+      {
+       "debut": "1998-07-09",
+       "fin": "2999-01-01",
+       "titre": "Livre VI : Production et marchés",
+       "xPath": "/SECTION_TA/CONTEXTE/TEXTE/TM/TM/TITRE_TM",
+       "cid": "LEGISCTA000006121424",
+       "id": "LEGISCTA000006121424",
+       "etat": ""
+      },
+      {
+       "debut": "2007-01-01",
+       "fin": "2999-01-01",
+       "titre": "Titre IV : La valorisation des produits agricoles, forestiers ou alimentaires et des produits de la mer",
+       "xPath": "/SECTION_TA/CONTEXTE/TEXTE/TM/TM/TM/TITRE_TM",
+       "cid": "LEGISCTA000006138356",
+       "id": "LEGISCTA000006138356",
+       "etat": ""
+      },
+      {
+       "debut": "2007-01-01",
+       "fin": "2999-01-01",
+       "titre": "Chapitre Ier : Les modes de valorisation de la qualité et de l'origine",
+       "xPath": "/SECTION_TA/CONTEXTE/TEXTE/TM/TM/TM/TM/TITRE_TM",
+       "cid": "LEGISCTA000006152431",
+       "id": "LEGISCTA000006152431",
+       "etat": ""
+      },
+      {
+       "debut": "2007-01-01",
+       "fin": "2999-01-01",
+       "titre": "Section 1 : Les signes d'identification de la qualité et de l'origine",
+       "xPath": "/SECTION_TA/CONTEXTE/TEXTE/TM/TM/TM/TM/TM/TITRE_TM",
+       "cid": "LEGISCTA000006168032",
+       "id": "LEGISCTA000006168032",
+       "etat": ""
+      }
+     ],
+     "nombreVersionParent": 1,
+     "longeurChemin": 50,
+     "titreTxt": [
+      {
+       "debut": "2010-05-08",
+       "fin": "2999-01-01",
+       "titre": "Code rural et de la pêche maritime",
+       "xPath": "/SECTION_TA/CONTEXTE/TEXTE/TITRE_TXT",
+       "cid": "",
+       "id": "LEGITEXT000022197698",
+       "etat": ""
+      },
+      {
+       "debut": "1979-12-01",
+       "fin": "2010-05-08",
+       "titre": "Code rural (nouveau)",
+       "xPath": "/SECTION_TA/CONTEXTE/TEXTE/TITRE_TXT",
+       "cid": "",
+       "id": "LEGITEXT000006071367",
+       "etat": ""
+      }
+     ]
+    }
+   }
+  ]
+ }
+}
