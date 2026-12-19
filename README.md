@@ -24,9 +24,10 @@ Internet ─443─► edge Caddy (shared, /opt/pianoml/edge; TLS + Let's Encrypt
 ```
 
 The API serves the Légifrance contract at the root (`POST /consult/getArticle`, …; Swagger UI at
-`/swagger-ui.html`): every operation answers `501 Not Implemented` until implemented. The data comes from the
-DILA LEGI archives through the importer (same image, `docker compose run --rm importer sync`, nightly on the
-server): see [docs/DATAMODEL.md](docs/DATAMODEL.md).
+`/swagger-ui.html`): the article consult operations (`getArticle`, `getArticleWithIdAndNum`,
+`getArticleByCid`) answer like the live PISTE API; the others answer `501 Not Implemented` until
+implemented. The data comes from the DILA LEGI archives through the importer (same image,
+`docker compose run --rm importer sync`, nightly on the server): see [docs/DATAMODEL.md](docs/DATAMODEL.md).
 
 State is on the host disk (bind mounts): `$LEGI_DATA_DIR/postgres`, `$LEGI_DATA_DIR/elasticsearch`.
 
