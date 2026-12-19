@@ -43,21 +43,21 @@ public class SearchIndexer {
 
     /** An indexed collection: alias name, index definition, source view, row -> document. */
     enum Kind {
-        ARTICLE("legi_articles", "elasticsearch/articles.json", "article", """
+        ARTICLE("articles", "elasticsearch/articles.json", "article", """
                 SELECT id, fond, num, etat, type, date_debut, date_fin, texte_cid, contexte, bloc_textuel, nota
                 FROM article_courant"""),
-        TEXTE("legi_textes", "elasticsearch/textes.json", "texte", """
+        TEXTE("textes", "elasticsearch/textes.json", "texte", """
                 SELECT id, cid, fond, nature, num, nor, etat, date_publi, date_texte, date_debut, date_fin,
                        titre, titrefull, nota
                 FROM texte_courant""");
 
-        final String alias;
+        final String name;
         final String definition;
         final String outboxKind;
         final String select;
 
-        Kind(String alias, String definition, String outboxKind, String select) {
-            this.alias = alias;
+        Kind(String name, String definition, String outboxKind, String select) {
+            this.name = name;
             this.definition = definition;
             this.outboxKind = outboxKind;
             this.select = select;
@@ -67,11 +67,19 @@ public class SearchIndexer {
     private final ElasticsearchClient es;
     private final JdbcTemplate jdbc;
     private final ObjectMapper json;
+    private final String prefix;
 
-    public SearchIndexer(ElasticsearchClient es, JdbcTemplate jdbc, ObjectMapper json) {
+    /** prefix: index/alias names are prefix_articles, prefix_textes ("legi" in production). */
+    public SearchIndexer(ElasticsearchClient es, JdbcTemplate jdbc, ObjectMapper json,
+            @org.springframework.beans.factory.annotation.Value("${legi.search.prefix}") String prefix) {
         this.es = es;
         this.jdbc = jdbc;
         this.json = json;
+        this.prefix = prefix;
+    }
+
+    private String alias(Kind kind) {
+        return prefix + "_" + kind.name;
     }
 
     /** Rebuilds both indices from scratch, then empties the outbox entries they already cover. */
@@ -84,7 +92,7 @@ public class SearchIndexer {
     /** Applies the queued changes; rebuilds an index whose alias does not exist yet. */
     public void sync() throws IOException {
         for (Kind kind : Kind.values()) {
-            if (!es.indices().existsAlias(a -> a.name(kind.alias)).value()) {
+            if (!es.indices().existsAlias(a -> a.name(alias(kind))).value()) {
                 rebuild(kind);
                 continue;
             }
@@ -94,11 +102,11 @@ public class SearchIndexer {
 
     private void rebuild(Kind kind) throws IOException {
         Instant started = Instant.now();
-        String index = kind.alias + "_" + SUFFIX.format(started);
+        String index = alias(kind) + "_" + SUFFIX.format(started);
         try (InputStream def = new ClassPathResource(kind.definition).getInputStream()) {
             es.indices().create(c -> c.index(index).withJson(def));
         }
-        log.info("rebuilding {} into {}", kind.alias, index);
+        log.info("rebuilding {} into {}", alias(kind), index);
         AtomicLong count = new AtomicLong();
         java.util.concurrent.atomic.AtomicReference<String> failure = new java.util.concurrent.atomic.AtomicReference<>();
         try (BulkIngester<Void> ingester = ingester(failure)) {
@@ -118,18 +126,18 @@ public class SearchIndexer {
         }
         if (failure.get() != null) {
             es.indices().delete(d -> d.index(index));
-            throw new IOException("rebuild of " + kind.alias + " failed: " + failure.get());
+            throw new IOException("rebuild of " + alias(kind) + " failed: " + failure.get());
         }
         es.indices().putSettings(s -> s.index(index).settings(x -> x.refreshInterval(t -> t.time("1s"))));
         es.indices().refresh(r -> r.index(index));
-        Set<String> previous = es.indices().existsAlias(a -> a.name(kind.alias)).value()
-                ? es.indices().getAlias(a -> a.name(kind.alias)).aliases().keySet()
+        Set<String> previous = es.indices().existsAlias(a -> a.name(alias(kind))).value()
+                ? es.indices().getAlias(a -> a.name(alias(kind))).aliases().keySet()
                 : Set.of();
         es.indices().updateAliases(u -> {
             for (String old : previous) {
-                u.actions(a -> a.remove(r -> r.index(old).alias(kind.alias)));
+                u.actions(a -> a.remove(r -> r.index(old).alias(alias(kind))));
             }
-            return u.actions(a -> a.add(ad -> ad.index(index).alias(kind.alias)));
+            return u.actions(a -> a.add(ad -> ad.index(index).alias(alias(kind))));
         });
         for (String old : previous) {
             es.indices().delete(d -> d.index(old));
@@ -137,7 +145,7 @@ public class SearchIndexer {
         // Changes queued before the rebuild started are in the new index.
         jdbc.update("DELETE FROM search_outbox WHERE kind = ? AND enqueued_at < ?",
                 kind.outboxKind, java.sql.Timestamp.from(started));
-        log.info("{} -> {}: {} documents in {} s", kind.alias, index, count.get(),
+        log.info("{} -> {}: {} documents in {} s", alias(kind), index, count.get(),
                 java.time.Duration.between(started, Instant.now()).toSeconds());
     }
 
@@ -162,8 +170,8 @@ public class SearchIndexer {
             for (String id : ids) {
                 Map<String, Object> doc = docs.get(id);
                 ops.add(doc == null
-                        ? BulkOperation.of(o -> o.delete(d -> d.index(kind.alias).id(id)))
-                        : BulkOperation.of(o -> o.index(i -> i.index(kind.alias).id(id).document(doc))));
+                        ? BulkOperation.of(o -> o.delete(d -> d.index(alias(kind)).id(id)))
+                        : BulkOperation.of(o -> o.index(i -> i.index(alias(kind)).id(id).document(doc))));
             }
             BulkResponse res = es.bulk(BulkRequest.of(b -> b.operations(ops)));
             for (BulkResponseItem item : res.items()) {
@@ -179,7 +187,7 @@ public class SearchIndexer {
             total += ids.size();
         }
         if (total > 0) {
-            log.info("{}: {} documents synced", kind.alias, total);
+            log.info("{}: {} documents synced", alias(kind), total);
         }
     }
 
