@@ -140,8 +140,8 @@
 				<artifactId>spring-boot-maven-plugin</artifactId>
 			</plugin>
 			<!--
-			  The Légifrance contract (src/main/resources/openapi/legifrance-v2.json, unchanged copy of
-			  betagouv/api_gouv_swaggers) -> one Java interface per controller tag + the models. Default
+			  The Légifrance contract (src/main/resources/openapi/legifrance-v2.json: the PISTE swagger 2.4.2,
+			  see its README.md) -> one Java interface per controller tag + the models. Default
 			  methods answer 501 Not Implemented; app.eactes.legi.api.* controllers override them one by one.
 			-->
 			<plugin>
@@ -177,8 +177,9 @@
 								<annotationLibrary>none</annotationLibrary>
 								<useBeanValidation>false</useBeanValidation>
 								<generateJsonIncludeAnnotations>false</generateJsonIncludeAnnotations>
-								<requestMappingMode>api_interface</requestMappingMode>
-								<!-- Root only (no PISTE basePath): POST /consult/getArticle -->
+								<!-- No class-level mapping: operations at the root (POST /consult/getArticle), whatever the
+								     spec's basePath or title (the generator derives a property name from the title). -->
+								<requestMappingMode>none</requestMappingMode>
 								<useSpringController>false</useSpringController>
 							</configOptions>
 						</configuration>

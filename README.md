@@ -1,7 +1,7 @@
 # legi.e-actes.app
 
 Goal: serve the same API as Légifrance
-([PISTE swagger](https://raw.githubusercontent.com/betagouv/api_gouv_swaggers/main/swaggers/api-legifrance-v2.json))
+(PISTE swagger 2.4.2, vendored in [`backend/src/main/resources/openapi/`](backend/src/main/resources/openapi/README.md))
 from the DILA LEGI open data (`https://echanges.dila.gouv.fr/OPENDATA/LEGI/`: a full `Freemium_legi_global_*.tar.gz`
 plus incremental `LEGI_*.tar.gz` deltas, the latter handy for tests).
 
