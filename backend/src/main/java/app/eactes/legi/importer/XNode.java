@@ -67,11 +67,11 @@ final class XNode {
         return contenu == null ? null : blankToNull(contenu.raw);
     }
 
+    /**
+     * The value as published, or null when empty/blank. Not trimmed: the live API returns DILA's texts verbatim
+     * (e.g. a title's trailing spaces), and identifiers or dates carry no surrounding whitespace.
+     */
     static String blankToNull(String s) {
-        if (s == null) {
-            return null;
-        }
-        String t = s.strip();
-        return t.isEmpty() ? null : t;
+        return s == null || s.isBlank() ? null : s;
     }
 }

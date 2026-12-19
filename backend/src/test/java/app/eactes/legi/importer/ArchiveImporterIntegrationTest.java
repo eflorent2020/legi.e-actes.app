@@ -77,7 +77,7 @@ class ArchiveImporterIntegrationTest {
                 .containsEntry("num", "L641-7").containsEntry("etat", "MODIFIE").containsEntry("type", "AUTONOME")
                 .containsEntry("texte_cid", "LEGITEXT000006071367");
         assertThat(a.get("date_fin")).hasToString("2009-05-14");
-        assertThat((String) a.get("bloc_textuel")).startsWith("<br/>   La reconnaissance d'une appellation d'origine");
+        assertThat((String) a.get("bloc_textuel")).startsWith("\n<br/>   La reconnaissance d'une appellation d'origine");
         assertThat(jdbc.queryForObject("SELECT jsonb_array_length(versions) FROM article WHERE id = ?", Integer.class, ART))
                 .isEqualTo(6);
         assertThat(jdbc.queryForObject(
