@@ -72,9 +72,43 @@ class LegiData {
     Map<String, Map<String, Object>> sectionLinks(Collection<String> ids) {
         Map<String, Map<String, Object>> out = new HashMap<>();
         for (Map<String, Object> r : jdbc.queryForList("""
-                SELECT DISTINCT ON (id) id, cid, etat FROM structure_item WHERE id = ANY (?) AND kind = 'S'
+                SELECT DISTINCT ON (id) id, cid, etat, debut, fin FROM structure_item
+                WHERE id = ANY (?) AND kind = 'S'
                 ORDER BY id, (etat = 'VIGUEUR') DESC""", array(ids))) {
             out.put((String) r.get("id"), r);
+        }
+        return out;
+    }
+
+    /** The TA version ids of a section chronicle (carried by the structure links), oldest start first. */
+    List<String> sectionVersionIds(String cid) {
+        return jdbc.queryForList("""
+                SELECT id FROM structure_item WHERE cid = ? AND kind = 'S'
+                GROUP BY id ORDER BY MIN(debut) NULLS LAST""", String.class, cid);
+    }
+
+    /** The TA documents of section versions, by id. */
+    Map<String, Map<String, Object>> sectionTas(Collection<String> ids) {
+        Map<String, Map<String, Object>> out = new HashMap<>();
+        for (Map<String, Object> r : jdbc.queryForList(
+                "SELECT * FROM section_ta WHERE id = ANY (?) AND courant", array(ids))) {
+            out.putIfAbsent((String) r.get("id"), r);
+        }
+        return out;
+    }
+
+    /** The children of a section (or text version), in document order; duplicate copies deduplicated. */
+    List<Map<String, Object>> structureChildren(String parentId) {
+        return jdbc.queryForList("""
+                SELECT DISTINCT ON (position) * FROM structure_item WHERE parent_id = ?
+                ORDER BY position, (etat = 'VIGUEUR') DESC""", parentId);
+    }
+
+    /** Articles by id (one row per id; duplicate copies share the archive path). */
+    Map<String, Map<String, Object>> articlesById(Collection<String> ids) {
+        Map<String, Map<String, Object>> out = new HashMap<>();
+        for (Map<String, Object> r : articles(ids)) {
+            out.putIfAbsent((String) r.get("id"), r);
         }
         return out;
     }

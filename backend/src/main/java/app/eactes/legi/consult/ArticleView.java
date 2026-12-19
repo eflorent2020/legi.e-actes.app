@@ -28,15 +28,16 @@ class ArticleView {
             "CREATION", "TRANSFERE", "TRANSFERT", "ANNULE", "ANNULATION", "DISJOINT", "DISJONCTION", "PERIME",
             "PEREMPTION", "RECTIFICATION", "DEPLACE", "DEPLACEMENT", "RATIFIE", "RATIFICATION", "CODIFICATION",
             "CODIFIE");
-    private static final Set<String> CONCORDANCES = Set.of("CONCORDANCE", "CONCORDE");
+    static final Set<String> CONCORDANCES = Set.of("CONCORDANCE", "CONCORDE");
     private static final Pattern PREFIXED_NUM = Pattern.compile("^[A-Z]+\\*?\\.?\\s*(\\d.*)$");
-    private static final String CTX = "/ARTICLE/CONTEXTE/TEXTE";
 
     private final LegiData data;
+    private final Contexte contexte;
     private final ObjectMapper json;
 
-    ArticleView(LegiData data, ObjectMapper json) {
+    ArticleView(LegiData data, Contexte contexte, ObjectMapper json) {
         this.data = data;
+        this.contexte = contexte;
         this.json = json;
     }
 
@@ -71,8 +72,8 @@ class ArticleView {
         o.put("dateFinExtension", Piste.END_MS);
         o.putNull("inap");
         o.putNull("ordre");
-        List<ObjectNode> tms = titresTM(ctx, debut);
-        o.set("context", context(ctx, tms, struct));
+        List<ObjectNode> tms = contexte.titresTM(ctx, debut, Contexte.ARTICLE, false);
+        o.set("context", contexte.context(ctx, tms, struct, Contexte.ARTICLE, false));
         o.put("cid", versions.isEmpty() ? id : versions.get(0).path("id").asString(id));
         o.putNull("cidTexte");
         ObjectNode parent = tms.isEmpty() ? null : tms.getLast();
@@ -111,61 +112,6 @@ class ArticleView {
         o.put("isMultipleVersions", versions.size() > 1);
         o.put("comporteLiensSP", false);
         return o;
-    }
-
-    /** One TITRE_TM per level of CONTEXTE/TEXTE/TM: the title valid at the article's start, else the last one. */
-    private List<ObjectNode> titresTM(JsonNode ctx, LocalDate at) {
-        List<ObjectNode> out = new ArrayList<>();
-        List<JsonNode> chosen = new ArrayList<>();
-        for (JsonNode level : ctx.path("tm")) {
-            JsonNode pick = null;
-            for (JsonNode t : level) {
-                if (at != null && contains(t, at)) {
-                    pick = t;
-                }
-            }
-            chosen.add(pick != null ? pick : level.get(level.size() - 1));
-        }
-        Set<String> ids = new LinkedHashSet<>();
-        chosen.forEach(t -> ids.add(t.path("id").asString("")));
-        Map<String, Map<String, Object>> links = ids.isEmpty() ? Map.of() : data.sectionLinks(ids);
-        StringBuilder xpath = new StringBuilder(CTX);
-        for (JsonNode t : chosen) {
-            xpath.append("/TM");
-            String sid = t.path("id").asString(null);
-            Map<String, Object> link = links.get(sid);
-            ObjectNode n = Piste.object();
-            n.put("debut", t.path("debut").asString(null));
-            n.put("fin", t.path("fin").asString(null));
-            n.put("titre", t.path("titre").asString(null));
-            n.put("xPath", xpath + "/TITRE_TM");
-            n.put("cid", link != null && link.get("cid") != null ? (String) link.get("cid") : sid);
-            n.put("id", sid);
-            n.put("etat", link != null ? (String) link.get("etat") : null);
-            out.add(n);
-        }
-        return out;
-    }
-
-    private ObjectNode context(JsonNode ctx, List<ObjectNode> tms, JsonNode struct) {
-        ObjectNode c = Piste.object();
-        ArrayNode tm = c.putArray("titresTM");
-        tms.forEach(tm::add);
-        c.put("nombreVersionParent", tms.isEmpty() ? 0 : 1);
-        c.put("longeurChemin", tms.isEmpty() ? 0 : tms.getLast().path("xPath").asString("").length());
-        ArrayNode txt = c.putArray("titreTxt");
-        for (JsonNode t : ctx.path("titres")) {
-            ObjectNode n = txt.addObject();
-            n.put("debut", t.path("debut").asString(null));
-            n.put("fin", t.path("fin").asString(null));
-            n.put("titre", t.path("titre").asString(null));
-            n.put("xPath", CTX + "/TITRE_TXT");
-            n.put("cid", ctx.path("cid").asString(null));
-            String idTxt = t.path("id_txt").asString(null);
-            n.put("id", idTxt);
-            n.put("etat", versionEtat(struct, idTxt));
-        }
-        return c;
     }
 
     /** The versions of the text (TEXTELR/VERSIONS): JORF original + LEGI consolidated versions. */
@@ -331,15 +277,6 @@ class ArticleView {
         return 0;
     }
 
-    private static String versionEtat(JsonNode struct, String id) {
-        for (JsonNode v : struct) {
-            if (v.path("id").asString("").equals(id)) {
-                return v.path("etat").asString("");
-            }
-        }
-        return "";
-    }
-
     private static JsonNode titreTxt(JsonNode ctx, String id) {
         for (JsonNode t : ctx.path("titres")) {
             if (t.path("id_txt").asString("").equals(id)) {
@@ -361,13 +298,6 @@ class ArticleView {
             return true;
         }
         return versionFin == null || f > Piste.ms(versionFin);
-    }
-
-    private static boolean contains(JsonNode t, LocalDate at) {
-        Long d = Piste.ms(t.path("debut").asString(null));
-        Long f = Piste.ms(t.path("fin").asString(null));
-        long x = Piste.ms(at);
-        return d != null && f != null && d <= x && x < f;
     }
 
     static LocalDate date(Object v) {
