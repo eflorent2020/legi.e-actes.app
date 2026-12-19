@@ -45,6 +45,7 @@ class ArticleView {
         JsonNode ctx = json.readTree(String.valueOf(a.get("contexte")));
         JsonNode versions = json.readTree(String.valueOf(a.get("versions")));
         LocalDate debut = date(a.get("date_debut"));
+        LocalDate fin = date(a.get("date_fin"));
         String etat = (String) a.get("etat");
         String html = (String) a.get("bloc_textuel");
         String nota = (String) a.get("nota");
@@ -78,8 +79,9 @@ class ArticleView {
         o.put("sectionParentCid", parent == null ? null : parent.path("cid").asString(null));
         o.put("sectionParentId", parent == null ? null : parent.path("id").asString(null));
         o.put("sectionParentTitre", parent == null ? null : parent.path("titre").asString(null));
-        // the section titles that existed at the version's start (a level created later is not in its path)
-        List<String> path = tms.stream().filter(t -> debut != null && startsBy(t, debut))
+        // the section titles that existed at the version's start and were still in place at its end
+        // (a level created later, or ended by the version's end, is not in its path; the open end is kept)
+        List<String> path = tms.stream().filter(t -> debut != null && startsBy(t, debut) && endsAfter(t, fin))
                 .map(t -> t.path("titre").asString("")).toList();
         o.put("fullSectionsTitre", path.isEmpty() || "ABROGE".equals(etat) ? null : String.join(" &gt; ", path));
         o.putNull("refInjection");
@@ -350,6 +352,15 @@ class ArticleView {
     private static boolean startsBy(JsonNode t, LocalDate at) {
         Long d = Piste.ms(t.path("debut").asString(null));
         return d != null && d <= Piste.ms(at);
+    }
+
+    /** PISTE drops a level whose section had ended by the version's end (fin <= dateFin); 2999 is open. */
+    private static boolean endsAfter(JsonNode t, LocalDate versionFin) {
+        Long f = Piste.ms(t.path("fin").asString(null));
+        if (f == null || f == Piste.END_MS) {
+            return true;
+        }
+        return versionFin == null || f > Piste.ms(versionFin);
     }
 
     private static boolean contains(JsonNode t, LocalDate at) {
