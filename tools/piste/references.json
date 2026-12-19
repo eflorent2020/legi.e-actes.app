@@ -48,6 +48,14 @@
   "why": "shipped twice by DILA (TNC_en_vigueur ABROGE_DIFF / TNC_non_vigueur ABROGE): which copy PISTE serves"
  },
  {
+  "name": "getArticle-unknown",
+  "path": "/consult/getArticle",
+  "body": {
+   "id": "LEGIARTI000000000000"
+  },
+  "why": "well-formed but unknown id: what PISTE answers (status and body)"
+ },
+ {
   "name": "getArticleWithIdAndNum-code",
   "path": "/consult/getArticleWithIdAndNum",
   "body": {
