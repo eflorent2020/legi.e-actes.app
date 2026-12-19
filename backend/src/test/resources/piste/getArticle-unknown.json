@@ -1,0 +1,16 @@
+{
+ "request": {
+  "path": "/consult/getArticle",
+  "body": {
+   "id": "LEGIARTI000000000000"
+  }
+ },
+ "why": "well-formed but unknown id: what PISTE answers (status and body)",
+ "status": 200,
+ "recorded": "2026-12-19",
+ "response": {
+  "executionTime": 0,
+  "dereferenced": false,
+  "article": null
+ }
+}
