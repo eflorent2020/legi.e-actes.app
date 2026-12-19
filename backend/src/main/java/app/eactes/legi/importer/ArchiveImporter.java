@@ -141,15 +141,17 @@ public class ArchiveImporter {
                 prefix = "stg_";
             }
             stream(file, c.unwrap(PGConnection.class).getCopyAPI(), prefix, runId, counts, deletions);
+            if (!full) {
+                // Deletions first: a file shipped again in the same delta wins over its deletion.
+                counts.deleted = applyDeletions(c, deletions);
+                merge(c);
+            }
+            refreshCourant(c);
             if (full) {
                 for (String ddl : indexes) {
                     log.info("recreating {}", ddl.replaceAll(" ON .*", ""));
                     exec(c, ddl);
                 }
-            } else {
-                // Deletions first: a file shipped again in the same delta wins over its deletion.
-                counts.deleted = applyDeletions(c, deletions);
-                merge(c);
             }
             try (PreparedStatement ps = c.prepareStatement("""
                     UPDATE import_run SET status = 'DONE', finished_at = now(), files = ?, deleted = ?, failed = ?,
@@ -330,6 +332,29 @@ public class ArchiveImporter {
                 INSERT INTO search_outbox (doc_id, kind)
                 SELECT id, 'article' FROM stg_article UNION SELECT id, 'texte' FROM stg_texte_version
                 ON CONFLICT (doc_id) DO UPDATE SET enqueued_at = now()""");
+    }
+
+    /**
+     * Maintains the {@code courant} flag (one current copy per id, see V2__courant_flag.sql): copies of the ids
+     * present several times are ranked (text modified last, then the *_non_vigueur copy, then texte_dir), and a
+     * copy left alone (its twin deleted) becomes current again. New rows are inserted as current.
+     */
+    private static void refreshCourant(Connection c) throws SQLException {
+        exec(c, """
+                CREATE TEMP TABLE texte_modif ON COMMIT DROP AS
+                SELECT texte_dir, fond, max(derniere_modification) AS modif FROM texte_version GROUP BY 1, 2""");
+        exec(c, "CREATE INDEX ON texte_modif (texte_dir, fond)");
+        for (Table t : MAIN) {
+            String modif = t == Table.TEXTE_VERSION ? "x.derniere_modification"
+                    : "(SELECT m.modif FROM texte_modif m WHERE m.texte_dir = x.texte_dir AND m.fond = x.fond)";
+            exec(c, "WITH r AS (SELECT x.id, x.fond, x.texte_dir, row_number() OVER (PARTITION BY x.id ORDER BY "
+                    + modif + " DESC NULLS LAST, (x.fond LIKE '%non_vigueur') DESC, x.texte_dir DESC) = 1 AS cur "
+                    + "FROM " + t.name + " x WHERE x.id IN (SELECT id FROM " + t.name + " GROUP BY id HAVING count(*) > 1)) "
+                    + "UPDATE " + t.name + " y SET courant = r.cur FROM r "
+                    + "WHERE y.id = r.id AND y.fond = r.fond AND y.texte_dir = r.texte_dir AND y.courant <> r.cur");
+            exec(c, "UPDATE " + t.name + " y SET courant = true WHERE NOT y.courant AND NOT EXISTS ("
+                    + "SELECT 1 FROM " + t.name + " z WHERE z.id = y.id AND (z.fond, z.texte_dir) <> (y.fond, y.texte_dir))");
+        }
     }
 
     /** liste_suppression_legi.dat: paths of documents to remove; exactly that file's row is removed. */

@@ -100,6 +100,11 @@ class ArchiveImporterIntegrationTest {
         // The TNC text is shipped twice (like ~15k documents of the real dump): the non_vigueur copy wins the tie
         assertThat(jdbc.queryForObject("SELECT fond || ' ' || etat FROM texte_courant WHERE id = ?", String.class, TNC))
                 .isEqualTo("TNC_non_vigueur ABROGE");
+        assertThat(jdbc.queryForList("SELECT fond || ':' || courant FROM texte_version WHERE id = ? ORDER BY fond",
+                String.class, TNC)).containsExactly("TNC_en_vigueur:false", "TNC_non_vigueur:true");
+        assertThat(jdbc.queryForObject("SELECT courant FROM texte_struct WHERE id = ? AND fond = 'TNC_en_vigueur'",
+                Boolean.class, TNC)).isFalse();
+        assertThat(jdbc.queryForObject("SELECT count(*) FROM article_courant", Integer.class)).isEqualTo(1);
         // secondary indexes were recreated after the load
         assertThat(jdbc.queryForObject("SELECT count(*) FROM pg_indexes WHERE indexname = 'lien_target_idx'",
                 Integer.class)).isEqualTo(1);
@@ -123,6 +128,9 @@ class ArchiveImporterIntegrationTest {
                 .isZero();
         assertThat(jdbc.queryForList("SELECT doc_id FROM search_outbox", String.class)).containsExactly(ART);
         assertThat(count("texte_version")).isEqualTo(3);   // untouched
+
+        // single copies stay current after the delta
+        assertThat(jdbc.queryForObject("SELECT courant FROM article WHERE id = ?", Boolean.class, ART)).isTrue();
 
         // applying the same archive again is a no-op
         assertThat(importer.importArchive(archive).skipped()).isTrue();

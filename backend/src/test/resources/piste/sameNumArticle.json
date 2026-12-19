@@ -1,0 +1,19 @@
+{
+ "request": {
+  "path": "/consult/sameNumArticle",
+  "body": {
+   "textCid": "LEGITEXT000006071367",
+   "articleCid": "LEGIARTI000006584694",
+   "articleNum": "L641-7",
+   "date": "2026-12-01"
+  }
+ },
+ "why": null,
+ "status": 200,
+ "recorded": "2026-12-19",
+ "response": {
+  "executionTime": 0,
+  "oldTexts": [],
+  "newTexts": []
+ }
+}

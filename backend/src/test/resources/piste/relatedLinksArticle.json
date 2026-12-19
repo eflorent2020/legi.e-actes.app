@@ -1,0 +1,3322 @@
+{
+ "request": {
+  "path": "/consult/relatedLinksArticle",
+  "body": {
+   "articleId": "LEGIARTI000031282231"
+  }
+ },
+ "why": null,
+ "status": 200,
+ "recorded": "2026-12-19",
+ "response": {
+  "executionTime": 0,
+  "liensCite": [
+   {
+    "name": "ORDONNANCE n° 2015-1246 du 7 octobre 2015",
+    "id": "JORFTEXT000031279415",
+    "cidParent": null,
+    "cidText": "JORFTEXT000031279415",
+    "dateVigeur": 1444262400000,
+    "nature": "LODA"
+   }
+  ],
+  "liensCitePar": [
+   {
+    "name": "Arrêté du 1er septembre 2025 (V)",
+    "id": "LEGITEXT000052195616",
+    "cidParent": null,
+    "cidText": "JORFTEXT000052194292",
+    "dateVigeur": 1757116800000,
+    "nature": "LODA"
+   },
+   {
+    "name": "Arrêté du 5 août 2026 (V)",
+    "id": "LEGITEXT000054673884",
+    "cidParent": null,
+    "cidText": "JORFTEXT000054673145",
+    "dateVigeur": 1786665600000,
+    "nature": "LODA"
+   },
+   {
+    "name": "Arrêté du 10 décembre 2024 (V)",
+    "id": "LEGITEXT000050769622",
+    "cidParent": null,
+    "cidText": "JORFTEXT000050767947",
+    "dateVigeur": 1734048000000,
+    "nature": "LODA"
+   },
+   {
+    "name": "Avis divers - art.",
+    "id": "JORFARTI000051942891",
+    "cidParent": null,
+    "cidText": "JORFTEXT000051942890",
+    "dateVigeur": 32472144000000,
+    "nature": "LODA"
+   },
+   {
+    "name": "Arrêté du 26 novembre 2025 (V)",
+    "id": "LEGITEXT000052985504",
+    "cidParent": null,
+    "cidText": "JORFTEXT000052983242",
+    "dateVigeur": 1764806400000,
+    "nature": "LODA"
+   },
+   {
+    "name": "Arrêté du 8 juin 2026 (V)",
+    "id": "LEGITEXT000054234019",
+    "cidParent": null,
+    "cidText": "JORFTEXT000054229082",
+    "dateVigeur": 1781222400000,
+    "nature": "LODA"
+   },
+   {
+    "name": "Arrêté du 29 décembre 2025 (V)",
+    "id": "LEGITEXT000053333594",
+    "cidParent": null,
+    "cidText": "JORFTEXT000053331558",
+    "dateVigeur": 1768003200000,
+    "nature": "LODA"
+   },
+   {
+    "name": "Arrêté du 14 octobre 2026 (V)",
+    "id": "LEGITEXT000054995975",
+    "cidParent": null,
+    "cidText": "JORFTEXT000054993702",
+    "dateVigeur": 1792368000000,
+    "nature": "LODA"
+   },
+   {
+    "name": "Arrêté du 7 juillet 2025 (V)",
+    "id": "LEGITEXT000051888513",
+    "cidParent": null,
+    "cidText": "JORFTEXT000051884159",
+    "dateVigeur": 1752364800000,
+    "nature": "LODA"
+   },
+   {
+    "name": "Arrêté du 1er juillet 2025 (V)",
+    "id": "LEGITEXT000051839596",
+    "cidParent": null,
+    "cidText": "JORFTEXT000051836911",
+    "dateVigeur": 1751587200000,
+    "nature": "LODA"
+   },
+   {
+    "name": "Avis divers - art.",
+    "id": "JORFARTI000055178282",
+    "cidParent": null,
+    "cidText": "JORFTEXT000055178281",
+    "dateVigeur": 1796256000000,
+    "nature": "LODA"
+   },
+   {
+    "name": "Arrêté du 28 juillet 2025 (V)",
+    "id": "LEGITEXT000052005181",
+    "cidParent": null,
+    "cidText": "JORFTEXT000052001367",
+    "dateVigeur": 1753920000000,
+    "nature": "LODA"
+   },
+   {
+    "name": "Arrêté du 5 décembre 2025 (V)",
+    "id": "LEGITEXT000053046243",
+    "cidParent": null,
+    "cidText": "JORFTEXT000053043365",
+    "dateVigeur": 1766102400000,
+    "nature": "LODA"
+   },
+   {
+    "name": "Arrêté du 3 novembre 2026 (V)",
+    "id": "LEGITEXT000055079238",
+    "cidParent": null,
+    "cidText": "JORFTEXT000055078385",
+    "dateVigeur": 1794441600000,
+    "nature": "LODA"
+   },
+   {
+    "name": "Arrêté du 17 mars 2025 (V)",
+    "id": "LEGITEXT000051358364",
+    "cidParent": null,
+    "cidText": "JORFTEXT000051357837",
+    "dateVigeur": 1742601600000,
+    "nature": "LODA"
+   },
+   {
+    "name": "Arrêté du 14 octobre 2026 (V)",
+    "id": "LEGITEXT000054995983",
+    "cidParent": null,
+    "cidText": "JORFTEXT000054993710",
+    "dateVigeur": 1792368000000,
+    "nature": "LODA"
+   },
+   {
+    "name": "Arrêté du 9 décembre 2024 (Ab)",
+    "id": "LEGITEXT000050765274",
+    "cidParent": null,
+    "cidText": "JORFTEXT000050763979",
+    "dateVigeur": 1733961600000,
+    "nature": "LODA"
+   },
+   {
+    "name": "Arrêté du 31 juillet 2025 (V)",
+    "id": "LEGITEXT000052035834",
+    "cidParent": null,
+    "cidText": "JORFTEXT000052034866",
+    "dateVigeur": 1754265600000,
+    "nature": "LODA"
+   },
+   {
+    "name": "Avis divers - art.",
+    "id": "JORFARTI000054451553",
+    "cidParent": null,
+    "cidText": "JORFTEXT000054451552",
+    "dateVigeur": 1784678400000,
+    "nature": "LODA"
+   },
+   {
+    "name": "Arrêté du 16 décembre 2024",
+    "id": "JORFTEXT000050798142",
+    "cidParent": null,
+    "cidText": "JORFTEXT000050798142",
+    "dateVigeur": 1734652800000,
+    "nature": "LODA"
+   },
+   {
+    "name": "Arrêté du 1er septembre 2025 (V)",
+    "id": "LEGITEXT000052181580",
+    "cidParent": null,
+    "cidText": "JORFTEXT000052180568",
+    "dateVigeur": 1756944000000,
+    "nature": "LODA"
+   },
+   {
+    "name": "Arrêté du 8 juin 2026 (V)",
+    "id": "LEGITEXT000054251718",
+    "cidParent": null,
+    "cidText": "JORFTEXT000054248379",
+    "dateVigeur": 1781481600000,
+    "nature": "LODA"
+   },
+   {
+    "name": "Arrêté du 2 septembre 2026 (V)",
+    "id": "LEGITEXT000054799409",
+    "cidParent": null,
+    "cidText": "JORFTEXT000054796780",
+    "dateVigeur": 1788652800000,
+    "nature": "LODA"
+   },
+   {
+    "name": "Arrêté du 1er juillet 2025 (Ab)",
+    "id": "LEGITEXT000051840102",
+    "cidParent": null,
+    "cidText": "JORFTEXT000051836931",
+    "dateVigeur": 1751587200000,
+    "nature": "LODA"
+   },
+   {
+    "name": "Arrêté du 27 novembre 2026 (V)",
+    "id": "LEGITEXT000055164830",
+    "cidParent": null,
+    "cidText": "JORFTEXT000055160194",
+    "dateVigeur": 1795996800000,
+    "nature": "LODA"
+   },
+   {
+    "name": "Arrêté du 21 septembre 2020, v. init.",
+    "id": "JORFTEXT000042357606",
+    "cidParent": null,
+    "cidText": "JORFTEXT000042357606",
+    "dateVigeur": 1600905600000,
+    "nature": "LODA"
+   },
+   {
+    "name": "Arrêté du 2 février 2026 (V)",
+    "id": "LEGITEXT000053436495",
+    "cidParent": null,
+    "cidText": "JORFTEXT000053435057",
+    "dateVigeur": 1770249600000,
+    "nature": "LODA"
+   },
+   {
+    "name": "Avis divers - art.",
+    "id": "JORFARTI000055243903",
+    "cidParent": null,
+    "cidText": "JORFTEXT000055243902",
+    "dateVigeur": 1797120000000,
+    "nature": "LODA"
+   },
+   {
+    "name": "Arrêté du 28 juillet 2025 (V)",
+    "id": "LEGITEXT000052005295",
+    "cidParent": null,
+    "cidText": "JORFTEXT000052001380",
+    "dateVigeur": 1753920000000,
+    "nature": "LODA"
+   },
+   {
+    "name": "Avis divers - art.",
+    "id": "JORFARTI000053369932",
+    "cidParent": null,
+    "cidText": "JORFTEXT000053369931",
+    "dateVigeur": 32472144000000,
+    "nature": "LODA"
+   },
+   {
+    "name": "Avis divers - art.",
+    "id": "JORFARTI000054451549",
+    "cidParent": null,
+    "cidText": "JORFTEXT000054451548",
+    "dateVigeur": 1784678400000,
+    "nature": "LODA"
+   },
+   {
+    "name": "Avis divers - art.",
+    "id": "JORFARTI000054855854",
+    "cidParent": null,
+    "cidText": "JORFTEXT000054855853",
+    "dateVigeur": 1789689600000,
+    "nature": "LODA"
+   },
+   {
+    "name": "Arrêté du 14 octobre 2026 (V)",
+    "id": "LEGITEXT000054995951",
+    "cidParent": null,
+    "cidText": "JORFTEXT000054993678",
+    "dateVigeur": 1792368000000,
+    "nature": "LODA"
+   },
+   {
+    "name": "Avis divers - art.",
+    "id": "JORFARTI000054855850",
+    "cidParent": null,
+    "cidText": "JORFTEXT000054855849",
+    "dateVigeur": 1789689600000,
+    "nature": "LODA"
+   },
+   {
+    "name": "Arrêté du 24 décembre 2024 (V)",
+    "id": "LEGITEXT000050939767",
+    "cidParent": null,
+    "cidText": "JORFTEXT000050935335",
+    "dateVigeur": 1735776000000,
+    "nature": "LODA"
+   },
+   {
+    "name": "Décret n°2009-1135\n du 18 septembre 2009, v. init.",
+    "id": "JORFTEXT000021059880",
+    "cidParent": null,
+    "cidText": "JORFTEXT000021059880",
+    "dateVigeur": 1253577600000,
+    "nature": "LODA"
+   },
+   {
+    "name": "Arrêté du 29 décembre 2025 (V)",
+    "id": "LEGITEXT000053333571",
+    "cidParent": null,
+    "cidText": "JORFTEXT000053331531",
+    "dateVigeur": 1768003200000,
+    "nature": "LODA"
+   },
+   {
+    "name": "Arrêté du 12 août 2024",
+    "id": "JORFTEXT000050093704",
+    "cidParent": null,
+    "cidText": "JORFTEXT000050093704",
+    "dateVigeur": 1723593600000,
+    "nature": "LODA"
+   },
+   {
+    "name": "Arrêté du 14 avril 2025 (V)",
+    "id": "LEGITEXT000051471270",
+    "cidParent": null,
+    "cidText": "JORFTEXT000051469660",
+    "dateVigeur": 1744848000000,
+    "nature": "LODA"
+   },
+   {
+    "name": "Ordonnance n°2016-301 du 14 mars 2016 - art. L431-2, v. init.",
+    "id": "JORFARTI000032210831",
+    "cidParent": null,
+    "cidText": "JORFTEXT000032209352",
+    "dateVigeur": 32472144000000,
+    "nature": "LODA"
+   },
+   {
+    "name": "Arrêté du 1er juillet 2025 (Ab)",
+    "id": "LEGITEXT000051839379",
+    "cidParent": null,
+    "cidText": "JORFTEXT000051836861",
+    "dateVigeur": 1751587200000,
+    "nature": "LODA"
+   },
+   {
+    "name": "Avis divers - art.",
+    "id": "JORFARTI000053369928",
+    "cidParent": null,
+    "cidText": "JORFTEXT000053369927",
+    "dateVigeur": 32472144000000,
+    "nature": "LODA"
+   },
+   {
+    "name": "Avis divers - art.",
+    "id": "JORFARTI000053369924",
+    "cidParent": null,
+    "cidText": "JORFTEXT000053369923",
+    "dateVigeur": 32472144000000,
+    "nature": "LODA"
+   },
+   {
+    "name": "Avis divers - art.",
+    "id": "JORFARTI000054382310",
+    "cidParent": null,
+    "cidText": "JORFTEXT000054382309",
+    "dateVigeur": 1783036800000,
+    "nature": "LODA"
+   },
+   {
+    "name": "Avis divers - art.",
+    "id": "JORFARTI000054855846",
+    "cidParent": null,
+    "cidText": "JORFTEXT000054855845",
+    "dateVigeur": 32472144000000,
+    "nature": "LODA"
+   },
+   {
+    "name": "Avis divers - art.",
+    "id": "JORFARTI000055182870",
+    "cidParent": null,
+    "cidText": "JORFTEXT000055182869",
+    "dateVigeur": 1796342400000,
+    "nature": "LODA"
+   },
+   {
+    "name": "Arrêté du 27 octobre 2026 (V)",
+    "id": "LEGITEXT000055025824",
+    "cidParent": null,
+    "cidText": "JORFTEXT000055023589",
+    "dateVigeur": 1793318400000,
+    "nature": "LODA"
+   },
+   {
+    "name": "Arrêté du 26 mai 2025 (V)",
+    "id": "LEGITEXT000051678490",
+    "cidParent": null,
+    "cidText": "JORFTEXT000051672920",
+    "dateVigeur": 1748736000000,
+    "nature": "LODA"
+   },
+   {
+    "name": "Arrêté du 29 décembre 2025 (V)",
+    "id": "LEGITEXT000053333106",
+    "cidParent": null,
+    "cidText": "JORFTEXT000053313854",
+    "dateVigeur": 1767830400000,
+    "nature": "LODA"
+   },
+   {
+    "name": "Arrêté du 13 août 2024 (V)",
+    "id": "LEGITEXT000050100174",
+    "cidParent": null,
+    "cidText": "JORFTEXT000050099774",
+    "dateVigeur": 1723766400000,
+    "nature": "LODA"
+   },
+   {
+    "name": "Avis divers - art.",
+    "id": "JORFARTI000053500142",
+    "cidParent": null,
+    "cidText": "JORFTEXT000053500141",
+    "dateVigeur": 32472144000000,
+    "nature": "LODA"
+   },
+   {
+    "name": "Arrêté du 14 octobre 2026 (V)",
+    "id": "LEGITEXT000054995967",
+    "cidParent": null,
+    "cidText": "JORFTEXT000054993694",
+    "dateVigeur": 1792368000000,
+    "nature": "LODA"
+   },
+   {
+    "name": "Arrêté du 15 octobre 2024",
+    "id": "JORFTEXT000050389561",
+    "cidParent": null,
+    "cidText": "JORFTEXT000050389561",
+    "dateVigeur": 1729641600000,
+    "nature": "LODA"
+   },
+   {
+    "name": "Arrêté du 4 juillet 2024",
+    "id": "JORFTEXT000049892540",
+    "cidParent": null,
+    "cidText": "JORFTEXT000049892540",
+    "dateVigeur": 1720310400000,
+    "nature": "LODA"
+   },
+   {
+    "name": "Arrêté du 14 octobre 2024 (V)",
+    "id": "LEGITEXT000050409157",
+    "cidParent": null,
+    "cidText": "JORFTEXT000050407299",
+    "dateVigeur": 1730332800000,
+    "nature": "LODA"
+   },
+   {
+    "name": "Arrêté du 5 février 2025 (V)",
+    "id": "LEGITEXT000051149086",
+    "cidParent": null,
+    "cidText": "JORFTEXT000051146332",
+    "dateVigeur": 1739145600000,
+    "nature": "LODA"
+   },
+   {
+    "name": "Avis divers - art.",
+    "id": "JORFARTI000051801499",
+    "cidParent": null,
+    "cidText": "JORFTEXT000051801498",
+    "dateVigeur": 32472144000000,
+    "nature": "LODA"
+   },
+   {
+    "name": "Arrêté du 10 juin 2026 (V)",
+    "id": "LEGITEXT000054250521",
+    "cidParent": null,
+    "cidText": "JORFTEXT000054245546",
+    "dateVigeur": 1781395200000,
+    "nature": "LODA"
+   },
+   {
+    "name": "Arrêté du 27 juillet 2026 (V)",
+    "id": "LEGITEXT000054559979",
+    "cidParent": null,
+    "cidText": "JORFTEXT000054555275",
+    "dateVigeur": 1785456000000,
+    "nature": "LODA"
+   },
+   {
+    "name": "Arrêté du 18 novembre 2024 (Ab)",
+    "id": "LEGITEXT000050653418",
+    "cidParent": null,
+    "cidText": "JORFTEXT000050652072",
+    "dateVigeur": 1732320000000,
+    "nature": "LODA"
+   },
+   {
+    "name": "Avis divers - art.",
+    "id": "JORFARTI000053369936",
+    "cidParent": null,
+    "cidText": "JORFTEXT000053369935",
+    "dateVigeur": 32472144000000,
+    "nature": "LODA"
+   },
+   {
+    "name": "Arrêté du 10 décembre 2024 (V)",
+    "id": "LEGITEXT000050769647",
+    "cidParent": null,
+    "cidText": "JORFTEXT000050767961",
+    "dateVigeur": 1734048000000,
+    "nature": "LODA"
+   },
+   {
+    "name": "Arrêté du 25 novembre 2025 (Ab)",
+    "id": "LEGITEXT000052870682",
+    "cidParent": null,
+    "cidText": "JORFTEXT000052869119",
+    "dateVigeur": 1764374400000,
+    "nature": "LODA"
+   },
+   {
+    "name": "Code rural et de la pêche maritime - art. L641-11-1 (V)",
+    "id": "LEGIARTI000031282219",
+    "cidParent": null,
+    "cidText": "LEGITEXT000006071367",
+    "dateVigeur": 1444348800000,
+    "nature": "CODE"
+   },
+   {
+    "name": "Arrêté du 15 juillet 2026 (V)",
+    "id": "LEGITEXT000054437056",
+    "cidParent": null,
+    "cidText": "JORFTEXT000054436234",
+    "dateVigeur": 1784332800000,
+    "nature": "LODA"
+   },
+   {
+    "name": "Arrêté du 26 avril 2024 (Ab)",
+    "id": "LEGITEXT000049492523",
+    "cidParent": null,
+    "cidText": "JORFTEXT000049490941",
+    "dateVigeur": 1714694400000,
+    "nature": "LODA"
+   },
+   {
+    "name": "Arrêté du 27 février 2024 (Ab)",
+    "id": "LEGITEXT000049216007",
+    "cidParent": null,
+    "cidText": "JORFTEXT000049210385",
+    "dateVigeur": 1709251200000,
+    "nature": "LODA"
+   },
+   {
+    "name": "Avis divers - art.",
+    "id": "JORFARTI000055182854",
+    "cidParent": null,
+    "cidText": "JORFTEXT000055182853",
+    "dateVigeur": 1796342400000,
+    "nature": "LODA"
+   },
+   {
+    "name": "Arrêté du 18 novembre 2024 (V)",
+    "id": "LEGITEXT000050628314",
+    "cidParent": null,
+    "cidText": "JORFTEXT000050627070",
+    "dateVigeur": 1732233600000,
+    "nature": "LODA"
+   },
+   {
+    "name": "Avis divers - art.",
+    "id": "JORFARTI000055182858",
+    "cidParent": null,
+    "cidText": "JORFTEXT000055182857",
+    "dateVigeur": 1796342400000,
+    "nature": "LODA"
+   },
+   {
+    "name": "Arrêté du 29 décembre 2025",
+    "id": "JORFTEXT000053331571",
+    "cidParent": null,
+    "cidText": "JORFTEXT000053331571",
+    "dateVigeur": 1767916800000,
+    "nature": "LODA"
+   },
+   {
+    "name": "Arrêté du 5 décembre 2025 (V)",
+    "id": "LEGITEXT000053046164",
+    "cidParent": null,
+    "cidText": "JORFTEXT000053043311",
+    "dateVigeur": 1766102400000,
+    "nature": "LODA"
+   },
+   {
+    "name": "Arrêté du 9 décembre 2024 (V)",
+    "id": "LEGITEXT000050765472",
+    "cidParent": null,
+    "cidText": "JORFTEXT000050764017",
+    "dateVigeur": 1733961600000,
+    "nature": "LODA"
+   },
+   {
+    "name": "Arrêté du 20 février 2026 (V)",
+    "id": "LEGITEXT000053571270",
+    "cidParent": null,
+    "cidText": "JORFTEXT000053568634",
+    "dateVigeur": 1772064000000,
+    "nature": "LODA"
+   },
+   {
+    "name": "Arrêté du 14 octobre 2026 (V)",
+    "id": "LEGITEXT000054995943",
+    "cidParent": null,
+    "cidText": "JORFTEXT000054993670",
+    "dateVigeur": 1792368000000,
+    "nature": "LODA"
+   },
+   {
+    "name": "Arrêté du 28 novembre 2024 (V)",
+    "id": "LEGITEXT000050676852",
+    "cidParent": null,
+    "cidText": "JORFTEXT000050674906",
+    "dateVigeur": 1732924800000,
+    "nature": "LODA"
+   },
+   {
+    "name": "Avis divers - art.",
+    "id": "JORFARTI000055182862",
+    "cidParent": null,
+    "cidText": "JORFTEXT000055182861",
+    "dateVigeur": 1796342400000,
+    "nature": "LODA"
+   },
+   {
+    "name": "Avis divers - art.",
+    "id": "JORFARTI000055182866",
+    "cidParent": null,
+    "cidText": "JORFTEXT000055182865",
+    "dateVigeur": 1796342400000,
+    "nature": "LODA"
+   },
+   {
+    "name": "Arrêté du 20 février 2024 (V)",
+    "id": "LEGITEXT000049206701",
+    "cidParent": null,
+    "cidText": "JORFTEXT000049205414",
+    "dateVigeur": 1709164800000,
+    "nature": "LODA"
+   },
+   {
+    "name": "Arrêté du 9 décembre 2024 (V)",
+    "id": "LEGITEXT000050765586",
+    "cidParent": null,
+    "cidText": "JORFTEXT000050764055",
+    "dateVigeur": 1733961600000,
+    "nature": "LODA"
+   },
+   {
+    "name": "Arrêté du 5 décembre 2025 (V)",
+    "id": "LEGITEXT000053046153",
+    "cidParent": null,
+    "cidText": "JORFTEXT000053043303",
+    "dateVigeur": 1766102400000,
+    "nature": "LODA"
+   },
+   {
+    "name": "Arrêté du 5 décembre 2025 (V)",
+    "id": "LEGITEXT000053046395",
+    "cidParent": null,
+    "cidText": "JORFTEXT000053043378",
+    "dateVigeur": 1766102400000,
+    "nature": "LODA"
+   },
+   {
+    "name": "Arrêté du 31 juillet 2025 (V)",
+    "id": "LEGITEXT000052035841",
+    "cidParent": null,
+    "cidText": "JORFTEXT000052034873",
+    "dateVigeur": 1754265600000,
+    "nature": "LODA"
+   },
+   {
+    "name": "Arrêté du 15 octobre 2024",
+    "id": "JORFTEXT000050374170",
+    "cidParent": null,
+    "cidText": "JORFTEXT000050374170",
+    "dateVigeur": 1729296000000,
+    "nature": "LODA"
+   },
+   {
+    "name": "Avis divers - art.",
+    "id": "JORFARTI000055273894",
+    "cidParent": null,
+    "cidText": "JORFTEXT000055273893",
+    "dateVigeur": 1797465600000,
+    "nature": "LODA"
+   },
+   {
+    "name": "Arrêté du 14 avril 2025 (Ab)",
+    "id": "LEGITEXT000051480901",
+    "cidParent": null,
+    "cidText": "JORFTEXT000051478447",
+    "dateVigeur": 1744934400000,
+    "nature": "LODA"
+   },
+   {
+    "name": "Arrêté du 14 octobre 2026 (V)",
+    "id": "LEGITEXT000054995913",
+    "cidParent": null,
+    "cidText": "JORFTEXT000054993646",
+    "dateVigeur": 1792368000000,
+    "nature": "LODA"
+   },
+   {
+    "name": "Avis divers - art.",
+    "id": "JORFARTI000055273898",
+    "cidParent": null,
+    "cidText": "JORFTEXT000055273897",
+    "dateVigeur": 1797465600000,
+    "nature": "LODA"
+   },
+   {
+    "name": "Arrêté du 1er septembre 2025 (V)",
+    "id": "LEGITEXT000052181591",
+    "cidParent": null,
+    "cidText": "JORFTEXT000052180580",
+    "dateVigeur": 1756944000000,
+    "nature": "LODA"
+   },
+   {
+    "name": "Arrêté du 26 mai 2025 (V)",
+    "id": "LEGITEXT000051677224",
+    "cidParent": null,
+    "cidText": "JORFTEXT000051672933",
+    "dateVigeur": 1748736000000,
+    "nature": "LODA"
+   },
+   {
+    "name": "Arrêté du 5 décembre 2025 (V)",
+    "id": "LEGITEXT000053046188",
+    "cidParent": null,
+    "cidText": "JORFTEXT000053043338",
+    "dateVigeur": 1766102400000,
+    "nature": "LODA"
+   },
+   {
+    "name": "Arrêté du 9 décembre 2024 (V)",
+    "id": "LEGITEXT000050765598",
+    "cidParent": null,
+    "cidText": "JORFTEXT000050764068",
+    "dateVigeur": 1733961600000,
+    "nature": "LODA"
+   },
+   {
+    "name": "Arrêté du 15 octobre 2024",
+    "id": "JORFTEXT000050374162",
+    "cidParent": null,
+    "cidText": "JORFTEXT000050374162",
+    "dateVigeur": 1729296000000,
+    "nature": "LODA"
+   },
+   {
+    "name": "Arrêté du 6 novembre 2025 (V)",
+    "id": "LEGITEXT000052598844",
+    "cidParent": null,
+    "cidText": "JORFTEXT000052597883",
+    "dateVigeur": 1763596800000,
+    "nature": "LODA"
+   },
+   {
+    "name": "Arrêté du 22 octobre 2026 (V)",
+    "id": "LEGITEXT000055019221",
+    "cidParent": null,
+    "cidText": "JORFTEXT000055018112",
+    "dateVigeur": 1793145600000,
+    "nature": "LODA"
+   },
+   {
+    "name": "Décret n°2008-1140 du 3 novembre 2008, v. init.",
+    "id": "JORFTEXT000019728754",
+    "cidParent": null,
+    "cidText": "JORFTEXT000019728754",
+    "dateVigeur": 1225929600000,
+    "nature": "LODA"
+   },
+   {
+    "name": "Arrêté du 16 novembre 2018, v. init.",
+    "id": "JORFTEXT000037637081",
+    "cidParent": null,
+    "cidText": "JORFTEXT000037637081",
+    "dateVigeur": 1542931200000,
+    "nature": "LODA"
+   },
+   {
+    "name": "Arrêté du 24 novembre 2026 (V)",
+    "id": "LEGITEXT000055154095",
+    "cidParent": null,
+    "cidText": "JORFTEXT000055150558",
+    "dateVigeur": 1795824000000,
+    "nature": "LODA"
+   },
+   {
+    "name": "Arrêté du 31 juillet 2025 (V)",
+    "id": "LEGITEXT000052056414",
+    "cidParent": null,
+    "cidText": "JORFTEXT000052053956",
+    "dateVigeur": 1754611200000,
+    "nature": "LODA"
+   },
+   {
+    "name": "Arrêté du 29 décembre 2025 (V)",
+    "id": "LEGITEXT000053333384",
+    "cidParent": null,
+    "cidText": "JORFTEXT000053313867",
+    "dateVigeur": 1767830400000,
+    "nature": "LODA"
+   },
+   {
+    "name": "Arrêté du 3 mars 2025 (V)",
+    "id": "LEGITEXT000051307905",
+    "cidParent": null,
+    "cidText": "JORFTEXT000051304712",
+    "dateVigeur": 1741478400000,
+    "nature": "LODA"
+   },
+   {
+    "name": "Arrêté du 20 février 2024 (V)",
+    "id": "LEGITEXT000049400692",
+    "cidParent": null,
+    "cidText": "JORFTEXT000049191060",
+    "dateVigeur": 1708819200000,
+    "nature": "LODA"
+   },
+   {
+    "name": "Arrêté du 3 novembre 2026 (V)",
+    "id": "LEGITEXT000055079282",
+    "cidParent": null,
+    "cidText": "JORFTEXT000055078398",
+    "dateVigeur": 1794441600000,
+    "nature": "LODA"
+   },
+   {
+    "name": "Arrêté du 24 octobre 2024 (V)",
+    "id": "LEGITEXT000050482524",
+    "cidParent": null,
+    "cidText": "JORFTEXT000050478244",
+    "dateVigeur": 1731196800000,
+    "nature": "LODA"
+   },
+   {
+    "name": "Arrêté du 20 février 2024 (V)",
+    "id": "LEGITEXT000049201472",
+    "cidParent": null,
+    "cidText": "JORFTEXT000049199356",
+    "dateVigeur": 1709078400000,
+    "nature": "LODA"
+   },
+   {
+    "name": "Arrêté du 5 décembre 2025 (V)",
+    "id": "LEGITEXT000053046176",
+    "cidParent": null,
+    "cidText": "JORFTEXT000053043325",
+    "dateVigeur": 1766102400000,
+    "nature": "LODA"
+   },
+   {
+    "name": "Arrêté du 25 septembre 2025 (V)",
+    "id": "LEGITEXT000052329166",
+    "cidParent": null,
+    "cidText": "JORFTEXT000052328803",
+    "dateVigeur": 1759363200000,
+    "nature": "LODA"
+   },
+   {
+    "name": "Arrêté du 18 novembre 2024 (V)",
+    "id": "LEGITEXT000050635282",
+    "cidParent": null,
+    "cidText": "JORFTEXT000050627052",
+    "dateVigeur": 1732233600000,
+    "nature": "LODA"
+   },
+   {
+    "name": "Arrêté du 25 novembre 2025 (V)",
+    "id": "LEGITEXT000052985464",
+    "cidParent": null,
+    "cidText": "JORFTEXT000052983164",
+    "dateVigeur": 1764806400000,
+    "nature": "LODA"
+   },
+   {
+    "name": "Arrêté du 10 octobre 2017 (Ab)",
+    "id": "LEGITEXT000035824057",
+    "cidParent": null,
+    "cidText": "JORFTEXT000035823165",
+    "dateVigeur": 1508371200000,
+    "nature": "LODA"
+   },
+   {
+    "name": "Arrêté du 26 mai 2025 (Ab)",
+    "id": "LEGITEXT000051671583",
+    "cidParent": null,
+    "cidText": "JORFTEXT000051670003",
+    "dateVigeur": 1748563200000,
+    "nature": "LODA"
+   },
+   {
+    "name": "Arrêté du 2 septembre 2026 (V)",
+    "id": "LEGITEXT000054800311",
+    "cidParent": null,
+    "cidText": "JORFTEXT000054797956",
+    "dateVigeur": 1788739200000,
+    "nature": "LODA"
+   },
+   {
+    "name": "Code de la consommation - art. L462-2 (VD)",
+    "id": "LEGIARTI000034130635",
+    "cidParent": null,
+    "cidText": "LEGITEXT000006069565",
+    "dateVigeur": 32472144000000,
+    "nature": "CODE"
+   },
+   {
+    "name": "Arrêté du 22 octobre 2026 (V)",
+    "id": "LEGITEXT000055021642",
+    "cidParent": null,
+    "cidText": "JORFTEXT000055020342",
+    "dateVigeur": 1793232000000,
+    "nature": "LODA"
+   },
+   {
+    "name": "Arrêté du 28 juillet 2025 (Ab)",
+    "id": "LEGITEXT000052005444",
+    "cidParent": null,
+    "cidText": "JORFTEXT000052001393",
+    "dateVigeur": 1753920000000,
+    "nature": "LODA"
+   },
+   {
+    "name": "Arrêté du 14 avril 2025 (V)",
+    "id": "LEGITEXT000051471203",
+    "cidParent": null,
+    "cidText": "JORFTEXT000051469626",
+    "dateVigeur": 1744848000000,
+    "nature": "LODA"
+   },
+   {
+    "name": "Arrêté du 4 juillet 2024 (V)",
+    "id": "LEGITEXT000049923477",
+    "cidParent": null,
+    "cidText": "JORFTEXT000049892525",
+    "dateVigeur": 1720396800000,
+    "nature": "LODA"
+   },
+   {
+    "name": "Arrêté du 27 février 2024 (Ab)",
+    "id": "LEGITEXT000049215644",
+    "cidParent": null,
+    "cidText": "JORFTEXT000049210358",
+    "dateVigeur": 1709251200000,
+    "nature": "LODA"
+   },
+   {
+    "name": "Décret n°2008-356\n du 15 avril 2008 (V)",
+    "id": "LEGITEXT000018657934",
+    "cidParent": null,
+    "cidText": "JORFTEXT000018656340",
+    "dateVigeur": 1208476800000,
+    "nature": "LODA"
+   },
+   {
+    "name": "Code rural et de la pêche maritime - art. D665-17-5 (V)",
+    "id": "LEGIARTI000047951037",
+    "cidParent": null,
+    "cidText": "LEGITEXT000006071367",
+    "dateVigeur": 32472144000000,
+    "nature": "CODE"
+   },
+   {
+    "name": "Avis divers - art.",
+    "id": "JORFARTI000054323783",
+    "cidParent": null,
+    "cidText": "JORFTEXT000054323782",
+    "dateVigeur": 1782604800000,
+    "nature": "LODA"
+   },
+   {
+    "name": "Avis divers - art.",
+    "id": "JORFARTI000055253887",
+    "cidParent": null,
+    "cidText": "JORFTEXT000055253886",
+    "dateVigeur": 1797292800000,
+    "nature": "LODA"
+   },
+   {
+    "name": "Arrêté du 24 novembre 2026 (V)",
+    "id": "LEGITEXT000055146421",
+    "cidParent": null,
+    "cidText": "JORFTEXT000055144162",
+    "dateVigeur": 1795737600000,
+    "nature": "LODA"
+   },
+   {
+    "name": "Avis divers - art.",
+    "id": "JORFARTI000054323787",
+    "cidParent": null,
+    "cidText": "JORFTEXT000054323786",
+    "dateVigeur": 1782604800000,
+    "nature": "LODA"
+   },
+   {
+    "name": "Arrêté du 25 novembre 2025 (V)",
+    "id": "LEGITEXT000052985448",
+    "cidParent": null,
+    "cidText": "JORFTEXT000052983154",
+    "dateVigeur": 1764806400000,
+    "nature": "LODA"
+   },
+   {
+    "name": "Arrêté du 25 mars 2026 (Ab)",
+    "id": "LEGITEXT000053730858",
+    "cidParent": null,
+    "cidText": "JORFTEXT000053727007",
+    "dateVigeur": 1774742400000,
+    "nature": "LODA"
+   },
+   {
+    "name": "Arrêté du 13 décembre 2024 (V)",
+    "id": "LEGITEXT000050790849",
+    "cidParent": null,
+    "cidText": "JORFTEXT000050789570",
+    "dateVigeur": 1734566400000,
+    "nature": "LODA"
+   },
+   {
+    "name": "Arrêté du 20 février 2024 (V)",
+    "id": "LEGITEXT000049207542",
+    "cidParent": null,
+    "cidText": "JORFTEXT000049205443",
+    "dateVigeur": 1709164800000,
+    "nature": "LODA"
+   },
+   {
+    "name": "Arrêté du 18 novembre 2024",
+    "id": "JORFTEXT000050613442",
+    "cidParent": null,
+    "cidText": "JORFTEXT000050613442",
+    "dateVigeur": 1732060800000,
+    "nature": "LODA"
+   },
+   {
+    "name": "Arrêté du 5 mai 2026 (V)",
+    "id": "LEGITEXT000054042965",
+    "cidParent": null,
+    "cidText": "JORFTEXT000054041561",
+    "dateVigeur": 1778198400000,
+    "nature": "LODA"
+   },
+   {
+    "name": "Arrêté du 5 décembre 2025 (V)",
+    "id": "LEGITEXT000053127837",
+    "cidParent": null,
+    "cidText": "JORFTEXT000053093793",
+    "dateVigeur": 1766275200000,
+    "nature": "LODA"
+   },
+   {
+    "name": "Arrêté du 27 novembre 2026 (V)",
+    "id": "LEGITEXT000055170775",
+    "cidParent": null,
+    "cidText": "JORFTEXT000055168229",
+    "dateVigeur": 1796169600000,
+    "nature": "LODA"
+   },
+   {
+    "name": "Arrêté du 4 juillet 2024 (V)",
+    "id": "LEGITEXT000049923490",
+    "cidParent": null,
+    "cidText": "JORFTEXT000049892550",
+    "dateVigeur": 1720396800000,
+    "nature": "LODA"
+   },
+   {
+    "name": "Arrêté du 29 décembre 2025",
+    "id": "JORFTEXT000053313883",
+    "cidParent": null,
+    "cidText": "JORFTEXT000053313883",
+    "dateVigeur": 1767744000000,
+    "nature": "LODA"
+   },
+   {
+    "name": "Arrêté du 9 décembre 2024 (V)",
+    "id": "LEGITEXT000050765450",
+    "cidParent": null,
+    "cidText": "JORFTEXT000050764002",
+    "dateVigeur": 1733961600000,
+    "nature": "LODA"
+   },
+   {
+    "name": "Arrêté du 26 novembre 2025 (V)",
+    "id": "LEGITEXT000052984468",
+    "cidParent": null,
+    "cidText": "JORFTEXT000052983271",
+    "dateVigeur": 1764806400000,
+    "nature": "LODA"
+   },
+   {
+    "name": "Arrêté du 14 septembre 2016 (V)",
+    "id": "LEGITEXT000033137678",
+    "cidParent": null,
+    "cidText": "JORFTEXT000033136740",
+    "dateVigeur": 1474588800000,
+    "nature": "LODA"
+   },
+   {
+    "name": "Arrêté du 25 novembre 2025 (V)",
+    "id": "LEGITEXT000052985432",
+    "cidParent": null,
+    "cidText": "JORFTEXT000052983134",
+    "dateVigeur": 1764806400000,
+    "nature": "LODA"
+   },
+   {
+    "name": "Arrêté du 3 février 2026 (V)",
+    "id": "LEGITEXT000053450843",
+    "cidParent": null,
+    "cidText": "JORFTEXT000053447379",
+    "dateVigeur": 1770508800000,
+    "nature": "LODA"
+   },
+   {
+    "name": "Arrêté du 4 juillet 2024",
+    "id": "JORFTEXT000049908737",
+    "cidParent": null,
+    "cidText": "JORFTEXT000049908737",
+    "dateVigeur": 1720483200000,
+    "nature": "LODA"
+   },
+   {
+    "name": "Arrêté du 12 août 2024",
+    "id": "JORFTEXT000050099754",
+    "cidParent": null,
+    "cidText": "JORFTEXT000050099754",
+    "dateVigeur": 1723680000000,
+    "nature": "LODA"
+   },
+   {
+    "name": "Arrêté du 29 décembre 2025",
+    "id": "JORFTEXT000053313897",
+    "cidParent": null,
+    "cidText": "JORFTEXT000053313897",
+    "dateVigeur": 1767744000000,
+    "nature": "LODA"
+   },
+   {
+    "name": "Arrêté du 19 mars 2026 (V)",
+    "id": "LEGITEXT000053715113",
+    "cidParent": null,
+    "cidText": "JORFTEXT000053714090",
+    "dateVigeur": 1774483200000,
+    "nature": "LODA"
+   },
+   {
+    "name": "Arrêté du 10 mai 2026 (V)",
+    "id": "LEGITEXT000054071498",
+    "cidParent": null,
+    "cidText": "JORFTEXT000054068049",
+    "dateVigeur": 1778716800000,
+    "nature": "LODA"
+   },
+   {
+    "name": "Arrêté du 21 novembre 2024 (Ab)",
+    "id": "LEGITEXT000050657274",
+    "cidParent": null,
+    "cidText": "JORFTEXT000050654532",
+    "dateVigeur": 1732406400000,
+    "nature": "LODA"
+   },
+   {
+    "name": "Arrêté du 5 septembre 2025 (V)",
+    "id": "LEGITEXT000052204458",
+    "cidParent": null,
+    "cidText": "JORFTEXT000052201468",
+    "dateVigeur": 1757289600000,
+    "nature": "LODA"
+   },
+   {
+    "name": "Arrêté du 4 juillet 2024 (V)",
+    "id": "LEGITEXT000049918745",
+    "cidParent": null,
+    "cidText": "JORFTEXT000049889439",
+    "dateVigeur": 1720310400000,
+    "nature": "LODA"
+   },
+   {
+    "name": "Arrêté du 19 novembre 2024 (V)",
+    "id": "LEGITEXT000050649893",
+    "cidParent": null,
+    "cidText": "JORFTEXT000050627173",
+    "dateVigeur": 1732233600000,
+    "nature": "LODA"
+   },
+   {
+    "name": "Arrêté du 5 décembre 2025 (Ab)",
+    "id": "LEGITEXT000053038024",
+    "cidParent": null,
+    "cidText": "JORFTEXT000053035968",
+    "dateVigeur": 1766016000000,
+    "nature": "LODA"
+   },
+   {
+    "name": "Avis divers - art.",
+    "id": "JORFARTI000055243899",
+    "cidParent": null,
+    "cidText": "JORFTEXT000055243898",
+    "dateVigeur": 1797120000000,
+    "nature": "LODA"
+   },
+   {
+    "name": "Arrêté du 26 novembre 2025 (V)",
+    "id": "LEGITEXT000052984460",
+    "cidParent": null,
+    "cidText": "JORFTEXT000052983278",
+    "dateVigeur": 1764806400000,
+    "nature": "LODA"
+   },
+   {
+    "name": "Arrêté du 26 novembre 2025 (V)",
+    "id": "LEGITEXT000052985550",
+    "cidParent": null,
+    "cidText": "JORFTEXT000052983250",
+    "dateVigeur": 1764806400000,
+    "nature": "LODA"
+   },
+   {
+    "name": "Avis divers - art.",
+    "id": "JORFARTI000053569655",
+    "cidParent": null,
+    "cidText": "JORFTEXT000053569654",
+    "dateVigeur": 32472144000000,
+    "nature": "LODA"
+   },
+   {
+    "name": "Avis divers - art.",
+    "id": "JORFARTI000055243895",
+    "cidParent": null,
+    "cidText": "JORFTEXT000055243894",
+    "dateVigeur": 1797120000000,
+    "nature": "LODA"
+   },
+   {
+    "name": "Arrêté du 16 juin 2017, v. init.",
+    "id": "JORFTEXT000034999418",
+    "cidParent": null,
+    "cidText": "JORFTEXT000034999418",
+    "dateVigeur": 1498262400000,
+    "nature": "LODA"
+   },
+   {
+    "name": "Arrêté du 3 avril 2024",
+    "id": "JORFTEXT000049374054",
+    "cidParent": null,
+    "cidText": "JORFTEXT000049374054",
+    "dateVigeur": 1712361600000,
+    "nature": "LODA"
+   },
+   {
+    "name": "Arrêté du 14 avril 2025 (Ab)",
+    "id": "LEGITEXT000051471249",
+    "cidParent": null,
+    "cidText": "JORFTEXT000051469647",
+    "dateVigeur": 1744848000000,
+    "nature": "LODA"
+   },
+   {
+    "name": "Arrêté du 25 novembre 2025 (V)",
+    "id": "LEGITEXT000052985416",
+    "cidParent": null,
+    "cidText": "JORFTEXT000052983111",
+    "dateVigeur": 1764806400000,
+    "nature": "LODA"
+   },
+   {
+    "name": "Arrêté du 22 octobre 2026 (V)",
+    "id": "LEGITEXT000055016012",
+    "cidParent": null,
+    "cidText": "JORFTEXT000055013478",
+    "dateVigeur": 1792972800000,
+    "nature": "LODA"
+   },
+   {
+    "name": "Arrêté du 26 novembre 2025 (V)",
+    "id": "LEGITEXT000052984444",
+    "cidParent": null,
+    "cidText": "JORFTEXT000052983299",
+    "dateVigeur": 1764806400000,
+    "nature": "LODA"
+   },
+   {
+    "name": "Arrêté du 24 octobre 2024 (V)",
+    "id": "LEGITEXT000050419810",
+    "cidParent": null,
+    "cidText": "JORFTEXT000050416487",
+    "dateVigeur": 1730419200000,
+    "nature": "LODA"
+   },
+   {
+    "name": "Arrêté du 27 décembre 2017 (V)",
+    "id": "LEGITEXT000036519149",
+    "cidParent": null,
+    "cidText": "JORFTEXT000036337485",
+    "dateVigeur": 1514678400000,
+    "nature": "LODA"
+   },
+   {
+    "name": "Arrêté du 29 décembre 2025 (Ab)",
+    "id": "LEGITEXT000053333560",
+    "cidParent": null,
+    "cidText": "JORFTEXT000053331523",
+    "dateVigeur": 1768003200000,
+    "nature": "LODA"
+   },
+   {
+    "name": "Arrêté du 5 mai 2026 (V)",
+    "id": "LEGITEXT000054042731",
+    "cidParent": null,
+    "cidText": "JORFTEXT000054041539",
+    "dateVigeur": 1778198400000,
+    "nature": "LODA"
+   },
+   {
+    "name": "Arrêté du 13 octobre 2026 (V)",
+    "id": "LEGITEXT000054996635",
+    "cidParent": null,
+    "cidText": "JORFTEXT000054993518",
+    "dateVigeur": 1792368000000,
+    "nature": "LODA"
+   },
+   {
+    "name": "Arrêté du 28 octobre 2020, v. init.",
+    "id": "JORFTEXT000042504941",
+    "cidParent": null,
+    "cidText": "JORFTEXT000042504941",
+    "dateVigeur": 1604707200000,
+    "nature": "LODA"
+   },
+   {
+    "name": "Arrêté du 5 décembre 2025 (V)",
+    "id": "LEGITEXT000053127825",
+    "cidParent": null,
+    "cidText": "JORFTEXT000053093780",
+    "dateVigeur": 1766275200000,
+    "nature": "LODA"
+   },
+   {
+    "name": "Avis divers - art.",
+    "id": "JORFARTI000054382306",
+    "cidParent": null,
+    "cidText": "JORFTEXT000054382305",
+    "dateVigeur": 1783036800000,
+    "nature": "LODA"
+   },
+   {
+    "name": "Arrêté du 1er septembre 2025 (V)",
+    "id": "LEGITEXT000052181789",
+    "cidParent": null,
+    "cidText": "JORFTEXT000052180619",
+    "dateVigeur": 1756944000000,
+    "nature": "LODA"
+   },
+   {
+    "name": "Avis divers - art.",
+    "id": "JORFARTI000054382302",
+    "cidParent": null,
+    "cidText": "JORFTEXT000054382301",
+    "dateVigeur": 32472144000000,
+    "nature": "LODA"
+   },
+   {
+    "name": "Arrêté du 27 février 2024 (Ab)",
+    "id": "LEGITEXT000049220912",
+    "cidParent": null,
+    "cidText": "JORFTEXT000049219628",
+    "dateVigeur": 1709337600000,
+    "nature": "LODA"
+   },
+   {
+    "name": "Arrêté du 14 mai 2024 (Ab)",
+    "id": "LEGITEXT000049576556",
+    "cidParent": null,
+    "cidText": "JORFTEXT000049573636",
+    "dateVigeur": 1716508800000,
+    "nature": "LODA"
+   },
+   {
+    "name": "Arrêté du 24 mars 2025 (V)",
+    "id": "LEGITEXT000051377453",
+    "cidParent": null,
+    "cidText": "JORFTEXT000051376908",
+    "dateVigeur": 1743033600000,
+    "nature": "LODA"
+   },
+   {
+    "name": "Arrêté du 4 avril 2025 (V)",
+    "id": "LEGITEXT000051434091",
+    "cidParent": null,
+    "cidText": "JORFTEXT000051430601",
+    "dateVigeur": 1743984000000,
+    "nature": "LODA"
+   },
+   {
+    "name": "Arrêté du 24 novembre 2026 (V)",
+    "id": "LEGITEXT000055154367",
+    "cidParent": null,
+    "cidText": "JORFTEXT000055150545",
+    "dateVigeur": 1795824000000,
+    "nature": "LODA"
+   },
+   {
+    "name": "Arrêté du 4 juillet 2024",
+    "id": "JORFTEXT000049892619",
+    "cidParent": null,
+    "cidText": "JORFTEXT000049892619",
+    "dateVigeur": 1720310400000,
+    "nature": "LODA"
+   },
+   {
+    "name": "Arrêté du 18 décembre 2025 (V)",
+    "id": "LEGITEXT000053333533",
+    "cidParent": null,
+    "cidText": "JORFTEXT000053331508",
+    "dateVigeur": 1768003200000,
+    "nature": "LODA"
+   },
+   {
+    "name": "Avis divers - art.",
+    "id": "JORFARTI000054393416",
+    "cidParent": null,
+    "cidText": "JORFTEXT000054393415",
+    "dateVigeur": 32472144000000,
+    "nature": "LODA"
+   },
+   {
+    "name": "Avis divers - art.",
+    "id": "JORFARTI000054393412",
+    "cidParent": null,
+    "cidText": "JORFTEXT000054393411",
+    "dateVigeur": 32472144000000,
+    "nature": "LODA"
+   },
+   {
+    "name": "Arrêté du 20 février 2024 (V)",
+    "id": "LEGITEXT000049206771",
+    "cidParent": null,
+    "cidText": "JORFTEXT000049205422",
+    "dateVigeur": 1709164800000,
+    "nature": "LODA"
+   },
+   {
+    "name": "Arrêté du 20 février 2024 (V)",
+    "id": "LEGITEXT000049401135",
+    "cidParent": null,
+    "cidText": "JORFTEXT000049192362",
+    "dateVigeur": 1708905600000,
+    "nature": "LODA"
+   },
+   {
+    "name": "Arrêté du 2 septembre 2026 (V)",
+    "id": "LEGITEXT000054799811",
+    "cidParent": null,
+    "cidText": "JORFTEXT000054796808",
+    "dateVigeur": 1788652800000,
+    "nature": "LODA"
+   },
+   {
+    "name": "Code de la consommation - art. L431-2 (VD)",
+    "id": "LEGIARTI000032225406",
+    "cidParent": null,
+    "cidText": "LEGITEXT000006069565",
+    "dateVigeur": 32472144000000,
+    "nature": "CODE"
+   },
+   {
+    "name": "Arrêté du 19 septembre 2025 (V)",
+    "id": "LEGITEXT000052285430",
+    "cidParent": null,
+    "cidText": "JORFTEXT000052284447",
+    "dateVigeur": 1758844800000,
+    "nature": "LODA"
+   },
+   {
+    "name": "Arrêté du 7 août 2026 (V)",
+    "id": "LEGITEXT000054673906",
+    "cidParent": null,
+    "cidText": "JORFTEXT000054673158",
+    "dateVigeur": 1786665600000,
+    "nature": "LODA"
+   },
+   {
+    "name": "Arrêté du 3 février 2026 (Ab)",
+    "id": "LEGITEXT000053441816",
+    "cidParent": null,
+    "cidText": "JORFTEXT000053439829",
+    "dateVigeur": 1770336000000,
+    "nature": "LODA"
+   },
+   {
+    "name": "Arrêté du 14 avril 2025 (V)",
+    "id": "LEGITEXT000051471227",
+    "cidParent": null,
+    "cidText": "JORFTEXT000051469634",
+    "dateVigeur": 1744848000000,
+    "nature": "LODA"
+   },
+   {
+    "name": "Arrêté du 4 juin 2026 (V)",
+    "id": "LEGITEXT000054214137",
+    "cidParent": null,
+    "cidText": "JORFTEXT000054210249",
+    "dateVigeur": 1780876800000,
+    "nature": "LODA"
+   },
+   {
+    "name": "Arrêté du 22 octobre 2026 (V)",
+    "id": "LEGITEXT000055015385",
+    "cidParent": null,
+    "cidText": "JORFTEXT000055011896",
+    "dateVigeur": 1792886400000,
+    "nature": "LODA"
+   },
+   {
+    "name": "Arrêté du 18 novembre 2024 (Ab)",
+    "id": "LEGITEXT000050660531",
+    "cidParent": null,
+    "cidText": "JORFTEXT000050659917",
+    "dateVigeur": 1732665600000,
+    "nature": "LODA"
+   },
+   {
+    "name": "Arrêté du 26 novembre 2025 (V)",
+    "id": "LEGITEXT000052984427",
+    "cidParent": null,
+    "cidText": "JORFTEXT000052983263",
+    "dateVigeur": 1764806400000,
+    "nature": "LODA"
+   },
+   {
+    "name": "Arrêté du 3 novembre 2026 (V)",
+    "id": "LEGITEXT000055059181",
+    "cidParent": null,
+    "cidText": "JORFTEXT000055057949",
+    "dateVigeur": 1793923200000,
+    "nature": "LODA"
+   },
+   {
+    "name": "Arrêté du 27 novembre 2026 (V)",
+    "id": "LEGITEXT000055178446",
+    "cidParent": null,
+    "cidText": "JORFTEXT000055177472",
+    "dateVigeur": 1796342400000,
+    "nature": "LODA"
+   },
+   {
+    "name": "Avis divers - art.",
+    "id": "JORFARTI000055243891",
+    "cidParent": null,
+    "cidText": "JORFTEXT000055243890",
+    "dateVigeur": 1797120000000,
+    "nature": "LODA"
+   },
+   {
+    "name": "Arrêté du 4 juillet 2024",
+    "id": "JORFTEXT000049889454",
+    "cidParent": null,
+    "cidText": "JORFTEXT000049889454",
+    "dateVigeur": 1720224000000,
+    "nature": "LODA"
+   },
+   {
+    "name": "Arrêté du 5 mai 2026 (V)",
+    "id": "LEGITEXT000054042751",
+    "cidParent": null,
+    "cidText": "JORFTEXT000054041550",
+    "dateVigeur": 1778198400000,
+    "nature": "LODA"
+   },
+   {
+    "name": "Arrêté du 2 septembre 2026 (V)",
+    "id": "LEGITEXT000054799829",
+    "cidParent": null,
+    "cidText": "JORFTEXT000054796822",
+    "dateVigeur": 1788652800000,
+    "nature": "LODA"
+   },
+   {
+    "name": "Avis divers - art.",
+    "id": "JORFARTI000055243887",
+    "cidParent": null,
+    "cidText": "JORFTEXT000055243886",
+    "dateVigeur": 1797120000000,
+    "nature": "LODA"
+   },
+   {
+    "name": "Arrêté du 24 octobre 2024 (V)",
+    "id": "LEGITEXT000050419827",
+    "cidParent": null,
+    "cidText": "JORFTEXT000050416495",
+    "dateVigeur": 1730419200000,
+    "nature": "LODA"
+   },
+   {
+    "name": "Arrêté du 9 décembre 2024 (Ab)",
+    "id": "LEGITEXT000050765529",
+    "cidParent": null,
+    "cidText": "JORFTEXT000050764047",
+    "dateVigeur": 1733961600000,
+    "nature": "LODA"
+   },
+   {
+    "name": "Arrêté du 27 octobre 2026 (V)",
+    "id": "LEGITEXT000055032710",
+    "cidParent": null,
+    "cidText": "JORFTEXT000055029910",
+    "dateVigeur": 1793404800000,
+    "nature": "LODA"
+   },
+   {
+    "name": "Arrêté du 6 janvier 2026 (Ab)",
+    "id": "LEGITEXT000053342250",
+    "cidParent": null,
+    "cidText": "JORFTEXT000053340293",
+    "dateVigeur": 1768089600000,
+    "nature": "LODA"
+   },
+   {
+    "name": "Avis divers - art.",
+    "id": "JORFARTI000051921032",
+    "cidParent": null,
+    "cidText": "JORFTEXT000051921031",
+    "dateVigeur": 32472144000000,
+    "nature": "LODA"
+   },
+   {
+    "name": "Arrêté du 12 octobre 2021 (Ab)",
+    "id": "LEGITEXT000044224608",
+    "cidParent": null,
+    "cidText": "JORFTEXT000044223588",
+    "dateVigeur": 1634774400000,
+    "nature": "LODA"
+   },
+   {
+    "name": "Arrêté du 22 octobre 2026 (V)",
+    "id": "LEGITEXT000055015373",
+    "cidParent": null,
+    "cidText": "JORFTEXT000055011874",
+    "dateVigeur": 1792886400000,
+    "nature": "LODA"
+   },
+   {
+    "name": "Avis divers - art.",
+    "id": "JORFARTI000053506037",
+    "cidParent": null,
+    "cidText": "JORFTEXT000053506036",
+    "dateVigeur": 32472144000000,
+    "nature": "LODA"
+   },
+   {
+    "name": "Arrêté du 3 novembre 2026 (V)",
+    "id": "LEGITEXT000055059192",
+    "cidParent": null,
+    "cidText": "JORFTEXT000055057957",
+    "dateVigeur": 1793923200000,
+    "nature": "LODA"
+   },
+   {
+    "name": "Avis divers - art.",
+    "id": "JORFARTI000052263119",
+    "cidParent": null,
+    "cidText": "JORFTEXT000052263118",
+    "dateVigeur": 32472144000000,
+    "nature": "LODA"
+   },
+   {
+    "name": "Arrêté du 10 mai 2026 (V)",
+    "id": "LEGITEXT000054102014",
+    "cidParent": null,
+    "cidText": "JORFTEXT000054100908",
+    "dateVigeur": 1778803200000,
+    "nature": "LODA"
+   },
+   {
+    "name": "Arrêté du 17 janvier 2025 (V)",
+    "id": "LEGITEXT000051148775",
+    "cidParent": null,
+    "cidText": "JORFTEXT000051146307",
+    "dateVigeur": 1739145600000,
+    "nature": "LODA"
+   },
+   {
+    "name": "Arrêté du 7 juillet 2026 (V)",
+    "id": "LEGITEXT000054410178",
+    "cidParent": null,
+    "cidText": "JORFTEXT000054407971",
+    "dateVigeur": 1783728000000,
+    "nature": "LODA"
+   },
+   {
+    "name": "Arrêté du 8 juin 2026 (V)",
+    "id": "LEGITEXT000054232748",
+    "cidParent": null,
+    "cidText": "JORFTEXT000054229058",
+    "dateVigeur": 1781222400000,
+    "nature": "LODA"
+   },
+   {
+    "name": "Arrêté du 16 décembre 2015, v. init.",
+    "id": "JORFTEXT000031690347",
+    "cidParent": null,
+    "cidText": "JORFTEXT000031690347",
+    "dateVigeur": 1451088000000,
+    "nature": "LODA"
+   },
+   {
+    "name": "Arrêté du 25 novembre 2025 (V)",
+    "id": "LEGITEXT000052965459",
+    "cidParent": null,
+    "cidText": "JORFTEXT000052950629",
+    "dateVigeur": 1764460800000,
+    "nature": "LODA"
+   },
+   {
+    "name": "Arrêté du 31 juillet 2025 (V)",
+    "id": "LEGITEXT000052047242",
+    "cidParent": null,
+    "cidText": "JORFTEXT000052045068",
+    "dateVigeur": 1754438400000,
+    "nature": "LODA"
+   },
+   {
+    "name": "Avis divers - art.",
+    "id": "JORFARTI000052263123",
+    "cidParent": null,
+    "cidText": "JORFTEXT000052263122",
+    "dateVigeur": 32472144000000,
+    "nature": "LODA"
+   },
+   {
+    "name": "Avis divers - art.",
+    "id": "JORFARTI000054388797",
+    "cidParent": null,
+    "cidText": "JORFTEXT000054388796",
+    "dateVigeur": 32472144000000,
+    "nature": "LODA"
+   },
+   {
+    "name": "Arrêté du 10 décembre 2024 (Ab)",
+    "id": "LEGITEXT000050769198",
+    "cidParent": null,
+    "cidText": "JORFTEXT000050767871",
+    "dateVigeur": 1734048000000,
+    "nature": "LODA"
+   },
+   {
+    "name": "Avis divers - art.",
+    "id": "JORFARTI000052263127",
+    "cidParent": null,
+    "cidText": "JORFTEXT000052263126",
+    "dateVigeur": 32472144000000,
+    "nature": "LODA"
+   },
+   {
+    "name": "Arrêté du 20 octobre 2026 (V)",
+    "id": "LEGITEXT000055010809",
+    "cidParent": null,
+    "cidText": "JORFTEXT000055009255",
+    "dateVigeur": 1792800000000,
+    "nature": "LODA"
+   },
+   {
+    "name": "Code rural et de la pêche maritime - art. L665-5-4 (VD)",
+    "id": "LEGIARTI000048654722",
+    "cidParent": null,
+    "cidText": "LEGITEXT000006071367",
+    "dateVigeur": 32472144000000,
+    "nature": "CODE"
+   },
+   {
+    "name": "Arrêté du 27 octobre 2026 (V)",
+    "id": "LEGITEXT000055026255",
+    "cidParent": null,
+    "cidText": "JORFTEXT000055023523",
+    "dateVigeur": 1793318400000,
+    "nature": "LODA"
+   },
+   {
+    "name": "Arrêté du 21 février 2018 (V)",
+    "id": "LEGITEXT000046428612",
+    "cidParent": null,
+    "cidText": "JORFTEXT000036658994",
+    "dateVigeur": 1519948800000,
+    "nature": "LODA"
+   },
+   {
+    "name": "Code rural et de la pêche maritime - art. R714-10 (V)",
+    "id": "LEGIARTI000049935814",
+    "cidParent": null,
+    "cidText": "LEGITEXT000006071367",
+    "dateVigeur": 32472144000000,
+    "nature": "CODE"
+   },
+   {
+    "name": "Arrêté du 26 novembre 2025 (Ab)",
+    "id": "LEGITEXT000052965467",
+    "cidParent": null,
+    "cidText": "JORFTEXT000052950696",
+    "dateVigeur": 1764460800000,
+    "nature": "LODA"
+   },
+   {
+    "name": "Arrêté du 27 février 2024 (Ab)",
+    "id": "LEGITEXT000049215808",
+    "cidParent": null,
+    "cidText": "JORFTEXT000049210372",
+    "dateVigeur": 1709251200000,
+    "nature": "LODA"
+   },
+   {
+    "name": "Arrêté du 16 décembre 2015, v. init.",
+    "id": "JORFTEXT000031690356",
+    "cidParent": null,
+    "cidText": "JORFTEXT000031690356",
+    "dateVigeur": 1451088000000,
+    "nature": "LODA"
+   },
+   {
+    "name": "Arrêté du 12 octobre 2021 (V)",
+    "id": "LEGITEXT000044224851",
+    "cidParent": null,
+    "cidText": "JORFTEXT000044223604",
+    "dateVigeur": 1634774400000,
+    "nature": "LODA"
+   },
+   {
+    "name": "Arrêté du 31 juillet 2025 (V)",
+    "id": "LEGITEXT000052047254",
+    "cidParent": null,
+    "cidText": "JORFTEXT000052045081",
+    "dateVigeur": 1754438400000,
+    "nature": "LODA"
+   },
+   {
+    "name": "Arrêté du 18 novembre 2024 (V)",
+    "id": "LEGITEXT000050614987",
+    "cidParent": null,
+    "cidText": "JORFTEXT000050613460",
+    "dateVigeur": 1732147200000,
+    "nature": "LODA"
+   },
+   {
+    "name": "Arrêté du 1er septembre 2025 (V)",
+    "id": "LEGITEXT000052196276",
+    "cidParent": null,
+    "cidText": "JORFTEXT000052194305",
+    "dateVigeur": 1757116800000,
+    "nature": "LODA"
+   },
+   {
+    "name": "Arrêté du 13 octobre 2026 (V)",
+    "id": "LEGITEXT000054996489",
+    "cidParent": null,
+    "cidText": "JORFTEXT000054993585",
+    "dateVigeur": 1792368000000,
+    "nature": "LODA"
+   },
+   {
+    "name": "Arrêté du 24 octobre 2024 (Ab)",
+    "id": "LEGITEXT000050419886",
+    "cidParent": null,
+    "cidText": "JORFTEXT000050416518",
+    "dateVigeur": 1730419200000,
+    "nature": "LODA"
+   },
+   {
+    "name": "Arrêté du 26 novembre 2025 (V)",
+    "id": "LEGITEXT000052965681",
+    "cidParent": null,
+    "cidText": "JORFTEXT000052950704",
+    "dateVigeur": 1764460800000,
+    "nature": "LODA"
+   },
+   {
+    "name": "Arrêté du 25 novembre 2025 (V)",
+    "id": "LEGITEXT000052985287",
+    "cidParent": null,
+    "cidText": "JORFTEXT000052983144",
+    "dateVigeur": 1764806400000,
+    "nature": "LODA"
+   },
+   {
+    "name": "Arrêté du 18 septembre 2025 (V)",
+    "id": "LEGITEXT000052281958",
+    "cidParent": null,
+    "cidText": "JORFTEXT000052281511",
+    "dateVigeur": 1758758400000,
+    "nature": "LODA"
+   },
+   {
+    "name": "Arrêté du 27 octobre 2026 (V)",
+    "id": "LEGITEXT000055026490",
+    "cidParent": null,
+    "cidText": "JORFTEXT000055023576",
+    "dateVigeur": 1793318400000,
+    "nature": "LODA"
+   },
+   {
+    "name": "Avis divers - art.",
+    "id": "JORFARTI000053380169",
+    "cidParent": null,
+    "cidText": "JORFTEXT000053380168",
+    "dateVigeur": 32472144000000,
+    "nature": "LODA"
+   },
+   {
+    "name": "Arrêté du 26 novembre 2025 (V)",
+    "id": "LEGITEXT000052985296",
+    "cidParent": null,
+    "cidText": "JORFTEXT000052983229",
+    "dateVigeur": 1764806400000,
+    "nature": "LODA"
+   },
+   {
+    "name": "Arrêté du 18 juin 2024 (Ab)",
+    "id": "LEGITEXT000049751503",
+    "cidParent": null,
+    "cidText": "JORFTEXT000049746239",
+    "dateVigeur": 1718928000000,
+    "nature": "LODA"
+   },
+   {
+    "name": "Arrêté du 26 novembre 2025 (V)",
+    "id": "LEGITEXT000052965557",
+    "cidParent": null,
+    "cidText": "JORFTEXT000052950761",
+    "dateVigeur": 1764460800000,
+    "nature": "LODA"
+   },
+   {
+    "name": "Arrêté du 25 novembre 2025 (V)",
+    "id": "LEGITEXT000052985171",
+    "cidParent": null,
+    "cidText": "JORFTEXT000052983121",
+    "dateVigeur": 1764806400000,
+    "nature": "LODA"
+   },
+   {
+    "name": "Arrêté du 19 septembre 2025 (V)",
+    "id": "LEGITEXT000052264130",
+    "cidParent": null,
+    "cidText": "JORFTEXT000052263625",
+    "dateVigeur": 1758499200000,
+    "nature": "LODA"
+   },
+   {
+    "name": "Arrêté du 25 mars 2026 (V)",
+    "id": "LEGITEXT000053750053",
+    "cidParent": null,
+    "cidText": "JORFTEXT000053748970",
+    "dateVigeur": 1775174400000,
+    "nature": "LODA"
+   },
+   {
+    "name": "Arrêté du 9 juillet 2026 (V)",
+    "id": "LEGITEXT000054445379",
+    "cidParent": null,
+    "cidText": "JORFTEXT000054442304",
+    "dateVigeur": 1784505600000,
+    "nature": "LODA"
+   },
+   {
+    "name": "Arrêté du 14 mai 2024 (Ab)",
+    "id": "LEGITEXT000049577427",
+    "cidParent": null,
+    "cidText": "JORFTEXT000049573650",
+    "dateVigeur": 1716508800000,
+    "nature": "LODA"
+   },
+   {
+    "name": "Arrêté du 4 juillet 2024 (V)",
+    "id": "LEGITEXT000049923533",
+    "cidParent": null,
+    "cidText": "JORFTEXT000049892564",
+    "dateVigeur": 1720396800000,
+    "nature": "LODA"
+   },
+   {
+    "name": "Arrêté du 5 février 2025 (V)",
+    "id": "LEGITEXT000051148783",
+    "cidParent": null,
+    "cidText": "JORFTEXT000051146319",
+    "dateVigeur": 1739145600000,
+    "nature": "LODA"
+   },
+   {
+    "name": "Arrêté du 24 octobre 2024 (Ab)",
+    "id": "LEGITEXT000050419875",
+    "cidParent": null,
+    "cidText": "JORFTEXT000050416510",
+    "dateVigeur": 1730419200000,
+    "nature": "LODA"
+   },
+   {
+    "name": "Avis divers - art.",
+    "id": "JORFARTI000053525939",
+    "cidParent": null,
+    "cidText": "JORFTEXT000053525938",
+    "dateVigeur": 32472144000000,
+    "nature": "LODA"
+   },
+   {
+    "name": "Arrêté du 27 octobre 2026 (V)",
+    "id": "LEGITEXT000055026232",
+    "cidParent": null,
+    "cidText": "JORFTEXT000055023509",
+    "dateVigeur": 1793318400000,
+    "nature": "LODA"
+   },
+   {
+    "name": "Arrêté du 6 février 2026 (V)",
+    "id": "LEGITEXT000053457505",
+    "cidParent": null,
+    "cidText": "JORFTEXT000053455966",
+    "dateVigeur": 1770854400000,
+    "nature": "LODA"
+   },
+   {
+    "name": "Arrêté du 25 novembre 2025 (V)",
+    "id": "LEGITEXT000052985399",
+    "cidParent": null,
+    "cidText": "JORFTEXT000052983100",
+    "dateVigeur": 1764806400000,
+    "nature": "LODA"
+   },
+   {
+    "name": "Avis divers - art.",
+    "id": "JORFARTI000055273902",
+    "cidParent": null,
+    "cidText": "JORFTEXT000055273901",
+    "dateVigeur": 1797465600000,
+    "nature": "LODA"
+   },
+   {
+    "name": "Arrêté du 25 novembre 2025 (V)",
+    "id": "LEGITEXT000052965443",
+    "cidParent": null,
+    "cidText": "JORFTEXT000052950619",
+    "dateVigeur": 1764460800000,
+    "nature": "LODA"
+   },
+   {
+    "name": "Arrêté du 20 février 2024 (V)",
+    "id": "LEGITEXT000049207374",
+    "cidParent": null,
+    "cidText": "JORFTEXT000049205430",
+    "dateVigeur": 1709164800000,
+    "nature": "LODA"
+   },
+   {
+    "name": "Arrêté du 1er septembre 2025 (Ab)",
+    "id": "LEGITEXT000052196372",
+    "cidParent": null,
+    "cidText": "JORFTEXT000052194315",
+    "dateVigeur": 1757116800000,
+    "nature": "LODA"
+   },
+   {
+    "name": "Avis divers - art.",
+    "id": "JORFARTI000055273906",
+    "cidParent": null,
+    "cidText": "JORFTEXT000055273905",
+    "dateVigeur": 1797465600000,
+    "nature": "LODA"
+   },
+   {
+    "name": "Arrêté du 26 novembre 2025 (V)",
+    "id": "LEGITEXT000052965569",
+    "cidParent": null,
+    "cidText": "JORFTEXT000052950774",
+    "dateVigeur": 1764460800000,
+    "nature": "LODA"
+   },
+   {
+    "name": "Arrêté du 9 décembre 2024 (V)",
+    "id": "LEGITEXT000050765609",
+    "cidParent": null,
+    "cidText": "JORFTEXT000050764076",
+    "dateVigeur": 1733961600000,
+    "nature": "LODA"
+   },
+   {
+    "name": "Arrêté du 4 juillet 2025 (V)",
+    "id": "LEGITEXT000051875800",
+    "cidParent": null,
+    "cidText": "JORFTEXT000051872004",
+    "dateVigeur": 1752192000000,
+    "nature": "LODA"
+   },
+   {
+    "name": "Arrêté du 13 décembre 2024 (V)",
+    "id": "LEGITEXT000050791078",
+    "cidParent": null,
+    "cidText": "JORFTEXT000050789546",
+    "dateVigeur": 1734566400000,
+    "nature": "LODA"
+   },
+   {
+    "name": "Arrêté du 4 juillet 2024 (V)",
+    "id": "LEGITEXT000049923546",
+    "cidParent": null,
+    "cidText": "JORFTEXT000049892578",
+    "dateVigeur": 1720396800000,
+    "nature": "LODA"
+   },
+   {
+    "name": "Arrêté du 4 juillet 2024",
+    "id": "JORFTEXT000049908750",
+    "cidParent": null,
+    "cidText": "JORFTEXT000049908750",
+    "dateVigeur": 1720483200000,
+    "nature": "LODA"
+   },
+   {
+    "name": "Arrêté du 16 mars 2017 (Ab)",
+    "id": "LEGITEXT000034266286",
+    "cidParent": null,
+    "cidText": "JORFTEXT000034265361",
+    "dateVigeur": 1490400000000,
+    "nature": "LODA"
+   },
+   {
+    "name": "Arrêté du 8 juin 2026 (V)",
+    "id": "LEGITEXT000054233879",
+    "cidParent": null,
+    "cidText": "JORFTEXT000054229045",
+    "dateVigeur": 1781222400000,
+    "nature": "LODA"
+   },
+   {
+    "name": "Arrêté du 12 octobre 2021, v. init.",
+    "id": "JORFTEXT000044223632",
+    "cidParent": null,
+    "cidText": "JORFTEXT000044223632",
+    "dateVigeur": 1634688000000,
+    "nature": "LODA"
+   },
+   {
+    "name": "Arrêté du 8 juin 2026 (V)",
+    "id": "LEGITEXT000054233997",
+    "cidParent": null,
+    "cidText": "JORFTEXT000054229072",
+    "dateVigeur": 1781222400000,
+    "nature": "LODA"
+   },
+   {
+    "name": "Arrêté du 26 novembre 2025 (V)",
+    "id": "LEGITEXT000052965658",
+    "cidParent": null,
+    "cidText": "JORFTEXT000052950740",
+    "dateVigeur": 1764460800000,
+    "nature": "LODA"
+   },
+   {
+    "name": "Avis divers - art.",
+    "id": "JORFARTI000051157449",
+    "cidParent": null,
+    "cidText": "JORFTEXT000051157448",
+    "dateVigeur": 32472144000000,
+    "nature": "LODA"
+   },
+   {
+    "name": "Arrêté du 8 juin 2026 (V)",
+    "id": "LEGITEXT000054232660",
+    "cidParent": null,
+    "cidText": "JORFTEXT000054228994",
+    "dateVigeur": 1781222400000,
+    "nature": "LODA"
+   },
+   {
+    "name": "Arrêté du 7 octobre 2025 (V)",
+    "id": "LEGITEXT000052382514",
+    "cidParent": null,
+    "cidText": "JORFTEXT000052380782",
+    "dateVigeur": 1760227200000,
+    "nature": "LODA"
+   },
+   {
+    "name": "Arrêté du 3 novembre 2026 (V)",
+    "id": "LEGITEXT000055073054",
+    "cidParent": null,
+    "cidText": "JORFTEXT000055070390",
+    "dateVigeur": 1794182400000,
+    "nature": "LODA"
+   },
+   {
+    "name": "Arrêté du 13 décembre 2024 (V)",
+    "id": "LEGITEXT000050791086",
+    "cidParent": null,
+    "cidText": "JORFTEXT000050789554",
+    "dateVigeur": 1734566400000,
+    "nature": "LODA"
+   },
+   {
+    "name": "Arrêté du 16 mars 2017 (Ab)",
+    "id": "LEGITEXT000034266035",
+    "cidParent": null,
+    "cidText": "JORFTEXT000034265350",
+    "dateVigeur": 1490400000000,
+    "nature": "LODA"
+   },
+   {
+    "name": "Arrêté du 5 décembre 2024 (V)",
+    "id": "LEGITEXT000050769155",
+    "cidParent": null,
+    "cidText": "JORFTEXT000050767810",
+    "dateVigeur": 1734048000000,
+    "nature": "LODA"
+   },
+   {
+    "name": "Arrêté du 13 octobre 2026 (V)",
+    "id": "LEGITEXT000054996475",
+    "cidParent": null,
+    "cidText": "JORFTEXT000054993570",
+    "dateVigeur": 1792368000000,
+    "nature": "LODA"
+   },
+   {
+    "name": "Arrêté du 21 mars 2024 (Ab)",
+    "id": "LEGITEXT000049328800",
+    "cidParent": null,
+    "cidText": "JORFTEXT000049328268",
+    "dateVigeur": 1711584000000,
+    "nature": "LODA"
+   },
+   {
+    "name": "Arrêté du 4 juillet 2024 (V)",
+    "id": "LEGITEXT000049923559",
+    "cidParent": null,
+    "cidText": "JORFTEXT000049892592",
+    "dateVigeur": 1720396800000,
+    "nature": "LODA"
+   },
+   {
+    "name": "Arrêté du 18 novembre 2024 (Ab)",
+    "id": "LEGITEXT000050660957",
+    "cidParent": null,
+    "cidText": "JORFTEXT000050659931",
+    "dateVigeur": 1732665600000,
+    "nature": "LODA"
+   },
+   {
+    "name": "Arrêté du 26 novembre 2025 (V)",
+    "id": "LEGITEXT000052965545",
+    "cidParent": null,
+    "cidText": "JORFTEXT000052950748",
+    "dateVigeur": 1764460800000,
+    "nature": "LODA"
+   },
+   {
+    "name": "Arrêté du 7 décembre 2020 (Ab)",
+    "id": "LEGITEXT000042645453",
+    "cidParent": null,
+    "cidText": "JORFTEXT000042637192",
+    "dateVigeur": 1607644800000,
+    "nature": "LODA"
+   },
+   {
+    "name": "Arrêté du 26 novembre 2025 (Ab)",
+    "id": "LEGITEXT000052965669",
+    "cidParent": null,
+    "cidText": "JORFTEXT000052950727",
+    "dateVigeur": 1764460800000,
+    "nature": "LODA"
+   },
+   {
+    "name": "Arrêté du 15 février 2017, v. init.",
+    "id": "JORFTEXT000034074487",
+    "cidParent": null,
+    "cidText": "JORFTEXT000034074487",
+    "dateVigeur": 1487808000000,
+    "nature": "LODA"
+   },
+   {
+    "name": "Arrêté du 16 décembre 2024 (V)",
+    "id": "LEGITEXT000050791093",
+    "cidParent": null,
+    "cidText": "JORFTEXT000050789584",
+    "dateVigeur": 1734566400000,
+    "nature": "LODA"
+   },
+   {
+    "name": "Arrêté du 3 novembre 2026 (V)",
+    "id": "LEGITEXT000055073042",
+    "cidParent": null,
+    "cidText": "JORFTEXT000055070377",
+    "dateVigeur": 1794182400000,
+    "nature": "LODA"
+   },
+   {
+    "name": "Arrêté du 28 novembre 2024 (V)",
+    "id": "LEGITEXT000050737371",
+    "cidParent": null,
+    "cidText": "JORFTEXT000050732090",
+    "dateVigeur": 1733443200000,
+    "nature": "LODA"
+   },
+   {
+    "name": "Arrêté du 3 mars 2025 (Ab)",
+    "id": "LEGITEXT000051297376",
+    "cidParent": null,
+    "cidText": "JORFTEXT000051296495",
+    "dateVigeur": 1741305600000,
+    "nature": "LODA"
+   },
+   {
+    "name": "Arrêté du 17 janvier 2026 (V)",
+    "id": "LEGITEXT000053389817",
+    "cidParent": null,
+    "cidText": "JORFTEXT000053388347",
+    "dateVigeur": 1769040000000,
+    "nature": "LODA"
+   },
+   {
+    "name": "Arrêté du 26 novembre 2025 (V)",
+    "id": "LEGITEXT000052985489",
+    "cidParent": null,
+    "cidText": "JORFTEXT000052983220",
+    "dateVigeur": 1764806400000,
+    "nature": "LODA"
+   },
+   {
+    "name": "Arrêté du 27 octobre 2026 (V)",
+    "id": "LEGITEXT000055025596",
+    "cidParent": null,
+    "cidText": "JORFTEXT000055023649",
+    "dateVigeur": 1793318400000,
+    "nature": "LODA"
+   },
+   {
+    "name": "Arrêté du 10 décembre 2024 (V)",
+    "id": "LEGITEXT000050769282",
+    "cidParent": null,
+    "cidText": "JORFTEXT000050767885",
+    "dateVigeur": 1734048000000,
+    "nature": "LODA"
+   },
+   {
+    "name": "Arrêté du 8 juin 2026 (V)",
+    "id": "LEGITEXT000054232648",
+    "cidParent": null,
+    "cidText": "JORFTEXT000054228981",
+    "dateVigeur": 1781222400000,
+    "nature": "LODA"
+   },
+   {
+    "name": "Avis divers - art.",
+    "id": "JORFARTI000050100057",
+    "cidParent": null,
+    "cidText": "JORFTEXT000050100056",
+    "dateVigeur": 1723680000000,
+    "nature": "LODA"
+   },
+   {
+    "name": "Arrêté du 26 novembre 2025 (V)",
+    "id": "LEGITEXT000052985251",
+    "cidParent": null,
+    "cidText": "JORFTEXT000052983286",
+    "dateVigeur": 1764806400000,
+    "nature": "LODA"
+   },
+   {
+    "name": "Arrêté du 5 novembre 2020, v. init.",
+    "id": "JORFTEXT000042512718",
+    "cidParent": null,
+    "cidText": "JORFTEXT000042512718",
+    "dateVigeur": 1605052800000,
+    "nature": "LODA"
+   },
+   {
+    "name": "Arrêté du 31 juillet 2025 (Ab)",
+    "id": "LEGITEXT000052047265",
+    "cidParent": null,
+    "cidText": "JORFTEXT000052045089",
+    "dateVigeur": 1754438400000,
+    "nature": "LODA"
+   },
+   {
+    "name": "Arrêté du 7 octobre 2022 (V)",
+    "id": "LEGITEXT000046476507",
+    "cidParent": null,
+    "cidText": "JORFTEXT000046413537",
+    "dateVigeur": 1665705600000,
+    "nature": "LODA"
+   },
+   {
+    "name": "Arrêté du 10 décembre 2024 (Ab)",
+    "id": "LEGITEXT000050769177",
+    "cidParent": null,
+    "cidText": "JORFTEXT000050767858",
+    "dateVigeur": 1734048000000,
+    "nature": "LODA"
+   },
+   {
+    "name": "Avis divers - art.",
+    "id": "JORFARTI000053506045",
+    "cidParent": null,
+    "cidText": "JORFTEXT000053506044",
+    "dateVigeur": 32472144000000,
+    "nature": "LODA"
+   },
+   {
+    "name": "Arrêté du 27 novembre 2026 (V)",
+    "id": "LEGITEXT000055176424",
+    "cidParent": null,
+    "cidText": "JORFTEXT000055175230",
+    "dateVigeur": 1796256000000,
+    "nature": "LODA"
+   },
+   {
+    "name": "Avis divers - art.",
+    "id": "JORFARTI000053506049",
+    "cidParent": null,
+    "cidText": "JORFTEXT000053506048",
+    "dateVigeur": 32472144000000,
+    "nature": "LODA"
+   },
+   {
+    "name": "Code de la consommation - art. L115-16 (VT)",
+    "id": "LEGIARTI000028748249",
+    "cidParent": null,
+    "cidText": "LEGITEXT000006069565",
+    "dateVigeur": 1395187200000,
+    "nature": "CODE"
+   },
+   {
+    "name": "Avis divers - art.",
+    "id": "JORFARTI000053510781",
+    "cidParent": null,
+    "cidText": "JORFTEXT000053510780",
+    "dateVigeur": 32472144000000,
+    "nature": "LODA"
+   },
+   {
+    "name": "Avis divers - art.",
+    "id": "JORFARTI000051921028",
+    "cidParent": null,
+    "cidText": "JORFTEXT000051921027",
+    "dateVigeur": 32472144000000,
+    "nature": "LODA"
+   },
+   {
+    "name": "Arrêté du 1er juillet 2019, v. init.",
+    "id": "JORFTEXT000038792403",
+    "cidParent": null,
+    "cidText": "JORFTEXT000038792403",
+    "dateVigeur": 1563580800000,
+    "nature": "LODA"
+   },
+   {
+    "name": "Arrêté du 26 mai 2025 (V)",
+    "id": "LEGITEXT000051676702",
+    "cidParent": null,
+    "cidText": "JORFTEXT000051672903",
+    "dateVigeur": 1748736000000,
+    "nature": "LODA"
+   },
+   {
+    "name": "Arrêté du 19 septembre 2025 (Ab)",
+    "id": "LEGITEXT000052264104",
+    "cidParent": null,
+    "cidText": "JORFTEXT000052263612",
+    "dateVigeur": 1758499200000,
+    "nature": "LODA"
+   },
+   {
+    "name": "Arrêté du 16 décembre 2016 (V)",
+    "id": "LEGITEXT000033668829",
+    "cidParent": null,
+    "cidText": "JORFTEXT000033665926",
+    "dateVigeur": 1482451200000,
+    "nature": "LODA"
+   },
+   {
+    "name": "Arrêté du 3 novembre 2026 (V)",
+    "id": "LEGITEXT000055073066",
+    "cidParent": null,
+    "cidText": "JORFTEXT000055070403",
+    "dateVigeur": 1794182400000,
+    "nature": "LODA"
+   },
+   {
+    "name": "Arrêté du 26 novembre 2025 (V)",
+    "id": "LEGITEXT000052965529",
+    "cidParent": null,
+    "cidText": "JORFTEXT000052950717",
+    "dateVigeur": 1764460800000,
+    "nature": "LODA"
+   },
+   {
+    "name": "Arrêté du 31 juillet 2025 (V)",
+    "id": "LEGITEXT000052047277",
+    "cidParent": null,
+    "cidText": "JORFTEXT000052045102",
+    "dateVigeur": 1754438400000,
+    "nature": "LODA"
+   },
+   {
+    "name": "Avis divers - art.",
+    "id": "JORFARTI000053506041",
+    "cidParent": null,
+    "cidText": "JORFTEXT000053506040",
+    "dateVigeur": 32472144000000,
+    "nature": "LODA"
+   },
+   {
+    "name": "Arrêté du 12 décembre 2024 (V)",
+    "id": "LEGITEXT000050791070",
+    "cidParent": null,
+    "cidText": "JORFTEXT000050789530",
+    "dateVigeur": 1734566400000,
+    "nature": "LODA"
+   },
+   {
+    "name": "Avis divers - art.",
+    "id": "JORFARTI000054387510",
+    "cidParent": null,
+    "cidText": "JORFTEXT000054387509",
+    "dateVigeur": 32472144000000,
+    "nature": "LODA"
+   },
+   {
+    "name": "Avis divers - art.",
+    "id": "JORFARTI000054387514",
+    "cidParent": null,
+    "cidText": "JORFTEXT000054387513",
+    "dateVigeur": 32472144000000,
+    "nature": "LODA"
+   },
+   {
+    "name": "Arrêté du 27 octobre 2026 (V)",
+    "id": "LEGITEXT000055026425",
+    "cidParent": null,
+    "cidText": "JORFTEXT000055023536",
+    "dateVigeur": 1793318400000,
+    "nature": "LODA"
+   },
+   {
+    "name": "Arrêté du 10 décembre 2024 (Ab)",
+    "id": "LEGITEXT000050769464",
+    "cidParent": null,
+    "cidText": "JORFTEXT000050767911",
+    "dateVigeur": 1734048000000,
+    "nature": "LODA"
+   },
+   {
+    "name": "Arrêté du 27 novembre 2026 (V)",
+    "id": "LEGITEXT000055176412",
+    "cidParent": null,
+    "cidText": "JORFTEXT000055175217",
+    "dateVigeur": 1796256000000,
+    "nature": "LODA"
+   },
+   {
+    "name": "Arrêté du 20 février 2024 (V)",
+    "id": "LEGITEXT000049400703",
+    "cidParent": null,
+    "cidText": "JORFTEXT000049191068",
+    "dateVigeur": 1708819200000,
+    "nature": "LODA"
+   },
+   {
+    "name": "Arrêté du 3 mars 2025 (Ab)",
+    "id": "LEGITEXT000051301185",
+    "cidParent": null,
+    "cidText": "JORFTEXT000051300243",
+    "dateVigeur": 1741392000000,
+    "nature": "LODA"
+   },
+   {
+    "name": "Avis divers - art.",
+    "id": "JORFARTI000054387518",
+    "cidParent": null,
+    "cidText": "JORFTEXT000054387517",
+    "dateVigeur": 32472144000000,
+    "nature": "LODA"
+   },
+   {
+    "name": "Arrêté du 27 octobre 2026 (V)",
+    "id": "LEGITEXT000055026542",
+    "cidParent": null,
+    "cidText": "JORFTEXT000055023550",
+    "dateVigeur": 1793318400000,
+    "nature": "LODA"
+   },
+   {
+    "name": "Arrêté du 19 novembre 2024",
+    "id": "JORFTEXT000050627186",
+    "cidParent": null,
+    "cidText": "JORFTEXT000050627186",
+    "dateVigeur": 1732147200000,
+    "nature": "LODA"
+   },
+   {
+    "name": "Arrêté du 20 février 2024 (V)",
+    "id": "LEGITEXT000049195014",
+    "cidParent": null,
+    "cidText": "JORFTEXT000049192375",
+    "dateVigeur": 1708905600000,
+    "nature": "LODA"
+   },
+   {
+    "name": "Arrêté du 5 décembre 2025 (Ab)",
+    "id": "LEGITEXT000053046407",
+    "cidParent": null,
+    "cidText": "JORFTEXT000053043391",
+    "dateVigeur": 1766102400000,
+    "nature": "LODA"
+   },
+   {
+    "name": "Arrêté du 29 décembre 2025 (V)",
+    "id": "LEGITEXT000053333082",
+    "cidParent": null,
+    "cidText": "JORFTEXT000053313828",
+    "dateVigeur": 1767830400000,
+    "nature": "LODA"
+   },
+   {
+    "name": "Avis divers - art.",
+    "id": "JORFARTI000053341413",
+    "cidParent": null,
+    "cidText": "JORFTEXT000053341412",
+    "dateVigeur": 32472144000000,
+    "nature": "LODA"
+   },
+   {
+    "name": "Avis divers - art.",
+    "id": "JORFARTI000054382298",
+    "cidParent": null,
+    "cidText": "JORFTEXT000054382297",
+    "dateVigeur": 32472144000000,
+    "nature": "LODA"
+   },
+   {
+    "name": "Arrêté du 7 décembre 2020 (V)",
+    "id": "LEGITEXT000042646519",
+    "cidParent": null,
+    "cidText": "JORFTEXT000042637176",
+    "dateVigeur": 1607644800000,
+    "nature": "LODA"
+   },
+   {
+    "name": "Arrêté du 2 septembre 2026 (V)",
+    "id": "LEGITEXT000054799251",
+    "cidParent": null,
+    "cidText": "JORFTEXT000054796712",
+    "dateVigeur": 1788652800000,
+    "nature": "LODA"
+   },
+   {
+    "name": "Arrêté du 4 juillet 2024 (Ab)",
+    "id": "LEGITEXT000052038823",
+    "cidParent": null,
+    "cidText": "JORFTEXT000049889425",
+    "dateVigeur": 1720310400000,
+    "nature": "LODA"
+   },
+   {
+    "name": "Arrêté du 2 septembre 2026 (V)",
+    "id": "LEGITEXT000054799371",
+    "cidParent": null,
+    "cidText": "JORFTEXT000054796738",
+    "dateVigeur": 1788652800000,
+    "nature": "LODA"
+   },
+   {
+    "name": "Arrêté du 27 novembre 2026 (V)",
+    "id": "LEGITEXT000055176400",
+    "cidParent": null,
+    "cidText": "JORFTEXT000055175204",
+    "dateVigeur": 1796256000000,
+    "nature": "LODA"
+   },
+   {
+    "name": "Avis divers - art.",
+    "id": "JORFARTI000054387506",
+    "cidParent": null,
+    "cidText": "JORFTEXT000054387505",
+    "dateVigeur": 32472144000000,
+    "nature": "LODA"
+   },
+   {
+    "name": "Arrêté du 20 février 2024 (V)",
+    "id": "LEGITEXT000049400714",
+    "cidParent": null,
+    "cidText": "JORFTEXT000049191076",
+    "dateVigeur": 1708819200000,
+    "nature": "LODA"
+   },
+   {
+    "name": "Arrêté du 23 octobre 2018, v. init.",
+    "id": "JORFTEXT000037542821",
+    "cidParent": null,
+    "cidText": "JORFTEXT000037542821",
+    "dateVigeur": 1540944000000,
+    "nature": "LODA"
+   },
+   {
+    "name": "Arrêté du 14 avril 2025 (Ab)",
+    "id": "LEGITEXT000051898719",
+    "cidParent": null,
+    "cidText": "JORFTEXT000051478473",
+    "dateVigeur": 1744934400000,
+    "nature": "LODA"
+   },
+   {
+    "name": "Arrêté du 11 avril 2024",
+    "id": "JORFTEXT000049440114",
+    "cidParent": null,
+    "cidText": "JORFTEXT000049440114",
+    "dateVigeur": 1713484800000,
+    "nature": "LODA"
+   },
+   {
+    "name": "Arrêté du 29 décembre 2025 (V)",
+    "id": "LEGITEXT000053333094",
+    "cidParent": null,
+    "cidText": "JORFTEXT000053313841",
+    "dateVigeur": 1767830400000,
+    "nature": "LODA"
+   },
+   {
+    "name": "Arrêté du 8 mars 2017 (V)",
+    "id": "LEGITEXT000034206988",
+    "cidParent": null,
+    "cidText": "JORFTEXT000034195240",
+    "dateVigeur": 1489708800000,
+    "nature": "LODA"
+   },
+   {
+    "name": "Arrêté du 10 décembre 2024 (V)",
+    "id": "LEGITEXT000050769488",
+    "cidParent": null,
+    "cidText": "JORFTEXT000050767919",
+    "dateVigeur": 1734048000000,
+    "nature": "LODA"
+   },
+   {
+    "name": "Avis divers - art.",
+    "id": "JORFARTI000052097651",
+    "cidParent": null,
+    "cidText": "JORFTEXT000052097650",
+    "dateVigeur": 32472144000000,
+    "nature": "LODA"
+   },
+   {
+    "name": "Arrêté du 26 mai 2025 (V)",
+    "id": "LEGITEXT000051875822",
+    "cidParent": null,
+    "cidText": "JORFTEXT000051695498",
+    "dateVigeur": 1749254400000,
+    "nature": "LODA"
+   },
+   {
+    "name": "Avis divers - art.",
+    "id": "JORFARTI000052097655",
+    "cidParent": null,
+    "cidText": "JORFTEXT000052097654",
+    "dateVigeur": 32472144000000,
+    "nature": "LODA"
+   },
+   {
+    "name": "Avis divers - art.",
+    "id": "JORFARTI000054542519",
+    "cidParent": null,
+    "cidText": "JORFTEXT000054542518",
+    "dateVigeur": 1785283200000,
+    "nature": "LODA"
+   },
+   {
+    "name": "Arrêté du 14 avril 2025 (Ab)",
+    "id": "LEGITEXT000051480945",
+    "cidParent": null,
+    "cidText": "JORFTEXT000051478460",
+    "dateVigeur": 1744934400000,
+    "nature": "LODA"
+   },
+   {
+    "name": "Arrêté du 27 février 2024 (V)",
+    "id": "LEGITEXT000049216068",
+    "cidParent": null,
+    "cidText": "JORFTEXT000049210399",
+    "dateVigeur": 1709251200000,
+    "nature": "LODA"
+   },
+   {
+    "name": "Avis divers - art.",
+    "id": "JORFARTI000052097659",
+    "cidParent": null,
+    "cidText": "JORFTEXT000052097658",
+    "dateVigeur": 32472144000000,
+    "nature": "LODA"
+   },
+   {
+    "name": "Avis divers - art.",
+    "id": "JORFARTI000054542515",
+    "cidParent": null,
+    "cidText": "JORFTEXT000054542514",
+    "dateVigeur": 1785283200000,
+    "nature": "LODA"
+   },
+   {
+    "name": "Arrêté du 20 février 2025 (Ab)",
+    "id": "LEGITEXT000051238952",
+    "cidParent": null,
+    "cidText": "JORFTEXT000051234726",
+    "dateVigeur": 1740268800000,
+    "nature": "LODA"
+   },
+   {
+    "name": "Arrêté du 18 décembre 2025 (V)",
+    "id": "LEGITEXT000053333055",
+    "cidParent": null,
+    "cidText": "JORFTEXT000053313801",
+    "dateVigeur": 1767830400000,
+    "nature": "LODA"
+   },
+   {
+    "name": "Arrêté du 12 décembre 2026 (V)",
+    "id": "LEGITEXT000055254137",
+    "cidParent": null,
+    "cidText": "JORFTEXT000055253186",
+    "dateVigeur": 1797379200000,
+    "nature": "LODA"
+   },
+   {
+    "name": "Avis divers - art.",
+    "id": "JORFARTI000054542511",
+    "cidParent": null,
+    "cidText": "JORFTEXT000054542510",
+    "dateVigeur": 1785283200000,
+    "nature": "LODA"
+   },
+   {
+    "name": "Arrêté du 24 décembre 2024 (V)",
+    "id": "LEGITEXT000050946584",
+    "cidParent": null,
+    "cidText": "JORFTEXT000050946274",
+    "dateVigeur": 1735948800000,
+    "nature": "LODA"
+   },
+   {
+    "name": "Arrêté du 7 décembre 2020 (Ab)",
+    "id": "LEGITEXT000042645442",
+    "cidParent": null,
+    "cidText": "JORFTEXT000042637200",
+    "dateVigeur": 1607644800000,
+    "nature": "LODA"
+   },
+   {
+    "name": "Arrêté du 9 juillet 2026 (V)",
+    "id": "LEGITEXT000054445418",
+    "cidParent": null,
+    "cidText": "JORFTEXT000054442318",
+    "dateVigeur": 1784505600000,
+    "nature": "LODA"
+   },
+   {
+    "name": "Arrêté du 1er décembre 2025 (V)",
+    "id": "LEGITEXT000052991320",
+    "cidParent": null,
+    "cidText": "JORFTEXT000052990568",
+    "dateVigeur": 1764979200000,
+    "nature": "LODA"
+   },
+   {
+    "name": "Arrêté du 5 décembre 2025 (Ab)",
+    "id": "LEGITEXT000053037717",
+    "cidParent": null,
+    "cidText": "JORFTEXT000053035952",
+    "dateVigeur": 1766016000000,
+    "nature": "LODA"
+   },
+   {
+    "name": "Arrêté du 7 juillet 2025 (V)",
+    "id": "LEGITEXT000051872683",
+    "cidParent": null,
+    "cidText": "JORFTEXT000051872015",
+    "dateVigeur": 1752192000000,
+    "nature": "LODA"
+   },
+   {
+    "name": "Avis divers - art.",
+    "id": "JORFARTI000054382294",
+    "cidParent": null,
+    "cidText": "JORFTEXT000054382293",
+    "dateVigeur": 32472144000000,
+    "nature": "LODA"
+   },
+   {
+    "name": "Arrêté du 31 juillet 2025 (Ab)",
+    "id": "LEGITEXT000052038802",
+    "cidParent": null,
+    "cidText": "JORFTEXT000052034880",
+    "dateVigeur": 1754265600000,
+    "nature": "LODA"
+   },
+   {
+    "name": "Arrêté du 5 décembre 2025 (V)",
+    "id": "LEGITEXT000053037709",
+    "cidParent": null,
+    "cidText": "JORFTEXT000053035940",
+    "dateVigeur": 1766016000000,
+    "nature": "LODA"
+   },
+   {
+    "name": "Arrêté du 27 octobre 2026 (V)",
+    "id": "LEGITEXT000055026514",
+    "cidParent": null,
+    "cidText": "JORFTEXT000055023563",
+    "dateVigeur": 1793318400000,
+    "nature": "LODA"
+   },
+   {
+    "name": "Arrêté du 8 mars 2019, v. init.",
+    "id": "JORFTEXT000038230095",
+    "cidParent": null,
+    "cidText": "JORFTEXT000038230095",
+    "dateVigeur": 1552608000000,
+    "nature": "LODA"
+   },
+   {
+    "name": "Arrêté du 18 décembre 2025 (V)",
+    "id": "LEGITEXT000053333069",
+    "cidParent": null,
+    "cidText": "JORFTEXT000053313810",
+    "dateVigeur": 1767830400000,
+    "nature": "LODA"
+   },
+   {
+    "name": "Arrêté du 27 octobre 2026 (V)",
+    "id": "LEGITEXT000055025782",
+    "cidParent": null,
+    "cidText": "JORFTEXT000055023602",
+    "dateVigeur": 1793318400000,
+    "nature": "LODA"
+   },
+   {
+    "name": "Avis divers - art.",
+    "id": "JORFARTI000054362329",
+    "cidParent": null,
+    "cidText": "JORFTEXT000054362328",
+    "dateVigeur": 32472144000000,
+    "nature": "LODA"
+   },
+   {
+    "name": "Arrêté du 1er juillet 2025 (Ab)",
+    "id": "LEGITEXT000051839538",
+    "cidParent": null,
+    "cidText": "JORFTEXT000051836874",
+    "dateVigeur": 1751587200000,
+    "nature": "LODA"
+   },
+   {
+    "name": "Arrêté du 7 décembre 2020 (V)",
+    "id": "LEGITEXT000042645431",
+    "cidParent": null,
+    "cidText": "JORFTEXT000042637208",
+    "dateVigeur": 1607644800000,
+    "nature": "LODA"
+   },
+   {
+    "name": "Arrêté du 21 novembre 2024",
+    "id": "JORFTEXT000050654521",
+    "cidParent": null,
+    "cidText": "JORFTEXT000050654521",
+    "dateVigeur": 1732320000000,
+    "nature": "LODA"
+   },
+   {
+    "name": "Arrêté du 10 décembre 2024 (V)",
+    "id": "LEGITEXT000050769661",
+    "cidParent": null,
+    "cidText": "JORFTEXT000050767975",
+    "dateVigeur": 1734048000000,
+    "nature": "LODA"
+   },
+   {
+    "name": "Arrêté du 26 mai 2025 (V)",
+    "id": "LEGITEXT000051676680",
+    "cidParent": null,
+    "cidText": "JORFTEXT000051672881",
+    "dateVigeur": 1748736000000,
+    "nature": "LODA"
+   },
+   {
+    "name": "Arrêté du 27 octobre 2026 (V)",
+    "id": "LEGITEXT000055025770",
+    "cidParent": null,
+    "cidText": "JORFTEXT000055023615",
+    "dateVigeur": 1793318400000,
+    "nature": "LODA"
+   },
+   {
+    "name": "Avis divers - art.",
+    "id": "JORFARTI000055273910",
+    "cidParent": null,
+    "cidText": "JORFTEXT000055273909",
+    "dateVigeur": 1797465600000,
+    "nature": "LODA"
+   },
+   {
+    "name": "Avis divers - art.",
+    "id": "JORFARTI000051809462",
+    "cidParent": null,
+    "cidText": "JORFTEXT000051809461",
+    "dateVigeur": 32472144000000,
+    "nature": "LODA"
+   },
+   {
+    "name": "Arrêté du 1er juillet 2025 (Ab)",
+    "id": "LEGITEXT000051840411",
+    "cidParent": null,
+    "cidText": "JORFTEXT000051836921",
+    "dateVigeur": 1751587200000,
+    "nature": "LODA"
+   },
+   {
+    "name": "Arrêté du 11 août 2026 (V)",
+    "id": "LEGITEXT000054686633",
+    "cidParent": null,
+    "cidText": "JORFTEXT000054683414",
+    "dateVigeur": 1786838400000,
+    "nature": "LODA"
+   },
+   {
+    "name": "Arrêté du 5 décembre 2025 (Ab)",
+    "id": "LEGITEXT000053046200",
+    "cidParent": null,
+    "cidText": "JORFTEXT000053043351",
+    "dateVigeur": 1766102400000,
+    "nature": "LODA"
+   },
+   {
+    "name": "Arrêté du 5 décembre 2025 (V)",
+    "id": "LEGITEXT000053037734",
+    "cidParent": null,
+    "cidText": "JORFTEXT000053035960",
+    "dateVigeur": 1766016000000,
+    "nature": "LODA"
+   },
+   {
+    "name": "Avis divers - art.",
+    "id": "JORFARTI000054877554",
+    "cidParent": null,
+    "cidText": "JORFTEXT000054877553",
+    "dateVigeur": 1790035200000,
+    "nature": "LODA"
+   },
+   {
+    "name": "Arrêté du 3 mars 2025 (V)",
+    "id": "LEGITEXT000051297185",
+    "cidParent": null,
+    "cidText": "JORFTEXT000051296508",
+    "dateVigeur": 1741305600000,
+    "nature": "LODA"
+   },
+   {
+    "name": "Avis divers - art.",
+    "id": "JORFARTI000054851264",
+    "cidParent": null,
+    "cidText": "JORFTEXT000054851263",
+    "dateVigeur": 1789603200000,
+    "nature": "LODA"
+   },
+   {
+    "name": "Avis divers - art.",
+    "id": "JORFARTI000055281305",
+    "cidParent": null,
+    "cidText": "JORFTEXT000055281304",
+    "dateVigeur": 1797552000000,
+    "nature": "LODA"
+   },
+   {
+    "name": "Avis divers - art.",
+    "id": "JORFARTI000054877558",
+    "cidParent": null,
+    "cidText": "JORFTEXT000054877557",
+    "dateVigeur": 32472144000000,
+    "nature": "LODA"
+   },
+   {
+    "name": "Arrêté du 9 décembre 2024 (Ab)",
+    "id": "LEGITEXT000050765076",
+    "cidParent": null,
+    "cidText": "JORFTEXT000050764084",
+    "dateVigeur": 1733961600000,
+    "nature": "LODA"
+   },
+   {
+    "name": "Avis divers - art.",
+    "id": "JORFARTI000054855862",
+    "cidParent": null,
+    "cidText": "JORFTEXT000054855861",
+    "dateVigeur": 1789689600000,
+    "nature": "LODA"
+   },
+   {
+    "name": "Arrêté du 25 novembre 2025 (V)",
+    "id": "LEGITEXT000052965393",
+    "cidParent": null,
+    "cidText": "JORFTEXT000052950609",
+    "dateVigeur": 1764460800000,
+    "nature": "LODA"
+   },
+   {
+    "name": "Arrêté du 5 décembre 2026 (V)",
+    "id": "LEGITEXT000055224865",
+    "cidParent": null,
+    "cidText": "JORFTEXT000055222648",
+    "dateVigeur": 1796947200000,
+    "nature": "LODA"
+   },
+   {
+    "name": "Arrêté du 12 octobre 2021 (Ab)",
+    "id": "LEGITEXT000044224772",
+    "cidParent": null,
+    "cidText": "JORFTEXT000044223596",
+    "dateVigeur": 1634774400000,
+    "nature": "LODA"
+   },
+   {
+    "name": "Arrêté du 4 août 2025 (V)",
+    "id": "LEGITEXT000052050976",
+    "cidParent": null,
+    "cidText": "JORFTEXT000052050362",
+    "dateVigeur": 1754524800000,
+    "nature": "LODA"
+   },
+   {
+    "name": "Arrêté du 10 décembre 2024 (V)",
+    "id": "LEGITEXT000050769546",
+    "cidParent": null,
+    "cidText": "JORFTEXT000050767932",
+    "dateVigeur": 1734048000000,
+    "nature": "LODA"
+   },
+   {
+    "name": "Avis divers - art.",
+    "id": "JORFARTI000054855858",
+    "cidParent": null,
+    "cidText": "JORFTEXT000054855857",
+    "dateVigeur": 32472144000000,
+    "nature": "LODA"
+   },
+   {
+    "name": "Arrêté du 31 mars 2017 (V)",
+    "id": "LEGITEXT000034411488",
+    "cidParent": null,
+    "cidText": "JORFTEXT000034410992",
+    "dateVigeur": 1492041600000,
+    "nature": "LODA"
+   },
+   {
+    "name": "Arrêté du 2 septembre 2026 (V)",
+    "id": "LEGITEXT000054799263",
+    "cidParent": null,
+    "cidText": "JORFTEXT000054796725",
+    "dateVigeur": 1788652800000,
+    "nature": "LODA"
+   },
+   {
+    "name": "Arrêté du 22 octobre 2026 (V)",
+    "id": "LEGITEXT000055072821",
+    "cidParent": null,
+    "cidText": "JORFTEXT000055069569",
+    "dateVigeur": 1794096000000,
+    "nature": "LODA"
+   },
+   {
+    "name": "Arrêté du 2 septembre 2026 (V)",
+    "id": "LEGITEXT000054799383",
+    "cidParent": null,
+    "cidText": "JORFTEXT000054796751",
+    "dateVigeur": 1788652800000,
+    "nature": "LODA"
+   },
+   {
+    "name": "Arrêté du 10 décembre 2024 (V)",
+    "id": "LEGITEXT000050769440",
+    "cidParent": null,
+    "cidText": "JORFTEXT000050767898",
+    "dateVigeur": 1734048000000,
+    "nature": "LODA"
+   },
+   {
+    "name": "Arrêté du 2 novembre 2017, v. init.",
+    "id": "JORFTEXT000035989049",
+    "cidParent": null,
+    "cidText": "JORFTEXT000035989049",
+    "dateVigeur": 1510185600000,
+    "nature": "LODA"
+   },
+   {
+    "name": "Arrêté du 25 novembre 2025 (V)",
+    "id": "LEGITEXT000052965482",
+    "cidParent": null,
+    "cidText": "JORFTEXT000052950637",
+    "dateVigeur": 1764460800000,
+    "nature": "LODA"
+   },
+   {
+    "name": "Arrêté du 2 septembre 2026 (V)",
+    "id": "LEGITEXT000054799395",
+    "cidParent": null,
+    "cidText": "JORFTEXT000054796764",
+    "dateVigeur": 1788652800000,
+    "nature": "LODA"
+   },
+   {
+    "name": "Avis divers - art.",
+    "id": "JORFARTI000054387522",
+    "cidParent": null,
+    "cidText": "JORFTEXT000054387521",
+    "dateVigeur": 32472144000000,
+    "nature": "LODA"
+   },
+   {
+    "name": "Arrêté du 27 octobre 2026 (V)",
+    "id": "LEGITEXT000055025744",
+    "cidParent": null,
+    "cidText": "JORFTEXT000055023629",
+    "dateVigeur": 1793318400000,
+    "nature": "LODA"
+   },
+   {
+    "name": "Avis divers - art.",
+    "id": "JORFARTI000054387526",
+    "cidParent": null,
+    "cidText": "JORFTEXT000054387525",
+    "dateVigeur": 32472144000000,
+    "nature": "LODA"
+   },
+   {
+    "name": "Arrêté du 17 février 2016 (V)",
+    "id": "LEGITEXT000032108045",
+    "cidParent": null,
+    "cidText": "JORFTEXT000032107149",
+    "dateVigeur": 1456531200000,
+    "nature": "LODA"
+   },
+   {
+    "name": "Arrêté du 4 juillet 2024 (V)",
+    "id": "LEGITEXT000049923615",
+    "cidParent": null,
+    "cidText": "JORFTEXT000049892606",
+    "dateVigeur": 1720396800000,
+    "nature": "LODA"
+   },
+   {
+    "name": "Arrêté du 10 septembre 2025 (V)",
+    "id": "LEGITEXT000052235643",
+    "cidParent": null,
+    "cidText": "JORFTEXT000052235330",
+    "dateVigeur": 1757721600000,
+    "nature": "LODA"
+   },
+   {
+    "name": "Arrêté du 27 novembre 2026 (V)",
+    "id": "LEGITEXT000055164853",
+    "cidParent": null,
+    "cidText": "JORFTEXT000055160207",
+    "dateVigeur": 1795996800000,
+    "nature": "LODA"
+   },
+   {
+    "name": "Arrêté du 24 octobre 2024 (V)",
+    "id": "LEGITEXT000050411308",
+    "cidParent": null,
+    "cidText": "JORFTEXT000050407307",
+    "dateVigeur": 1730332800000,
+    "nature": "LODA"
+   },
+   {
+    "name": "Arrêté du 11 août 2026 (V)",
+    "id": "LEGITEXT000054686660",
+    "cidParent": null,
+    "cidText": "JORFTEXT000054683427",
+    "dateVigeur": 1786838400000,
+    "nature": "LODA"
+   },
+   {
+    "name": "Avis divers - art.",
+    "id": "JORFARTI000054387530",
+    "cidParent": null,
+    "cidText": "JORFTEXT000054387529",
+    "dateVigeur": 32472144000000,
+    "nature": "LODA"
+   },
+   {
+    "name": "Arrêté du 19 septembre 2025 (V)",
+    "id": "LEGITEXT000052264063",
+    "cidParent": null,
+    "cidText": "JORFTEXT000052263598",
+    "dateVigeur": 1758499200000,
+    "nature": "LODA"
+   }
+  ]
+ }
+}

@@ -1,0 +1,199 @@
+{
+ "request": {
+  "path": "/consult/getArticle",
+  "body": {
+   "id": "LEGIARTI000006201471"
+  }
+ },
+ "why": "shipped twice by DILA (TNC_en_vigueur ABROGE_DIFF / TNC_non_vigueur ABROGE): which copy PISTE serves",
+ "status": 200,
+ "recorded": "2026-12-19",
+ "response": {
+  "executionTime": 0,
+  "dereferenced": false,
+  "article": {
+   "id": "LEGIARTI000006201471",
+   "idTexte": null,
+   "type": "AUTONOME",
+   "texte": "La loi susvisée du 29 novembre 1966 relative aux sociétés civiles professionnelles est applicable à la profession d'avocat au Conseil d'Etat et à la Cour de cassation, dans les conditions prévues au présent décret.",
+   "texteHtml": "<p></p>       La loi susvisée du 29 novembre 1966 relative aux sociétés civiles professionnelles est applicable à la profession d'avocat au Conseil d'Etat et à la Cour de cassation, dans les conditions prévues au présent décret.<p></p><p></p>",
+   "num": "1",
+   "origine": "LEGI",
+   "nature": "Article",
+   "versionArticle": "1.0",
+   "etat": "ABROGE",
+   "dateDebut": 259459200000,
+   "dateFin": 1725148800000,
+   "dateDebutExtension": 32472144000000,
+   "dateFinExtension": 32472144000000,
+   "inap": null,
+   "ordre": 42949,
+   "context": {
+    "titresTM": [],
+    "nombreVersionParent": 0,
+    "longeurChemin": 0,
+    "titreTxt": [
+     {
+      "debut": "2999-01-01",
+      "fin": "2999-01-01",
+      "titre": "Décret n° 78-380 du 15 mars 1978 portant application à la profession d'avocat au Conseil d’État et à la Cour de cassation de la loi n° 66-879 du 29 novembre 1966 relative aux sociétés civiles professionnelles  ",
+      "xPath": "/ARTICLE/CONTEXTE/TEXTE/TITRE_TXT",
+      "cid": "JORFTEXT000000307813",
+      "id": "JORFTEXT000000307813",
+      "etat": ""
+     },
+     {
+      "debut": "1978-03-23",
+      "fin": "2024-09-01",
+      "titre": "Décret n°78-380 du 15 mars 1978 portant application à la profession d'avocat au Conseil d'Etat et à la Cour de cassation de la loi n° 66-879 du 29 novembre 1966 relative aux sociétés civiles professionnelles",
+      "xPath": "/ARTICLE/CONTEXTE/TEXTE/TITRE_TXT",
+      "cid": "JORFTEXT000000307813",
+      "id": "LEGITEXT000006062856",
+      "etat": "ABROGE"
+     }
+    ]
+   },
+   "cid": "LEGIARTI000006201471",
+   "cidTexte": null,
+   "sectionParentCid": null,
+   "sectionParentId": null,
+   "sectionParentTitre": null,
+   "fullSectionsTitre": null,
+   "refInjection": "IG-20261022",
+   "idTechInjection": "LEGIARTI000006201471",
+   "idEli": null,
+   "idEliAlias": null,
+   "calipsos": [],
+   "textTitles": [
+    {
+     "id": "JORFTEXT000000307813",
+     "titre": "Décret n° 78-380 du 15 mars 1978",
+     "titreLong": "Décret n° 78-380 du 15 mars 1978 portant application à la profession d'avocat au Conseil d’État et à la Cour de cassation de la loi n° 66-879 du 29 novembre 1966 relative aux sociétés civiles professionnelles  ",
+     "etat": "",
+     "dateDebut": 32472144000000,
+     "dateFin": 32472144000000,
+     "cid": "JORFTEXT000000307813",
+     "datePubli": 259459200000,
+     "datePubliComputed": 259459200000,
+     "dateTexte": 258768000000,
+     "dateTexteComputed": 258768000000,
+     "nature": "DECRET",
+     "nor": "",
+     "num": "78-380",
+     "numParution": "",
+     "originePubli": "JORF du 23 mars 1978",
+     "appliGeo": null,
+     "codesNomenclatures": [],
+     "visas": null,
+     "nota": null,
+     "notice": null,
+     "travauxPreparatoires": null,
+     "signataires": null,
+     "dossiersLegislatifs": [],
+     "ancienId": null,
+     "appellations": null
+    },
+    {
+     "id": "LEGITEXT000006062856",
+     "titre": "Décret n°78-380 du 15 mars 1978",
+     "titreLong": "Décret n°78-380 du 15 mars 1978 portant application à la profession d'avocat au Conseil d'Etat et à la Cour de cassation de la loi n° 66-879 du 29 novembre 1966 relative aux sociétés civiles professionnelles",
+     "etat": "ABROGE",
+     "dateDebut": 259459200000,
+     "dateFin": 1725148800000,
+     "cid": "JORFTEXT000000307813",
+     "datePubli": 259459200000,
+     "datePubliComputed": 259459200000,
+     "dateTexte": 258768000000,
+     "dateTexteComputed": 258768000000,
+     "nature": "DECRET",
+     "nor": "",
+     "num": "78-380",
+     "numParution": "",
+     "originePubli": "JORF du 23 mars 1978",
+     "appliGeo": null,
+     "codesNomenclatures": [],
+     "visas": null,
+     "nota": null,
+     "notice": null,
+     "travauxPreparatoires": null,
+     "signataires": null,
+     "dossiersLegislatifs": [],
+     "ancienId": null,
+     "appellations": null
+    }
+   ],
+   "nota": "",
+   "notaHtml": "",
+   "activitePro": [],
+   "numeroBrochure": [],
+   "numeroBo": null,
+   "conteneurs": [],
+   "lienModifications": [
+    {
+     "textCid": "JORFTEXT000050103156",
+     "textTitle": "Décret n°2024-876 du 14 août 2024 - art. 152",
+     "linkType": "ABROGE",
+     "linkOrientation": "cible",
+     "articleNum": "152",
+     "articleId": "LEGIARTI000050110096",
+     "natureText": "DECRET",
+     "datePubliTexte": "2024-08-17",
+     "dateSignaTexte": "2024-08-14",
+     "dateDebutCible": "2024-08-18"
+    }
+   ],
+   "lienCitations": [
+    {
+     "textCid": "JORFTEXT000000692471",
+     "textTitle": "LOI n° 66-879 du 29 novembre 1966",
+     "linkType": "CITATION",
+     "linkOrientation": "source",
+     "articleNum": "",
+     "articleId": "JORFTEXT000000692471",
+     "natureText": "LOI",
+     "parentCid": null,
+     "numTexte": "66-879",
+     "datePubli": -97459200000,
+     "dateDebut": 32472144000000
+    }
+   ],
+   "lienConcordes": [],
+   "lienAutres": [
+    {
+     "textCid": "JORFTEXT000000692471",
+     "textTitle": "Loi 66-879 1966-11-29",
+     "linkType": "TXT_SOURCE",
+     "linkOrientation": "source",
+     "articleNum": "",
+     "articleId": "JORFTEXT000000692471",
+     "natureText": "LOI"
+    }
+   ],
+   "articleVersions": [
+    {
+     "id": "LEGIARTI000006201471",
+     "etat": "ABROGE",
+     "version": "1.0",
+     "dateDebut": 259459200000,
+     "dateFin": 1725148800000,
+     "numero": null,
+     "ordre": null
+    }
+   ],
+   "computedNums": [
+    "1"
+   ],
+   "versionPrecedente": null,
+   "conditionDiffere": null,
+   "historique": null,
+   "surtitre": null,
+   "renvoi": null,
+   "infosComplementaires": null,
+   "infosComplementairesHtml": null,
+   "infosRestructurationBranche": null,
+   "infosRestructurationBrancheHtml": null,
+   "isMultipleVersions": false,
+   "comporteLiensSP": false
+  }
+ }
+}
