@@ -82,6 +82,9 @@ services:
       LEGI_ES_USER: elastic
       LEGI_ES_PASSWORD: ${ELASTIC_PASSWORD}
       LEGI_CORS_ORIGINS: ${LEGI_CORS_ORIGINS:-http://localhost:4200,http://localhost:8081}
+      # The /judilibre proxy: PISTE app credentials of the JUDILIBRE subscription (.env; empty -> 502).
+      LEGI_JUDILIBRE_CLIENT_ID: ${LEGI_JUDILIBRE_CLIENT_ID:-}
+      LEGI_JUDILIBRE_CLIENT_SECRET: ${LEGI_JUDILIBRE_CLIENT_SECRET:-}
     depends_on:
       db: { condition: service_healthy }
       es: { condition: service_healthy }

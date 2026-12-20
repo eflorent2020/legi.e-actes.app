@@ -3,8 +3,9 @@
 The two contracts of this project: copies of what the upstreams publish, carrying only this deployment's
 mount prefixes on their paths (`/legifrance`, `/judilibre`) — when an upstream evolves, the file is replaced
 and the prefixes reapplied. Everything else specific to this deployment (host, security, tags) is applied
-outside the files: `pom.xml` generates the Java interfaces and models from them, `SpecController` serves the
-rewritten copies to Swagger UI and clients.
+outside the files: `pom.xml` generates the Java interfaces and models from the Légifrance one (the
+JUDILIBRE endpoints are proxied, nothing is generated from them), `SpecController` serves the rewritten
+copies to Swagger UI and clients.
 
 ## `legifrance-v2.json` — the Légifrance API (swagger 2.0)
 
@@ -36,11 +37,13 @@ Mirror of `public/JUDILIBRE-public.json` of Cour-de-cassation/judilibre-search, 
 `/judilibre` prefix — the only difference with upstream (8 lines):
 https://raw.githubusercontent.com/Cour-de-cassation/judilibre-search/e2510005d1df824b18853da2af7c6632459415fb/public/JUDILIBRE-public.json
 
-Generated: one interface (the contract has no operation tags) + the models, in their own
-`app.eactes.legi.generated.judilibre.*` packages. Served as `/judilibre.json`: operations grouped under a
-`judilibre` tag, security (the `KeyId` API key) removed. `JudilibreController` answers 501 on every
-operation until the proxy to the live JUDILIBRE API (`api.cassation.courdecassation.fr`) is implemented,
-operation by operation.
+Nothing is generated from it: the endpoints are a generic pass-through proxy (`JudilibreProxyController`) —
+every request under `/judilibre` is forwarded, as is, to the live JUDILIBRE API on PISTE
+(`legi.judilibre.url`, default `https://api.piste.gouv.fr/cassation/judilibre/v1.0`) with our cached PISTE
+OAuth Bearer (`app.eactes.legi.piste.PisteAuth`; the app credentials `LEGI_JUDILIBRE_CLIENT_ID/SECRET` of
+`.env`), and the upstream answer returns unchanged. Our side has no authentication; without credentials or
+a reachable upstream the proxy answers 502. Served as `/judilibre.json`: operations grouped under a
+`judilibre` tag, security (the `KeyId` API key) removed.
 
 To update: download the upstream `JUDILIBRE-public.json`, re-apply the `/judilibre` prefix on the 8 path
-keys, run `./mvnw verify` (the build fails if an implemented operation changed signature).
+keys, run `./mvnw verify` (the tests check the served document).

@@ -31,9 +31,10 @@ The API serves the Légifrance contract under the `/legifrance` prefix (`POST /l
 references (`tools/piste`); the others answer `501 Not Implemented` until implemented.
 It also mirrors the JUDILIBRE contract (Cour de cassation, vendored in the same
 [`openapi/`](backend/src/main/resources/openapi/README.md) directory) under `/judilibre`
-(`GET /judilibre/search`, …): every operation answers `501 Not Implemented` until the proxy to the live
-JUDILIBRE API is implemented. The Swagger UI spec selector offers the two contracts ("legifrance",
-"judilibre").
+(`GET /judilibre/search`, …): a generic proxy forwards every request to the live JUDILIBRE API on PISTE
+(cached OAuth Bearer; no authentication on our side, `502` without the `LEGI_JUDILIBRE_CLIENT_ID/SECRET`
+credentials) and returns its answer as is. The Swagger UI spec selector offers the two contracts
+("legifrance", "judilibre").
 The data comes from the DILA LEGI archives through the importer (same image,
 `docker compose run --rm importer sync`, nightly on the server): see [docs/DATAMODEL.md](docs/DATAMODEL.md).
 

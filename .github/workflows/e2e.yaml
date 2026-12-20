@@ -53,11 +53,13 @@ jobs:
             "$API_URL/consult/getArticle")
           [ "$code" = 404 ] || { echo "unprefixed getArticle: $code"; exit 1; }
 
-      - name: JUDILIBRE contract (501 stubs)
+      - name: JUDILIBRE proxy (the live upstream through PISTE)
         run: |
           curl -fsS "$API_URL/judilibre.json" | grep -q '"openapi"'
-          code=$(curl -s -o /dev/null -w '%{http_code}' "$API_URL/judilibre/healthcheck")
-          [ "$code" = 501 ] || { echo "judilibre healthcheck: $code"; exit 1; }
+          curl -fsS "$API_URL/judilibre/healthcheck" | tee /dev/stderr | grep -q '"status"'
+          curl -fsS "$API_URL/judilibre/search?query=brevet" -o /tmp/judilibre-search.json
+          head -c 300 /tmp/judilibre-search.json | tee /dev/stderr; echo
+          grep -q '"total"' /tmp/judilibre-search.json
           code=$(curl -s -o /dev/null -w '%{http_code}' "$API_URL/healthcheck")
           [ "$code" = 404 ] || { echo "unprefixed healthcheck: $code"; exit 1; }
 

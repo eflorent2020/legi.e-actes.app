@@ -75,8 +75,8 @@ class SpecController {
         }
         ObjectNode info = (ObjectNode) root.path("info");
         info.put("description", "JUDILIBRE-compatible API served by legi.e-actes.app: a mirror of the Cour de "
-                + "cassation contract, endpoints under /judilibre. Operations answer 501 Not Implemented until "
-                + "implemented. " + info.path("description").asString(""));
+                + "cassation contract, endpoints under /judilibre, proxied to the live JUDILIBRE API on PISTE "
+                + "(no authentication on our side). " + info.path("description").asString(""));
         return mapper.writeValueAsBytes(root);
     }
 

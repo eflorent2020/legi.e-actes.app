@@ -91,6 +91,10 @@ else
 fi
 set_env LEGI_API_IMAGE "$API_IMAGE"
 set_env LEGI_WEB_IMAGE "$WEB_IMAGE"
+# The JUDILIBRE proxy credentials (a PISTE app subscribed to JUDILIBRE), when passed in install.sh's
+# environment; .env keeps them afterwards (they never live in the repository).
+if [ -n "${LEGI_JUDILIBRE_CLIENT_ID:-}" ]; then set_env LEGI_JUDILIBRE_CLIENT_ID "$LEGI_JUDILIBRE_CLIENT_ID"; fi
+if [ -n "${LEGI_JUDILIBRE_CLIENT_SECRET:-}" ]; then set_env LEGI_JUDILIBRE_CLIENT_SECRET "$LEGI_JUDILIBRE_CLIENT_SECRET"; fi
 chmod 600 .env
 install -d -m 0700 -o 70 -g 70 "$DATA_DIR/postgres"      # postgres (alpine) runs as uid 70; 18+ only chowns PGDATA below it
 install -d -m 0770 -o 1000 -g 0 "$DATA_DIR/elasticsearch"  # elasticsearch runs as uid 1000, gid 0

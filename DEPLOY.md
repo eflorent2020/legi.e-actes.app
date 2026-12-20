@@ -68,8 +68,9 @@ docker compose exec es sh -c 'curl -su elastic:$ELASTIC_PASSWORD localhost:9200/
 API contracts: `https://api.legi.e-actes.app/swagger-ui.html` — the spec selector offers the Légifrance
 swagger (served from `/legifrance-v2.json`, operations under `/legifrance`; implemented operations answer
 like the live PISTE API, the others 501 until implemented) and the JUDILIBRE contract of the Cour de
-cassation (served from `/judilibre.json`; operations under `/judilibre`, all 501 until the proxy is
-implemented).
+cassation (served from `/judilibre.json`; operations under `/judilibre`, proxied to the live JUDILIBRE API
+on PISTE — the app credentials live in `/opt/legi/.env`, `LEGI_JUDILIBRE_CLIENT_ID/SECRET`; without them
+the proxy answers 502).
 
 Health: `https://api.legi.e-actes.app/healthz/readiness` (api + Postgres + Elasticsearch),
 `/healthz/liveness` (process only, used by the container healthcheck).
