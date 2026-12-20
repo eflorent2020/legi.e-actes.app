@@ -110,15 +110,18 @@ titre=$(docker exec "$P-db" psql -U legi -d legi -tAc "select titre from decisio
 case "$titre" in *rectificatif*) ;; *) fail "decision after the CAPP delta: $titre";; esac
 titre=$(docker exec "$P-db" psql -U legi -d legi -tAc "select titre from decision where id = 'JURITEXT000055128007'")
 case "$titre" in *rectificatif*) ;; *) fail "decision after the CASS delta: $titre";; esac
-[ "$(docker exec "$P-db" psql -U legi -d legi -tAc 'select count(*) from decision')" = 2 ] \
+[ "$(docker exec "$P-db" psql -U legi -d legi -tAc 'select count(*) from decision')" = 3 ] \
     || fail "decision count after the jurisprudence deltas"
+# one JURITEXT id is shipped by both fonds (a DILA duplicate): both copies survive, distinct keys
+[ "$(docker exec "$P-db" psql -U legi -d legi -tAc 'select count(*) from decision where id = '"'"'JURITEXT000006950181'"'"'')" = 2 ] \
+    || fail "decision copies of the duplicated id"
 es_count() {
     docker exec "$P-es" curl -fsS -u "elastic:$PASS" "http://127.0.0.1:9200/$1/_count" \
         | python3 -c 'import json, sys; print(json.load(sys.stdin)["count"])' 2>/dev/null || echo error
 }
 [ "$(es_count legi_articles)" = 1 ] || fail "legi_articles count: $(es_count legi_articles)"
 [ "$(es_count legi_textes)" = 2 ] || fail "legi_textes count: $(es_count legi_textes)"
-[ "$(es_count legi_decisions)" = 2 ] || fail "legi_decisions count: $(es_count legi_decisions)"
+[ "$(es_count legi_decisions)" = 3 ] || fail "legi_decisions count: $(es_count legi_decisions)"
 rm -rf "$ARCHIVES"
 echo "importer: LEGI + CAPP + CASS full/delta into Postgres, Elasticsearch indexed"
 

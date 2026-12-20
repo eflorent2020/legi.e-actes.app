@@ -42,8 +42,9 @@ Source (measured on the full dump of 2026-11-08: 1,845,958 articles, 249,955 sec
 
 A decision is a single-version document — no chronicle, versions or STRUCTURE — so the LEGI text/article
 model does not fit it. `import_run.dataset` (`LEGI`/`CAPP`/`CASS`, V3 migration) keeps one chronology per
-dataset; a FULL of one jurisprudence dataset deletes only its own fond's rows. JURITEXT ids are assumed
-unique across the whole JURI origine (one DILA sequence; verified after the first full imports).
+dataset; a FULL of one jurisprudence dataset deletes only its own fond's rows. A few JURITEXT ids ship
+twice (measured 2026-12-20: 13 of 219,804 — the same decision under `cass/global` and its chamber branch,
+as two different editions), so the search documents and the outbox are keyed `fond:texte_dir:id`.
 Search: the shared `<prefix>_decisions` index (titre, juridiction, solution, sommaire, contenu, …).
 
 ## What the real dump taught us (full dump of 2026-11-08)

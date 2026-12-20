@@ -138,7 +138,8 @@ public class ArchiveImporter {
                 if (juri) {
                     // scoped to the dataset's fond: a CASS full leaves the CAPP decisions alone
                     exec(c, "DELETE FROM search_outbox WHERE kind = 'decision' AND doc_id IN "
-                            + "(SELECT id FROM decision WHERE fond = '" + fond + "')");
+                            + "(SELECT fond || ':' || texte_dir || ':' || id FROM decision WHERE fond = '" + fond
+                            + "')");
                     exec(c, "DELETE FROM decision_lien WHERE source_fond = '" + fond + "'");
                     exec(c, "DELETE FROM decision WHERE fond = '" + fond + "'");
                 } else {
@@ -334,7 +335,7 @@ public class ArchiveImporter {
             exec(c, "INSERT INTO decision_lien SELECT * FROM stg_decision_lien");
             exec(c, """
                     INSERT INTO search_outbox (doc_id, kind)
-                    SELECT id, 'decision' FROM stg_decision
+                    SELECT fond || ':' || texte_dir || ':' || id, 'decision' FROM stg_decision
                     ON CONFLICT (doc_id) DO UPDATE SET enqueued_at = now()""");
             return;
         }
@@ -438,8 +439,9 @@ public class ArchiveImporter {
                   AND s.parent_dir = d.texte_dir""");
         exec(c, """
                 INSERT INTO search_outbox (doc_id, kind)
-                SELECT id, CASE kind WHEN 'ARTICLE' THEN 'article' WHEN 'DECISION' THEN 'decision'
-                                     ELSE 'texte' END FROM stg_deletion
+                SELECT CASE WHEN kind = 'DECISION' THEN fond || ':' || texte_dir || ':' || id ELSE id END,
+                       CASE kind WHEN 'ARTICLE' THEN 'article' WHEN 'DECISION' THEN 'decision'
+                                 ELSE 'texte' END FROM stg_deletion
                 WHERE kind IN ('ARTICLE', 'TEXTE_VERSION', 'DECISION')
                 ON CONFLICT (doc_id) DO UPDATE SET enqueued_at = now()""");
         return deleted;
