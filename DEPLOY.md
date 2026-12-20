@@ -65,8 +65,10 @@ docker compose exec db psql -U legi legi
 docker compose exec es sh -c 'curl -su elastic:$ELASTIC_PASSWORD localhost:9200/_cat/indices?v'
 ```
 
-API contract: `https://api.legi.e-actes.app/swagger-ui.html` (the Légifrance swagger, served from
-`/legifrance-v2.json`; implemented operations answer like the live PISTE API, the others 501 until
+API contracts: `https://api.legi.e-actes.app/swagger-ui.html` — the spec selector offers the Légifrance
+swagger (served from `/legifrance-v2.json`, operations under `/legifrance`; implemented operations answer
+like the live PISTE API, the others 501 until implemented) and the JUDILIBRE contract of the Cour de
+cassation (served from `/judilibre.json`; operations under `/judilibre`, all 501 until the proxy is
 implemented).
 
 Health: `https://api.legi.e-actes.app/healthz/readiness` (api + Postgres + Elasticsearch),

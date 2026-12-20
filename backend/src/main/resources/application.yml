@@ -23,12 +23,19 @@ server:
   # Caddy (edge) terminates TLS and sets X-Forwarded-*.
   forward-headers-strategy: framework
 
-# Swagger UI over the vendored contract (SpecController). springdoc's own generated spec has to stay
-# enabled (disabling it also disables the UI); it lives at /v3/api-docs, the UI never shows it.
+# Swagger UI over the two vendored contracts (SpecController), behind the spec selector: "legifrance"
+# (operations at the root) and "judilibre" (operations under /judilibre). springdoc's own generated spec
+# has to stay enabled (disabling it also disables the UI); it lives at /v3/api-docs, the UI never shows it.
 springdoc:
   swagger-ui:
     path: /swagger-ui.html
-    url: /legifrance-v2.json
+    # springdoc keeps the urls in a Set: name the spec the UI opens first.
+    urls-primary-name: legifrance
+    urls:
+      - name: legifrance
+        url: /legifrance-v2.json
+      - name: judilibre
+        url: /judilibre.json
 
 legi:
   dila:
