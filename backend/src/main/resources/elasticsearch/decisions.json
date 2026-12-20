@@ -1,0 +1,155 @@
+{
+ "settings": {
+  "number_of_shards": 1,
+  "number_of_replicas": 0,
+  "refresh_interval": "-1",
+  "analysis": {
+   "filter": {
+    "fr_elision": {
+     "type": "elision",
+     "articles_case": true,
+     "articles": [
+      "l",
+      "m",
+      "t",
+      "qu",
+      "n",
+      "s",
+      "j",
+      "d",
+      "c",
+      "jusqu",
+      "quoiqu",
+      "lorsqu",
+      "puisqu"
+     ]
+    },
+    "fr_stop": {
+     "type": "stop",
+     "stopwords": "_french_"
+    },
+    "fr_stem": {
+     "type": "stemmer",
+     "language": "light_french"
+    }
+   },
+   "analyzer": {
+    "fr": {
+     "tokenizer": "standard",
+     "filter": [
+      "fr_elision",
+      "lowercase",
+      "asciifolding",
+      "fr_stop",
+      "fr_stem"
+     ]
+    },
+    "fr_exact": {
+     "tokenizer": "standard",
+     "filter": [
+      "fr_elision",
+      "lowercase",
+      "asciifolding"
+     ]
+    }
+   },
+   "normalizer": {
+    "folded": {
+     "type": "custom",
+     "filter": [
+      "lowercase",
+      "asciifolding"
+     ]
+    }
+   }
+  }
+ },
+ "mappings": {
+  "dynamic": "strict",
+  "properties": {
+   "id": {
+    "type": "keyword"
+   },
+   "fond": {
+    "type": "keyword"
+   },
+   "ancien_id": {
+    "type": "keyword"
+   },
+   "nature": {
+    "type": "keyword"
+   },
+   "titre": {
+    "type": "text",
+    "analyzer": "fr",
+    "fields": {
+     "exact": {
+      "type": "text",
+      "analyzer": "fr_exact"
+     }
+    }
+   },
+   "juridiction": {
+    "type": "text",
+    "analyzer": "fr",
+    "fields": {
+     "exact": {
+      "type": "text",
+      "analyzer": "fr_exact"
+     }
+    }
+   },
+   "solution": {
+    "type": "text",
+    "analyzer": "fr",
+    "fields": {
+     "exact": {
+      "type": "text",
+      "analyzer": "fr_exact"
+     }
+    }
+   },
+   "numero": {
+    "type": "keyword",
+    "normalizer": "folded"
+   },
+   "numeros_affaires": {
+    "type": "keyword",
+    "normalizer": "folded"
+   },
+   "formation": {
+    "type": "keyword"
+   },
+   "siege_appel": {
+    "type": "keyword"
+   },
+   "publi_bull": {
+    "type": "boolean"
+   },
+   "date_dec": {
+    "type": "date",
+    "format": "strict_date"
+   },
+   "sommaire": {
+    "type": "text",
+    "analyzer": "fr",
+    "fields": {
+     "exact": {
+      "type": "text",
+      "analyzer": "fr_exact"
+     }
+    }
+   },
+   "contenu": {
+    "type": "text",
+    "analyzer": "fr",
+    "fields": {
+     "exact": {
+      "type": "text",
+      "analyzer": "fr_exact"
+     }
+    }
+   }
+  }
+ }
+}

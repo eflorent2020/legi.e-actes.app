@@ -5,7 +5,8 @@
 #   1. api: container healthcheck healthy, /healthz/readiness UP (db + es), / answers, Flyway ran,
 #      getArticle/getSectionByCid answer like PISTE on an empty database, an unimplemented
 #      operation answers 501, the contract is served
-#   2. importer (same image): the test fixtures packed as a full dump then a delta -> Postgres -> Elasticsearch
+#   2. importer (same image): the LEGI and CAPP fixtures packed as a full dump then a delta each
+#      -> Postgres -> Elasticsearch
 #   3. web: index.html served, /config.json reflects API_URL, SPA fallback on a deep link
 set -euo pipefail
 
@@ -84,26 +85,35 @@ echo "== 2. importer"
 ARCHIVES=$(mktemp -d)
 chmod 755 "$ARCHIVES"
 FIX="$ROOT/backend/src/test/resources/legi-archive"
+CAPP_FIX="$ROOT/backend/src/test/resources/capp-archive"
 tar czf "$ARCHIVES/Freemium_legi_global_20200101-000000.tar.gz" -C "$FIX/full" legi
 tar czf "$ARCHIVES/LEGI_20200102-000000.tar.gz" -C "$FIX/delta" 20200102-000000
+tar czf "$ARCHIVES/Freemium_capp_global_20200101-000000.tar.gz" -C "$CAPP_FIX/full" capp
+tar czf "$ARCHIVES/CAPP_20200102-000000.tar.gz" -C "$CAPP_FIX/delta" 20200102-000000
 chmod 644 "$ARCHIVES"/*.tar.gz
 docker run --rm --network "$P" -v "$ARCHIVES:/data/dila:ro" \
     -e LEGI_DB_URL=jdbc:postgresql://db:5432/legi -e LEGI_DB_USER=legi -e LEGI_DB_PASSWORD="$PASS" \
     -e LEGI_ES_URL=http://es:9200 -e LEGI_ES_USER=elastic -e LEGI_ES_PASSWORD="$PASS" -e LEGI_DILA_DIR=/data/dila \
     "$API_IMAGE" import Freemium_legi_global_20200101-000000.tar.gz LEGI_20200102-000000.tar.gz \
+    Freemium_capp_global_20200101-000000.tar.gz CAPP_20200102-000000.tar.gz \
     > "$ARCHIVES/import.log" 2>&1 || { tail -40 "$ARCHIVES/import.log"; fail "importer exited with an error"; }
-runs=$(docker exec "$P-db" psql -U legi -d legi -tAc "select string_agg(kind || ':' || status, ',' order by id) from import_run")
-[ "$runs" = "FULL:DONE,DELTA:DONE" ] || fail "import runs: $runs"
+runs=$(docker exec "$P-db" psql -U legi -d legi -tAc "select string_agg(dataset || ':' || kind || ':' || status, ',' order by id) from import_run")
+[ "$runs" = "LEGI:FULL:DONE,LEGI:DELTA:DONE,CAPP:FULL:DONE,CAPP:DELTA:DONE" ] || fail "import runs: $runs"
 etat=$(docker exec "$P-db" psql -U legi -d legi -tAc "select etat from article where id = 'LEGIARTI000006584697'")
 [ "$etat" = ABROGE ] || fail "article state after the delta: $etat"
+titre=$(docker exec "$P-db" psql -U legi -d legi -tAc "select titre from decision where id = 'JURITEXT000006950181'")
+case "$titre" in *rectificatif*) ;; *) fail "decision after the CAPP delta: $titre";; esac
+[ "$(docker exec "$P-db" psql -U legi -d legi -tAc 'select count(*) from decision')" = 1 ] \
+    || fail "decision count after the CAPP delta"
 es_count() {
     docker exec "$P-es" curl -fsS -u "elastic:$PASS" "http://127.0.0.1:9200/$1/_count" \
         | python3 -c 'import json, sys; print(json.load(sys.stdin)["count"])' 2>/dev/null || echo error
 }
 [ "$(es_count legi_articles)" = 1 ] || fail "legi_articles count: $(es_count legi_articles)"
 [ "$(es_count legi_textes)" = 2 ] || fail "legi_textes count: $(es_count legi_textes)"
+[ "$(es_count legi_decisions)" = 1 ] || fail "legi_decisions count: $(es_count legi_decisions)"
 rm -rf "$ARCHIVES"
-echo "importer: full + delta into Postgres, Elasticsearch indexed"
+echo "importer: LEGI + CAPP full/delta into Postgres, Elasticsearch indexed"
 
 echo "== 3. web ($WEB_IMAGE)"
 docker run -d --name "$P-web" -p "127.0.0.1:$WEB_PORT:8080" -e API_URL=https://api.example.test "$WEB_IMAGE" >/dev/null

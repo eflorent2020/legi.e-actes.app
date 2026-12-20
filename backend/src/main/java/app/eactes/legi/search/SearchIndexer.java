@@ -13,6 +13,8 @@ import java.util.Set;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicLong;
 
+import app.eactes.legi.importer.DilaArchive.Dataset;
+
 import org.jsoup.Jsoup;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -41,25 +43,31 @@ public class SearchIndexer {
     private static final Logger log = LoggerFactory.getLogger(SearchIndexer.class);
     private static final DateTimeFormatter SUFFIX = DateTimeFormatter.ofPattern("yyyyMMddHHmmss").withZone(ZoneOffset.UTC);
 
-    /** An indexed collection: alias name, index definition, source view, row -> document. */
+    /** An indexed collection: alias name, index definition, source view, dataset, row -> document. */
     enum Kind {
-        ARTICLE("articles", "elasticsearch/articles.json", "article", """
+        ARTICLE("articles", "elasticsearch/articles.json", "article", Dataset.LEGI, """
                 SELECT id, fond, num, etat, type, date_debut, date_fin, texte_cid, contexte, bloc_textuel, nota
                 FROM article_courant"""),
-        TEXTE("textes", "elasticsearch/textes.json", "texte", """
+        TEXTE("textes", "elasticsearch/textes.json", "texte", Dataset.LEGI, """
                 SELECT id, cid, fond, nature, num, nor, etat, date_publi, date_texte, date_debut, date_fin,
                        titre, titrefull, nota
-                FROM texte_courant""");
+                FROM texte_courant"""),
+        DECISION("decisions", "elasticsearch/decisions.json", "decision", Dataset.CAPP, """
+                SELECT id, fond, ancien_id, nature, titre, date_dec, juridiction, solution, numero,
+                       numeros_affaires, formation, siege_appel, publi_bull, bloc_textuel, sommaire
+                FROM decision""");
 
         final String name;
         final String definition;
         final String outboxKind;
+        final Dataset dataset;
         final String select;
 
-        Kind(String name, String definition, String outboxKind, String select) {
+        Kind(String name, String definition, String outboxKind, Dataset dataset, String select) {
             this.name = name;
             this.definition = definition;
             this.outboxKind = outboxKind;
+            this.dataset = dataset;
             this.select = select;
         }
     }
@@ -82,7 +90,7 @@ public class SearchIndexer {
         return prefix + "_" + kind.name;
     }
 
-    /** Rebuilds both indices from scratch, then empties the outbox entries they already cover. */
+    /** Rebuilds every index from scratch, then empties the outbox entries they already cover. */
     public void rebuild() throws IOException {
         for (Kind kind : Kind.values()) {
             rebuild(kind);
@@ -91,8 +99,13 @@ public class SearchIndexer {
 
     /** Applies the queued changes; rebuilds an index whose alias does not exist yet. */
     public void sync() throws IOException {
+        update(java.util.Set.of());
+    }
+
+    /** Rebuilds the indices of the given datasets, applies the queued changes to the others. */
+    public void update(java.util.Set<Dataset> rebuildDatasets) throws IOException {
         for (Kind kind : Kind.values()) {
-            if (!es.indices().existsAlias(a -> a.name(alias(kind))).value()) {
+            if (rebuildDatasets.contains(kind.dataset) || !es.indices().existsAlias(a -> a.name(alias(kind))).value()) {
                 rebuild(kind);
                 continue;
             }
@@ -204,10 +217,24 @@ public class SearchIndexer {
                 case "contexte" -> context(doc, json.readTree(v.toString()));
                 case "bloc_textuel" -> doc.put("contenu", Jsoup.parse(v.toString()).text());
                 case "nota" -> doc.put("nota", Jsoup.parse(v.toString()).text());
+                case "sommaire" -> doc.put("sommaire", sommaire(json.readTree(v.toString())));
+                case "numeros_affaires" -> doc.put(col, List.of((String[]) ((java.sql.Array) v).getArray()));
                 default -> doc.put(col, v instanceof java.sql.Date d ? d.toLocalDate().toString() : v.toString());
             }
         }
         return doc;
+    }
+
+    /** The headnotes of a decision (SCT + ANA entries) as one searchable text. */
+    private static String sommaire(JsonNode sommaire) {
+        List<String> out = new ArrayList<>();
+        for (JsonNode s : sommaire) {
+            String t = s.path("texte").asString(null);
+            if (t != null) {
+                out.add(t);
+            }
+        }
+        return out.isEmpty() ? null : String.join(" — ", out);
     }
 
     /** Text title (the current one, else the latest) and section titles from an article's CONTEXTE. */

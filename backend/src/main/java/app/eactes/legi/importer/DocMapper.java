@@ -9,7 +9,7 @@ import java.util.Map;
 
 import tools.jackson.databind.ObjectMapper;
 
-/** One parsed LEGI document -> rows of the target tables. Stateless and thread-safe. */
+/** One parsed DILA document (LEGI or CAPP) -> rows of the target tables. Stateless and thread-safe. */
 final class DocMapper {
 
     private final ObjectMapper json;
@@ -18,18 +18,70 @@ final class DocMapper {
         this.json = json;
     }
 
-    List<Row> rows(LegiPath path, XNode root, long runId) {
+    List<Row> rows(DilaPath path, XNode root, long runId) {
         return switch (path.kind()) {
             case ARTICLE -> article(path, root, runId);
             case SECTION_TA -> section(path, root, runId);
             case TEXTE_VERSION -> texteVersion(path, root, runId);
             case TEXTE_STRUCT -> texteStruct(path, root, runId);
             case ELI_VERSIONS -> eliVersions(path, root);
+            case DECISION -> decision(path, root, runId);
             default -> List.of();
         };
     }
 
-    private List<Row> article(LegiPath p, XNode a, long runId) {
+    /** TEXTE_JURI_JUDI: a court decision (CAPP dataset) — one row plus its LIENS. */
+    private List<Row> decision(DilaPath p, XNode d, long runId) {
+        XNode juri = d.at("META", "META_SPEC", "META_JURI");
+        XNode judi = d.at("META", "META_SPEC", "META_JURI_JUDI");
+        List<String> affaires = new ArrayList<>();
+        XNode numeros = judi == null ? null : judi.child("NUMEROS_AFFAIRES");
+        for (XNode n : children(numeros, "NUMERO_AFFAIRE")) {
+            String v = XNode.blankToNull(n.text.toString());
+            if (v != null) {
+                affaires.add(v);
+            }
+        }
+        if (affaires.isEmpty()) {
+            String raw = numeros == null ? null : XNode.blankToNull(numeros.text.toString());
+            if (raw != null) {
+                for (String v : raw.split("[,;\\s]+")) {
+                    if (!v.isBlank()) {
+                        affaires.add(v.strip());
+                    }
+                }
+            }
+        }
+        XNode bull = judi == null ? null : judi.child("PUBLI_BULL");
+        Boolean publiBull = bull == null || bull.attr("publie") == null ? null
+                : "oui".equalsIgnoreCase(bull.attr("publie"));
+        List<Map<String, Object>> sommaire = new ArrayList<>();
+        XNode som = d.at("TEXTE", "SOMMAIRE");
+        for (XNode x : children(som, "SCT")) {
+            sommaire.add(obj("kind", "SCT", "id", x.attr("ID"), "type", x.attr("TYPE"),
+                    "texte", XNode.blankToNull(x.text.toString())));
+        }
+        for (XNode x : children(som, "ANA")) {
+            sommaire.add(obj("kind", "ANA", "id", x.attr("ID"), "texte", XNode.blankToNull(x.text.toString())));
+        }
+        String id = id(p, d);
+        List<Row> rows = new ArrayList<>();
+        rows.add(new Row(Table.DECISION, new Object[] {
+                id, p.fond(), p.texteDir(),
+                d.text("META", "META_COMMUN", "ANCIEN_ID"), d.text("META", "META_COMMUN", "ORIGINE"),
+                d.text("META", "META_COMMUN", "URL"), d.text("META", "META_COMMUN", "NATURE"),
+                text(juri, "TITRE"), date(text(juri, "DATE_DEC")), text(juri, "JURIDICTION"),
+                text(juri, "NUMERO"), text(juri, "SOLUTION"), affaires.isEmpty() ? null : affaires, publiBull,
+                text(judi, "FORMATION"), text(judi, "FORM_DEC_ATT"), date(text(judi, "DATE_DEC_ATT")),
+                text(judi, "SIEGE_APPEL"), text(judi, "JURI_PREM"), text(judi, "LIEU_PREM"),
+                text(judi, "DEMANDEUR"), text(judi, "DEFENDEUR"), text(judi, "PRESIDENT"),
+                text(judi, "AVOCAT_GL"), text(judi, "AVOCATS"), text(judi, "RAPPORTEUR"),
+                d.html("TEXTE", "BLOC_TEXTUEL"), write(sommaire), d.html("TEXTE", "CITATION_JP"), runId }));
+        liens(rows, Table.DECISION_LIEN, id, p, d.child("LIENS"));
+        return rows;
+    }
+
+    private List<Row> article(DilaPath p, XNode a, long runId) {
         XNode meta = a.at("META", "META_SPEC", "META_ARTICLE");
         List<Map<String, Object>> versions = new ArrayList<>();
         for (XNode v : children(a.child("VERSIONS"), "VERSION")) {
@@ -48,11 +100,11 @@ final class DocMapper {
                 date(text(meta, "DATE_DEBUT")), date(text(meta, "DATE_FIN")), text(meta, "TYPE"),
                 texte == null ? null : texte.attr("cid"), contexte(texte), write(versions),
                 a.html("BLOC_TEXTUEL"), a.html("NOTA"), runId }));
-        liens(rows, id(p, a), p, a.child("LIENS"));
+        liens(rows, Table.LIEN, id(p, a), p, a.child("LIENS"));
         return rows;
     }
 
-    private List<Row> section(LegiPath p, XNode s, long runId) {
+    private List<Row> section(DilaPath p, XNode s, long runId) {
         XNode texte = s.at("CONTEXTE", "TEXTE");
         String id = s.text("ID") != null ? s.text("ID") : p.id();
         List<Row> rows = new ArrayList<>();
@@ -63,7 +115,7 @@ final class DocMapper {
         return rows;
     }
 
-    private List<Row> texteVersion(LegiPath p, XNode t, long runId) {
+    private List<Row> texteVersion(DilaPath p, XNode t, long runId) {
         XNode chr = t.at("META", "META_SPEC", "META_TEXTE_CHRONICLE");
         XNode ver = t.at("META", "META_SPEC", "META_TEXTE_VERSION");
         List<String> aVenir = new ArrayList<>();
@@ -86,11 +138,11 @@ final class DocMapper {
                 date(text(ver, "DATE_FIN")), text(ver, "AUTORITE"), text(ver, "MINISTERE"),
                 t.html("VISAS"), t.html("SIGNATAIRES"), t.html("TP"), t.html("NOTA"), t.html("ABRO"),
                 t.html("RECT"), runId }));
-        liens(rows, id, p, ver == null ? null : ver.child("LIENS"));
+        liens(rows, Table.LIEN, id, p, ver == null ? null : ver.child("LIENS"));
         return rows;
     }
 
-    private List<Row> texteStruct(LegiPath p, XNode t, long runId) {
+    private List<Row> texteStruct(DilaPath p, XNode t, long runId) {
         XNode chr = t.at("META", "META_SPEC", "META_TEXTE_CHRONICLE");
         List<Map<String, Object>> versions = new ArrayList<>();
         for (XNode v : children(t.child("VERSIONS"), "VERSION")) {
@@ -109,7 +161,7 @@ final class DocMapper {
         return rows;
     }
 
-    private List<Row> eliVersions(LegiPath p, XNode versions) {
+    private List<Row> eliVersions(DilaPath p, XNode versions) {
         if (versions.name.equals("ID")) {
             // /eli/jo/<y>/<m>/<d>: a Journal officiel issue, the file holds its container id only
             String id = XNode.blankToNull(versions.text.toString());
@@ -126,7 +178,7 @@ final class DocMapper {
     }
 
     /** LIEN_SECTION_TA (S) and LIEN_ART (A) children, in document order. */
-    private static void structure(List<Row> rows, String parentId, LegiPath p, XNode container) {
+    private static void structure(List<Row> rows, String parentId, DilaPath p, XNode container) {
         if (container == null) {
             return;
         }
@@ -145,10 +197,10 @@ final class DocMapper {
         }
     }
 
-    private static void liens(List<Row> rows, String sourceId, LegiPath p, XNode liens) {
+    private static void liens(List<Row> rows, Table table, String sourceId, DilaPath p, XNode liens) {
         int pos = 0;
         for (XNode l : children(liens, "LIEN")) {
-            rows.add(new Row(Table.LIEN, new Object[] {
+            rows.add(new Row(table, new Object[] {
                     sourceId, p.fond(), p.texteDir(), pos++, l.attr("typelien"), l.attr("sens"), l.attr("id"), l.attr("cidtexte"),
                     l.attr("naturetexte"), l.attr("numtexte"), l.attr("nortexte"), date(l.attr("datesignatexte")),
                     l.attr("num"), XNode.blankToNull(l.text.toString()) }));
@@ -184,7 +236,7 @@ final class DocMapper {
         return write(ctx);
     }
 
-    private static String id(LegiPath p, XNode root) {
+    private static String id(DilaPath p, XNode root) {
         String id = root.text("META", "META_COMMUN", "ID");
         return id != null ? id : p.id();
     }
