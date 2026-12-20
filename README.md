@@ -7,10 +7,10 @@ plus incremental `LEGI_*.tar.gz` deltas, the latter handy for tests).
 
 | Directory | What |
 |---|---|
-| [`backend/`](backend/) | API, Spring Boot 4.2 / Java 25 → https://api.legi.e-actes.app |
+| [`backend/`](backend/) | API + public MCP server, Spring Boot 4.2 / Java 25 → https://api.legi.e-actes.app, https://legi.e-actes.app/mcp |
 | [`frontend/`](frontend/) | web client, Angular 22 (static build served by Caddy) → https://legi.e-actes.app |
 | [`deploy/`](deploy/) | edge Caddy site file, systemd nightly sync, host install script |
-| [`docs/`](docs/) | [data model and import pipeline](docs/DATAMODEL.md) |
+| [`docs/`](docs/) | [data model and import pipeline](docs/DATAMODEL.md), [MCP server](docs/MCP.md) |
 | [`scripts/`](scripts/) | CI image smoke test |
 | [`.github/`](.github/) | CI/CD workflows, Dependabot |
 
@@ -18,7 +18,8 @@ plus incremental `LEGI_*.tar.gz` deltas, the latter handy for tests).
 Internet ─443─► edge Caddy (shared, /opt/pianoml/edge; TLS + Let's Encrypt)
                   │ sites/legi.caddy
                   ├─ legi.e-actes.app      → legi-web:8080  (Caddy, Angular static + /config.json)
-                  └─ api.legi.e-actes.app  → legi-api:8080  (Spring Boot)
+                  │    └─ /mcp*            → legi-api:8080  (the MCP server lives in the API)
+                  └─ api.legi.e-actes.app  → legi-api:8080  (Spring Boot, /mcp too)
                                                ├─ db  postgres:19   (private network)
                                                └─ es  elasticsearch:9.5 (private network)
 ```
@@ -38,6 +39,11 @@ credentials) and returns its answer as is. The Swagger UI spec selector offers t
 The data comes from the DILA LEGI archives through the importer (same image,
 `docker compose run --rm importer sync`, nightly on the server): see [docs/DATAMODEL.md](docs/DATAMODEL.md).
 
+A public MCP server lives in the API itself (`app.eactes.legi.mcp`, JSON-RPC 2.0 over `POST /mcp`, no
+authentication yet): 7 French-law tools for AI assistants — `legifrance_consulter` / `legifrance_rechercher`
+and the Judilibre suite — answering formatted French text from the same services as the REST API: see
+[docs/MCP.md](docs/MCP.md).
+
 State is on the host disk (bind mounts): `$LEGI_DATA_DIR/postgres`, `$LEGI_DATA_DIR/elasticsearch`.
 
 ## Local
@@ -48,6 +54,7 @@ mkdir -p data/postgres data/elasticsearch
 docker compose up -d --build
 curl localhost:8090/healthz/readiness     # api: {"status":"UP"} once db + es are up
 open http://localhost:8081                # web
+curl -s localhost:8090/mcp | head         # mcp: the 405 card of the public MCP server (inside the api)
 ```
 
 Without Docker: `cd backend && ./mvnw spring-boot:run` (needs db + es: `docker compose up -d db es`),

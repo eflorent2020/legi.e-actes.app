@@ -90,6 +90,20 @@ config=$(curl -fsS "http://127.0.0.1:$API_PORT/v3/api-docs/swagger-config")
 echo "$config" | grep -q '"url":"/legifrance-v2.json"' || fail "Swagger UI not configured on the Légifrance contract"
 echo "$config" | grep -q '"url":"/judilibre.json"' || fail "Swagger UI not configured on the JUDILIBRE contract"
 curl -fsSL -o /dev/null "http://127.0.0.1:$API_PORT/swagger-ui.html" || fail "Swagger UI not served"
+
+# the public MCP server, in the same process: JSON-RPC over POST /mcp (no auth)
+mcp() { curl -fsS -X POST -H 'Content-Type: application/json' "http://127.0.0.1:$API_PORT/mcp" -d "$1"; }
+mcp '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-06-18"}}' \
+    | grep -q '"protocolVersion":"2025-06-18"' || fail "mcp initialize"
+mcp '{"jsonrpc":"2.0","id":2,"method":"tools/list"}' > /tmp/mcp-tools.json
+for tool in legifrance_rechercher legifrance_consulter judilibre_rechercher judilibre_citant_article \
+        jurisprudence_question judilibre_decision judilibre_taxonomie; do
+    grep -q "\"$tool\"" /tmp/mcp-tools.json || fail "mcp tools/list: $tool missing"
+done
+code=$(curl -s -o /tmp/mcp-get.json -w '%{http_code}' "http://127.0.0.1:$API_PORT/mcp")
+[ "$code" = 405 ] || fail "GET /mcp: $code (expected the 405 card)"
+grep -q '"protocol"' /tmp/mcp-get.json || fail "GET /mcp: no card ($(cat /tmp/mcp-get.json))"
+echo "mcp: /mcp answers POST (initialize, 7 tools) and the GET 405 card"
 echo "api: ready (db + es), healthcheck healthy, getArticle like PISTE, judilibre proxy degraded 502, contracts served"
 
 echo "== 2. importer"
@@ -112,6 +126,12 @@ docker run --rm --network "$P" -v "$ARCHIVES:/data/dila:ro" \
     Freemium_capp_global_20200101-000000.tar.gz CAPP_20200102-000000.tar.gz \
     Freemium_cass_global_20200101-000000.tar.gz CASS_20200103-000000.tar.gz \
     > "$ARCHIVES/import.log" 2>&1 || { tail -40 "$ARCHIVES/import.log"; fail "importer exited with an error"; }
+
+# the imported fixture article now flows through the MCP server too (tools -> services -> Postgres)
+mcp '{"jsonrpc":"2.0","id":3,"method":"tools/call","params":{"name":"legifrance_consulter","arguments":{"id":"LEGIARTI000006584697"}}}' > /tmp/mcp-call.json
+if grep -q '"isError":true' /tmp/mcp-call.json; then fail "mcp legifrance_consulter: $(cat /tmp/mcp-call.json)"; fi
+grep -q 'LEGIARTI000006584697' /tmp/mcp-call.json || fail "mcp legifrance_consulter: no article ($(cat /tmp/mcp-call.json))"
+echo "mcp: legifrance_consulter served from the imported data"
 runs=$(docker exec "$P-db" psql -U legi -d legi -tAc "select string_agg(dataset || ':' || kind || ':' || status, ',' order by id) from import_run")
 [ "$runs" = "LEGI:FULL:DONE,LEGI:DELTA:DONE,CAPP:FULL:DONE,CAPP:DELTA:DONE,CASS:FULL:DONE,CASS:DELTA:DONE" ] \
     || fail "import runs: $runs"

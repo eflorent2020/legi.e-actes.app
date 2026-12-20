@@ -1,0 +1,186 @@
+package app.eactes.legi.mcp;
+
+import java.io.IOException;
+import java.net.URI;
+import java.net.URLEncoder;
+import java.net.http.HttpClient;
+import java.net.http.HttpRequest;
+import java.net.http.HttpResponse;
+import java.nio.charset.StandardCharsets;
+import java.time.Duration;
+import java.time.Instant;
+import java.util.Collections;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.stereotype.Component;
+
+import app.eactes.legi.piste.PisteAuth;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
+
+/**
+ * Appels sortants du serveur MCP vers l'API JUDILIBRE en production sur PISTE : mêmes URL et jeton OAuth
+ * que le proxy web ({@link PisteAuth}, propriétés legi.judilibre.*), mais en interne au processus — le
+ * serveur MCP ne se rappelle pas lui-même. Les réponses (des GET, seules opérations du contrat) sont
+ * cachées 7 jours, au plus 5000 : chaque réponse servie par le cache évite un appel au quota PISTE de
+ * l'application, partagé avec les clients de l'API.
+ *
+ * Erreurs en français, lisibles par l'assistant : 429 avec délai lisible, 502 amont injoignable ou
+ * identifiants absents. Une 401 de l'amont invalide le jeton et n'entraîne qu'un seul renouvellement.
+ */
+@Component
+public class JudilibreUpstream {
+
+    /** Durée de vie du cache : une décision publiée ne change plus. */
+    static final Duration CACHE_TTL = Duration.ofDays(7);
+    static final int CACHE_MAX = 5000;
+
+    /** Erreur amont rendue à l'assistant (message français, sans secret). */
+    public static class UpstreamException extends RuntimeException {
+
+        public UpstreamException(String message) {
+            super(message);
+        }
+    }
+
+    private final String base; // sans « / » final
+    private final PisteAuth auth;
+    private final ObjectMapper mapper;
+    private final HttpClient http = HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(10)).build();
+
+    /** Cache LRU (la lecture rafraîchit l'entrée) borné à {@link #CACHE_MAX} entrées, TTL à la lecture. */
+    private final Map<String, Cached> cache = Collections.synchronizedMap(
+            new LinkedHashMap<>(64, 0.75f, true) {
+                @Override
+                protected boolean removeEldestEntry(Map.Entry<String, Cached> eldest) {
+                    return size() > CACHE_MAX;
+                }
+            });
+
+    private record Cached(JsonNode value, Instant expiry) {
+    }
+
+    public JudilibreUpstream(ObjectMapper mapper,
+            @Value("${legi.judilibre.url:https://api.piste.gouv.fr/cassation/judilibre/v1.0}") String upstream,
+            @Value("${legi.piste.oauth-url:https://oauth.piste.gouv.fr/api/oauth/token}") String oauthUrl,
+            @Value("${legi.judilibre.client-id:}") String clientId,
+            @Value("${legi.judilibre.client-secret:}") String clientSecret) {
+        this.mapper = mapper;
+        this.base = upstream.endsWith("/") ? upstream.substring(0, upstream.length() - 1) : upstream;
+        this.auth = new PisteAuth(oauthUrl, clientId, clientSecret, http, mapper);
+    }
+
+    /**
+     * GET {@code path} (commence par « / ») avec {@code query} (valeurs : String, Number, Boolean ou
+     * List — tableaux répétés, valeurs vides omises). La réponse JSON, du cache quand elle y est.
+     */
+    public JsonNode get(String path, Map<String, ?> query) {
+        String url = buildUrl(base, path, query);
+        Cached hit = cache.get(url);
+        if (hit != null && Instant.now().isBefore(hit.expiry())) {
+            return hit.value();
+        }
+        JsonNode value = fetch(url);
+        cache.put(url, new Cached(value, Instant.now().plus(CACHE_TTL)));
+        return value;
+    }
+
+    private JsonNode fetch(String url) {
+        HttpResponse<byte[]> res = send(url, token());
+        if (res.statusCode() == 401) { // jeton expiré ou révoqué côté serveur : un seul renouvellement
+            auth.invalidate();
+            res = send(url, token());
+        }
+        String body = new String(res.body(), StandardCharsets.UTF_8);
+        if (res.statusCode() >= 300) {
+            throw new UpstreamException(errorMessage(res.statusCode(),
+                    res.headers().firstValue("retry-after").orElse(null), body));
+        }
+        try {
+            return mapper.readTree(body);
+        } catch (RuntimeException e) {
+            throw new UpstreamException("Judilibre : réponse inattendue (non JSON) : " + trim(body));
+        }
+    }
+
+    private String token() {
+        try {
+            return auth.token();
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+            throw new UpstreamException("Judilibre : appel interrompu.");
+        } catch (IOException e) {
+            throw new UpstreamException(credsMissing(e)
+                    ? "Judilibre : les identifiants PISTE de ce serveur sont absents (LEGI_JUDILIBRE_CLIENT_ID/SECRET) : l'API JUDILIBRE n'est pas accessible pour l'instant — ne pas réessayer."
+                    : "Judilibre : impossible d'obtenir le jeton PISTE (" + e.getMessage() + ").");
+        }
+    }
+
+    private HttpResponse<byte[]> send(String url, String token) {
+        HttpRequest request = HttpRequest.newBuilder(URI.create(url))
+                .timeout(Duration.ofSeconds(30))
+                .header("Authorization", "Bearer " + token)
+                .header("Accept", "application/json")
+                .GET()
+                .build();
+        try {
+            return http.send(request, HttpResponse.BodyHandlers.ofByteArray());
+        } catch (IOException e) {
+            throw new UpstreamException("Judilibre : l'API en amont n'a pas répondu (" + e.getMessage() + ").");
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+            throw new UpstreamException("Judilibre : appel interrompu.");
+        }
+    }
+
+    /** Message d'erreur pour une réponse amont en échec. (fonction pure, testée) */
+    static String errorMessage(int status, String retryAfter, String body) {
+        String detail = body == null || body.isBlank() ? "" : " Réponse : " + trim(body.strip());
+        return switch (status) {
+            case 400 -> "Judilibre : requête refusée (400), paramètres invalides." + detail;
+            case 401 -> "Judilibre : identifiants PISTE refusés (401) : vérifier les identifiants du serveur.";
+            case 403 -> "Judilibre : accès refusé (403) : l'application PISTE de ce serveur n'est pas abonée à l'API JUDILIBRE.";
+            case 404 -> "Judilibre : document introuvable (404)." + detail;
+            case 429 -> "Judilibre : quota de l'API JUDILIBRE dépassé (429)." + retryAfterText(retryAfter) + " Ne pas réessayer avant.";
+            default -> status >= 500
+                    ? "Judilibre : service indisponible (" + status + "), réessayer plus tard."
+                    : "Judilibre : erreur HTTP " + status + "." + detail;
+        };
+    }
+
+    /** « Nouvel essai possible dans … » d'après l'en-tête Retry-After (en secondes), sinon rien. */
+    private static String retryAfterText(String retryAfter) {
+        String v = retryAfter == null ? "" : retryAfter.trim();
+        return v.matches("\\d+") ? " Nouvel essai possible dans " + Texts.humanDelay(Long.parseLong(v)) + "." : "";
+    }
+
+    /** URL amont avec sa query : tableaux répétés, valeurs vides omises, espaces en « + ». (fonction pure, testée) */
+    static String buildUrl(String base, String path, Map<String, ?> query) {
+        StringBuilder qs = new StringBuilder();
+        for (Map.Entry<String, ?> e : query.entrySet()) {
+            Object v = e.getValue();
+            for (Object x : v instanceof List<?> list ? list : List.of((Object) (v == null ? "" : v))) {
+                if (x == null || String.valueOf(x).isEmpty()) {
+                    continue;
+                }
+                qs.append(qs.isEmpty() ? '?' : '&')
+                        .append(URLEncoder.encode(e.getKey(), StandardCharsets.UTF_8))
+                        .append('=')
+                        .append(URLEncoder.encode(String.valueOf(x), StandardCharsets.UTF_8));
+            }
+        }
+        return base + path + qs;
+    }
+
+    private static boolean credsMissing(IOException e) {
+        return e.getMessage() != null && e.getMessage().toLowerCase(Locale.ROOT).contains("no piste credentials");
+    }
+
+    private static String trim(String s) {
+        return s.length() > 200 ? s.substring(0, 200) + "…" : s;
+    }
+}
