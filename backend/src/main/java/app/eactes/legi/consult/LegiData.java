@@ -1,6 +1,8 @@
 package app.eactes.legi.consult;
 
 import java.sql.Array;
+import java.time.LocalDate;
+import java.util.ArrayList;
 import java.util.Collection;
 import java.util.HashMap;
 import java.util.List;
@@ -39,6 +41,29 @@ class LegiData {
     Optional<String> texteCid(String textId) {
         return first(jdbc.queryForList(
                 "SELECT cid FROM texte_version WHERE (id = ? OR cid = ?) AND courant LIMIT 1", String.class, textId, textId));
+    }
+
+    /** The text version row behind one of its ids (exact id first, then chronicle). */
+    Optional<Map<String, Object>> texte(String textId) {
+        return first(jdbc.queryForList("""
+                SELECT * FROM texte_version WHERE (id = ? OR cid = ?) AND courant
+                ORDER BY (id = ?) DESC, date_debut DESC NULLS LAST LIMIT 1""", textId, textId, textId));
+    }
+
+    /** The code DILA indexes under ancienId (CODE/ANCIEN_ID). */
+    Optional<Map<String, Object>> texteByAncienId(String ancienId) {
+        return first(jdbc.queryForList("""
+                SELECT * FROM texte_version WHERE ancien_id = ? AND courant
+                ORDER BY date_debut DESC NULLS LAST LIMIT 1""", ancienId));
+    }
+
+    /** The distinct dates at which versions of the text's articles start: PISTE's version boundaries. */
+    List<LocalDate> articleBoundaries(String texteCid) {
+        return jdbc.queryForList("""
+                SELECT DISTINCT date_debut FROM article
+                WHERE texte_cid = ? AND courant AND date_debut IS NOT NULL ORDER BY 1""",
+                java.sql.Date.class, texteCid)
+                .stream().map(java.sql.Date::toLocalDate).toList();
     }
 
     /** TEXTELR of a text: the copy listing the most versions (a code has one per renaming). */
@@ -104,6 +129,18 @@ class LegiData {
                 ORDER BY position, (etat = 'VIGUEUR') DESC""", parentId);
     }
 
+    /** The children of several parents (one query per tree level), grouped by parent, in document order. */
+    Map<String, List<Map<String, Object>>> structureChildrenOf(Collection<String> parentIds) {
+        Map<String, List<Map<String, Object>>> out = new HashMap<>();
+        for (Map<String, Object> r : jdbc.queryForList("""
+                SELECT DISTINCT ON (parent_id, position) * FROM structure_item
+                WHERE parent_id = ANY (?) ORDER BY parent_id, position, (etat = 'VIGUEUR') DESC""",
+                array(parentIds))) {
+            out.computeIfAbsent((String) r.get("parent_id"), k -> new ArrayList<>()).add(r);
+        }
+        return out;
+    }
+
     /** Articles by id (one row per id; duplicate copies share the archive path). */
     Map<String, Map<String, Object>> articlesById(Collection<String> ids) {
         Map<String, Map<String, Object>> out = new HashMap<>();
@@ -118,6 +155,16 @@ class LegiData {
         return jdbc.queryForList("""
                 SELECT * FROM lien WHERE source_id = ? AND source_fond = ? AND source_dir = ? ORDER BY position""",
                 sourceId, fond, dir);
+    }
+
+    /** LIENS of several documents (batch for the trees), by source id, in document order. */
+    Map<String, List<Map<String, Object>>> liensBySource(Collection<String> sourceIds) {
+        Map<String, List<Map<String, Object>>> out = new HashMap<>();
+        for (Map<String, Object> r : jdbc.queryForList(
+                "SELECT * FROM lien WHERE source_id = ANY (?) ORDER BY source_id, position", array(sourceIds))) {
+            out.computeIfAbsent((String) r.get("source_id"), k -> new ArrayList<>()).add(r);
+        }
+        return out;
     }
 
     private Array array(Collection<String> values) {

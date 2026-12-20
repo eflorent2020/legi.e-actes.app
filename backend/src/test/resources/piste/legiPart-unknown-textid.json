@@ -1,0 +1,20 @@
+{
+ "request": {
+  "path": "/consult/legiPart",
+  "body": {
+   "textId": "JORFTEXT000000000000",
+   "date": "2026-12-01"
+  }
+ },
+ "why": "unknown text id: PISTE answers 400 with its validation message",
+ "status": 400,
+ "recorded": "2026-12-19",
+ "response": {
+  "timestamp": 1797720001111,
+  "error": 400,
+  "status": "Bad Request",
+  "message": "L'expression à valider est fausse.",
+  "errorCode": null,
+  "exceptionDetails": null
+ }
+}

@@ -24,7 +24,7 @@ import tools.jackson.databind.node.ObjectNode;
 @Component
 class ArticleView {
 
-    private static final Set<String> MODIFICATIONS = Set.of("MODIFIE", "MODIFICATION", "ABROGE", "ABROGATION", "CREE",
+    static final Set<String> MODIFICATIONS = Set.of("MODIFIE", "MODIFICATION", "ABROGE", "ABROGATION", "CREE",
             "CREATION", "TRANSFERE", "TRANSFERT", "ANNULE", "ANNULATION", "DISJOINT", "DISJONCTION", "PERIME",
             "PEREMPTION", "RECTIFICATION", "DEPLACE", "DEPLACEMENT", "RATIFIE", "RATIFICATION", "CODIFICATION",
             "CODIFIE");
@@ -201,22 +201,15 @@ class ArticleView {
         ArrayNode autres = o.putArray("lienAutres");
         for (Map<String, Object> r : rows) {
             String type = (String) r.get("typelien");
-            ArrayNode target = MODIFICATIONS.contains(type) ? modifs : "CITATION".equals(type) ? citations
-                    : CONCORDANCES.contains(type) ? concordes : autres;
+            if (MODIFICATIONS.contains(type)) {
+                modifs.add(modification(r, debuts, publis));
+                continue;
+            }
+            ArrayNode target = "CITATION".equals(type) ? citations : CONCORDANCES.contains(type) ? concordes : autres;
             ObjectNode n = target.addObject();
             String cible = (String) r.get("id");
             Map<String, Object> t = publis.get((String) r.get("cidtexte"));
             LocalDate publi = t == null ? null : Publication.date(t);
-            // An article target: its start, or (2999: articles of modifying texts) its text's start.
-            // A whole-text target (JORFTEXT…): open end.
-            LocalDate cibleDebut = debuts.get(cible);
-            boolean articleTarget = cible != null && cible.contains("ARTI");
-            if (!articleTarget) {
-                cibleDebut = Piste.END;
-            } else if ((cibleDebut == null || Piste.END.equals(cibleDebut)) && t != null
-                    && date(t.get("date_debut")) != null) {
-                cibleDebut = date(t.get("date_debut"));
-            }
             n.put("textCid", (String) r.get("cidtexte"));
             n.put("textTitle", (String) r.get("libelle"));
             n.put("linkType", type);
@@ -224,18 +217,48 @@ class ArticleView {
             n.put("articleNum", orEmpty(r.get("num")));
             n.put("articleId", cible);
             n.put("natureText", (String) r.get("naturetexte"));
-            if (target == modifs) {
-                n.put("datePubliTexte", publi == null ? null : publi.toString());
-                LocalDate signa = date(r.get("datesignatexte"));
-                n.put("dateSignaTexte", signa == null ? null : signa.toString());
-                n.put("dateDebutCible", cibleDebut == null ? null : cibleDebut.toString());
-            } else if (target == citations) {
+            if (target == citations) {
                 n.putNull("parentCid");
                 n.put("numTexte", (String) r.get("numtexte"));
                 putMs(n, "datePubli", publi);
                 n.put("dateDebut", debuts.get(cible) == null ? Piste.END_MS : Piste.ms(debuts.get(cible)));
             }
         }
+    }
+
+    /**
+     * One modification-link entry — the same fields in the article view (lienModifications) and in
+     * the text trees (lstLienModification). An article target: its start, or (2999: articles of
+     * modifying texts) its text's start; a whole-text target (JORFTEXT…): the open end.
+     */
+    static ObjectNode modification(Map<String, Object> r, Map<String, LocalDate> debuts,
+            Map<String, Map<String, Object>> textes) {
+        ObjectNode n = Piste.object();
+        String cible = (String) r.get("id");
+        Map<String, Object> t = textes.get((String) r.get("cidtexte"));
+        LocalDate publi = t == null ? null : Publication.date(t);
+        LocalDate cibleDebut = debuts.get(cible);
+        boolean articleTarget = cible != null && cible.contains("ARTI");
+        if (cible == null || cible.isEmpty()) {
+            cibleDebut = null;   // a modification without a target document: no date at all
+        } else if (!articleTarget) {
+            cibleDebut = Piste.END;
+        } else if ((cibleDebut == null || Piste.END.equals(cibleDebut)) && t != null
+                && date(t.get("date_debut")) != null) {
+            cibleDebut = date(t.get("date_debut"));
+        }
+        n.put("textCid", orEmpty(r.get("cidtexte")));
+        n.put("textTitle", (String) r.get("libelle"));
+        n.put("linkType", (String) r.get("typelien"));
+        n.put("linkOrientation", (String) r.get("sens"));
+        n.put("articleNum", orEmpty(r.get("num")));
+        n.put("articleId", orEmpty(cible));
+        n.put("natureText", orEmpty(r.get("naturetexte")));
+        n.put("datePubliTexte", publi == null ? null : publi.toString());
+        LocalDate signa = date(r.get("datesignatexte"));
+        n.put("dateSignaTexte", signa == null ? null : signa.toString());
+        n.put("dateDebutCible", cibleDebut == null ? null : cibleDebut.toString());
+        return n;
     }
 
     private static ArrayNode articleVersions(JsonNode versions) {
@@ -268,7 +291,7 @@ class ArticleView {
         return out;
     }
 
-    private static int versionIndex(JsonNode versions, String id) {
+    static int versionIndex(JsonNode versions, String id) {
         for (int i = 0; i < versions.size(); i++) {
             if (id.equals(versions.get(i).path("id").asString(null))) {
                 return i;

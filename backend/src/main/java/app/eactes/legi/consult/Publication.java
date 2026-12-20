@@ -41,7 +41,10 @@ final class Publication {
         if (origine == null) {
             return null;
         }
-        Matcher m = ISSUE_DATE.matcher(origine);
+        return found(ISSUE_DATE.matcher(origine));
+    }
+
+    private static LocalDate found(Matcher m) {
         if (!m.find()) {
             return null;
         }
