@@ -140,7 +140,7 @@ class ArchiveImporterIntegrationTest {
     @Order(3)
     void reimportAppliesEverythingAgain() throws Exception {
         // the plan: the full dump of the directory, then the deltas newer than it
-        ImportCommand.Plan plan = ImportCommand.plan(tmp);
+        ImportCommand.Plan plan = ImportCommand.plan(tmp, DilaArchive.Dataset.LEGI);
         assertThat(plan.full().fileName()).isEqualTo("Freemium_legi_global_20200101-000000.tar.gz");
         assertThat(plan.deltas()).extracting(DilaArchive::fileName)
                 .containsExactly("LEGI_20200102-000000.tar.gz");

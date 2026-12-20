@@ -27,6 +27,22 @@ Source (measured on the full dump of 2026-11-08: 1,845,958 articles, 249,955 sec
 - `2999-01-01` (DILA's "no end") is kept as is.
 - Schema: `backend/src/main/resources/db/migration/V1__legi_schema.sql` (Flyway, applied at API/importer start).
 
+## CAPP (jurisprudence judiciaire)
+
+`https://echanges.dila.gouv.fr/OPENDATA/CAPP/`: the court-of-appeal decisions — one full dump
+(`Freemium_capp_global_*.tar.gz`, 292 MB) and evening deltas (`CAPP_*.tar.gz`). Documents are
+`TEXTE_JURI_JUDI` files at `[<delta>/juri/]capp/global/JURI/TEXT/…/JURITEXT….xml`:
+
+| XML | Table |
+|---|---|
+| `META_JURI` + `META_JURI_JUDI` (titre, date_dec, juridiction, numero, solution, formation, parties, rapporteur…) + `BLOC_TEXTUEL` + `SOMMAIRE` (jsonb) + `CITATION_JP` | `decision` (one row per file, keyed `(id, fond='capp', texte_dir='global')`) |
+| `LIENS` | `decision_lien` (own table: a FULL re-import of one dataset never touches the other's links) |
+
+A decision is a single-version document — no chronicle, versions or STRUCTURE — so the LEGI text/article
+model does not fit it. `import_run.dataset` (`LEGI`/`CAPP`, V3 migration) keeps one chronology per dataset;
+the Cour de cassation dump (CASS) has the same document shape and would only need its fond + archive pattern.
+Search: the `<prefix>_decisions` index (titre, juridiction, solution, sommaire, contenu, …).
+
 ## What the real dump taught us (full dump of 2026-11-08)
 
 | Fact | Handling |
@@ -45,16 +61,21 @@ Source (measured on the full dump of 2026-11-08: 1,845,958 articles, 249,955 sec
 
 1. The `.tar.gz` is streamed (never extracted). Parser threads (`LEGI_IMPORT_THREADS`, default 4) turn each
    document into rows; one writer thread sends them with `COPY` (8 MB batches).
-2. **Full**: one transaction: `TRUNCATE`, drop the secondary indexes, `COPY` into the tables, recreate the
-   indexes, commit, `ANALYZE`. The API keeps reading the previous data until the commit.
+2. **Full**: one transaction: empty the dataset's tables (`TRUNCATE` for LEGI; `decision`/`decision_lien` for
+   CAPP), drop their secondary indexes, `COPY` into them, recreate the indexes, commit, `ANALYZE`. The API
+   keeps reading the previous data until the commit; the other dataset is untouched.
 3. **Delta**: `COPY` into temporary staging tables, then in one transaction: deletions of the listed files,
    each staged document replaces its copy (children follow), touched ids queued in `search_outbox`.
-4. `import_run` records every archive (`DONE` ones are never applied twice; a `FAILED` one is retried).
+4. `import_run` records every archive with its `dataset` (`DONE` ones are never applied twice; a `FAILED` one
+   is retried).
    An unparseable document is skipped and listed in `import_run.error` instead of blocking the nightly run.
-5. Elasticsearch is fed from Postgres (never from XML): after a full import, `legi_articles` and `legi_textes`
-   are rebuilt into new indices swapped behind the aliases; after a delta, only the outbox ids are re-indexed.
+5. Elasticsearch is fed from Postgres (never from XML): after a full import, that dataset's indices
+   (`legi_articles` + `legi_textes`, or `legi_decisions`) are rebuilt into new indices swapped behind the
+   aliases; after a delta, only the outbox ids are re-indexed.
    French analyzer (elision, ASCII folding, light French stemmer) + `.exact` sub-fields.
 
-Commands (`docker compose run --rm importer <command>`): `sync` (what the nightly timer runs: the full dump if
-none was imported, then the deltas newer than the last imported archive, then Elasticsearch),
-`import <archive>…`, `reindex`, `search-sync`. Archives are kept in `$LEGI_DATA_DIR/dila/` to replay.
+Commands (`docker compose run --rm importer <command>`): `sync [legi|capp]…` (what the nightly timer runs:
+every named dataset — by default all of them — full dump if none was imported yet, then the deltas newer than
+its last imported archive, then Elasticsearch; a failing dataset does not stop the others but fails the
+command), `import <archive>…`, `reimport [legi|capp]…` (fresh full re-import from the archives on disk, see
+DEPLOY.md), `reindex`, `search-sync`. Archives are kept in `$LEGI_DATA_DIR/dila/` to replay.

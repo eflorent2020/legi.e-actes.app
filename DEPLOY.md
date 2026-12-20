@@ -40,14 +40,17 @@ forward: roll back across one only with a database backup.
 Pipeline and data model: [docs/DATAMODEL.md](docs/DATAMODEL.md). On the host:
 
 - `legi-sync.timer` (installed by `install.sh`) runs `legi-sync.service` every night at 23:45 Paris time:
-  `docker compose run --rm importer sync`. The first run imports the full dump.
+  `docker compose run --rm importer sync` — every dataset (LEGI codes/laws, CAPP jurisprudence). The first
+  run downloads each full dump (LEGI ~1.3 GB, CAPP ~0.3 GB); a dataset that fails does not stop the others
+  but fails the unit (journalctl shows it).
 - Run it now: `systemctl start legi-sync.service`; follow: `journalctl -u legi-sync.service -f`.
-- History: `docker compose exec db psql -U legi legi -c 'select * from import_run order by id'`.
+- History: `docker compose exec db psql -U legi legi -c 'select dataset, archive, kind, status from import_run order by id'`.
 - Replay one archive: `docker compose run --rm importer import LEGI_20261216-221227.tar.gz`
   (a `DONE` archive is skipped). Rebuild the search indices: `docker compose run --rm importer reindex`.
-- Re-import everything from scratch (after an importer fix that changes the stored data):
-  `docker compose run --rm importer reimport` — resets the `import_run` chronology, re-applies the
-  latest full dump in `data/dila/` plus every newer delta, and rebuilds the search indices. The API
+- Re-import from scratch (after an importer fix that changes the stored data):
+  `docker compose run --rm importer reimport [legi|capp]…` (default: every dataset) — resets the dataset's
+  `import_run` chronology, re-applies the latest full dump in `data/dila/` plus every newer delta, and
+  rebuilds its search indices. The API
   keeps serving the old data until the full dump's transaction commits (~6 min for 2.8M documents,
   ~25 min total), so no downtime; the nightly `sync` is unaffected (it resumes from the new runs).
 - Archives: `/opt/legi/data/dila/` (kept; owned by uid 10001, the image's user).

@@ -20,7 +20,14 @@ enum Table {
     LIEN("lien", List.of("source_id", "source_fond", "source_dir", "position", "typelien", "sens", "id", "cidtexte",
             "naturetexte", "numtexte", "nortexte", "datesignatexte", "num", "libelle")),
     ELI_VERSION("eli_version", List.of("eli", "position", "id", "debut", "fin", "etat")),
-    ELI_ALIAS("eli_alias", List.of("alias", "target"));
+    ELI_ALIAS("eli_alias", List.of("alias", "target")),
+    DECISION("decision", List.of("id", "fond", "texte_dir", "ancien_id", "origine", "url", "nature", "titre",
+            "date_dec", "juridiction", "numero", "solution", "numeros_affaires", "publi_bull", "formation",
+            "form_dec_att", "date_dec_att", "siege_appel", "juri_prem", "lieu_prem", "demandeur", "defendeur",
+            "president", "avocat_gl", "avocats", "rapporteur", "bloc_textuel", "sommaire", "citation_jp",
+            "import_run_id")),
+    DECISION_LIEN("decision_lien", List.of("source_id", "source_fond", "source_dir", "position", "typelien", "sens",
+            "id", "cidtexte", "naturetexte", "numtexte", "nortexte", "datesignatexte", "num", "libelle"));
 
     final String name;
     final List<String> columns;

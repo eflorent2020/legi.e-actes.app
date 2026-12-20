@@ -42,16 +42,17 @@ import org.slf4j.LoggerFactory;
 import tools.jackson.databind.ObjectMapper;
 
 /**
- * Applies one DILA LEGI archive to Postgres, streaming the .tar.gz (nothing is extracted to disk).
+ * Applies one DILA archive (LEGI or CAPP) to Postgres, streaming the .tar.gz (nothing is extracted to disk).
  *
  * <ul>
  * <li>A reader (the calling thread) walks the tar and hands each XML document to a pool of parser threads.
  * <li>A writer thread owns the connection and streams the rows with COPY, in document order.
- * <li>FULL (Freemium_legi_global_*): one transaction empties the tables, drops their secondary indexes, COPYs
- *     into them, recreates the indexes and commits: readers keep the previous data until the commit.
- * <li>DELTA (LEGI_*): COPY into temporary staging tables, then merge: each document of the delta replaces its
- *     copy (same id and fond), liste_suppression_legi.dat removes the copies it lists, and every touched
- *     article / text is queued in search_outbox.
+ * <li>FULL (Freemium_legi_global_* / Freemium_capp_global_*): one transaction empties the tables of that
+ *     dataset, drops their secondary indexes, COPYs into them, recreates the indexes and commits: readers
+ *     keep the previous data until the commit. The tables of the other dataset are untouched.
+ * <li>DELTA (LEGI_* / CAPP_*): COPY into temporary staging tables, then merge: each document of the delta
+ *     replaces its copy (same id and fond), the liste_suppression_*.dat removes the copies it lists, and
+ *     every touched article / text / decision is queued in search_outbox.
  * </ul>
  * Rows are keyed like the file's path: (id, fond, texte_dir). DILA ships ~15k documents twice (mostly
  * TNC_en_vigueur + TNC_non_vigueur); every copy is kept and the views *_courant pick the current one.
@@ -90,9 +91,10 @@ public class ArchiveImporter {
             }
             runId = startRun(c, archive);
         }
-        log.info("{}: {} import started (run {}, {} parser threads)", name, archive.kind(), runId, threads);
+        log.info("{}: {} {} import started (run {}, {} parser threads)", name, archive.dataset(), archive.kind(),
+                runId, threads);
         try {
-            Counts counts = load(file, archive.kind(), runId);
+            Counts counts = load(file, archive, runId);
             Duration d = Duration.between(start, Instant.now());
             log.info("{}: done in {} s: {} documents, {} deleted, {} failed", name, d.toSeconds(), counts.files,
                     counts.deleted, counts.failed.get());
@@ -116,8 +118,9 @@ public class ArchiveImporter {
         final List<String> errors = new ArrayList<>();
     }
 
-    private Counts load(Path file, DilaArchive.Kind kind, long runId) throws Exception {
-        boolean full = kind == DilaArchive.Kind.FULL;
+    private Counts load(Path file, DilaArchive archive, long runId) throws Exception {
+        boolean full = archive.kind() == DilaArchive.Kind.FULL;
+        boolean capp = archive.dataset() == DilaArchive.Dataset.CAPP;
         Counts counts = new Counts();
         List<String> deletions = new ArrayList<>();
         try (Connection c = dataSource.getConnection()) {
@@ -130,9 +133,15 @@ public class ArchiveImporter {
             List<String> indexes = List.of();
             String prefix;
             if (full) {
-                indexes = dropSecondaryIndexes(c);
-                exec(c, "TRUNCATE texte_version, texte_struct, section_ta, article, structure_item, lien, "
-                        + "eli_version, eli_alias, search_outbox");
+                indexes = dropSecondaryIndexes(c, capp);
+                if (capp) {
+                    exec(c, "TRUNCATE decision, decision_lien");
+                    exec(c, "DELETE FROM search_outbox WHERE kind = 'decision'");
+                } else {
+                    exec(c, "TRUNCATE texte_version, texte_struct, section_ta, article, structure_item, lien, "
+                            + "eli_version, eli_alias");
+                    exec(c, "DELETE FROM search_outbox WHERE kind IN ('article', 'texte')");
+                }
                 prefix = "";
             } else {
                 for (Table t : Table.values()) {
@@ -144,9 +153,11 @@ public class ArchiveImporter {
             if (!full) {
                 // Deletions first: a file shipped again in the same delta wins over its deletion.
                 counts.deleted = applyDeletions(c, deletions);
-                merge(c);
+                merge(c, capp);
             }
-            refreshCourant(c);
+            if (!capp) {
+                refreshCourant(c);
+            }
             if (full) {
                 for (String ddl : indexes) {
                     log.info("recreating {}", ddl.replaceAll(" ON .*", ""));
@@ -232,24 +243,24 @@ public class ArchiveImporter {
                 String name = e.getName();
                 if (e.isSymbolicLink()) {
                     String target = e.getLinkName();
-                    LegiPath.eliAlias(name).ifPresent(alias -> put(queue, CompletableFuture.completedFuture(
+                    DilaPath.eliAlias(name).ifPresent(alias -> put(queue, CompletableFuture.completedFuture(
                             List.of(new Row(Table.ELI_ALIAS, new Object[] { alias, target })))));
                     continue;
                 }
                 if (!e.isFile()) {
                     continue;
                 }
-                LegiPath path = LegiPath.of(name);
-                if (path.kind() == LegiPath.Kind.DELETION_LIST) {
+                DilaPath path = DilaPath.of(name);
+                if (path.kind() == DilaPath.Kind.DELETION_LIST) {
                     new String(tar.readAllBytes(), StandardCharsets.UTF_8).lines()
                             .map(String::strip).filter(l -> !l.isEmpty()).forEach(deletions::add);
                     continue;
                 }
-                if (path.kind() == LegiPath.Kind.OTHER) {
+                if (path.kind() == DilaPath.Kind.OTHER) {
                     continue;
                 }
                 byte[] xml = tar.readAllBytes();
-                if (path.kind() == LegiPath.Kind.ELI_VERSIONS && xml.length == 0) {
+                if (path.kind() == DilaPath.Kind.ELI_VERSIONS && xml.length == 0) {
                     continue;   // DILA ships ~100 empty versions.xml: no version listed
                 }
                 counts.files++;
@@ -272,7 +283,7 @@ public class ArchiveImporter {
         }
     }
 
-    private List<Row> parse(LegiPath path, String name, byte[] xml, long runId, Counts counts) {
+    private List<Row> parse(DilaPath path, String name, byte[] xml, long runId, Counts counts) {
         try {
             return mapper.rows(path, XmlReader.parse(xml), runId);
         } catch (Exception ex) {
@@ -307,7 +318,22 @@ public class ArchiveImporter {
     }
 
     /** DELTA: staged documents replace their copy (same id, fond, texte_dir); children follow their parent. */
-    private static void merge(Connection c) throws SQLException {
+    private static void merge(Connection c, boolean capp) throws SQLException {
+        if (capp) {
+            exec(c, """
+                    DELETE FROM decision_lien l USING (SELECT id, fond, texte_dir FROM stg_decision) d
+                    WHERE l.source_id = d.id AND l.source_fond = d.fond AND l.source_dir = d.texte_dir""");
+            exec(c, """
+                    DELETE FROM decision x USING stg_decision s
+                    WHERE x.id = s.id AND x.fond = s.fond AND x.texte_dir = s.texte_dir""");
+            exec(c, "INSERT INTO decision SELECT * FROM stg_decision");
+            exec(c, "INSERT INTO decision_lien SELECT * FROM stg_decision_lien");
+            exec(c, """
+                    INSERT INTO search_outbox (doc_id, kind)
+                    SELECT id, 'decision' FROM stg_decision
+                    ON CONFLICT (doc_id) DO UPDATE SET enqueued_at = now()""");
+            return;
+        }
         exec(c, """
                 DELETE FROM structure_item s USING (SELECT id, fond, texte_dir FROM stg_texte_struct
                                                     UNION ALL SELECT id, fond, texte_dir FROM stg_section_ta) d
@@ -365,7 +391,7 @@ public class ArchiveImporter {
         exec(c, "CREATE TEMP TABLE stg_deletion (kind text, id text, fond text, texte_dir text) ON COMMIT DROP");
         try (PreparedStatement ps = c.prepareStatement("INSERT INTO stg_deletion VALUES (?, ?, ?, ?)")) {
             for (String p : paths) {
-                LegiPath lp = LegiPath.of(p);
+                DilaPath lp = DilaPath.of(p);
                 if (lp.id() == null) {
                     log.warn("deletion of an unrecognised path ignored: {}", p);
                     continue;
@@ -391,6 +417,13 @@ public class ArchiveImporter {
         deleted += update(c, """
                 DELETE FROM texte_struct x USING stg_deletion d
                 WHERE d.kind = 'TEXTE_STRUCT' AND x.id = d.id AND x.fond = d.fond AND x.texte_dir = d.texte_dir""");
+        deleted += update(c, """
+                DELETE FROM decision x USING stg_deletion d
+                WHERE d.kind = 'DECISION' AND x.id = d.id AND x.fond = d.fond AND x.texte_dir = d.texte_dir""");
+        exec(c, """
+                DELETE FROM decision_lien l USING stg_deletion d
+                WHERE d.kind = 'DECISION' AND l.source_id = d.id AND l.source_fond = d.fond
+                  AND l.source_dir = d.texte_dir""");
         exec(c, """
                 DELETE FROM lien l USING stg_deletion d
                 WHERE d.kind IN ('ARTICLE', 'TEXTE_VERSION') AND l.source_id = d.id AND l.source_fond = d.fond
@@ -401,22 +434,24 @@ public class ArchiveImporter {
                   AND s.parent_dir = d.texte_dir""");
         exec(c, """
                 INSERT INTO search_outbox (doc_id, kind)
-                SELECT id, CASE kind WHEN 'ARTICLE' THEN 'article' ELSE 'texte' END FROM stg_deletion
-                WHERE kind IN ('ARTICLE', 'TEXTE_VERSION')
+                SELECT id, CASE kind WHEN 'ARTICLE' THEN 'article' WHEN 'DECISION' THEN 'decision'
+                                     ELSE 'texte' END FROM stg_deletion
+                WHERE kind IN ('ARTICLE', 'TEXTE_VERSION', 'DECISION')
                 ON CONFLICT (doc_id) DO UPDATE SET enqueued_at = now()""");
         return deleted;
     }
 
-    /** Secondary (non-constraint) indexes of the data tables: dropped for a FULL load, returned for re-creation. */
-    private static List<String> dropSecondaryIndexes(Connection c) throws SQLException {
+    /** Secondary (non-constraint) indexes of the dataset's tables: dropped for a FULL load, returned. */
+    private static List<String> dropSecondaryIndexes(Connection c, boolean capp) throws SQLException {
         List<String> ddl = new ArrayList<>();
         List<String> names = new ArrayList<>();
-        try (Statement st = c.createStatement(); ResultSet rs = st.executeQuery("""
-                SELECT i.indexname, i.indexdef FROM pg_indexes i
-                WHERE i.schemaname = current_schema()
-                  AND i.tablename IN ('texte_version', 'texte_struct', 'section_ta', 'article', 'structure_item',
-                                      'lien', 'eli_version', 'eli_alias')
-                  AND NOT EXISTS (SELECT 1 FROM pg_constraint k WHERE k.conname = i.indexname)""")) {
+        String tables = capp ? "'decision', 'decision_lien'"
+                : "'texte_version', 'texte_struct', 'section_ta', 'article', 'structure_item', 'lien', "
+                        + "'eli_version', 'eli_alias'";
+        try (Statement st = c.createStatement(); ResultSet rs = st.executeQuery(
+                "SELECT i.indexname, i.indexdef FROM pg_indexes i"
+                        + " WHERE i.schemaname = current_schema() AND i.tablename IN (" + tables + ")"
+                        + " AND NOT EXISTS (SELECT 1 FROM pg_constraint k WHERE k.conname = i.indexname)")) {
             while (rs.next()) {
                 names.add(rs.getString(1));
                 ddl.add(rs.getString(2));
@@ -441,13 +476,14 @@ public class ArchiveImporter {
     /** RUNNING row for the archive (a FAILED or interrupted one is reused). */
     private static long startRun(Connection c, DilaArchive a) throws SQLException {
         try (PreparedStatement ps = c.prepareStatement("""
-                INSERT INTO import_run (archive, kind, archive_ts, status) VALUES (?, ?, ?, 'RUNNING')
+                INSERT INTO import_run (archive, kind, archive_ts, dataset, status) VALUES (?, ?, ?, ?, 'RUNNING')
                 ON CONFLICT (archive) DO UPDATE SET status = 'RUNNING', started_at = now(), finished_at = NULL,
                     error = NULL
                 RETURNING id""")) {
             ps.setString(1, a.fileName());
             ps.setString(2, a.kind().name());
             ps.setTimestamp(3, Timestamp.valueOf(a.timestamp()));
+            ps.setString(4, a.dataset().name());
             try (ResultSet rs = ps.executeQuery()) {
                 rs.next();
                 return rs.getLong(1);
