@@ -1,18 +1,18 @@
--- The CAPP dataset (jurisprudence judiciaire: the court-of-appeal decisions DILA publishes; the
--- Cour de cassation's CASS dump has the same document shape and can follow). A decision is a
+-- The jurisprudence datasets (CAPP: the court-of-appeal decisions; CASS: the Cour de cassation).
+-- A decision is a
 -- single-version document — no chronicle, no versions, no STRUCTURE — so the LEGI text/article
 -- model does not fit and it gets its own tables. Its LIENS live in decision_lien so a FULL
 -- re-import of one dataset (which truncates its tables) never touches the other's links.
 
-ALTER TABLE import_run ADD COLUMN dataset text NOT NULL DEFAULT 'LEGI' CHECK (dataset IN ('LEGI', 'CAPP'));
+ALTER TABLE import_run ADD COLUMN dataset text NOT NULL DEFAULT 'LEGI' CHECK (dataset IN ('LEGI', 'CAPP', 'CASS'));
 
 ALTER TABLE search_outbox DROP CONSTRAINT search_outbox_kind_check;
 ALTER TABLE search_outbox ADD CONSTRAINT search_outbox_kind_check CHECK (kind IN ('article', 'texte', 'decision'));
 
 CREATE TABLE decision (
     id               text     NOT NULL,              -- JURITEXT…
-    fond             text     NOT NULL,              -- capp
-    texte_dir        text     NOT NULL,              -- 'global': decisions are not grouped under a text
+    fond             text     NOT NULL,              -- capp / cass
+    texte_dir        text     NOT NULL,              -- 'global', or a Cour de cassation branch ('civile'…)
     ancien_id        text,
     origine          text,                           -- JURI
     url              text,

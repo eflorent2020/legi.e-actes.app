@@ -34,9 +34,11 @@ legi:
   dila:
     url: ${LEGI_DILA_URL:https://echanges.dila.gouv.fr/OPENDATA/LEGI/}
     dir: ${LEGI_DILA_DIR:./data/dila}
-  # The jurisprudence dataset (courts of appeal): its archives land in the same dir, names differ.
+  # The jurisprudence datasets (courts of appeal, Cour de cassation): same dir, names differ.
   capp:
     url: ${LEGI_CAPP_URL:https://echanges.dila.gouv.fr/OPENDATA/CAPP/}
+  cass:
+    url: ${LEGI_CASS_URL:https://echanges.dila.gouv.fr/OPENDATA/CASS/}
   import:
     threads: ${LEGI_IMPORT_THREADS:4}
   search:

@@ -120,7 +120,8 @@ public class ArchiveImporter {
 
     private Counts load(Path file, DilaArchive archive, long runId) throws Exception {
         boolean full = archive.kind() == DilaArchive.Kind.FULL;
-        boolean capp = archive.dataset() == DilaArchive.Dataset.CAPP;
+        boolean juri = archive.dataset() != DilaArchive.Dataset.LEGI;
+        String fond = archive.dataset().name().toLowerCase(java.util.Locale.ROOT);   // capp / cass
         Counts counts = new Counts();
         List<String> deletions = new ArrayList<>();
         try (Connection c = dataSource.getConnection()) {
@@ -133,10 +134,13 @@ public class ArchiveImporter {
             List<String> indexes = List.of();
             String prefix;
             if (full) {
-                indexes = dropSecondaryIndexes(c, capp);
-                if (capp) {
-                    exec(c, "TRUNCATE decision, decision_lien");
-                    exec(c, "DELETE FROM search_outbox WHERE kind = 'decision'");
+                indexes = dropSecondaryIndexes(c, juri);
+                if (juri) {
+                    // scoped to the dataset's fond: a CASS full leaves the CAPP decisions alone
+                    exec(c, "DELETE FROM search_outbox WHERE kind = 'decision' AND doc_id IN "
+                            + "(SELECT id FROM decision WHERE fond = '" + fond + "')");
+                    exec(c, "DELETE FROM decision_lien WHERE source_fond = '" + fond + "'");
+                    exec(c, "DELETE FROM decision WHERE fond = '" + fond + "'");
                 } else {
                     exec(c, "TRUNCATE texte_version, texte_struct, section_ta, article, structure_item, lien, "
                             + "eli_version, eli_alias");
@@ -153,9 +157,9 @@ public class ArchiveImporter {
             if (!full) {
                 // Deletions first: a file shipped again in the same delta wins over its deletion.
                 counts.deleted = applyDeletions(c, deletions);
-                merge(c, capp);
+                merge(c, juri);
             }
-            if (!capp) {
+            if (!juri) {
                 refreshCourant(c);
             }
             if (full) {
@@ -318,8 +322,8 @@ public class ArchiveImporter {
     }
 
     /** DELTA: staged documents replace their copy (same id, fond, texte_dir); children follow their parent. */
-    private static void merge(Connection c, boolean capp) throws SQLException {
-        if (capp) {
+    private static void merge(Connection c, boolean juri) throws SQLException {
+        if (juri) {
             exec(c, """
                     DELETE FROM decision_lien l USING (SELECT id, fond, texte_dir FROM stg_decision) d
                     WHERE l.source_id = d.id AND l.source_fond = d.fond AND l.source_dir = d.texte_dir""");
@@ -442,10 +446,10 @@ public class ArchiveImporter {
     }
 
     /** Secondary (non-constraint) indexes of the dataset's tables: dropped for a FULL load, returned. */
-    private static List<String> dropSecondaryIndexes(Connection c, boolean capp) throws SQLException {
+    private static List<String> dropSecondaryIndexes(Connection c, boolean juri) throws SQLException {
         List<String> ddl = new ArrayList<>();
         List<String> names = new ArrayList<>();
-        String tables = capp ? "'decision', 'decision_lien'"
+        String tables = juri ? "'decision', 'decision_lien'"
                 : "'texte_version', 'texte_struct', 'section_ta', 'article', 'structure_item', 'lien', "
                         + "'eli_version', 'eli_alias'";
         try (Statement st = c.createStatement(); ResultSet rs = st.executeQuery(
