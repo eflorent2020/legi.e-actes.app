@@ -4,7 +4,11 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.sql.Timestamp;
 import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
+import java.util.Optional;
+import java.util.stream.Stream;
 
 import javax.sql.DataSource;
 
@@ -26,6 +30,8 @@ import tools.jackson.databind.ObjectMapper;
  * <li>{@code sync}: the latest full dump if none was imported yet, then every newer daily delta, oldest first,
  *     downloaded into LEGI_DILA_DIR; then Elasticsearch (rebuild after a full import, else the outbox).
  * <li>{@code import <archive>…}: the given archives (file names in LEGI_DILA_DIR, or paths), then Elasticsearch.
+ * <li>{@code reimport}: fresh full re-import — the latest full dump in LEGI_DILA_DIR and every delta newer
+ *     than it are applied again (the chronology is reset first), then Elasticsearch is rebuilt.</li>
  * <li>{@code reindex}: rebuild the Elasticsearch indices from Postgres.
  * <li>{@code search-sync}: apply the queued changes to Elasticsearch.
  * </ul>
@@ -66,6 +72,7 @@ class ImportCommand implements ApplicationRunner {
                 }
                 updateSearch(full);
             }
+            case "reimport" -> reimport();
             case "reindex" -> search.rebuild();
             case "search-sync" -> search.sync();
             default -> throw new IllegalArgumentException("unknown command " + a.getFirst());
@@ -93,6 +100,59 @@ class ImportCommand implements ApplicationRunner {
             importer.importArchive(dila.download(d, dir));
         }
         updateSearch(fullImported);
+    }
+
+    /**
+     * Fresh full re-import (e.g. after an importer fix that changes the stored data): reset the
+     * chronology so no archive is skipped, apply the plan, rebuild the search index. The FULL flow
+     * empties and refills the tables in one transaction, so the API keeps serving the old data
+     * until it commits; each delta commits in turn. The archives must already be in LEGI_DILA_DIR
+     * (a previous {@code sync} downloaded them).
+     */
+    private void reimport() throws Exception {
+        Plan plan = plan(dir);
+        int reset = jdbc.update(
+                "UPDATE import_run SET status = 'FAILED', error = 'reset by reimport' WHERE status = 'DONE'");
+        log.info("reimport: {} archive(s) reset; applying {} then {} delta(s)", reset, plan.full().fileName(),
+                plan.deltas().size());
+        importer.importArchive(dir.resolve(plan.full().fileName()));
+        for (DilaArchive d : plan.deltas()) {
+            importer.importArchive(dir.resolve(d.fileName()));
+        }
+        updateSearch(true);
+    }
+
+    /** The reimport plan of a DILA directory: its latest full dump, then every delta newer than it. */
+    record Plan(DilaArchive full, List<DilaArchive> deltas) {
+    }
+
+    static Plan plan(Path dir) throws java.io.IOException {
+        DilaArchive full = null;
+        List<DilaArchive> deltas = new ArrayList<>();
+        try (Stream<Path> files = Files.list(dir)) {
+            for (Path p : files.toList()) {
+                Optional<DilaArchive> parsed = DilaArchive.parse(p.getFileName().toString());
+                if (parsed.isEmpty()) {
+                    continue;
+                }
+                DilaArchive a = parsed.get();
+                if (a.kind() == DilaArchive.Kind.FULL) {
+                    if (full == null || a.timestamp().isAfter(full.timestamp())) {
+                        full = a;
+                    }
+                } else {
+                    deltas.add(a);
+                }
+            }
+        }
+        if (full == null) {
+            throw new IllegalStateException("no full dump (Freemium_legi_global_*) in " + dir
+                    + " — download it first (or run sync on a fresh database)");
+        }
+        DilaArchive f = full;
+        List<DilaArchive> newer = deltas.stream().filter(d -> d.timestamp().isAfter(f.timestamp()))
+                .sorted(Comparator.naturalOrder()).toList();
+        return new Plan(f, newer);
     }
 
     private void updateSearch(boolean rebuild) throws Exception {
