@@ -120,7 +120,9 @@ if ! cmp -s deploy/systemd/legi-sync.service /etc/systemd/system/legi-sync.servi
     systemctl daemon-reload
 fi
 systemctl enable --now legi-sync.timer
-systemctl list-timers legi-sync.timer --no-pager | head -2
+# `|| true`: head closing the pipe early gives systemctl a SIGPIPE, and `set -o pipefail` would
+# abort the whole deploy on that cosmetic line (observed twice: exit 141 after step 4).
+systemctl list-timers legi-sync.timer --no-pager | head -2 || true
 
 log "5. Caddy site"
 site="$CADDY_DIR/sites/legi.caddy"
