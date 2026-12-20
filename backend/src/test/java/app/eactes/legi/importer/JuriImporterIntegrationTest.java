@@ -120,11 +120,11 @@ class JuriImporterIntegrationTest {
                 .endsWith("(rectificatif)");
         assertThat(jdbc.queryForObject("SELECT solution FROM decision WHERE id = ?", String.class, DEC))
                 .isEqualTo("Rejet");
-        assertThat(jdbc.queryForObject("SELECT kind FROM search_outbox WHERE doc_id = ?", String.class, DEC))
-                .isEqualTo("decision");
+        assertThat(jdbc.queryForObject("SELECT kind FROM search_outbox WHERE doc_id = ?", String.class,
+                "capp:global:" + DEC)).isEqualTo("decision");
         // a deleted decision is queued too, so the index drops it
-        assertThat(jdbc.queryForObject("SELECT kind FROM search_outbox WHERE doc_id = ?", String.class, OTHER))
-                .isEqualTo("decision");
+        assertThat(jdbc.queryForObject("SELECT kind FROM search_outbox WHERE doc_id = ?", String.class,
+                "capp:global:" + OTHER)).isEqualTo("decision");
         assertThat(importer.importArchive(tmp.resolve("CAPP_20200102-000000.tar.gz")).skipped()).isTrue();
 
         // …and a LEGI delta still applies on top, leaving the decisions alone
@@ -139,9 +139,13 @@ class JuriImporterIntegrationTest {
     void cassFullKeepsCappAndLegiIntact() throws Exception {
         ArchiveImporter.Result r = importer.importArchive(
                 pack(CASS.resolve("full"), "Freemium_cass_global_20200101-000000.tar.gz"));
-        assertThat(r.files()).isEqualTo(2);
-        assertThat(count("decision")).isEqualTo(3);   // the CAPP decision survives the CASS full
+        assertThat(r.files()).isEqualTo(3);
+        assertThat(count("decision")).isEqualTo(4);   // the CAPP decision survives the CASS full
         assertThat(count("article")).isEqualTo(1);
+        // DILA ships a few JURITEXT ids twice (cass/global + a chamber branch, different editions);
+        // the fixture reproduces it across fonds: every copy is kept, keyed (id, fond, texte_dir)
+        assertThat(jdbc.queryForObject("SELECT count(*) FROM decision WHERE id = ?", Integer.class, DEC))
+                .isEqualTo(2);
 
         Map<String, Object> g = jdbc.queryForMap("SELECT * FROM decision WHERE id = ?", CASS_GLOBAL);
         assertThat(g).containsEntry("fond", "cass").containsEntry("texte_dir", "global")
@@ -163,13 +167,16 @@ class JuriImporterIntegrationTest {
         ArchiveImporter.Result r = importer.importArchive(
                 pack(CASS.resolve("delta"), "CASS_20200103-000000.tar.gz"));
         assertThat(r.deleted()).isEqualTo(1);
-        assertThat(count("decision")).isEqualTo(2);   // one CAPP + one CASS
-        assertThat(jdbc.queryForObject("SELECT titre FROM decision WHERE id = ?", String.class, CASS_CIVILE))
-                .endsWith("(rectificatif)");
+        assertThat(count("decision")).isEqualTo(3);   // one CAPP + the duplicate + the CASS civile one
+        assertThat(jdbc.queryForObject("SELECT titre FROM decision WHERE id = ? AND fond = 'cass'",
+                String.class, CASS_CIVILE)).endsWith("(rectificatif)");
         assertThat(jdbc.queryForObject("SELECT count(*) FROM decision WHERE fond = 'capp'", Integer.class))
                 .isEqualTo(1);
         assertThat(jdbc.queryForObject("SELECT dataset FROM import_run WHERE archive LIKE 'CASS_%'", String.class))
                 .isEqualTo("CASS");
+        // the outbox carries the compound key of the decisions (their ids are not unique)
+        assertThat(jdbc.queryForObject("SELECT kind FROM search_outbox WHERE doc_id = ?", String.class,
+                "cass:civile:" + CASS_CIVILE)).isEqualTo("decision");
     }
 
     private static long count(String table) {

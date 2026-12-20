@@ -43,16 +43,23 @@ public class SearchIndexer {
     private static final Logger log = LoggerFactory.getLogger(SearchIndexer.class);
     private static final DateTimeFormatter SUFFIX = DateTimeFormatter.ofPattern("yyyyMMddHHmmss").withZone(ZoneOffset.UTC);
 
-    /** An indexed collection: alias name, index definition, source view, datasets, row -> document. */
+    /**
+     * An indexed collection: alias name, index definition, outbox kind, datasets, document key and
+     * source view. The key is the ES _id and the outbox doc_id: plain ids for the LEGI documents,
+     * fond:texte_dir:id for the decisions — DILA ships a few JURITEXT ids twice (the same decision
+     * under cass/global and its chamber branch, as two different editions), and each copy is its own
+     * document.
+     */
     enum Kind {
-        ARTICLE("articles", "elasticsearch/articles.json", "article", Set.of(Dataset.LEGI), """
+        ARTICLE("articles", "elasticsearch/articles.json", "article", Set.of(Dataset.LEGI), "id", """
                 SELECT id, fond, num, etat, type, date_debut, date_fin, texte_cid, contexte, bloc_textuel, nota
                 FROM article_courant"""),
-        TEXTE("textes", "elasticsearch/textes.json", "texte", Set.of(Dataset.LEGI), """
+        TEXTE("textes", "elasticsearch/textes.json", "texte", Set.of(Dataset.LEGI), "id", """
                 SELECT id, cid, fond, nature, num, nor, etat, date_publi, date_texte, date_debut, date_fin,
                        titre, titrefull, nota
                 FROM texte_courant"""),
-        DECISION("decisions", "elasticsearch/decisions.json", "decision", Set.of(Dataset.CAPP, Dataset.CASS), """
+        DECISION("decisions", "elasticsearch/decisions.json", "decision", Set.of(Dataset.CAPP, Dataset.CASS),
+                "fond || ':' || texte_dir || ':' || id", """
                 SELECT id, fond, ancien_id, nature, titre, date_dec, juridiction, solution, numero,
                        numeros_affaires, formation, siege_appel, publi_bull, bloc_textuel, sommaire
                 FROM decision""");
@@ -61,14 +68,22 @@ public class SearchIndexer {
         final String definition;
         final String outboxKind;
         final Set<Dataset> datasets;
+        final String keyExpr;
         final String select;
 
-        Kind(String name, String definition, String outboxKind, Set<Dataset> datasets, String select) {
+        Kind(String name, String definition, String outboxKind, Set<Dataset> datasets, String keyExpr,
+                String select) {
             this.name = name;
             this.definition = definition;
             this.outboxKind = outboxKind;
             this.datasets = datasets;
+            this.keyExpr = keyExpr;
             this.select = select;
+        }
+
+        /** The select with the document key as an extra es_key column. */
+        String keyedSelect() {
+            return select.replaceFirst("SELECT ", "SELECT " + keyExpr + " AS es_key, ");
         }
     }
 
@@ -126,12 +141,13 @@ public class SearchIndexer {
         try (BulkIngester<Void> ingester = ingester(failure)) {
             jdbc.query(con -> {
                 con.setAutoCommit(false);   // a server-side cursor needs a transaction
-                var ps = con.prepareStatement(kind.select);
+                var ps = con.prepareStatement(kind.keyedSelect());
                 ps.setFetchSize(2000);
                 return ps;
             }, rs -> {
                 Map<String, Object> doc = document(kind, rs);
-                ingester.add(op -> op.index(i -> i.index(index).id((String) doc.get("id")).document(doc)));
+                String key = (String) doc.remove("es_key");
+                ingester.add(op -> op.index(i -> i.index(index).id(key).document(doc)));
                 long n = count.incrementAndGet();
                 if (n % 100_000 == 0) {
                     log.info("{}: {} documents", index, n);
@@ -174,11 +190,11 @@ public class SearchIndexer {
             }
             List<String> ids = batch.stream().map(r -> (String) r.get("doc_id")).toList();
             Map<String, Map<String, Object>> docs = new HashMap<>();
-            jdbc.query(kind.select + " WHERE id = ANY (?)",
+            jdbc.query(kind.keyedSelect() + " WHERE " + kind.keyExpr + " = ANY (?)",
                     ps -> ps.setArray(1, ps.getConnection().createArrayOf("text", ids.toArray())),
                     rs -> {
                         Map<String, Object> doc = document(kind, rs);
-                        docs.put((String) doc.get("id"), doc);
+                        docs.put((String) doc.remove("es_key"), doc);
                     });
             List<BulkOperation> ops = new ArrayList<>();
             for (String id : ids) {
