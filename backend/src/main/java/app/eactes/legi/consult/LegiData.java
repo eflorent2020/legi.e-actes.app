@@ -150,6 +150,20 @@ class LegiData {
         return out;
     }
 
+    /** The chronicle id of articles (their first version), without pulling the documents —
+     * the minimal tree nodes only need the cid. */
+    Map<String, String> articleChronicles(Collection<String> ids) {
+        Map<String, String> out = new HashMap<>();
+        for (Map<String, Object> r : jdbc.queryForList(
+                "SELECT id, versions->0->>'id' AS cid FROM article WHERE id = ANY (?) AND courant",
+                array(ids))) {
+            if (r.get("cid") != null) {
+                out.putIfAbsent((String) r.get("id"), (String) r.get("cid"));
+            }
+        }
+        return out;
+    }
+
     /** LIENS of a document copy, in document order. */
     List<Map<String, Object>> liens(String sourceId, String fond, String dir) {
         return jdbc.queryForList("""

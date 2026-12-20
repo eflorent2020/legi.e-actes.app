@@ -369,17 +369,37 @@ class TextView {
 
     /** Fills the article nodes from the article documents, LIENS and linked texts. */
     private void enrich(List<Enrich> items, Version v) {
+        // minimal nodes (a whole code's tableMatieres: 20k+ articles) only need the chronicle cid —
+        // pulling their documents would load the full text of the code for nothing
+        List<Enrich> minimal = new ArrayList<>();
+        List<Enrich> full = new ArrayList<>();
+        for (Enrich e : items) {
+            (e.flavor() == ArticleFlavor.MIN ? minimal : full).add(e);
+        }
+        if (!minimal.isEmpty()) {
+            Set<String> minIds = new LinkedHashSet<>();
+            minimal.forEach(e -> minIds.add((String) e.link().get("id")));
+            Map<String, String> chronicles = data.articleChronicles(minIds);
+            for (Enrich e : minimal) {
+                String cid = chronicles.get((String) e.link().get("id"));
+                if (cid != null) {
+                    e.node().put("cid", cid);
+                }
+            }
+        }
+        if (full.isEmpty()) {
+            return;
+        }
         Set<String> ids = new LinkedHashSet<>();
-        items.forEach(e -> ids.add((String) e.link().get("id")));
+        full.forEach(e -> ids.add((String) e.link().get("id")));
         Map<String, Map<String, Object>> articles = data.articlesById(ids);
-        boolean full = items.stream().anyMatch(e -> e.flavor() != ArticleFlavor.MIN);
-        Map<String, List<Map<String, Object>>> liens = full ? data.liensBySource(ids) : Map.of();
-        // parallel to items: the record keys carry ObjectNodes whose structural hash changes as we
+        Map<String, List<Map<String, Object>>> liens = data.liensBySource(ids);
+        // parallel to full: the record keys carry ObjectNodes whose structural hash changes as we
         // fill them, so they must not key a map used after mutation
-        List<List<Map<String, Object>>> rows = new ArrayList<>(items.size());
+        List<List<Map<String, Object>>> rows = new ArrayList<>(full.size());
         Set<String> targets = new LinkedHashSet<>();
         Set<String> textes = new LinkedHashSet<>();
-        for (Enrich e : items) {
+        for (Enrich e : full) {
             Map<String, Object> a = articles.get((String) e.link().get("id"));
             List<Map<String, Object>> own = new ArrayList<>();
             if (a != null) {
@@ -391,15 +411,13 @@ class TextView {
                 }
             }
             rows.add(own);
-            if (e.flavor() != ArticleFlavor.MIN) {
-                for (Map<String, Object> r : own) {
-                    if (ArticleView.MODIFICATIONS.contains((String) r.get("typelien"))) {
-                        if (r.get("id") != null) {
-                            targets.add((String) r.get("id"));
-                        }
-                        if (r.get("cidtexte") != null) {
-                            textes.add((String) r.get("cidtexte"));
-                        }
+            for (Map<String, Object> r : own) {
+                if (ArticleView.MODIFICATIONS.contains((String) r.get("typelien"))) {
+                    if (r.get("id") != null) {
+                        targets.add((String) r.get("id"));
+                    }
+                    if (r.get("cidtexte") != null) {
+                        textes.add((String) r.get("cidtexte"));
                     }
                 }
             }
@@ -408,20 +426,18 @@ class TextView {
         Map<String, Map<String, Object>> texteRows = textes.isEmpty() ? Map.of() : data.texteByCid(textes);
         Map<String, LocalDate> debuts = new HashMap<>();
         targetRows.forEach((id, t) -> debuts.put(id, ArticleView.date(t.get("date_debut"))));
-        for (int i = 0; i < items.size(); i++) {
-            Enrich e = items.get(i);
+        for (int i = 0; i < full.size(); i++) {
+            Enrich e = full.get(i);
             Map<String, Object> a = articles.get((String) e.link().get("id"));
             ObjectNode n = e.node();
-            if (a != null) {
-                JsonNode versions = json.readTree(String.valueOf(a.get("versions")));
-                // PISTE reports the chronicle: the cid is the first version's id
-                String first = versions.isEmpty() ? null : versions.get(0).path("id").asString(null);
-                if (first != null) {
-                    n.put("cid", first);
-                }
+            if (a == null) {
+                continue;   // the article document is not in the dataset: the link-only node stays
             }
-            if (e.flavor() == ArticleFlavor.MIN || a == null) {
-                continue;   // the minimal node keeps the link data only
+            JsonNode versions = json.readTree(String.valueOf(a.get("versions")));
+            // PISTE reports the chronicle: the cid is the first version's id
+            String first = versions.isEmpty() ? null : versions.get(0).path("id").asString(null);
+            if (first != null) {
+                n.put("cid", first);
             }
             List<Map<String, Object>> own = rows.get(i);
             List<Map<String, Object>> mods = new ArrayList<>();
@@ -445,7 +461,6 @@ class TextView {
                 }
             }
             n.put("comporteLiens", citations);
-            JsonNode versions = json.readTree(String.valueOf(a.get("versions")));
             n.put("articleVersion", (ArticleView.versionIndex(versions, (String) e.link().get("id")) + 1) + ".0");
             LocalDate debut = ArticleView.date(a.get("date_debut"));
             LocalDate fin = ArticleView.date(a.get("date_fin"));
