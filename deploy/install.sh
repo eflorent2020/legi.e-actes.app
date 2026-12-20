@@ -155,6 +155,10 @@ curl -fsS "https://$API_DOMAIN/healthz/readiness" && echo
 curl -fsS "https://$WEB_DOMAIN/config.json" && echo
 curl -fsS -o /dev/null -w "swagger: %{http_code}\n" "https://$API_DOMAIN/legifrance-v2.json"
 curl -fsS -o /dev/null -w "judilibre: %{http_code}\n" "https://$API_DOMAIN/judilibre.json"
+curl -fsS -X POST -H 'Content-Type: application/json' \
+    -d '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-06-18"}}' \
+    "https://$WEB_DOMAIN/mcp" | grep -q '"protocolVersion"' || die "the public MCP server did not answer initialize"
+echo "mcp: https://$WEB_DOMAIN/mcp answers initialize (in the API, both domains)"
 cat <<EOF
 
 Deployed $API_IMAGE + $WEB_IMAGE: https://$WEB_DOMAIN  https://$API_DOMAIN

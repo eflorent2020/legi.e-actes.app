@@ -68,6 +68,21 @@ jobs:
           curl -fsS "$WEB_URL/" | grep -q '<app-root'
           curl -fsS "$WEB_URL/config.json" | tee /dev/stderr | grep -qF "\"apiUrl\":\"$API_URL\""
 
+      - name: MCP server (public, in the API, served on both domains)
+        run: |
+          rpc() { curl -fsS -X POST -H 'Content-Type: application/json' "$1/mcp" -d "$2"; }
+          rpc "$WEB_URL" '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-06-18"}}' \
+            | tee /dev/stderr | grep -q '"protocolVersion"'
+          rpc "$API_URL" '{"jsonrpc":"2.0","id":2,"method":"tools/list"}' | grep -q 'judilibre_rechercher'
+          # real chain: mcp -> services -> the DILA open data (article 1240 of the Code civil)
+          rpc "$WEB_URL" '{"jsonrpc":"2.0","id":3,"method":"tools/call","params":{"name":"legifrance_consulter","arguments":{"id":"LEGIARTI000032041571"}}}' \
+            | tee /dev/stderr | grep -q '1240'
+          # Judilibre through the PISTE proxy (cached a week in the process)
+          rpc "$WEB_URL" '{"jsonrpc":"2.0","id":4,"method":"tools/call","params":{"name":"judilibre_taxonomie","arguments":{"id":"chamber"}}}' \
+            | grep -q 'Chambre sociale'
+          code=$(curl -s -o /dev/null -w '%{http_code}' "$WEB_URL/mcp")
+          [ "$code" = 405 ] || { echo "GET /mcp: $code (expected the 405 card)"; exit 1; }
+
       - name: CORS for the frontend origin only
         run: |
           curl -fsS -D - -o /dev/null -H "Origin: $WEB_URL" "$API_URL/healthz/readiness" \

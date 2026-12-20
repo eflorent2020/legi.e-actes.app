@@ -28,12 +28,19 @@ import app.eactes.legi.consult.ArticleService;
 import app.eactes.legi.consult.ArticleLinkService;
 import app.eactes.legi.consult.SectionService;
 import app.eactes.legi.consult.TextService;
+import app.eactes.legi.mcp.JudilibreTools;
+import app.eactes.legi.mcp.JudilibreUpstream;
+import app.eactes.legi.mcp.LegifranceTools;
+import app.eactes.legi.mcp.SectionIndex;
+import org.springframework.context.annotation.Import;
 
 /**
  * Web layer only: no Postgres or Elasticsearch needed. The JUDILIBRE proxy talks to a fake PISTE (OAuth +
  * upstream) on a loopback port; its tests are ordered (the shared proxy caches its token across them).
  */
 @WebMvcTest
+// the MCP server is a controller of this slice: its tool beans need the (mocked) JUDILIBRE upstream
+@Import({LegifranceTools.class, JudilibreTools.class})
 @TestMethodOrder(OrderAnnotation.class)
 class LegiApiApplicationTests {
 
@@ -71,6 +78,12 @@ class LegiApiApplicationTests {
 
     @MockitoBean
     TextService texts;
+
+    @MockitoBean
+    JudilibreUpstream mcpUpstream;
+
+    @MockitoBean
+    SectionIndex mcpSectionIndex;
 
     @Test
     void rootAnswers() throws Exception {

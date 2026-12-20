@@ -75,6 +75,12 @@ the proxy answers 502).
 Health: `https://api.legi.e-actes.app/healthz/readiness` (api + Postgres + Elasticsearch),
 `/healthz/liveness` (process only, used by the container healthcheck).
 
+MCP server: `https://legi.e-actes.app/mcp` (also `https://api.legi.e-actes.app/mcp`) — public, no
+authentication yet; it lives in the api container (`app.eactes.legi.mcp`), the edge only routes `/mcp*`
+to `legi-api` (tools, clients and coverage in [docs/MCP.md](docs/MCP.md)). Its JUDILIBRE answers are
+cached in-process 7 days (saves the PISTE quota). `docker compose logs -f api | grep mcp:` shows one
+line per tool call (IP, tool, duration — never the query).
+
 ## Removing it
 
 ```bash

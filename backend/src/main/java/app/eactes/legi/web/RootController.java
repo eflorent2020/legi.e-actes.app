@@ -23,6 +23,7 @@ class RootController {
                 "version", version,
                 "health", "/healthz/readiness",
                 "docs", "/swagger-ui.html",
+                "mcp", "/mcp",
                 "legifrance-spec", "/legifrance-v2.json",
                 "judilibre-spec", "/judilibre.json");
     }

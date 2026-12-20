@@ -1,0 +1,245 @@
+package app.eactes.legi.mcp;
+
+import java.nio.charset.StandardCharsets;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.stream.Stream;
+
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.http.MediaType;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RestController;
+
+import jakarta.servlet.http.HttpServletRequest;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.node.ArrayNode;
+import tools.jackson.databind.node.ObjectNode;
+
+/**
+ * Serveur MCP public « droit français » intégré à l'API (Model Context Protocol,
+ * https://modelcontextprotocol.io) : https://api.legi.e-actes.app/mcp et, via l'edge Caddy qui route
+ * /mcp* sur le même service, https://legi.e-actes.app/mcp. JSON-RPC 2.0 sur HTTP — transport « Streamable
+ * HTTP » réduit aux réponses JSON : méthodes initialize, ping, tools/list, tools/call (lots acceptés),
+ * sans session ni flux SSE. Aucune authentification pour l'instant.
+ *
+ * Les outils ({@link LegifranceTools}, {@link JudilibreTools}) interrogent les mêmes services que l'API :
+ * Légifrance depuis les données ouvertes DILA, Judilibre via le proxy PISTE (quota limité — d'où le cache
+ * de {@link JudilibreUpstream} et les consignes aux assistants dans les instructions). Port du serveur
+ * MCP du plugin Obsidian e-actes (src/mcp/). Le journal ne garde que l'adresse IP, le nom de l'outil, la
+ * durée et l'erreur — jamais la requête.
+ */
+@RestController
+public class McpServer {
+
+    /** Nom du serveur (serverInfo de initialize ; préfixe des outils côté assistant : mcp__legi-e-actes__…). */
+    static final String SERVER_NAME = "legi-e-actes";
+
+    /** Versions du protocole acceptées, par préférence (celle demandée est rendue si connue). */
+    static final List<String> SUPPORTED_VERSIONS = List.of("2025-06-18", "2025-03-26", "2024-11-05");
+
+    private static final int MAX_BODY = 1024 * 1024;
+
+    private static final Logger log = LoggerFactory.getLogger(McpServer.class);
+
+    private static final String INSTRUCTIONS = "Accès aux bases juridiques officielles françaises, servies par "
+            + "legi.e-actes.app : Légifrance (codes, lois et décrets, des données ouvertes DILA) et Judilibre "
+            + "(décisions de la Cour de cassation, des cours d'appel, des tribunaux judiciaires et de "
+            + "commerce). Utiliser ces outils pour VÉRIFIER tout article ou toute décision cité : ne jamais "
+            + "inventer de droit. Citer l'identifiant (LEGIARTI…, numéro de pourvoi, ECLI) des sources "
+            + "utilisées. Certaines opérations Légifrance ne sont pas encore servies ici (la recherche, les "
+            + "décisions publiques, le JORF, les conventions collectives) : l'appel répond 501, ne pas "
+            + "réessayer — les codes et lois se consultent par identifiant (legifrance_consulter) et la "
+            + "jurisprudence se cherche avec judilibre_rechercher. Les recherches Judilibre atteignent "
+            + "l'API officielle en production, au quota limité : pas de recherches en rafale, et ne pas "
+            + "réessayer après une erreur 429. N'envoyer aucun nom de personne : seulement des notions "
+            + "juridiques, textes ou références.";
+
+    private final ObjectMapper mapper;
+    private final List<Tool> tools;
+    private final String version;
+
+    McpServer(ObjectMapper mapper, LegifranceTools legifrance, JudilibreTools judilibre,
+            @Value("${legi.version:dev}") String version) {
+        this.mapper = mapper;
+        this.version = version;
+        this.tools = Stream.concat(legifrance.tools().stream(), judilibre.tools().stream()).toList();
+    }
+
+    /** Un message JSON-RPC, ou un lot : réponses aux messages portant un id, 202 si tout est notification. */
+    @PostMapping(path = "/mcp", produces = MediaType.APPLICATION_JSON_VALUE)
+    ResponseEntity<byte[]> post(@RequestBody byte[] raw, HttpServletRequest request) {
+        String ip = clientIp(request);
+        if (raw.length > MAX_BODY) {
+            return json(413, error(null, -32600, "Requête trop volumineuse"));
+        }
+        JsonNode msg;
+        try {
+            msg = mapper.readTree(new String(raw, StandardCharsets.UTF_8));
+        } catch (RuntimeException e) {
+            return json(400, error(null, -32700, "JSON invalide"));
+        }
+        if (msg.isArray()) {
+            List<JsonNode> out = new ArrayList<>();
+            for (JsonNode m : msg) {
+                addAnswer(out, m, ip);
+            }
+            return out.isEmpty() ? accepted() : json(200, toArray(out));
+        }
+        List<JsonNode> out = new ArrayList<>();
+        addAnswer(out, msg, ip);
+        return out.isEmpty() ? accepted() : json(200, out.get(0));
+    }
+
+    /** Le serveur ne parle que le protocole MCP : un navigateur qui ouvre /mcp reçoit la carte de visite. */
+    @GetMapping(path = "/mcp", produces = MediaType.APPLICATION_JSON_VALUE)
+    ResponseEntity<ObjectNode> card() {
+        ObjectNode card = mapper.createObjectNode();
+        card.put("error", "Méthode non autorisée : POST seulement (JSON-RPC 2.0 : initialize, ping, "
+                + "tools/list, tools/call).");
+        card.put("service", SERVER_NAME);
+        card.put("version", version);
+        card.put("protocol", "MCP (Model Context Protocol) — JSON-RPC 2.0 sur HTTP, réponses JSON "
+                + "(pas de session ni de flux SSE)");
+        card.put("endpoint", "POST /mcp");
+        card.put("auth", "aucune (serveur public)");
+        card.set("tools", toolsArray(true));
+        card.put("docs", "https://github.com/eflorent2020/legi.e-actes.app/blob/main/docs/MCP.md");
+        return ResponseEntity.status(405).header("Allow", "POST").body(card);
+    }
+
+    private void addAnswer(List<JsonNode> out, JsonNode msg, String ip) {
+        JsonNode answer = handle(msg, ip);
+        if (answer != null) {
+            out.add(answer);
+        }
+    }
+
+    /**
+     * Réponse à un message JSON-RPC : null pour une notification (sans id) ou une entrée invalide sans id.
+     * (méthode package : testée sans serveur HTTP)
+     */
+    JsonNode handle(JsonNode msg, String ip) {
+        if (msg == null || !msg.isObject()) {
+            return error(null, -32600, "Requête invalide");
+        }
+        JsonNode id = msg.get("id");
+        if (id == null || id.isNull()) {
+            return null; // notifications/initialized, notifications/cancelled…
+        }
+        String method = msg.path("method").asString("");
+        if (method.isEmpty()) {
+            return error(id, -32600, "Requête invalide : méthode absente");
+        }
+        JsonNode params = msg.path("params");
+        return switch (method) {
+            case "initialize" -> ok(id, initialize(params));
+            case "ping" -> ok(id, mapper.createObjectNode());
+            case "tools/list" -> ok(id, toolsList());
+            case "tools/call" -> callTool(id, params, ip);
+            default -> error(id, -32601, "Méthode non prise en charge : " + method);
+        };
+    }
+
+    private ObjectNode initialize(JsonNode params) {
+        String asked = params.path("protocolVersion").asString("");
+        ObjectNode result = mapper.createObjectNode();
+        result.put("protocolVersion", SUPPORTED_VERSIONS.contains(asked) ? asked : SUPPORTED_VERSIONS.get(0));
+        result.putObject("capabilities").putObject("tools").put("listChanged", false);
+        result.putObject("serverInfo").put("name", SERVER_NAME).put("version", version);
+        result.put("instructions", INSTRUCTIONS);
+        return result;
+    }
+
+    private ObjectNode toolsList() {
+        ObjectNode result = mapper.createObjectNode();
+        result.set("tools", toolsArray(false));
+        return result;
+    }
+
+    private ArrayNode toolsArray(boolean namesOnly) {
+        ArrayNode array = mapper.createArrayNode();
+        for (Tool tool : tools) {
+            if (namesOnly) {
+                array.add(tool.name());
+            } else {
+                array.add(tool.describe(mapper));
+            }
+        }
+        return array;
+    }
+
+    /** Exécution d'un outil : une erreur de l'outil (ou un argument invalide) devient un résultat isError. */
+    private JsonNode callTool(JsonNode id, JsonNode params, String ip) {
+        String name = params.path("name").asString("");
+        Tool tool = tools.stream().filter(t -> t.name().equals(name)).findFirst().orElse(null);
+        if (tool == null) {
+            return error(id, -32602, "Outil inconnu : " + name);
+        }
+        long t0 = System.currentTimeMillis();
+        try {
+            String text = tool.run(params.path("arguments"));
+            log.info("mcp: {} {} ({} ms)", ip, name, System.currentTimeMillis() - t0);
+            return ok(id, content(text, false));
+        } catch (Exception e) {
+            String message = e.getMessage() == null ? e.getClass().getSimpleName() : e.getMessage();
+            log.info("mcp: {} {} ({} ms) : {}", ip, name, System.currentTimeMillis() - t0, message);
+            return ok(id, content(message, true));
+        }
+    }
+
+    private ObjectNode content(String text, boolean isError) {
+        ObjectNode result = mapper.createObjectNode();
+        result.putArray("content").addObject().put("type", "text").put("text", text);
+        if (isError) {
+            result.put("isError", true);
+        }
+        return result;
+    }
+
+    private ObjectNode ok(JsonNode id, JsonNode result) {
+        ObjectNode n = mapper.createObjectNode();
+        n.put("jsonrpc", "2.0");
+        n.set("id", id);
+        n.set("result", result);
+        return n;
+    }
+
+    private ObjectNode error(JsonNode id, int code, String message) {
+        ObjectNode n = mapper.createObjectNode();
+        n.put("jsonrpc", "2.0");
+        n.set("id", id == null ? mapper.nullNode() : id);
+        n.putObject("error").put("code", code).put("message", message);
+        return n;
+    }
+
+    private ArrayNode toArray(List<JsonNode> answers) {
+        ArrayNode array = mapper.createArrayNode();
+        answers.forEach(array::add);
+        return array;
+    }
+
+    private ResponseEntity<byte[]> json(int status, JsonNode body) {
+        return ResponseEntity.status(status).contentType(MediaType.APPLICATION_JSON)
+                .body(mapper.writeValueAsBytes(body));
+    }
+
+    private static ResponseEntity<byte[]> accepted() {
+        return ResponseEntity.accepted().build();
+    }
+
+    /** Adresse du client pour le journal : X-Forwarded-For (ajouté par l'edge) sinon le socket. */
+    private static String clientIp(HttpServletRequest request) {
+        String xff = request.getHeader("X-Forwarded-For");
+        if (xff != null && !xff.isBlank()) {
+            String[] parts = xff.split(",");
+            return parts[parts.length - 1].trim();
+        }
+        return request.getRemoteAddr();
+    }
+}
