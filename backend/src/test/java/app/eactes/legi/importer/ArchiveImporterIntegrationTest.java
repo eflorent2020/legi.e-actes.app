@@ -136,6 +136,34 @@ class ArchiveImporterIntegrationTest {
         assertThat(importer.importArchive(archive).skipped()).isTrue();
     }
 
+    @Test
+    @Order(3)
+    void reimportAppliesEverythingAgain() throws Exception {
+        // the plan: the full dump of the directory, then the deltas newer than it
+        ImportCommand.Plan plan = ImportCommand.plan(tmp);
+        assertThat(plan.full().fileName()).isEqualTo("Freemium_legi_global_20200101-000000.tar.gz");
+        assertThat(plan.deltas()).extracting(DilaArchive::fileName)
+                .containsExactly("LEGI_20200102-000000.tar.gz");
+
+        // both archives are DONE: the importer would skip them — the chronology reset lifts that
+        assertThat(status(plan.full().fileName())).isEqualTo("DONE");
+        int reset = jdbc.update(
+                "UPDATE import_run SET status = 'FAILED', error = 'reset by reimport' WHERE status = 'DONE'");
+        assertThat(reset).isEqualTo(2);
+
+        assertThat(importer.importArchive(tmp.resolve(plan.full().fileName())).skipped()).isFalse();
+        assertThat(importer.importArchive(tmp.resolve(plan.deltas().getFirst().fileName())).skipped()).isFalse();
+
+        // the re-import rebuilds the same final state (full then delta), chronology DONE again
+        assertThat(jdbc.queryForObject("SELECT etat FROM article WHERE id = ?", String.class, ART))
+                .isEqualTo("ABROGE");
+        assertThat(count("article")).isEqualTo(1);
+        assertThat(status(plan.full().fileName())).isEqualTo("DONE");
+        assertThat(status("LEGI_20200102-000000.tar.gz")).isEqualTo("DONE");
+        assertThat(jdbc.queryForObject("SELECT count(*) FROM import_run WHERE status = 'FAILED'", Integer.class))
+                .isZero();
+    }
+
     private static int count(String table) {
         return jdbc.queryForObject("SELECT count(*) FROM " + table, Integer.class);
     }

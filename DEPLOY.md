@@ -45,6 +45,11 @@ Pipeline and data model: [docs/DATAMODEL.md](docs/DATAMODEL.md). On the host:
 - History: `docker compose exec db psql -U legi legi -c 'select * from import_run order by id'`.
 - Replay one archive: `docker compose run --rm importer import LEGI_20261216-221227.tar.gz`
   (a `DONE` archive is skipped). Rebuild the search indices: `docker compose run --rm importer reindex`.
+- Re-import everything from scratch (after an importer fix that changes the stored data):
+  `docker compose run --rm importer reimport` — resets the `import_run` chronology, re-applies the
+  latest full dump in `data/dila/` plus every newer delta, and rebuilds the search indices. The API
+  keeps serving the old data until the full dump's transaction commits (~6 min for 2.8M documents,
+  ~25 min total), so no downtime; the nightly `sync` is unaffected (it resumes from the new runs).
 - Archives: `/opt/legi/data/dila/` (kept; owned by uid 10001, the image's user).
 
 ## Operations
