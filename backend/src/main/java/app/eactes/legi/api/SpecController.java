@@ -40,8 +40,10 @@ class SpecController {
             }
         }
         ObjectNode info = (ObjectNode) root.path("info");
-        info.put("description", "Légifrance-compatible API served by legi.e-actes.app from the DILA LEGI open data. "
-                + "Operations answer 501 Not Implemented until implemented. " + info.path("description").asString(""));
+        info.put("description", "Légifrance-compatible API served by legi.e-actes.app from the DILA open data. "
+                + "Every operation lives under the /legifrance prefix (POST /legifrance/consult/getArticle…); "
+                + "implemented operations answer like the live PISTE API, the others 501 Not Implemented until "
+                + "implemented. " + info.path("description").asString(""));
         this.spec = mapper.writeValueAsBytes(root);
     }
 

@@ -42,13 +42,16 @@ jobs:
         run: |
           curl -fsS "$API_URL/legifrance-v2.json" | grep -q '"swagger"'
           curl -fsSL -o /dev/null "$API_URL/swagger-ui.html"
-          curl -fsS -X POST -H 'Content-Type: application/json' -d '{}' "$API_URL/consult/getArticle" \
+          curl -fsS -X POST -H 'Content-Type: application/json' -d '{}' "$API_URL/legifrance/consult/getArticle" \
             | tee /dev/stderr | grep -q '"article":null'
-          curl -fsS -X POST -H 'Content-Type: application/json' -d '{}' "$API_URL/consult/getSectionByCid" \
+          curl -fsS -X POST -H 'Content-Type: application/json' -d '{}' "$API_URL/legifrance/consult/getSectionByCid" \
             | tee /dev/stderr | grep -q '"listSection":\[\]'
           code=$(curl -s -o /dev/null -w '%{http_code}' -X POST -H 'Content-Type: application/json' -d '{}' \
-            "$API_URL/consult/jorf")
+            "$API_URL/legifrance/consult/jorf")
           [ "$code" = 501 ] || { echo "jorf: $code"; exit 1; }
+          code=$(curl -s -o /dev/null -w '%{http_code}' -X POST -H 'Content-Type: application/json' -d '{}' \
+            "$API_URL/consult/getArticle")
+          [ "$code" = 404 ] || { echo "unprefixed getArticle: $code"; exit 1; }
 
       - name: Frontend and its runtime config
         run: |

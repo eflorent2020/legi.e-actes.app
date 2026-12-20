@@ -42,7 +42,7 @@
     "SecurityProfile.OAuthAccessCode" : [ "openid" ]
   } ],
   "paths" : {
-    "/consult/getCnilWithAncienId" : {
+    "/legifrance/consult/getCnilWithAncienId" : {
       "post" : {
         "tags" : [ "Consult Controller" ],
         "summary" : "Contenu d'un texte CNIL",
@@ -81,7 +81,7 @@
         }
       }
     },
-    "/list/docsAdmins" : {
+    "/legifrance/list/docsAdmins" : {
       "post" : {
         "tags" : [ "List Controller" ],
         "summary" : "Liste des documents administratifs",
@@ -120,7 +120,7 @@
         }
       }
     },
-    "/suggest/acco" : {
+    "/legifrance/suggest/acco" : {
       "post" : {
         "tags" : [ "Suggest Controller" ],
         "summary" : "Suggestions des siret et raisons sociale pour les accords",
@@ -159,7 +159,7 @@
         }
       }
     },
-    "/consult/getTables" : {
+    "/legifrance/consult/getTables" : {
       "post" : {
         "tags" : [ "Consult Controller" ],
         "summary" : "Liste des tables annuelles",
@@ -198,7 +198,7 @@
         }
       }
     },
-    "/list/bodmr" : {
+    "/legifrance/list/bodmr" : {
       "post" : {
         "tags" : [ "List Controller" ],
         "summary" : "Liste des bulletins officiels des décorations, médailles et récompenses",
@@ -237,7 +237,7 @@
         }
       }
     },
-    "/misc/commitId" : {
+    "/legifrance/misc/commitId" : {
       "get" : {
         "tags" : [ "Misc Controller" ],
         "summary" : "Informations déploiement et versionning",
@@ -267,7 +267,7 @@
         }
       }
     },
-    "/list/dossiersLegislatifs" : {
+    "/legifrance/list/dossiersLegislatifs" : {
       "post" : {
         "tags" : [ "List Controller" ],
         "summary" : "Liste paginée des dossiers législatifs",
@@ -306,7 +306,7 @@
         }
       }
     },
-    "/list/questionsEcritesParlementaires" : {
+    "/legifrance/list/questionsEcritesParlementaires" : {
       "post" : {
         "tags" : [ "List Controller" ],
         "summary" : "Liste paginée des questions écrites parlementaires",
@@ -345,7 +345,7 @@
         }
       }
     },
-    "/list/conventions" : {
+    "/legifrance/list/conventions" : {
       "post" : {
         "tags" : [ "List Controller" ],
         "summary" : "Liste paginée des conventions",
@@ -384,7 +384,7 @@
         }
       }
     },
-    "/consult/getArticleWithIdEliOrAlias" : {
+    "/legifrance/consult/getArticleWithIdEliOrAlias" : {
       "post" : {
         "tags" : [ "Consult Controller" ],
         "summary" : "Contenu d'un article",
@@ -423,7 +423,7 @@
         }
       }
     },
-    "/consult/ping" : {
+    "/legifrance/consult/ping" : {
       "get" : {
         "tags" : [ "Consult Controller" ],
         "summary" : "Teste le controller",
@@ -450,7 +450,7 @@
         }
       }
     },
-    "/consult/kaliArticle" : {
+    "/legifrance/consult/kaliArticle" : {
       "post" : {
         "tags" : [ "Consult Controller" ],
         "summary" : "Contenu des conventions collectives depuis un article",
@@ -489,7 +489,7 @@
         }
       }
     },
-    "/list/loda" : {
+    "/legifrance/list/loda" : {
       "post" : {
         "tags" : [ "List Controller" ],
         "summary" : "Liste paginée des textes de type LODA",
@@ -528,7 +528,7 @@
         }
       }
     },
-    "/consult/sameNumArticle" : {
+    "/legifrance/consult/sameNumArticle" : {
       "post" : {
         "tags" : [ "Consult Controller" ],
         "summary" : "Liste des articles ayant eu le même numéro",
@@ -567,7 +567,7 @@
         }
       }
     },
-    "/consult/concordanceLinksArticle" : {
+    "/legifrance/consult/concordanceLinksArticle" : {
       "post" : {
         "tags" : [ "Consult Controller" ],
         "summary" : "Liste des liens de concordance d'un article",
@@ -606,7 +606,7 @@
         }
       }
     },
-    "/consult/code" : {
+    "/legifrance/consult/code" : {
       "post" : {
         "tags" : [ "Consult Controller" ],
         "summary" : "Contenu texte type CODE",
@@ -645,7 +645,7 @@
         }
       }
     },
-    "/search" : {
+    "/legifrance/search" : {
       "post" : {
         "tags" : [ "Search Controller" ],
         "summary" : "Recherche générique des documents indexés",
@@ -684,7 +684,7 @@
         }
       }
     },
-    "/list/boccTexts" : {
+    "/legifrance/list/boccTexts" : {
       "post" : {
         "tags" : [ "List Controller" ],
         "summary" : "Liste paginée des textes unitaires des bulletins officiels des conventions collectives",
@@ -723,7 +723,7 @@
         }
       }
     },
-    "/list/ping" : {
+    "/legifrance/list/ping" : {
       "get" : {
         "tags" : [ "List Controller" ],
         "summary" : "Teste le controller",
@@ -750,7 +750,7 @@
         }
       }
     },
-    "/list/boccsAndTexts" : {
+    "/legifrance/list/boccsAndTexts" : {
       "post" : {
         "tags" : [ "List Controller" ],
         "summary" : "Liste paginée des bulletins officiels des conventions collectives",
@@ -789,7 +789,7 @@
         }
       }
     },
-    "/consult/kaliContIdcc" : {
+    "/legifrance/consult/kaliContIdcc" : {
       "post" : {
         "tags" : [ "Consult Controller" ],
         "summary" : "Contenu des conteneurs des conventions collectives",
@@ -828,7 +828,7 @@
         }
       }
     },
-    "/consult/legi/tableMatieres" : {
+    "/legifrance/consult/legi/tableMatieres" : {
       "post" : {
         "tags" : [ "Consult Controller" ],
         "summary" : "Contenu table des matières d'un texte LODA ou CODE",
@@ -867,7 +867,7 @@
         }
       }
     },
-    "/suggest" : {
+    "/legifrance/suggest" : {
       "post" : {
         "tags" : [ "Suggest Controller" ],
         "summary" : "Suggestions de résultats",
@@ -906,7 +906,7 @@
         }
       }
     },
-    "/consult/getArticleByCid" : {
+    "/legifrance/consult/getArticleByCid" : {
       "post" : {
         "tags" : [ "Consult Controller" ],
         "summary" : "Contenu des versions d'un article",
@@ -945,7 +945,7 @@
         }
       }
     },
-    "/list/bocc" : {
+    "/legifrance/list/bocc" : {
       "post" : {
         "tags" : [ "List Controller" ],
         "summary" : "Liste paginée des bulletins officiels des conventions collectives",
@@ -984,7 +984,7 @@
         }
       }
     },
-    "/consult/servicePublicLinksArticle" : {
+    "/legifrance/consult/servicePublicLinksArticle" : {
       "post" : {
         "tags" : [ "Consult Controller" ],
         "summary" : "Liste des liens service public d'un article",
@@ -1023,7 +1023,7 @@
         }
       }
     },
-    "/list/code" : {
+    "/legifrance/list/code" : {
       "post" : {
         "tags" : [ "List Controller" ],
         "summary" : "Liste paginée des codes",
@@ -1062,7 +1062,7 @@
         }
       }
     },
-    "/consult/getJuriPlanClassement" : {
+    "/legifrance/consult/getJuriPlanClassement" : {
       "post" : {
         "tags" : [ "Consult Controller" ],
         "summary" : "Contenu texte fonds JURI",
@@ -1101,7 +1101,7 @@
         }
       }
     },
-    "/list/debatsParlementaires" : {
+    "/legifrance/list/debatsParlementaires" : {
       "post" : {
         "tags" : [ "List Controller" ],
         "summary" : "Liste des débats parlementaires",
@@ -1140,7 +1140,7 @@
         }
       }
     },
-    "/consult/cnil" : {
+    "/legifrance/consult/cnil" : {
       "post" : {
         "tags" : [ "Consult Controller" ],
         "summary" : "Contenu texte fonds CNIL",
@@ -1179,7 +1179,7 @@
         }
       }
     },
-    "/search/ping" : {
+    "/legifrance/search/ping" : {
       "get" : {
         "tags" : [ "Search Controller" ],
         "summary" : "Teste le controller",
@@ -1206,7 +1206,7 @@
         }
       }
     },
-    "/suggest/ping" : {
+    "/legifrance/suggest/ping" : {
       "get" : {
         "tags" : [ "Suggest Controller" ],
         "summary" : "Teste le controller",
@@ -1233,7 +1233,7 @@
         }
       }
     },
-    "/chrono/textCidAndElementCid" : {
+    "/legifrance/chrono/textCidAndElementCid" : {
       "post" : {
         "tags" : [ "Chrono Controller" ],
         "summary" : "Extrait d'une version d'un texte",
@@ -1272,7 +1272,7 @@
         }
       }
     },
-    "/search/canonicalArticleVersion" : {
+    "/legifrance/search/canonicalArticleVersion" : {
       "post" : {
         "tags" : [ "Search Controller" ],
         "summary" : "Récupération des versions de l'article",
@@ -1311,7 +1311,7 @@
         }
       }
     },
-    "/search/canonicalVersion" : {
+    "/legifrance/search/canonicalVersion" : {
       "post" : {
         "tags" : [ "Search Controller" ],
         "summary" : "Récupération des infos de la version canonique",
@@ -1350,7 +1350,7 @@
         }
       }
     },
-    "/chrono/textCid/{textCid}" : {
+    "/legifrance/chrono/textCid/{textCid}" : {
       "get" : {
         "tags" : [ "Chrono Controller" ],
         "summary" : "Vérifie si un texte possède des versions",
@@ -1383,7 +1383,7 @@
         }
       }
     },
-    "/consult/jorfCont" : {
+    "/legifrance/consult/jorfCont" : {
       "post" : {
         "tags" : [ "Consult Controller" ],
         "summary" : "Liste de sommaire JORF",
@@ -1422,7 +1422,7 @@
         }
       }
     },
-    "/consult/dossierLegislatif" : {
+    "/legifrance/consult/dossierLegislatif" : {
       "post" : {
         "tags" : [ "Consult Controller" ],
         "summary" : "Contenu d'un dossier législatif",
@@ -1461,7 +1461,7 @@
         }
       }
     },
-    "/consult/juri" : {
+    "/legifrance/consult/juri" : {
       "post" : {
         "tags" : [ "Consult Controller" ],
         "summary" : "Contenu texte fonds JURI",
@@ -1500,7 +1500,7 @@
         }
       }
     },
-    "/chrono/textCid" : {
+    "/legifrance/chrono/textCid" : {
       "post" : {
         "tags" : [ "Chrono Controller" ],
         "summary" : "Version d'un texte",
@@ -1539,7 +1539,7 @@
         }
       }
     },
-    "/consult/legiPart" : {
+    "/legifrance/consult/legiPart" : {
       "post" : {
         "tags" : [ "Consult Controller" ],
         "summary" : "Contenu texte fonds LEGI",
@@ -1578,7 +1578,7 @@
         }
       }
     },
-    "/suggest/pdc" : {
+    "/legifrance/suggest/pdc" : {
       "post" : {
         "tags" : [ "Suggest Controller" ],
         "summary" : "Suggestions des libellés pour les plans de classement",
@@ -1617,7 +1617,7 @@
         }
       }
     },
-    "/misc/datesWithoutJo" : {
+    "/legifrance/misc/datesWithoutJo" : {
       "get" : {
         "tags" : [ "Misc Controller" ],
         "summary" : "Liste des dates sans JO",
@@ -1644,7 +1644,7 @@
         }
       }
     },
-    "/consult/getJuriWithAncienId" : {
+    "/legifrance/consult/getJuriWithAncienId" : {
       "post" : {
         "tags" : [ "Consult Controller" ],
         "summary" : "Contenu d'un texte juri",
@@ -1683,7 +1683,7 @@
         }
       }
     },
-    "/consult/jorf" : {
+    "/legifrance/consult/jorf" : {
       "post" : {
         "tags" : [ "Consult Controller" ],
         "summary" : "Contenu texte fonds JORF",
@@ -1722,7 +1722,7 @@
         }
       }
     },
-    "/consult/getCodeWithAncienId" : {
+    "/legifrance/consult/getCodeWithAncienId" : {
       "post" : {
         "tags" : [ "Consult Controller" ],
         "summary" : "Contenu d'un Code",
@@ -1761,7 +1761,7 @@
         }
       }
     },
-    "/consult/getJoWithNor" : {
+    "/legifrance/consult/getJoWithNor" : {
       "post" : {
         "tags" : [ "Consult Controller" ],
         "summary" : "Contenu d'un JO",
@@ -1800,7 +1800,7 @@
         }
       }
     },
-    "/consult/lastNJo" : {
+    "/legifrance/consult/lastNJo" : {
       "post" : {
         "tags" : [ "Consult Controller" ],
         "summary" : "Derniers journaux officels",
@@ -1839,7 +1839,7 @@
         }
       }
     },
-    "/consult/kaliSection" : {
+    "/legifrance/consult/kaliSection" : {
       "post" : {
         "tags" : [ "Consult Controller" ],
         "summary" : "Contenu des conventions collectives depuis une section",
@@ -1878,7 +1878,7 @@
         }
       }
     },
-    "/list/legislatures" : {
+    "/legifrance/list/legislatures" : {
       "post" : {
         "tags" : [ "List Controller" ],
         "summary" : "Liste des législatures",
@@ -1909,7 +1909,7 @@
         }
       }
     },
-    "/consult/kaliCont" : {
+    "/legifrance/consult/kaliCont" : {
       "post" : {
         "tags" : [ "Consult Controller" ],
         "summary" : "Contenu des conteneurs des conventions collectives",
@@ -1948,7 +1948,7 @@
         }
       }
     },
-    "/consult/code/tableMatieres" : {
+    "/legifrance/consult/code/tableMatieres" : {
       "post" : {
         "tags" : [ "Consult Controller" ],
         "summary" : "Contenu table des matières d'un CODE (déprécié, utiliser /legi/tableMatieres avec le champ 'nature'='CODE' à la place)",
@@ -1988,7 +1988,7 @@
         }
       }
     },
-    "/search/nearestVersion" : {
+    "/legifrance/search/nearestVersion" : {
       "post" : {
         "tags" : [ "Search Controller" ],
         "summary" : "Récupération des infos de la version la plus proche",
@@ -2027,7 +2027,7 @@
         }
       }
     },
-    "/consult/getBoccTextPdfMetadata" : {
+    "/legifrance/consult/getBoccTextPdfMetadata" : {
       "post" : {
         "tags" : [ "Consult Controller" ],
         "summary" : "Métadonnées d'un PDF lié à un texte unitaire BOCC",
@@ -2065,7 +2065,7 @@
         }
       }
     },
-    "/consult/hasServicePublicLinksArticle" : {
+    "/legifrance/consult/hasServicePublicLinksArticle" : {
       "post" : {
         "tags" : [ "Consult Controller" ],
         "summary" : "Liste d'articles possédant des liens service public à afficher",
@@ -2110,7 +2110,7 @@
         }
       }
     },
-    "/consult/getSectionByCid" : {
+    "/legifrance/consult/getSectionByCid" : {
       "post" : {
         "tags" : [ "Consult Controller" ],
         "summary" : "Contenu d'une section",
@@ -2149,7 +2149,7 @@
         }
       }
     },
-    "/consult/debat" : {
+    "/legifrance/consult/debat" : {
       "post" : {
         "tags" : [ "Consult Controller" ],
         "summary" : "Contenu d'un débat parlementaire",
@@ -2188,7 +2188,7 @@
         }
       }
     },
-    "/chrono/ping" : {
+    "/legifrance/chrono/ping" : {
       "get" : {
         "tags" : [ "Chrono Controller" ],
         "summary" : "Teste le controller",
@@ -2215,7 +2215,7 @@
         }
       }
     },
-    "/consult/kaliText" : {
+    "/legifrance/consult/kaliText" : {
       "post" : {
         "tags" : [ "Consult Controller" ],
         "summary" : "Contenu des conventions collectives",
@@ -2254,7 +2254,7 @@
         }
       }
     },
-    "/consult/getArticle" : {
+    "/legifrance/consult/getArticle" : {
       "post" : {
         "tags" : [ "Consult Controller" ],
         "summary" : "Contenu d'un article",
@@ -2293,7 +2293,7 @@
         }
       }
     },
-    "/consult/lawDecree" : {
+    "/legifrance/consult/lawDecree" : {
       "post" : {
         "tags" : [ "Consult Controller" ],
         "summary" : "Contenu texte type LODA",
@@ -2332,7 +2332,7 @@
         }
       }
     },
-    "/consult/getArticleWithIdAndNum" : {
+    "/legifrance/consult/getArticleWithIdAndNum" : {
       "post" : {
         "tags" : [ "Consult Controller" ],
         "summary" : "Contenu d'un article en vigueur en fonction de son identifiant ( ID ) et son numéro d'article",
@@ -2371,7 +2371,7 @@
         }
       }
     },
-    "/consult/eliAndAliasRedirectionTexte" : {
+    "/legifrance/consult/eliAndAliasRedirectionTexte" : {
       "post" : {
         "tags" : [ "Consult Controller" ],
         "summary" : "Contenu des textes du JO.",
@@ -2410,7 +2410,7 @@
         }
       }
     },
-    "/misc/yearsWithoutTable" : {
+    "/legifrance/misc/yearsWithoutTable" : {
       "get" : {
         "tags" : [ "Misc Controller" ],
         "summary" : "Liste des années sans table",
@@ -2437,7 +2437,7 @@
         }
       }
     },
-    "/consult/acco" : {
+    "/legifrance/consult/acco" : {
       "post" : {
         "tags" : [ "Consult Controller" ],
         "summary" : "Contenu d'un accord d'entreprise",
@@ -2476,7 +2476,7 @@
         }
       }
     },
-    "/consult/jorfPart" : {
+    "/legifrance/consult/jorfPart" : {
       "post" : {
         "tags" : [ "Consult Controller" ],
         "summary" : "Contenu texte fonds JORF",
@@ -2515,7 +2515,7 @@
         }
       }
     },
-    "/consult/relatedLinksArticle" : {
+    "/legifrance/consult/relatedLinksArticle" : {
       "post" : {
         "tags" : [ "Consult Controller" ],
         "summary" : "Liste des liens relatifs d'un article",
@@ -2554,7 +2554,7 @@
         }
       }
     },
-    "/consult/circulaire" : {
+    "/legifrance/consult/circulaire" : {
       "post" : {
         "tags" : [ "Consult Controller" ],
         "summary" : "Contenu d'une circualire",

@@ -43,22 +43,23 @@ class LegiApiApplicationTests {
 
     @Test
     void contractOperationsAnswer501UntilImplemented() throws Exception {
-        mvc.perform(post("/consult/jorf").contentType(MediaType.APPLICATION_JSON)
+        mvc.perform(post("/legifrance/consult/jorf").contentType(MediaType.APPLICATION_JSON)
                         .header("Authorization", "Bearer piste-token-ignored")
                         .content("{\"textCid\":\"JORFTEXT000000886460\"}"))
                 .andExpect(status().isNotImplemented())
                 .andExpect(jsonPath("$.error").value("NOT_IMPLEMENTED"))
-                .andExpect(jsonPath("$.operation").value("POST /consult/jorf"));
-        mvc.perform(post("/search").contentType(MediaType.APPLICATION_JSON).content("{}"))
+                .andExpect(jsonPath("$.operation").value("POST /legifrance/consult/jorf"));
+        mvc.perform(post("/legifrance/search").contentType(MediaType.APPLICATION_JSON).content("{}"))
                 .andExpect(status().isNotImplemented());
-        mvc.perform(get("/misc/commitId")).andExpect(status().isNotImplemented());
+        mvc.perform(get("/legifrance/misc/commitId")).andExpect(status().isNotImplemented());
     }
 
     @Test
     void implementedSectionAndLinkEndpointsAnswer() throws Exception {
         // mocked services answer null bodies here; the field-level parity is compare.py's job
-        for (String path : new String[] { "/consult/getSectionByCid", "/consult/relatedLinksArticle",
-                "/consult/concordanceLinksArticle", "/consult/sameNumArticle" }) {
+        for (String path : new String[] { "/legifrance/consult/getSectionByCid",
+                "/legifrance/consult/relatedLinksArticle", "/legifrance/consult/concordanceLinksArticle",
+                "/legifrance/consult/sameNumArticle" }) {
             mvc.perform(post(path).contentType(MediaType.APPLICATION_JSON).content("{}"))
                     .andExpect(status().isOk());
         }
@@ -67,8 +68,9 @@ class LegiApiApplicationTests {
     @Test
     void unresolvableTextRequestsAnswerPistes400() throws Exception {
         // the mocked TextService resolves nothing (null): the controllers must answer PISTE's 400
-        for (String path : new String[] { "/consult/legiPart", "/consult/lawDecree", "/consult/code",
-                "/consult/code/tableMatieres", "/consult/legi/tableMatieres", "/consult/getCodeWithAncienId" }) {
+        for (String path : new String[] { "/legifrance/consult/legiPart", "/legifrance/consult/lawDecree",
+                "/legifrance/consult/code", "/legifrance/consult/code/tableMatieres",
+                "/legifrance/consult/legi/tableMatieres", "/legifrance/consult/getCodeWithAncienId" }) {
             mvc.perform(post(path).contentType(MediaType.APPLICATION_JSON).content("{}"))
                     .andExpect(status().isBadRequest())
                     .andExpect(jsonPath("$.status").value("Bad Request"));
@@ -84,6 +86,6 @@ class LegiApiApplicationTests {
                 .andExpect(jsonPath("$.host").value("api.legi.e-actes.app"))
                 .andExpect(jsonPath("$.basePath").value("/"))
                 .andExpect(jsonPath("$.securityDefinitions").doesNotExist())
-                .andExpect(jsonPath("$.paths['/consult/getArticle'].post").exists());
+                .andExpect(jsonPath("$.paths['/legifrance/consult/getArticle'].post").exists());
     }
 }

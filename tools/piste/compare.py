@@ -1,11 +1,14 @@
 #!/usr/bin/env python3
 """Parity check: our API against the recorded PISTE responses (backend/src/test/resources/piste).
 
-    tools/piste/compare.py [--api URL] [--show N] [name-filter]
+    tools/piste/compare.py [--api URL] [--prefix P] [--show N] [name-filter]
 
 For each reference, POSTs the same request to our API and diffs the JSON field by field (lists by position).
 Prints, per reference, the paths that differ, grouped: IGNORED (PISTE internals we cannot reproduce),
 KNOWN (documented gaps, e.g. links that come from the JORF dataset), and DIFF (to fix). Exit 1 if any DIFF.
+
+The references carry PISTE's own unprefixed paths; our API serves them under --prefix (default
+/legifrance; pass '' for a deployment older than the prefix).
 """
 import json, re, sys, pathlib, urllib.request, urllib.error, argparse
 
@@ -139,6 +142,7 @@ def autolinks(gold, ours, out):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--api", default="http://localhost:8080")
+    ap.add_argument("--prefix", default="/legifrance")
     ap.add_argument("--show", type=int, default=25)
     ap.add_argument("filter", nargs="?", default="")
     args = ap.parse_args()
@@ -148,11 +152,11 @@ def main():
         if args.filter not in ref["name"]:
             continue
         if ref.get("known"):
-            status, _ = call(args.api, ref["path"], ref["body"])
+            status, _ = call(args.api, args.prefix + ref["path"], ref["body"])
             print(f"◐ {ref['name']}: KNOWN GAP — {ref['known']} (ours: status {status})")
             continue
         gold = load(ref["name"])
-        status, ours = call(args.api, ref["path"], ref["body"])
+        status, ours = call(args.api, args.prefix + ref["path"], ref["body"])
         if status != gold["status"]:
             print(f"✗ {ref['name']}: status {gold['status']} vs ours {status} {short(ours)}")
             failed += 1

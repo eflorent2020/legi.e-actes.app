@@ -23,8 +23,8 @@ Internet ─443─► edge Caddy (shared, /opt/pianoml/edge; TLS + Let's Encrypt
                                                └─ es  elasticsearch:9.5 (private network)
 ```
 
-The API serves the Légifrance contract at the root (`POST /consult/getArticle`, …; Swagger UI at
-`/swagger-ui.html`): the implemented consult operations (`getArticle`, `getArticleWithIdAndNum`,
+The API serves the Légifrance contract under the `/legifrance` prefix (`POST /legifrance/consult/getArticle`,
+…; Swagger UI at `/swagger-ui.html`): the implemented consult operations (`getArticle`, `getArticleWithIdAndNum`,
 `getArticleByCid`, `getSectionByCid`, `relatedLinksArticle`, `concordanceLinksArticle`,
 `sameNumArticle`, `legiPart`, `lawDecree`, `code`, `code/tableMatieres`, `legi/tableMatieres`,
 `getCodeWithAncienId`) answer like the live PISTE API — checked field by field against recorded
