@@ -4,7 +4,8 @@
 # Real Postgres + Elasticsearch (the images of docker-compose.yml) on a throwaway network:
 #   1. api: container healthcheck healthy, /healthz/readiness UP (db + es), / answers, Flyway ran,
 #      getArticle/getSectionByCid answer like PISTE on an empty database, an unimplemented
-#      operation answers 501, the two contracts are served and a JUDILIBRE stub answers 501
+#      operation answers 501, the two contracts are served and the JUDILIBRE proxy, running without
+#      the PISTE credentials, answers its degraded 502
 #   2. importer (same image): the LEGI, CAPP and CASS fixtures packed as a full dump then a delta each
 #      -> Postgres -> Elasticsearch
 #   3. web: index.html served, /config.json reflects API_URL, SPA fallback on a deep link
@@ -80,15 +81,16 @@ code=$(curl -s -o /dev/null -w '%{http_code}' -X POST -H 'Content-Type: applicat
 [ "$code" = 404 ] || fail "POST /consult/getArticle without the /legifrance prefix: $code (expected 404)"
 curl -fsS "http://127.0.0.1:$API_PORT/legifrance-v2.json" | grep -q '"swagger"' || fail "contract not served"
 curl -fsS "http://127.0.0.1:$API_PORT/judilibre.json" | grep -q '"openapi"' || fail "judilibre contract not served"
+# the smoke container runs without the PISTE credentials: the proxy answers its degraded 502
 code=$(curl -s -o /dev/null -w '%{http_code}' "http://127.0.0.1:$API_PORT/judilibre/healthcheck")
-[ "$code" = 501 ] || fail "GET /judilibre/healthcheck: $code (expected 501)"
+[ "$code" = 502 ] || fail "GET /judilibre/healthcheck without credentials: $code (expected 502)"
 code=$(curl -s -o /dev/null -w '%{http_code}' "http://127.0.0.1:$API_PORT/healthcheck")
 [ "$code" = 404 ] || fail "GET /healthcheck without the /judilibre prefix: $code (expected 404)"
 config=$(curl -fsS "http://127.0.0.1:$API_PORT/v3/api-docs/swagger-config")
 echo "$config" | grep -q '"url":"/legifrance-v2.json"' || fail "Swagger UI not configured on the Légifrance contract"
 echo "$config" | grep -q '"url":"/judilibre.json"' || fail "Swagger UI not configured on the JUDILIBRE contract"
 curl -fsSL -o /dev/null "http://127.0.0.1:$API_PORT/swagger-ui.html" || fail "Swagger UI not served"
-echo "api: ready (db + es), healthcheck healthy, getArticle like PISTE, judilibre stub 501, contracts served"
+echo "api: ready (db + es), healthcheck healthy, getArticle like PISTE, judilibre proxy degraded 502, contracts served"
 
 echo "== 2. importer"
 ARCHIVES=$(mktemp -d)

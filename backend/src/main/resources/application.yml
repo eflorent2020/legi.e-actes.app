@@ -52,6 +52,15 @@ legi:
     # Elasticsearch index/alias prefix: <prefix>_articles, <prefix>_textes, <prefix>_decisions. Another
     # prefix keeps a dev import (e.g. legi_dev) away from the production aliases on a shared cluster.
     prefix: ${LEGI_SEARCH_PREFIX:legi}
+  piste:
+    # PISTE's OAuth (grant client_credentials): the Bearer token of the APIs we call on PISTE.
+    oauth-url: ${LEGI_PISTE_OAUTH_URL:https://oauth.piste.gouv.fr/api/oauth/token}
+  judilibre:
+    # Upstream of the /judilibre proxy: the live JUDILIBRE API (Cour de cassation) on PISTE, and the PISTE
+    # app credentials of its subscription (.env; empty -> the proxy answers 502). Our side has no auth.
+    url: ${LEGI_JUDILIBRE_URL:https://api.piste.gouv.fr/cassation/judilibre/v1.0}
+    client-id: ${LEGI_JUDILIBRE_CLIENT_ID:}
+    client-secret: ${LEGI_JUDILIBRE_CLIENT_SECRET:}
   public-host: ${LEGI_PUBLIC_HOST:api.legi.e-actes.app}
   # Browser origins allowed to call the API (the Angular frontend).
   cors-origins: ${LEGI_CORS_ORIGINS:http://localhost:4200}
