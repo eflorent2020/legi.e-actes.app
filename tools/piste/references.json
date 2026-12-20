@@ -102,6 +102,24 @@
   }
  },
  {
+  "name": "legiPart-loda-post-abroge",
+  "path": "/consult/legiPart",
+  "body": {
+   "textId": "JORFTEXT000033736655",
+   "date": "2026-12-01"
+  },
+  "why": "the same décret consulted after its abrogation (2025-02-01): jurisState Abrogé, textAbroge, the tree frozen at the abrogation"
+ },
+ {
+  "name": "legiPart-unknown-textid",
+  "path": "/consult/legiPart",
+  "body": {
+   "textId": "JORFTEXT000000000000",
+   "date": "2026-12-01"
+  },
+  "why": "unknown text id: PISTE answers 400 with its validation message"
+ },
+ {
   "name": "lawDecree",
   "path": "/consult/lawDecree",
   "body": {

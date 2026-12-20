@@ -13,16 +13,28 @@ ROOT = pathlib.Path(__file__).resolve().parents[2]
 REFS = ROOT / "backend/src/test/resources/piste"
 
 # PISTE internals (indexing batch, internal ordering, timing): never compared.
-IGNORED = [r"executionTime$", r"refInjection$", r"idTechInjection$", r"(^|\.)ordre$", r"intOrdre$"]
+IGNORED = [r"executionTime$", r"refInjection$", r"idTechInjection$", r"(^|\.)ordre$", r"intOrdre$",
+           r"^timestamp$"]
 # Documented gaps: (regex on the path, reason).
 KNOWN = [
     (r"\.lienCitations(\[|$)", "citations from Journal officiel documents: JORF dataset not loaded"),
+    (r"(^|\.)appellations(\[|$)", "PISTE's own appellation database: not in the DILA LEGI dump"),
+    (r"(^|\.)fileSize$", "size of the PDF PISTE generates: not derivable from the DILA data"),
+    # PISTE groups a few tree articles under a chronicle root that the LEGI dump does not contain
+    # (e.g. LEGIARTI000037087828): its own index goes beyond the DILA data.
+    (r"articles\[id=[^\]]+\]\.cid$", "PISTE chronicle root outside the LEGI dump"),
+    # PISTE's index carries a stale path for this ABA article: it ends on LEGIARTI000006398214,
+    # an intermediate version, instead of the node's own id.
+    (r"articles\[id=LEGIARTI000020630534\]\.path$", "stale path in PISTE's index (intermediate version id)"),
+    # comporteLiens comes from PISTE's own link index: identical DILA LIENS answer true or false
+    # depending on links only PISTE knows (proved on loi 78-17 pairs with the same lien profile).
+    (r"\.comporteLiens$", "PISTE's internal link index: not derivable from the DILA LIENS"),
 ]
 # PISTE wraps references to other texts in links of its own: <a href="/affichTexte.do?...">…</a>.
 AUTOLINK = re.compile(r'<a href="/affich[A-Za-z]+\.do[^"]*"[^>]*>|</a>')
 # Lists whose items carry an id and whose PISTE order is internal (indexing batches): matched by id,
 # not by position. Gold-only items with a JORF id come from citing JORF documents (dataset not loaded).
-KEYED = {"liensCite", "liensCitePar", "oldTexts", "newTexts"}
+KEYED = {"liensCite", "liensCitePar", "oldTexts", "newTexts", "sections", "articles"}
 JORF_GAP = "citing JORF documents: JORF dataset not loaded"
 
 def load(name):
@@ -90,24 +102,37 @@ def classify(p, gold_value=None):
     return "DIFF", None
 
 def at(doc, path):
-    for part in re.findall(r"[^.\[\]]+|\[\d+\]", path):
-        doc = doc[int(part[1:-1])] if part.startswith("[") else doc.get(part) if isinstance(doc, dict) else None
+    for part in re.findall(r"[^.\[\]]+|\[[^\]]+\]", path):
+        if part.startswith("["):
+            key = part[1:-1]
+            if key.isdigit():
+                doc = doc[int(key)] if isinstance(doc, list) else None
+            elif key.startswith("id=") and isinstance(doc, list):
+                doc = next((x for x in doc if isinstance(x, dict) and x.get("id") == key[3:]), None)
+            else:
+                doc = None
+        else:
+            doc = doc.get(part) if isinstance(doc, dict) else None
         if doc is None:
             return None
     return doc
 
 def autolinks(gold, ours, out):
-    """texteHtml/texte differences explained only by PISTE's inserted links become KNOWN."""
+    """String differences explained only by PISTE's inserted links become KNOWN (any field)."""
     kept = []
     for p, what, x in out:
-        if p.endswith("texteHtml") or p.endswith(".texte"):
-            html_path = p if p.endswith("texteHtml") else p[: -len("texte")] + "texteHtml"
-            g = at(gold, html_path)
-            if isinstance(g, str) and AUTOLINK.search(g):
-                if p.endswith("texteHtml") and AUTOLINK.sub("", g) == at(ours, p):
-                    kept.append((p, "AUTOLINK", x)); continue
-                if p.endswith(".texte"):
-                    kept.append((p, "AUTOLINK", x)); continue
+        g = at(gold, p)
+        if isinstance(g, str) and AUTOLINK.search(g):
+            if p.endswith(".texte"):
+                # the plain-text variant of a texteHtml that carries links: accepted as is
+                kept.append((p, "AUTOLINK", x)); continue
+            if AUTOLINK.sub("", g) == at(ours, p):
+                kept.append((p, "AUTOLINK", x)); continue
+        elif p.endswith(".texte"):
+            # plain-text variant: judged by its texteHtml sibling carrying the links
+            h = at(gold, p[: -len("texte")] + "texteHtml")
+            if isinstance(h, str) and AUTOLINK.search(h):
+                kept.append((p, "AUTOLINK", x)); continue
         kept.append((p, what, x))
     return kept
 
@@ -141,6 +166,10 @@ def main():
                 g, why = "KNOWN", "links PISTE inserts in article HTML (affich*.do)"
             elif what == "JORF-ONLY":
                 g, why = "KNOWN", JORF_GAP
+            elif re.search(r"lstLienModification\[\d+\]\.datePubliTexte$", p) and what.endswith("vs ours null"):
+                # the publication date of a modifying text the LEGI dump does not contain
+                # (a JORF-side ordonnance, a Conseil constitutionnel décision…)
+                g, why = "KNOWN", "publication date of a modifying text outside the LEGI dump"
             else:
                 g, why = classify(p)
             groups[g].append((p, what, why))

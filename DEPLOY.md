@@ -58,7 +58,8 @@ docker compose exec es sh -c 'curl -su elastic:$ELASTIC_PASSWORD localhost:9200/
 ```
 
 API contract: `https://api.legi.e-actes.app/swagger-ui.html` (the Légifrance swagger, served from
-`/legifrance-v2.json`; operations answer 501 until implemented).
+`/legifrance-v2.json`; implemented operations answer like the live PISTE API, the others 501 until
+implemented).
 
 Health: `https://api.legi.e-actes.app/healthz/readiness` (api + Postgres + Elasticsearch),
 `/healthz/liveness` (process only, used by the container healthcheck).

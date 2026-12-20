@@ -15,6 +15,7 @@ import org.springframework.test.web.servlet.MockMvc;
 import app.eactes.legi.consult.ArticleService;
 import app.eactes.legi.consult.ArticleLinkService;
 import app.eactes.legi.consult.SectionService;
+import app.eactes.legi.consult.TextService;
 
 /** Web layer only: no Postgres or Elasticsearch needed. */
 @WebMvcTest
@@ -32,6 +33,9 @@ class LegiApiApplicationTests {
     @MockitoBean
     ArticleLinkService links;
 
+    @MockitoBean
+    TextService texts;
+
     @Test
     void rootAnswers() throws Exception {
         mvc.perform(get("/")).andExpect(status().isOk()).andExpect(jsonPath("$.service").value("legi-api"));
@@ -48,9 +52,6 @@ class LegiApiApplicationTests {
         mvc.perform(post("/search").contentType(MediaType.APPLICATION_JSON).content("{}"))
                 .andExpect(status().isNotImplemented());
         mvc.perform(get("/misc/commitId")).andExpect(status().isNotImplemented());
-        // an operation that only exists since contract 2.4.2
-        mvc.perform(post("/consult/legi/tableMatieres").contentType(MediaType.APPLICATION_JSON).content("{}"))
-                .andExpect(status().isNotImplemented());
     }
 
     @Test
@@ -60,6 +61,17 @@ class LegiApiApplicationTests {
                 "/consult/concordanceLinksArticle", "/consult/sameNumArticle" }) {
             mvc.perform(post(path).contentType(MediaType.APPLICATION_JSON).content("{}"))
                     .andExpect(status().isOk());
+        }
+    }
+
+    @Test
+    void unresolvableTextRequestsAnswerPistes400() throws Exception {
+        // the mocked TextService resolves nothing (null): the controllers must answer PISTE's 400
+        for (String path : new String[] { "/consult/legiPart", "/consult/lawDecree", "/consult/code",
+                "/consult/code/tableMatieres", "/consult/legi/tableMatieres", "/consult/getCodeWithAncienId" }) {
+            mvc.perform(post(path).contentType(MediaType.APPLICATION_JSON).content("{}"))
+                    .andExpect(status().isBadRequest())
+                    .andExpect(jsonPath("$.status").value("Bad Request"));
         }
     }
 

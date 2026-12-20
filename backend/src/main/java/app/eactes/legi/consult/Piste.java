@@ -52,6 +52,12 @@ final class Piste {
         return (ResponseEntity<T>) (ResponseEntity<?>) ResponseEntity.ok(body);
     }
 
+    /** An arbitrary status with our body in place of the generated response type (see {@link #ok}). */
+    @SuppressWarnings("unchecked")
+    static <T> ResponseEntity<T> status(int status, JsonNode body) {
+        return (ResponseEntity<T>) (ResponseEntity<?>) ResponseEntity.status(status).body(body);
+    }
+
     /** {"executionTime": 0, "dereferenced": false, …}: the envelope of every consult answer. */
     static ObjectNode envelope() {
         ObjectNode n = object();
