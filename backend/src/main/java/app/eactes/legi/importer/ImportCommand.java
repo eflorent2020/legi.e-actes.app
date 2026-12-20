@@ -30,13 +30,13 @@ import tools.jackson.databind.ObjectMapper;
 /**
  * The importer's commands (profile "importer", see LegiApiApplication):
  * <ul>
- * <li>{@code sync [legi|capp]…}: every named dataset (default: all) — its latest full dump if none was
+ * <li>{@code sync [legi|capp|cass]…}: every named dataset (default: all) — its latest full dump if none was
  *     imported yet, then every newer daily delta, oldest first, downloaded into LEGI_DILA_DIR; then
  *     Elasticsearch (rebuild after a full import, else the outbox). A dataset that fails does not stop
  *     the others; the command fails at the end.</li>
  * <li>{@code import <archive>…}: the given archives (file names in LEGI_DILA_DIR, or paths), then
  *     Elasticsearch for the datasets they belong to.</li>
- * <li>{@code reimport [legi|capp]…}: fresh full re-import of the named datasets (default: all) — the
+ * <li>{@code reimport [legi|capp|cass]…}: fresh full re-import of the named datasets (default: all) — the
  *     latest full dump in LEGI_DILA_DIR and every delta newer than it are applied again (the dataset's
  *     chronology is reset first), then Elasticsearch is rebuilt.</li>
  * <li>{@code reindex}: rebuild the Elasticsearch indices from Postgres.
@@ -57,10 +57,11 @@ class ImportCommand implements ApplicationRunner {
 
     ImportCommand(DataSource dataSource, ObjectMapper json, SearchIndexer search, JdbcTemplate jdbc,
             @Value("${legi.dila.url}") String dilaUrl, @Value("${legi.capp.url}") String cappUrl,
-            @Value("${legi.dila.dir}") String dir,
+            @Value("${legi.cass.url}") String cassUrl, @Value("${legi.dila.dir}") String dir,
             @Value("${legi.import.threads}") int threads) {
         this.importer = new ArchiveImporter(dataSource, json, threads);
-        this.clients = Map.of(Dataset.LEGI, new DilaClient(dilaUrl), Dataset.CAPP, new DilaClient(cappUrl));
+        this.clients = Map.of(Dataset.LEGI, new DilaClient(dilaUrl), Dataset.CAPP, new DilaClient(cappUrl),
+                Dataset.CASS, new DilaClient(cassUrl));
         this.search = search;
         this.jdbc = jdbc;
         this.dir = Path.of(dir);

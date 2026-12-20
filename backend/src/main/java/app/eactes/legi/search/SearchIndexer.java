@@ -43,16 +43,16 @@ public class SearchIndexer {
     private static final Logger log = LoggerFactory.getLogger(SearchIndexer.class);
     private static final DateTimeFormatter SUFFIX = DateTimeFormatter.ofPattern("yyyyMMddHHmmss").withZone(ZoneOffset.UTC);
 
-    /** An indexed collection: alias name, index definition, source view, dataset, row -> document. */
+    /** An indexed collection: alias name, index definition, source view, datasets, row -> document. */
     enum Kind {
-        ARTICLE("articles", "elasticsearch/articles.json", "article", Dataset.LEGI, """
+        ARTICLE("articles", "elasticsearch/articles.json", "article", Set.of(Dataset.LEGI), """
                 SELECT id, fond, num, etat, type, date_debut, date_fin, texte_cid, contexte, bloc_textuel, nota
                 FROM article_courant"""),
-        TEXTE("textes", "elasticsearch/textes.json", "texte", Dataset.LEGI, """
+        TEXTE("textes", "elasticsearch/textes.json", "texte", Set.of(Dataset.LEGI), """
                 SELECT id, cid, fond, nature, num, nor, etat, date_publi, date_texte, date_debut, date_fin,
                        titre, titrefull, nota
                 FROM texte_courant"""),
-        DECISION("decisions", "elasticsearch/decisions.json", "decision", Dataset.CAPP, """
+        DECISION("decisions", "elasticsearch/decisions.json", "decision", Set.of(Dataset.CAPP, Dataset.CASS), """
                 SELECT id, fond, ancien_id, nature, titre, date_dec, juridiction, solution, numero,
                        numeros_affaires, formation, siege_appel, publi_bull, bloc_textuel, sommaire
                 FROM decision""");
@@ -60,14 +60,14 @@ public class SearchIndexer {
         final String name;
         final String definition;
         final String outboxKind;
-        final Dataset dataset;
+        final Set<Dataset> datasets;
         final String select;
 
-        Kind(String name, String definition, String outboxKind, Dataset dataset, String select) {
+        Kind(String name, String definition, String outboxKind, Set<Dataset> datasets, String select) {
             this.name = name;
             this.definition = definition;
             this.outboxKind = outboxKind;
-            this.dataset = dataset;
+            this.datasets = datasets;
             this.select = select;
         }
     }
@@ -105,7 +105,8 @@ public class SearchIndexer {
     /** Rebuilds the indices of the given datasets, applies the queued changes to the others. */
     public void update(java.util.Set<Dataset> rebuildDatasets) throws IOException {
         for (Kind kind : Kind.values()) {
-            if (rebuildDatasets.contains(kind.dataset) || !es.indices().existsAlias(a -> a.name(alias(kind))).value()) {
+            if (!java.util.Collections.disjoint(rebuildDatasets, kind.datasets)
+                    || !es.indices().existsAlias(a -> a.name(alias(kind))).value()) {
                 rebuild(kind);
                 continue;
             }

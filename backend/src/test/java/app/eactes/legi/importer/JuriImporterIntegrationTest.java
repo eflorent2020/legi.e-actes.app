@@ -28,20 +28,24 @@ import org.testcontainers.postgresql.PostgreSQLContainer;
 import tools.jackson.databind.json.JsonMapper;
 
 /**
- * The CAPP dataset (real DILA decision files of the 2026-12-17 delta, src/test/resources/capp-archive):
- * full then delta into the production schema, and the isolation from the LEGI tables both ways.
+ * The jurisprudence datasets (real DILA decision files of the 2026-12-17 deltas,
+ * src/test/resources/capp-archive and cass-archive): full then delta into the production schema,
+ * and the isolation from the LEGI tables and between the two fonds.
  */
 @Testcontainers
 @TestMethodOrder(MethodOrderer.OrderAnnotation.class)
-class CappImporterIntegrationTest {
+class JuriImporterIntegrationTest {
 
     @Container
     static final PostgreSQLContainer PG = new PostgreSQLContainer("postgres:19.0-alpine");
 
     static final Path FIXTURES = Path.of("src/test/resources/capp-archive");
+    static final Path CASS = Path.of("src/test/resources/cass-archive");
     static final Path LEGI = Path.of("src/test/resources/legi-archive");
     static final String DEC = "JURITEXT000006950181";
     static final String OTHER = "JURITEXT000006949213";
+    static final String CASS_GLOBAL = "JURITEXT000054392422";
+    static final String CASS_CIVILE = "JURITEXT000055128007";
 
     @TempDir
     static Path tmp;
@@ -128,6 +132,44 @@ class CappImporterIntegrationTest {
         assertThat(jdbc.queryForObject("SELECT etat FROM article WHERE id = ?", String.class,
                 "LEGIARTI000006584697")).isEqualTo("ABROGE");
         assertThat(count("decision")).isEqualTo(1);
+    }
+
+    @Test
+    @Order(4)
+    void cassFullKeepsCappAndLegiIntact() throws Exception {
+        ArchiveImporter.Result r = importer.importArchive(
+                pack(CASS.resolve("full"), "Freemium_cass_global_20200101-000000.tar.gz"));
+        assertThat(r.files()).isEqualTo(2);
+        assertThat(count("decision")).isEqualTo(3);   // the CAPP decision survives the CASS full
+        assertThat(count("article")).isEqualTo(1);
+
+        Map<String, Object> g = jdbc.queryForMap("SELECT * FROM decision WHERE id = ?", CASS_GLOBAL);
+        assertThat(g).containsEntry("fond", "cass").containsEntry("texte_dir", "global")
+                .containsEntry("juridiction", "Cour de cassation").containsEntry("solution", "Annulation")
+                .containsEntry("formation", "ASSEMBLEE_PLENIERE").containsEntry("publi_bull", true);
+        assertThat(jdbc.queryForObject("SELECT texte_dir FROM decision WHERE id = ?", String.class, CASS_CIVILE))
+                .isEqualTo("civile");
+        assertThat(jdbc.queryForObject("SELECT numeros_affaires[1] FROM decision WHERE id = ?", String.class,
+                CASS_CIVILE)).isEqualTo("25-15701");
+        // the Cour de cassation files carry CITATION liens with empty targets: stored as such
+        assertThat(jdbc.queryForObject(
+                "SELECT count(*) FROM decision_lien WHERE source_id = ? AND typelien = 'CITATION'",
+                Integer.class, CASS_GLOBAL)).isPositive();
+    }
+
+    @Test
+    @Order(5)
+    void cassDeltaReplacesAndDeletes() throws Exception {
+        ArchiveImporter.Result r = importer.importArchive(
+                pack(CASS.resolve("delta"), "CASS_20200103-000000.tar.gz"));
+        assertThat(r.deleted()).isEqualTo(1);
+        assertThat(count("decision")).isEqualTo(2);   // one CAPP + one CASS
+        assertThat(jdbc.queryForObject("SELECT titre FROM decision WHERE id = ?", String.class, CASS_CIVILE))
+                .endsWith("(rectificatif)");
+        assertThat(jdbc.queryForObject("SELECT count(*) FROM decision WHERE fond = 'capp'", Integer.class))
+                .isEqualTo(1);
+        assertThat(jdbc.queryForObject("SELECT dataset FROM import_run WHERE archive LIKE 'CASS_%'", String.class))
+                .isEqualTo("CASS");
     }
 
     private static long count(String table) {

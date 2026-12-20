@@ -8,8 +8,10 @@ import java.util.regex.Pattern;
  * {@code [<delta dir>/]legi/global/code_et_TNC_en_vigueur/code_en_vigueur/LEGI/TEXT/00/00/06/07/13/
  * LEGITEXT000006071367/article/LEGI/ARTI/00/00/06/58/46/LEGIARTI000006584697.xml}, or
  * {@code legi/global/eli/<nature>/<y>/<m>/<d>/<nor>/jo/<texte|article_N>/versions.xml} for ELI version lists;
- * CAPP (jurisprudence) paths look like {@code [<delta dir>/juri/]capp/global/JURI/TEXT/00/00/06/95/01/
- * JURITEXT000006950181.xml} (the full dump has no {@code juri/} prefix, the deltas do).
+ * CAPP/CASS (jurisprudence) paths look like {@code [<delta dir>/juri/]capp/global/JURI/TEXT/00/00/06/95/01/
+ * JURITEXT000006950181.xml} or {@code [<delta dir>/juri/]cass/global/[civile/]JURI/TEXT/…/JURITEXT….xml}
+ * (the full dumps have no {@code juri/} prefix, the deltas do; the Cour de cassation files sit under
+ * {@code global/} or one of its chambers' branches).
  */
 public record DilaPath(Kind kind, String id, String fond, String texteDir, String eli) {
 
@@ -24,7 +26,7 @@ public record DilaPath(Kind kind, String id, String fond, String texteDir, Strin
 
     private static final Pattern ELI_ALIAS = Pattern.compile("(?:^|/)legi/global(/eli/.+)$");
     private static final Pattern JURI = Pattern.compile(
-            "(?:^|/)(?:juri/)?capp/global/JURI/TEXT/(?:\\d\\d/){5}(JURITEXT\\d+)\\.xml$");
+            "(?:^|/)(?:juri/)?(capp|cass)/global/(?:([a-z_]+)/)?JURI/TEXT/(?:\\d\\d/){5}(JURITEXT\\d+)\\.xml$");
 
     /** A symbolic link of the eli/ tree (alias by text number -> NOR directory), as its /eli/… path. */
     public static java.util.Optional<String> eliAlias(String path) {
@@ -49,9 +51,11 @@ public record DilaPath(Kind kind, String id, String fond, String texteDir, Strin
         }
         m = JURI.matcher(path);
         if (m.find()) {
-            return new DilaPath(Kind.DECISION, m.group(1), "capp", "global", null);
+            return new DilaPath(Kind.DECISION, m.group(3), m.group(1),
+                    m.group(2) == null ? "global" : m.group(2), null);
         }
-        if (path.endsWith("liste_suppression_legi.dat") || path.endsWith("liste_suppression_capp.dat")) {
+        if (path.endsWith("liste_suppression_legi.dat") || path.endsWith("liste_suppression_capp.dat")
+                || path.endsWith("liste_suppression_cass.dat")) {
             return new DilaPath(Kind.DELETION_LIST, null, null, null, null);
         }
         return new DilaPath(Kind.OTHER, null, null, null, null);

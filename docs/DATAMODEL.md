@@ -27,21 +27,24 @@ Source (measured on the full dump of 2026-11-08: 1,845,958 articles, 249,955 sec
 - `2999-01-01` (DILA's "no end") is kept as is.
 - Schema: `backend/src/main/resources/db/migration/V1__legi_schema.sql` (Flyway, applied at API/importer start).
 
-## CAPP (jurisprudence judiciaire)
+## CAPP + CASS (jurisprudence judiciaire)
 
-`https://echanges.dila.gouv.fr/OPENDATA/CAPP/`: the court-of-appeal decisions — one full dump
-(`Freemium_capp_global_*.tar.gz`, 292 MB) and evening deltas (`CAPP_*.tar.gz`). Documents are
-`TEXTE_JURI_JUDI` files at `[<delta>/juri/]capp/global/JURI/TEXT/…/JURITEXT….xml`:
+`https://echanges.dila.gouv.fr/OPENDATA/CAPP/` (courts of appeal, full dump 292 MB) and
+`…/CASS/` (Cour de cassation, 264 MB), each with evening deltas (`CAPP_*`, `CASS_*`). Documents are
+`TEXTE_JURI_JUDI` files at `[<delta>/juri/]<fond>/global/[<branche>/]JURI/TEXT/…/JURITEXT….xml`
+(the full dumps have no `juri/` prefix; the Cour de cassation also ships chamber branches such as
+`cass/global/civile/…`):
 
 | XML | Table |
 |---|---|
-| `META_JURI` + `META_JURI_JUDI` (titre, date_dec, juridiction, numero, solution, formation, parties, rapporteur…) + `BLOC_TEXTUEL` + `SOMMAIRE` (jsonb) + `CITATION_JP` | `decision` (one row per file, keyed `(id, fond='capp', texte_dir='global')`) |
+| `META_JURI` + `META_JURI_JUDI` (titre, date_dec, juridiction, numero, solution, formation, parties, rapporteur…) + `BLOC_TEXTUEL` + `SOMMAIRE` (jsonb) + `CITATION_JP` | `decision` (one row per file, keyed `(id, fond='capp'|'cass', texte_dir='global'|'civile'|…)`) |
 | `LIENS` | `decision_lien` (own table: a FULL re-import of one dataset never touches the other's links) |
 
 A decision is a single-version document — no chronicle, versions or STRUCTURE — so the LEGI text/article
-model does not fit it. `import_run.dataset` (`LEGI`/`CAPP`, V3 migration) keeps one chronology per dataset;
-the Cour de cassation dump (CASS) has the same document shape and would only need its fond + archive pattern.
-Search: the `<prefix>_decisions` index (titre, juridiction, solution, sommaire, contenu, …).
+model does not fit it. `import_run.dataset` (`LEGI`/`CAPP`/`CASS`, V3 migration) keeps one chronology per
+dataset; a FULL of one jurisprudence dataset deletes only its own fond's rows. JURITEXT ids are assumed
+unique across the whole JURI origine (one DILA sequence; verified after the first full imports).
+Search: the shared `<prefix>_decisions` index (titre, juridiction, solution, sommaire, contenu, …).
 
 ## What the real dump taught us (full dump of 2026-11-08)
 

@@ -52,7 +52,13 @@ class DilaPathTest {
                 .isEqualTo(new DilaPath(DilaPath.Kind.DECISION, "JURITEXT000006950181", "capp", "global", null));
         assertThat(DilaPath.of("20261217-214803/juri/capp/global/JURI/TEXT/00/00/06/95/01/JURITEXT000006950181.xml"))
                 .isEqualTo(new DilaPath(DilaPath.Kind.DECISION, "JURITEXT000006950181", "capp", "global", null));
+        assertThat(DilaPath.of("cass/global/JURI/TEXT/00/00/54/39/24/JURITEXT000054392422.xml"))
+                .isEqualTo(new DilaPath(DilaPath.Kind.DECISION, "JURITEXT000054392422", "cass", "global", null));
+        assertThat(DilaPath.of("20261217-214803/juri/cass/global/civile/JURI/TEXT/00/00/55/12/80/JURITEXT000055128007.xml"))
+                .isEqualTo(new DilaPath(DilaPath.Kind.DECISION, "JURITEXT000055128007", "cass", "civile", null));
         assertThat(DilaPath.of("20261217-214803/liste_suppression_capp.dat").kind())
+                .isEqualTo(DilaPath.Kind.DELETION_LIST);
+        assertThat(DilaPath.of("20261217-214803/liste_suppression_cass.dat").kind())
                 .isEqualTo(DilaPath.Kind.DELETION_LIST);
         assertThat(DilaPath.of("capp/global/JURI/TEXT/00/00/06/95/JURITEXT00695.xml").kind())
                 .isEqualTo(DilaPath.Kind.OTHER);   // four digit groups instead of five
@@ -69,6 +75,10 @@ class DilaPathTest {
         assertThat(DilaArchive.parse("CAPP_20261217-214803.tar.gz").orElseThrow())
                 .extracting(DilaArchive::kind, DilaArchive::dataset)
                 .containsExactly(DilaArchive.Kind.DELTA, DilaArchive.Dataset.CAPP);
+        assertThat(DilaArchive.parse("Freemium_cass_global_20261108-140000.tar.gz").orElseThrow().dataset())
+                .isEqualTo(DilaArchive.Dataset.CASS);
+        assertThat(DilaArchive.parse("CASS_20261217-214803.tar.gz").orElseThrow().dataset())
+                .isEqualTo(DilaArchive.Dataset.CASS);
         assertThat(DilaArchive.parse("DILA_LEGI_Presentation_20170824.pdf")).isEmpty();
     }
 }
