@@ -3,7 +3,7 @@ name: E2E (production)
 # Checks the live deployment over HTTPS: API readiness (Postgres + Elasticsearch), the frontend and its
 # runtime config, CORS for the frontend origin. Deploys run on the host (deploy/install.sh), not in CI,
 # so this is triggered right after a deploy (`gh workflow run e2e.yaml`) and daily as a health check.
-# It grows with the Légifrance-compatible endpoints.
+# It grows with the Légifrance and JUDILIBRE endpoints.
 on:
   workflow_dispatch:
     inputs:
@@ -52,6 +52,14 @@ jobs:
           code=$(curl -s -o /dev/null -w '%{http_code}' -X POST -H 'Content-Type: application/json' -d '{}' \
             "$API_URL/consult/getArticle")
           [ "$code" = 404 ] || { echo "unprefixed getArticle: $code"; exit 1; }
+
+      - name: JUDILIBRE contract (501 stubs)
+        run: |
+          curl -fsS "$API_URL/judilibre.json" | grep -q '"openapi"'
+          code=$(curl -s -o /dev/null -w '%{http_code}' "$API_URL/judilibre/healthcheck")
+          [ "$code" = 501 ] || { echo "judilibre healthcheck: $code"; exit 1; }
+          code=$(curl -s -o /dev/null -w '%{http_code}' "$API_URL/healthcheck")
+          [ "$code" = 404 ] || { echo "unprefixed healthcheck: $code"; exit 1; }
 
       - name: Frontend and its runtime config
         run: |

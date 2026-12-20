@@ -15,6 +15,6 @@ class ApiExceptionHandler {
         return ResponseEntity.status(HttpStatus.NOT_IMPLEMENTED).body(Map.of(
                 "error", "NOT_IMPLEMENTED",
                 "operation", e.getMessage(),
-                "message", "This Légifrance operation is part of the contract but not served yet."));
+                "message", "This operation is part of the served contracts but not implemented yet."));
     }
 }

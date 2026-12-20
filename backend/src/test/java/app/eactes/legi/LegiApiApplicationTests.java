@@ -88,4 +88,35 @@ class LegiApiApplicationTests {
                 .andExpect(jsonPath("$.securityDefinitions").doesNotExist())
                 .andExpect(jsonPath("$.paths['/legifrance/consult/getArticle'].post").exists());
     }
+
+    @Test
+    void judilibreOperationsAnswer501UntilImplemented() throws Exception {
+        for (String path : new String[] { "/healthcheck", "/scan", "/search", "/stats", "/taxonomy" }) {
+            mvc.perform(get("/judilibre" + path))
+                    .andExpect(status().isNotImplemented())
+                    .andExpect(jsonPath("$.error").value("NOT_IMPLEMENTED"))
+                    .andExpect(jsonPath("$.operation").value("GET /judilibre" + path));
+        }
+        // the three operations with required parameters answer 501 once the parameters are there
+        mvc.perform(get("/judilibre/decision").param("id", "605d5b8c6c9bf12f9c2d6e10"))
+                .andExpect(status().isNotImplemented())
+                .andExpect(jsonPath("$.operation").value("GET /judilibre/decision"));
+        mvc.perform(get("/judilibre/export").param("batch", "0")).andExpect(status().isNotImplemented());
+        mvc.perform(get("/judilibre/transactionalhistory").param("date", "2021-01-01"))
+                .andExpect(status().isNotImplemented());
+        // without the prefix, the JUDILIBRE paths do not exist (the same convention as /legifrance)
+        mvc.perform(get("/healthcheck")).andExpect(status().isNotFound());
+    }
+
+    @Test
+    void servesTheJudilibreContractForThisHost() throws Exception {
+        mvc.perform(get("/judilibre.json"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.openapi").value("3.0.2"))
+                .andExpect(jsonPath("$.info.version").value("1.2.5"))
+                .andExpect(jsonPath("$.tags[0].name").value("judilibre"))
+                .andExpect(jsonPath("$.components.securitySchemes").doesNotExist())
+                .andExpect(jsonPath("$.paths['/judilibre/search'].get.tags[0]").value("judilibre"))
+                .andExpect(jsonPath("$.paths['/judilibre/search'].get.security").doesNotExist());
+    }
 }

@@ -6,7 +6,7 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-/** Service banner. The Legifrance-compatible endpoints come in later steps. */
+/** Service banner: the entry points of this deployment (health, docs, the two served contracts). */
 @RestController
 class RootController {
 
@@ -23,6 +23,7 @@ class RootController {
                 "version", version,
                 "health", "/healthz/readiness",
                 "docs", "/swagger-ui.html",
-                "spec", "/legifrance-v2.json");
+                "legifrance-spec", "/legifrance-v2.json",
+                "judilibre-spec", "/judilibre.json");
     }
 }

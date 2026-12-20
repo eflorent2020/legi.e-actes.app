@@ -150,6 +150,7 @@ done
 curl -fsS "https://$API_DOMAIN/healthz/readiness" && echo
 curl -fsS "https://$WEB_DOMAIN/config.json" && echo
 curl -fsS -o /dev/null -w "swagger: %{http_code}\n" "https://$API_DOMAIN/legifrance-v2.json"
+curl -fsS -o /dev/null -w "judilibre: %{http_code}\n" "https://$API_DOMAIN/judilibre.json"
 cat <<EOF
 
 Deployed $API_IMAGE + $WEB_IMAGE: https://$WEB_DOMAIN  https://$API_DOMAIN

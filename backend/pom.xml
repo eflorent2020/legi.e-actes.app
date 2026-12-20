@@ -140,9 +140,15 @@
 				<artifactId>spring-boot-maven-plugin</artifactId>
 			</plugin>
 			<!--
-			  The Légifrance contract (src/main/resources/openapi/legifrance-v2.json: the PISTE swagger 2.4.2,
-			  see its README.md) -> one Java interface per controller tag + the models. Default
-			  methods answer 501 Not Implemented; app.eactes.legi.api.* controllers override them one by one.
+			  The two vendored contracts (src/main/resources/openapi/, see its README.md) -> the Java
+			  interfaces + the models:
+			  - legifrance (the PISTE swagger 2.4.2): one interface per controller tag, operations at the
+			    root (POST /consult/getArticle, ...);
+			  - judilibre (the Cour de cassation JUDILIBRE-public, OpenAPI 3): one interface (the contract
+			    has no operation tags), operations under /judilibre (the vendored paths carry the prefix,
+			    like the légifrance ones).
+			  Default methods answer 501 Not Implemented; app.eactes.legi.api.* controllers override them
+			  one by one.
 			-->
 			<plugin>
 				<groupId>org.openapitools</groupId>
@@ -179,6 +185,40 @@
 								<generateJsonIncludeAnnotations>false</generateJsonIncludeAnnotations>
 								<!-- No class-level mapping: operations at the root (POST /consult/getArticle), whatever the
 								     spec's basePath or title (the generator derives a property name from the title). -->
+								<requestMappingMode>none</requestMappingMode>
+								<useSpringController>false</useSpringController>
+							</configOptions>
+						</configuration>
+					</execution>
+					<execution>
+						<id>judilibre</id>
+						<goals>
+							<goal>generate</goal>
+						</goals>
+						<configuration>
+							<inputSpec>${project.basedir}/src/main/resources/openapi/judilibre.json</inputSpec>
+							<generatorName>spring</generatorName>
+							<apiPackage>app.eactes.legi.generated.judilibre.api</apiPackage>
+							<modelPackage>app.eactes.legi.generated.judilibre.model</modelPackage>
+							<generateApiTests>false</generateApiTests>
+							<generateModelTests>false</generateModelTests>
+							<generateApiDocumentation>false</generateApiDocumentation>
+							<generateModelDocumentation>false</generateModelDocumentation>
+							<generateSupportingFiles>false</generateSupportingFiles>
+							<templateDirectory>${project.basedir}/src/main/openapi-templates</templateDirectory>
+							<configOptions>
+								<useSpringBoot4>true</useSpringBoot4>
+								<useJackson3>true</useJackson3>
+								<useJakartaEe>true</useJakartaEe>
+								<interfaceOnly>true</interfaceOnly>
+								<skipDefaultInterface>false</skipDefaultInterface>
+								<useTags>true</useTags>
+								<openApiNullable>false</openApiNullable>
+								<documentationProvider>none</documentationProvider>
+								<annotationLibrary>none</annotationLibrary>
+								<useBeanValidation>false</useBeanValidation>
+								<generateJsonIncludeAnnotations>false</generateJsonIncludeAnnotations>
+								<!-- No class-level mapping: the vendored paths carry the /judilibre prefix. -->
 								<requestMappingMode>none</requestMappingMode>
 								<useSpringController>false</useSpringController>
 							</configOptions>
