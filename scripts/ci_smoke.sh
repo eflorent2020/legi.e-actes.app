@@ -67,14 +67,17 @@ for _ in $(seq 30); do
 done
 [ "$(docker inspect -f '{{.State.Health.Status}}' "$P-api")" = healthy ] || fail "api container healthcheck"
 body=$(curl -fsS -X POST -H 'Content-Type: application/json' -d '{}' \
-    "http://127.0.0.1:$API_PORT/consult/getArticle")
+    "http://127.0.0.1:$API_PORT/legifrance/consult/getArticle")
 echo "$body" | grep -q '"article":null' || fail "POST /consult/getArticle: $body (expected article null)"
 body=$(curl -fsS -X POST -H 'Content-Type: application/json' -d '{}' \
-    "http://127.0.0.1:$API_PORT/consult/getSectionByCid")
+    "http://127.0.0.1:$API_PORT/legifrance/consult/getSectionByCid")
 echo "$body" | grep -q '"listSection":\[\]' || fail "POST /consult/getSectionByCid: $body (expected empty list)"
 code=$(curl -s -o /dev/null -w '%{http_code}' -X POST -H 'Content-Type: application/json' -d '{}' \
-    "http://127.0.0.1:$API_PORT/consult/jorf")
+    "http://127.0.0.1:$API_PORT/legifrance/consult/jorf")
 [ "$code" = 501 ] || fail "POST /consult/jorf: $code (expected 501)"
+code=$(curl -s -o /dev/null -w '%{http_code}' -X POST -H 'Content-Type: application/json' -d '{}' \
+    "http://127.0.0.1:$API_PORT/consult/getArticle")
+[ "$code" = 404 ] || fail "POST /consult/getArticle without the /legifrance prefix: $code (expected 404)"
 curl -fsS "http://127.0.0.1:$API_PORT/legifrance-v2.json" | grep -q '"swagger"' || fail "contract not served"
 curl -fsS "http://127.0.0.1:$API_PORT/v3/api-docs/swagger-config" | grep -q '"url":"/legifrance-v2.json"' \
     || fail "Swagger UI not configured on the vendored contract"
