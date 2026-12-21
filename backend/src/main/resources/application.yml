@@ -66,9 +66,9 @@ legi:
   # the api host itself stays api.legi.e-actes.app, so the site is a cross-origin caller).
   cors-origins: ${LEGI_CORS_ORIGINS:http://localhost:4200}
   # e-actes.app is the identity provider of the services: the MCP server only accepts its ES256 access tokens,
-  # DPoP-bound and issued for this resource (e-actes.app/DESIGN.md §2). Local stack: point the issuer at the
-  # e-actes API — from the api container, http://host.docker.internal:8085/api (see .env.example); the keys
-  # come from its /.well-known/jwks.json, rotated daily.
+  # DPoP-bound and issued for this resource (e-actes.app/DESIGN.md §2). Local stack (see .env.example): the
+  # issuer is the `iss` of the local tokens, http://localhost:8085/api, and the keys are fetched from the api
+  # container at http://host.docker.internal:8085/api/.well-known/jwks.json (rotated daily).
   auth:
     issuer: ${LEGI_AUTH_ISSUER:https://api.e-actes.app}
     jwks-url: ${LEGI_AUTH_JWKS_URL:${legi.auth.issuer}/.well-known/jwks.json}
