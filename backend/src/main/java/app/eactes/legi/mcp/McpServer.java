@@ -15,6 +15,7 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RestController;
 
+import app.eactes.legi.auth.AuthPrincipal;
 import jakarta.servlet.http.HttpServletRequest;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.ObjectMapper;
@@ -26,13 +27,19 @@ import tools.jackson.databind.node.ObjectNode;
  * https://modelcontextprotocol.io) : https://api.legi.e-actes.app/mcp et, via l'edge Caddy qui route
  * /mcp* sur le même service, https://mcp.e-actes.app/mcp. JSON-RPC 2.0 sur HTTP — transport « Streamable
  * HTTP » réduit aux réponses JSON : méthodes initialize, ping, tools/list, tools/call (lots acceptés),
- * sans session ni flux SSE. Aucune authentification pour l'instant.
+ * sans session ni flux SSE.
+ *
+ * Accès autorisé, non anonyme : chaque POST présente un jeton d'accès e-actes et sa preuve DPoP, vérifiés par
+ * {@link app.eactes.legi.auth.McpAuthFilter} (resource {@code https://mcp.e-actes.app}, scope
+ * {@code mcp:tools}, rôles {@code CUSTOMER} ou {@code FREEBIE}) — e-actes.app/DESIGN.md §2. Le GET reste
+ * public : c'est la carte de visite.
  *
  * Les outils ({@link LegifranceTools}, {@link JudilibreTools}) interrogent les mêmes services que l'API :
  * Légifrance depuis les données ouvertes DILA, Judilibre via le proxy PISTE (quota limité — d'où le cache
  * de {@link JudilibreUpstream} et les consignes aux assistants dans les instructions). Port du serveur
- * MCP du plugin Obsidian e-actes (src/mcp/). Le journal ne garde que l'adresse IP, le nom de l'outil, la
- * durée et l'erreur — jamais la requête.
+ * MCP du plugin Obsidian e-actes (src/mcp/). Le journal ne garde que l'adresse IP, l'identité du compte
+ * appelant ({@code sub}, {@code sid}), le nom de l'outil, la durée et l'erreur — jamais la requête, jamais
+ * le jeton ni la preuve.
  */
 @RestController
 public class McpServer {
@@ -75,7 +82,7 @@ public class McpServer {
     /** Un message JSON-RPC, ou un lot : réponses aux messages portant un id, 202 si tout est notification. */
     @PostMapping(path = "/mcp", produces = MediaType.APPLICATION_JSON_VALUE)
     ResponseEntity<byte[]> post(@RequestBody byte[] raw, HttpServletRequest request) {
-        String ip = clientIp(request);
+        String client = identity(request);
         if (raw.length > MAX_BODY) {
             return json(413, error(null, -32600, "Requête trop volumineuse"));
         }
@@ -88,12 +95,12 @@ public class McpServer {
         if (msg.isArray()) {
             List<JsonNode> out = new ArrayList<>();
             for (JsonNode m : msg) {
-                addAnswer(out, m, ip);
+                addAnswer(out, m, client);
             }
             return out.isEmpty() ? accepted() : json(200, toArray(out));
         }
         List<JsonNode> out = new ArrayList<>();
-        addAnswer(out, msg, ip);
+        addAnswer(out, msg, client);
         return out.isEmpty() ? accepted() : json(200, out.get(0));
     }
 
@@ -108,14 +115,16 @@ public class McpServer {
         card.put("protocol", "MCP (Model Context Protocol) — JSON-RPC 2.0 sur HTTP, réponses JSON "
                 + "(pas de session ni de flux SSE)");
         card.put("endpoint", "POST /mcp");
-        card.put("auth", "aucune (serveur public)");
+        card.put("auth", "jeton d'accès e-actes + preuve DPoP : en-têtes « Authorization: DPoP <jeton> » et "
+                + "« DPoP <preuve> ». Délivré par https://api.e-actes.app pour le compte e-actes "
+                + "(scope mcp:tools, rôles CUSTOMER ou FREEBIE) ; GET /mcp et la documentation restent publics.");
         card.set("tools", toolsArray(true));
         card.put("docs", "https://github.com/eflorent2020/legi.e-actes.app/blob/main/docs/MCP.md");
         return ResponseEntity.status(405).header("Allow", "POST").body(card);
     }
 
-    private void addAnswer(List<JsonNode> out, JsonNode msg, String ip) {
-        JsonNode answer = handle(msg, ip);
+    private void addAnswer(List<JsonNode> out, JsonNode msg, String client) {
+        JsonNode answer = handle(msg, client);
         if (answer != null) {
             out.add(answer);
         }
@@ -125,7 +134,7 @@ public class McpServer {
      * Réponse à un message JSON-RPC : null pour une notification (sans id) ou une entrée invalide sans id.
      * (méthode package : testée sans serveur HTTP)
      */
-    JsonNode handle(JsonNode msg, String ip) {
+    JsonNode handle(JsonNode msg, String client) {
         if (msg == null || !msg.isObject()) {
             return error(null, -32600, "Requête invalide");
         }
@@ -142,7 +151,7 @@ public class McpServer {
             case "initialize" -> ok(id, initialize(params));
             case "ping" -> ok(id, mapper.createObjectNode());
             case "tools/list" -> ok(id, toolsList());
-            case "tools/call" -> callTool(id, params, ip);
+            case "tools/call" -> callTool(id, params, client);
             default -> error(id, -32601, "Méthode non prise en charge : " + method);
         };
     }
@@ -176,7 +185,7 @@ public class McpServer {
     }
 
     /** Exécution d'un outil : une erreur de l'outil (ou un argument invalide) devient un résultat isError. */
-    private JsonNode callTool(JsonNode id, JsonNode params, String ip) {
+    private JsonNode callTool(JsonNode id, JsonNode params, String client) {
         String name = params.path("name").asString("");
         Tool tool = tools.stream().filter(t -> t.name().equals(name)).findFirst().orElse(null);
         if (tool == null) {
@@ -185,11 +194,11 @@ public class McpServer {
         long t0 = System.currentTimeMillis();
         try {
             String text = tool.run(params.path("arguments"));
-            log.info("mcp: {} {} ({} ms)", ip, name, System.currentTimeMillis() - t0);
+            log.info("mcp: {} {} ({} ms)", client, name, System.currentTimeMillis() - t0);
             return ok(id, content(text, false));
         } catch (Exception e) {
             String message = e.getMessage() == null ? e.getClass().getSimpleName() : e.getMessage();
-            log.info("mcp: {} {} ({} ms) : {}", ip, name, System.currentTimeMillis() - t0, message);
+            log.info("mcp: {} {} ({} ms) : {}", client, name, System.currentTimeMillis() - t0, message);
             return ok(id, content(message, true));
         }
     }
@@ -242,5 +251,15 @@ public class McpServer {
             return parts[parts.length - 1].trim();
         }
         return request.getRemoteAddr();
+    }
+
+    /**
+     * Qui a appelé, pour le journal et les quotas (design §2.7) : l'adresse du client, puis le compte et
+     * l'appareil du jeton accepté — jamais le jeton ni la preuve.
+     */
+    private static String identity(HttpServletRequest request) {
+        AuthPrincipal principal = AuthPrincipal.from(request);
+        return principal == null ? clientIp(request)
+                : clientIp(request) + " " + principal.subject() + "/" + principal.device();
     }
 }

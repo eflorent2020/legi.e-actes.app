@@ -65,6 +65,21 @@ legi:
   # Browser origins allowed to call the API (the Angular frontend, https://mcp.e-actes.app in production —
   # the api host itself stays api.legi.e-actes.app, so the site is a cross-origin caller).
   cors-origins: ${LEGI_CORS_ORIGINS:http://localhost:4200}
+  # e-actes.app is the identity provider of the services: the MCP server only accepts its ES256 access tokens,
+  # DPoP-bound and issued for this resource (e-actes.app/DESIGN.md §2). Local stack: point the issuer at the
+  # e-actes API — from the api container, http://host.docker.internal:8085/api (see .env.example); the keys
+  # come from its /.well-known/jwks.json, rotated daily.
+  auth:
+    issuer: ${LEGI_AUTH_ISSUER:https://api.e-actes.app}
+    jwks-url: ${LEGI_AUTH_JWKS_URL:${legi.auth.issuer}/.well-known/jwks.json}
+    # The audience a token must carry, and the scope it must grant: fixed URIs, whatever host served the request
+    # (mcp.e-actes.app and api.legi.e-actes.app/mcp are the same server, the same resource).
+    resource: ${LEGI_AUTH_RESOURCE:https://mcp.e-actes.app}
+    scope: ${LEGI_AUTH_SCOPE:mcp:tools}
+    client-id: ${LEGI_AUTH_CLIENT_ID:eactes-desktop}
+    roles: ${LEGI_AUTH_ROLES:CUSTOMER,FREEBIE}
+    # Servlet paths requiring a token + proof on POST. GET /mcp (the card) and OPTIONS (CORS preflight) stay open.
+    protect: ${LEGI_AUTH_PROTECT:/mcp}
 
 # Only the health endpoints are exposed, at /healthz (aggregate, without details),
 # /healthz/liveness (the process) and /healthz/readiness (process + Postgres + Elasticsearch).

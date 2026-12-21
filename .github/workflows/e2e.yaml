@@ -82,23 +82,27 @@ jobs:
           [ "$code" = 404 ] || { echo "unknown path: $code (expected 404)"; exit 1; }
           curl -fsS "$WEB_URL/config.json" | tee /dev/stderr | grep -qF "\"apiUrl\":\"$API_URL\""
 
-      - name: MCP server (public, in the API, served on both domains)
+      - name: MCP server (e-actes DPoP authorization, in the API, served on both domains)
         run: |
-          rpc() { curl -fsS -X POST -H 'Content-Type: application/json' "$1/mcp" -d "$2"; }
-          rpc "$WEB_URL" '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-06-18"}}' \
-            | tee /dev/stderr | grep -q '"protocolVersion"'
-          rpc "$API_URL" '{"jsonrpc":"2.0","id":2,"method":"tools/list"}' | grep -q 'judilibre_rechercher'
-          # real chain: mcp -> services -> the DILA open data (article 1240 of the Code civil)
-          rpc "$WEB_URL" '{"jsonrpc":"2.0","id":3,"method":"tools/call","params":{"name":"legifrance_consulter","arguments":{"id":"LEGIARTI000032041571"}}}' \
-            | tee /dev/stderr | grep -q '1240'
-          # Légifrance search: mcp -> SearchService -> Elasticsearch
-          rpc "$WEB_URL" '{"jsonrpc":"2.0","id":5,"method":"tools/call","params":{"name":"legifrance_rechercher","arguments":{"recherche":"1240","fond":"CODE_ETAT","champ":"NUM_ARTICLE","code":"Code civil"}}}' \
-            | tee /dev/stderr | grep -q 'LEGIARTI000032041571'
-          # Judilibre through the PISTE proxy (cached a week in the process)
-          rpc "$WEB_URL" '{"jsonrpc":"2.0","id":4,"method":"tools/call","params":{"name":"judilibre_taxonomie","arguments":{"id":"chamber"}}}' \
-            | grep -q 'Chambre sociale'
-          code=$(curl -s -o /dev/null -w '%{http_code}' "$WEB_URL/mcp")
+          # Anonymous calls are challenged (e-actes.app/DESIGN.md §2); an authorized tools/call needs a real
+          # account token (the desktop flow) — the full chain with a fake issuer is scripts/ci_smoke.sh's job.
+          for base in "$WEB_URL" "$API_URL"; do
+            code=$(curl -s -o /tmp/mcp-401.json -D /tmp/mcp-401.h -w '%{http_code}' -X POST \
+              -H 'Content-Type: application/json' "$base/mcp" \
+              -d '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-06-18"}}')
+            [ "$code" = 401 ] || { echo "$base/mcp: $code (expected 401 without a token)"; exit 1; }
+            grep -qi '^www-authenticate: DPoP error="invalid_token", algs="ES256"' /tmp/mcp-401.h \
+              || { echo "$base/mcp: no DPoP challenge"; cat /tmp/mcp-401.h; exit 1; }
+            grep -q '"error":"invalid_token"' /tmp/mcp-401.json
+            # a DPoP-bound token is never accepted as bearer
+            code=$(curl -s -o /dev/null -w '%{http_code}' -X POST -H 'Content-Type: application/json' \
+              -H 'Authorization: Bearer whatever' "$base/mcp" -d '{}')
+            [ "$code" = 401 ] || { echo "$base/mcp with Bearer: $code (expected 401)"; exit 1; }
+          done
+          code=$(curl -s -o /tmp/mcp-card.json -w '%{http_code}' "$WEB_URL/mcp")
           [ "$code" = 405 ] || { echo "GET /mcp: $code (expected the 405 card)"; exit 1; }
+          grep -q '"protocol"' /tmp/mcp-card.json
+          grep -q 'DPoP' /tmp/mcp-card.json
 
       - name: CORS for the frontend origin only
         run: |

@@ -1,10 +1,11 @@
-# The public MCP server (…/mcp)
+# The MCP server (…/mcp)
 
-A public [Model Context Protocol](https://modelcontextprotocol.io) server giving AI assistants access to
+A [Model Context Protocol](https://modelcontextprotocol.io) server giving AI assistants access to
 the official French legal databases. It lives **inside the API** (`app.eactes.legi.mcp.McpServer`, same
 Spring Boot process as `/legifrance` and `/judilibre`): the tools call the same services as the REST API —
 codes and statutes from the DILA open data (Postgres + Elasticsearch), Judilibre through the backend's
-proxy to the live JUDILIBRE API on PISTE. No authentication yet.
+proxy to the live JUDILIBRE API on PISTE. Calls are authorized by **e-actes.app account tokens** (DPoP-bound
+ES256 access tokens, verified offline — see below); only the `GET /mcp` card is public.
 
 | | |
 |---|---|
@@ -12,7 +13,7 @@ proxy to the live JUDILIBRE API on PISTE. No authentication yet.
 | Transport | MCP “Streamable HTTP”: JSON-RPC 2.0 over `POST`, plain JSON answers (no session, no SSE stream) |
 | Methods | `initialize`, `ping`, `tools/list`, `tools/call` (JSON-RPC batches accepted, notifications → `202`) |
 | Protocol versions | `2025-06-18`, `2025-03-26`, `2024-11-05` |
-| Authentication | **none yet** — the server is public (rate limiting to come if needed) |
+| Authorization | `Authorization: DPoP <access token>` + `DPoP: <proof>` on every `POST` — e-actes.app tokens, resource `https://mcp.e-actes.app`, scope `mcp:tools`, roles `CUSTOMER` or `FREEBIE` |
 | Answers | French text formatted for an assistant (references, identifiers, long texts chunked with a `debut` cursor) |
 | Code | [`backend/src/main/java/app/eactes/legi/mcp/`](../backend/src/main/java/app/eactes/legi/mcp/) — port of the MCP server of the Obsidian plugin `e-actes` (`src/mcp/`) |
 
@@ -38,15 +39,44 @@ A `501` never means “not found”: the operation is part of the served contrac
 the error text tells the assistant which tool to use instead, and it never retries. Without
 `LEGI_JUDILIBRE_CLIENT_ID/SECRET`, the Judilibre tools answer the same kind of readable error.
 
+## Authorization (e-actes.app accounts)
+
+The contract is [`e-actes.app/DESIGN.md`](https://github.com/eflorent2020/e-actes.app/blob/main/DESIGN.md)
+(§2, “A service: checking authorization”); the API `api.e-actes.app` is the identity provider. On every
+`POST /mcp`, in this order — any failure is a `401` with
+`WWW-Authenticate: DPoP error="invalid_token", algs="ES256"` (no detail on which check failed):
+
+1. `Authorization: DPoP <jwt>` — never `Bearer`: a DPoP-bound token must not be accepted as bearer.
+2. JWT header: `alg` exactly `ES256`, `typ` exactly `at+jwt`, a `kid` — checked before any key lookup
+   (`none`, `HS256`, embedded `jwk`/`jku`/`x5u` are ignored, never followed).
+3. Signature by the JWKS entry with that `kid` (`https://api.e-actes.app/.well-known/jwks.json`, cached
+   ≤ 10 min; an unknown `kid` refetches at most once per minute — keys rotate daily and on API restarts).
+4. Claims: `iss` = the issuer, `aud` contains `https://mcp.e-actes.app`, `exp`/`nbf` within 60 s of skew,
+   `client_id` = `eactes-desktop`.
+5. The `DPoP` proof (exactly one header): `dpop+jwt` ES256 signed by a public P-256 key, `htm`/`htu` of this
+   request as the client sees it behind Caddy, `iat` within ±60 s, `ath` = base64url(sha256(token)), a `jti`
+   never seen in the last 5 min, and the key's RFC 7638 thumbprint = the token's `cnf.jkt`.
+6. Authorization: `scope` contains `mcp:tools` and `roles` contain `CUSTOMER` or `FREEBIE` — otherwise
+   `403` `error="insufficient_scope"`.
+
+Implementation: [`backend/src/main/java/app/eactes/legi/auth/`](../backend/src/main/java/app/eactes/legi/auth/)
+(`McpAuthFilter` on `POST /mcp`, Nimbus JOSE for the cryptography). Configuration `legi.auth.*`
+(`LEGI_AUTH_ISSUER`, `LEGI_AUTH_JWKS_URL`, `LEGI_AUTH_RESOURCE`, `LEGI_AUTH_SCOPE`, `LEGI_AUTH_CLIENT_ID`,
+`LEGI_AUTH_ROLES`, `LEGI_AUTH_PROTECT`); the defaults are the production values. Tokens live 5 min: the
+client refreshes them with its refresh token, the server needs no revocation check. Logs and quotas use
+`sub` (the account) and `sid` (the device) — never the token or the proof.
+
 ## Client configuration
 
-Claude Code:
+A client must speak the desktop flow of `DESIGN.md` §1: authorize the account once in the system browser
+(`https://www.e-actes.app/autoriser`, PKCE + DPoP key), then send on **every** request
+`Authorization: DPoP <access token>` and a fresh `DPoP` proof (`htm=POST`,
+`htu=https://mcp.e-actes.app/mcp`, `ath`, unique `jti`). The reference client is the e-actes desktop app
+(Java reference: `DesktopApp.java` in the API's tests).
 
-```bash
-claude mcp add --transport http mcp-e-actes https://mcp.e-actes.app/mcp
-```
-
-`.mcp.json` / Cursor / Cline / any “streamable HTTP” client:
+A static-header configuration (`.mcp.json`, `claude mcp add --header …`) **cannot** work: the proof is
+signed per request and never reused. Point a DPoP-capable client — or a local signing proxy that holds the
+account's refresh token — at:
 
 ```json
 {
@@ -59,7 +89,7 @@ claude mcp add --transport http mcp-e-actes https://mcp.e-actes.app/mcp
 }
 ```
 
-No header, no token.
+Without credentials the server answers `401` and the challenge above; `GET /mcp` stays a public card.
 
 ## Design notes
 
@@ -71,8 +101,8 @@ No header, no token.
   each cache hit saves a PISTE call shared with the web clients. The plugin's SQLite file cache became
   this in-process cache; a persistent one would only survive restarts.
 - **Privacy**: answers are official-public data; the tools ask assistants to send no party names (the
-  JUDILIBRE search leaves towards the live API). Logs record client IP, tool, duration, error — never
-  the query.
+  JUDILIBRE search leaves towards the live API). Logs record client IP, the calling account and device
+  (`sub`/`sid`), tool, duration, error — never the query, never the token or the proof.
 - Ported from the plugin e-actes (`src/mcp/`): protocol, parameter checks, text formatting and the seven
   tools; the PISTE OAuth client became our own services + `JudilibreUpstream`.
 
@@ -81,9 +111,12 @@ No header, no token.
 `backend`: `McpFormatTest` (pure functions + recorded real Judilibre answers,
 `src/test/resources/judilibre/`), `McpServerTest` (the JSON-RPC transport and the tools against the web
 slice), `JudilibreUpstreamTest` (token, cache, errors against the fake PISTE), `SearchServiceTest`
-(the /search request → Elasticsearch DSL and the PISTE-shaped assembly, pure). `scripts/ci_smoke.sh`
-exercises the built image end to end (an article imported from the fixtures answers through
-`legifrance_consulter` and `legifrance_rechercher`), and the e2e workflow checks the live `/mcp` on both hosts
+(the /search request → Elasticsearch DSL and the PISTE-shaped assembly, pure), and the authorization:
+`DpopAuthorizerTest`, `DpopProofsTest`, `JwkKeysTest`, `McpAuthFilterTest`, `McpAuthWebTest` — real ES256
+tokens and proofs against a fake issuer JWKS, every refusal of DESIGN.md §2. `scripts/ci_smoke.sh`
+exercises the built image end to end with a fake issuer (`scripts/mcp_token.py`): an article imported from
+the fixtures answers through `legifrance_consulter` and `legifrance_rechercher` with a DPoP token, and an
+unauthenticated call is challenged. The e2e workflow checks the live `/mcp` gate on both hosts
 (`mcp.e-actes.app`, `api.legi.e-actes.app`) daily. Field-level parity of `/search` with the live PISTE API:
 `tools/piste/compare.py` against the recorded `search-*.json` references (ranking, totals and facet counts
 are index-specific — documented gaps; the deterministic anchors are the article-number searches).
