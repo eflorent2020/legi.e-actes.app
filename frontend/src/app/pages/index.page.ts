@@ -8,7 +8,7 @@ import { FaqList, PlanCard } from '../ui/blocks';
 import { ConsoleMock } from '../ui/console-mock';
 import { CodeBlock } from '../ui/code-block';
 import { ApiStatus } from '../ui/api-status';
-import { NUMBERS, PILLARS, SITE } from '../content/site';
+import { LINKS, NUMBERS, PILLARS, SITE } from '../content/site';
 import { HOME_PREVIEW } from '../content/features';
 import { AUDIENCES } from '../content/audiences';
 import { PLANS } from '../content/plans';
@@ -16,18 +16,18 @@ import { HOME_FAQ } from '../content/faq';
 import { ROUTES } from '../content/routes';
 
 export const routeMeta: RouteMeta = {
-  title: 'mcp.e-actes.app · Le droit français à la source — serveur MCP, API Légifrance et JUDILIBRE',
+  title: 'mcp.e-actes.app · Le droit français lu à la source par votre assistant IA',
   meta: [
     {
       name: 'description',
       content:
-        'Un serveur MCP public à sept outils pour les assistants IA — sans clé ni inscription — et, derrière, une API conforme au contrat Légifrance et un relais JUDILIBRE : codes, lois, jurisprudences et décisions de justice, mis à jour chaque soir.',
+        'Le serveur MCP d’e-actes.app : votre assistant IA lit les codes, les lois et la jurisprudence à la source, dans leur version applicable, et cite ce qu’il a lu. Légifrance et Judilibre, pour les avocats.',
     },
-    { property: 'og:title', content: 'mcp.e-actes.app · Le droit français à la source' },
+    { property: 'og:title', content: 'mcp.e-actes.app · Le droit français lu à la source par votre assistant' },
     {
       property: 'og:description',
       content:
-        'Sept outils MCP pour que Claude, Cursor ou votre agent citent le droit français — et, derrière, les API Légifrance et JUDILIBRE conformes au contrat officiel. Ouvertes, mises à jour chaque soir.',
+        'Votre assistant IA ne cite plus le droit de mémoire : il lit l’article à la bonne date et les décisions qui l’appliquent, puis répond avec leurs références.',
     },
     { property: 'og:type', content: 'website' },
     { property: 'og:url', content: 'https://mcp.e-actes.app/' },
@@ -49,11 +49,11 @@ export const routeMeta: RouteMeta = {
       category: 'Subscription',
     })),
     featureList: [
-      'Serveur MCP public — sept outils pour assistants IA',
-      'Consultation des codes et lois consolidés',
-      'Versions à date',
+      'Serveur MCP pour assistants IA',
+      'Codes et lois consolidés, à toute date',
       'Jurisprudence Judilibre',
-      'Contrat OpenAPI Légifrance v2.4.2',
+      'Décisions rendues au visa d’un article',
+      'Références vérifiables dans chaque réponse',
     ],
   },
 };
@@ -68,34 +68,34 @@ export const routeMeta: RouteMeta = {
       <div class="wrap">
         <div>
           <h1>
-            Le droit français, <span class="hl">à la source</span>,<br />
-            dans vos assistants IA.
+            Votre assistant IA lit le droit <span class="hl">à la source</span>,<br />
+            puis il vous répond.
           </h1>
 
           <p class="lede">
-            Le service sert les données officielles — codes et lois consolidés de Légifrance, jurisprudences de la
-            Cour de cassation et des cours d’appel — via un serveur MCP que vos assistants IA comprennent sans
-            configuration.
+            Branché sur ce serveur, votre assistant va lire l’article dans sa version applicable et les
+            décisions qui l’appliquent, avant de vous répondre avec leurs références. Légifrance et
+            Judilibre, pour les avocats.
           </p>
 
           <div class="cluster" style="margin-top:1.75rem">
-            <a class="btn btn--primary btn--lg" [routerLink]="ROUTES.tarifs">
-              Voir les offres
+            <a class="btn btn--primary btn--lg" [routerLink]="ROUTES.fonctionnalites">
+              Ce que votre assistant peut lire
               <legi-icon name="arrow-right" [size]="18" />
             </a>
-            <a class="btn btn--secondary btn--lg" [routerLink]="ROUTES.fonctionnalites">
-              Voir le serveur MCP
+            <a class="btn btn--secondary btn--lg" [routerLink]="ROUTES.tarifs">
+              Voir les offres
             </a>
           </div>
 
           <ul class="ticks" style="margin-top:2rem">
             <li>
               <legi-icon name="check" [size]="18" />
-              <span><strong>Données DILA et JUDILIBRE</strong>, importées et relues chaque soir.</span>
+              <span><strong>Le texte officiel</strong>, mis à jour chaque jour, sans réécriture.</span>
             </li>
             <li>
               <legi-icon name="check" [size]="18" />
-              <span><strong>Réponses conformes au contrat</strong>, testées contre l’API officielle.</span>
+              <span><strong>Seules des questions de droit sortent</strong> : jamais le contenu de vos dossiers.</span>
             </li>
           </ul>
         </div>
@@ -123,9 +123,9 @@ export const routeMeta: RouteMeta = {
     <section class="section">
       <div class="wrap">
         <legi-section-head
-          eyebrow="Pourquoi le service"
-          title="Une brique de données, pas un site de plus"
-          text="Le droit français est déjà publié. Ce qui manque, c'est une façon fiable, rapide et documentée de le faire entrer dans un logiciel — et dans un assistant qui doit citer."
+          eyebrow="Pourquoi le brancher"
+          title="Un assistant qui cite de mémoire est un risque professionnel"
+          text="Ses connaissances s'arrêtent à une date, mélangent les versions d'un article, et il peut citer avec aplomb un arrêt qui n'existe pas. Le remède n'est pas de lui faire confiance : c'est de lui faire lire la source."
         />
         <div class="grid grid--3">
           @for (pillar of pillars; track pillar.title) {
@@ -146,9 +146,9 @@ export const routeMeta: RouteMeta = {
       <div class="wrap">
         <legi-section-head
           headingId="accueil-fonctionnalites"
-          eyebrow="Fonctionnalités"
-          title="Ce que le produit fait, concrètement"
-          text="Consulter une rédaction à une date, retrouver ce qui l'a fait changer, savoir quelles décisions l'appliquent, et brancher tout cela sur un assistant sans écrire un connecteur."
+          eyebrow="Ce que l'assistant peut faire"
+          title="Les recherches d'un collaborateur, en quelques secondes"
+          text="Vous posez votre question en français ; l'assistant choisit les sources à lire et vous rend une réponse que vous pouvez vérifier."
         />
         <div class="grid grid--3">
           @for (feature of preview; track feature.title) {
@@ -157,7 +157,7 @@ export const routeMeta: RouteMeta = {
         </div>
         <p style="margin-top:2rem">
           <a class="textlink" [routerLink]="ROUTES.fonctionnalites">
-            Le serveur MCP et ses sept outils
+            Les outils de l’assistant, un par un
             <legi-icon name="arrow-right" [size]="16" />
           </a>
         </p>
@@ -169,25 +169,24 @@ export const routeMeta: RouteMeta = {
       <div class="wrap">
         <legi-section-head
           headingId="accueil-sources"
-          eyebrow="Sources juridiques"
-          title="Deux bases officielles, un seul point d'entrée"
-          text="Tout vient de la publication officielle : les archives ouvertes de la Direction de l'information légale et administrative (DILA) pour le droit écrit, l'API JUDILIBRE de la Cour de cassation pour la jurisprudence."
+          eyebrow="Sources"
+          title="Deux sources officielles, rien d'autre"
+          text="Les archives ouvertes de la Direction de l'information légale et administrative (DILA) pour les textes, la base Judilibre de la Cour de cassation pour la jurisprudence."
         />
         <div class="grid grid--2">
           <article class="card card--accent">
             <span class="card__icon">
               <legi-icon name="book" [size]="22" />
             </span>
-            <h3>Légifrance — les textes consolidés</h3>
+            <h3>Légifrance, les codes et les lois</h3>
             <p>
-              Codes en vigueur et non en vigueur, lois, ordonnances, décrets, textes non normatifs : 1 845 958
-              articles avec leurs versions, leur structure et leurs liens, dans le format de la swagger PISTE.
+              Codes, lois, ordonnances, décrets et arrêtés consolidés : 1 845 958 articles, chacun dans
+              toutes ses versions, avec sa place dans le code et ses liens vers les autres textes.
             </p>
             <ul class="chips" style="margin-top:1.1rem">
-              <li><span class="chip chip--mono">LEGI</span></li>
-              <li><span class="chip chip--mono">consult/*</span></li>
-              <li><span class="chip chip--mono">versions à date</span></li>
-              <li><span class="chip chip--mono">ELI</span></li>
+              <li><span class="chip">versions à date</span></li>
+              <li><span class="chip">en vigueur et abrogés</span></li>
+              <li><span class="chip">mis à jour chaque jour</span></li>
             </ul>
           </article>
 
@@ -195,22 +194,21 @@ export const routeMeta: RouteMeta = {
             <span class="card__icon card__icon--accent">
               <legi-icon name="landmark" [size]="22" />
             </span>
-            <h3>Judilibre — les décisions de justice</h3>
+            <h3>Judilibre, les décisions de justice</h3>
             <p>
-              Cour de cassation et cours d’appel : 219 804 décisions importées, et l’API JUDILIBRE relue en
-              direct avec ses filtres officiels — chambre, formation, solution, dates, publication.
+              Les décisions rendues publiquement par la Cour de cassation, les cours d’appel et les
+              tribunaux, en texte intégral pseudonymisé, interrogées en direct avec leurs filtres officiels.
             </p>
             <ul class="chips" style="margin-top:1.1rem">
-              <li><span class="chip chip--mono">CASS · CAPP</span></li>
-              <li><span class="chip chip--mono">/judilibre/search</span></li>
-              <li><span class="chip chip--mono">textes appliqués</span></li>
-              <li><span class="chip chip--mono">cache 7 j</span></li>
+              <li><span class="chip">chambre, solution, période</span></li>
+              <li><span class="chip">publiées au Bulletin</span></li>
+              <li><span class="chip">au visa d’un article</span></li>
             </ul>
           </article>
         </div>
         <p style="margin-top:2rem">
           <a class="textlink" [routerLink]="ROUTES.sources">
-            Couverture, fraîcheur, limites de chaque source
+            Ce que chaque source contient, et ce qu’elle ne contient pas
             <legi-icon name="arrow-right" [size]="16" />
           </a>
         </p>
@@ -224,39 +222,39 @@ export const routeMeta: RouteMeta = {
           <div>
             <legi-section-head
               headingId="accueil-mcp"
-              eyebrow="Serveur MCP"
-              title="Vos assistants répondent avec la référence"
-              text="Une URL, aucun jeton. Claude Code, Cursor, Cline ou votre agent interrogent le Code civil et JUDILIBRE, et citent l'identifiant, la date et la chambre."
+              eyebrow="Avec e-actes.app"
+              title="Dans votre cabinet, sur un dossier anonymisé"
+              text="e-actes.app, le plugin Obsidian pour cabinets d'avocats, branche son assistant sur ce serveur. L'assistant travaille sur une copie du dossier où chaque nom est remplacé par un jeton, et lit le droit ici."
             />
             <ul class="ticks">
               <li>
                 <legi-icon name="check" [size]="18" />
-                <span>Sept outils déclarés, des réponses écrites en français pour un modèle.</span>
+                <span>Critique des conclusions : textes vérifiés à la date de l'acte, jurisprudence contraire recherchée.</span>
               </li>
               <li>
                 <legi-icon name="check" [size]="18" />
-                <span>Les textes longs sont découpés avec un curseur : rien ne tronque sans qu'on le sache.</span>
+                <span>Vers ce serveur ne partent que des références et des questions de droit, jamais un nom.</span>
               </li>
               <li>
                 <legi-icon name="check" [size]="18" />
-                <span>Une opération non servie répond 501 avec l'outil de replacement — l'agent n'invente pas.</span>
+                <span>Sans e-actes.app, le serveur se branche sur tout assistant compatible MCP.</span>
               </li>
             </ul>
             <p style="margin-top:1.75rem">
-              <a class="btn btn--onDark" routerLink="/fonctionnalites" fragment="mcp">
-                Configurer un assistant
-                <legi-icon name="arrow-right" [size]="16" />
+              <a class="btn btn--onDark" [href]="links.eactes" rel="noopener">
+                Découvrir e-actes.app
+                <legi-icon name="external" [size]="16" />
               </a>
             </p>
           </div>
 
           <div>
+            <legi-code lang="échange" caption="Ce que fait l’assistant, sur la copie anonymisée" [code]="exchange" />
             <legi-code
               lang="json"
-              caption="Fichier .mcp.json — Claude Code, Cursor, Cline"
+              caption="Sans e-actes.app : l’adresse à déclarer dans votre assistant"
               [code]="mcpConfig"
             />
-            <legi-code lang="bash" caption="Le même service en JSON-RPC" [code]="mcpCall" />
           </div>
         </div>
       </div>
@@ -267,8 +265,8 @@ export const routeMeta: RouteMeta = {
       <div class="wrap">
         <legi-section-head
           eyebrow="Pour qui"
-          title="Cinq façons d'utiliser la même source"
-          text="Le vocabulaire change, la donnée reste la même : l'article à sa date, la décision qui l'applique, l'identifiant qui permet de vérifier."
+          title="Avocats d'abord, et ceux qui travaillent avec eux"
+          text="L'article à sa date, la décision qui l'applique, la référence qui permet de vérifier : chaque métier du droit y trouve sa question."
         />
         <div class="grid grid--4">
           @for (audience of audiences; track audience.id) {
@@ -290,8 +288,8 @@ export const routeMeta: RouteMeta = {
         <legi-section-head
           headingId="accueil-tarifs"
           eyebrow="Tarifs"
-          title="Gratuit pour lire, payant pour consommer"
-          text="La consultation individuelle et l'usage non commercial restent gratuits. Les offres payantes portent sur ce qui coûte vraiment : quota, débit garanti, assistance, instance dédiée."
+          title="Trois mois pour essayer, puis un prix simple"
+          text="Un compte gratuit pour juger sur vos propres questions, puis une offre Cabinet par utilisateur."
         />
         <div class="plans">
           @for (plan of plans; track plan.id) {
@@ -310,7 +308,7 @@ export const routeMeta: RouteMeta = {
     <!-- FAQ ------>
     <section class="section">
       <div class="wrap wrap--narrow">
-        <legi-section-head eyebrow="Questions" title="Ce qu'on nous demande avant d'intégrer" />
+        <legi-section-head eyebrow="Questions" title="Ce que demandent les confrères" />
         <legi-faq [items]="faq" />
       </div>
     </section>
@@ -320,17 +318,17 @@ export const routeMeta: RouteMeta = {
       <div class="wrap">
         <div class="cta">
           <div>
-            <p class="eyebrow">Passer à l'action</p>
-            <h2>Branchez votre outil sur le droit français en dix minutes.</h2>
+            <p class="eyebrow">Commencer</p>
+            <h2>Posez à votre assistant une question de votre pratique.</h2>
             <p class="lede" style="margin-top:.75rem">
-              Copiez un appel, collez deux lignes de configuration, vérifiez une réponse. Nous sommes derrière
-              pour les cas particuliers.
+              Nous ouvrons votre accès, vous déclarez une adresse dans votre assistant, et vous vérifiez
+              vous-même les références qu’il vous rend.
             </p>
             <p style="margin-top:1.25rem"><legi-api-status /></p>
           </div>
           <div class="cta__actions">
             <a class="btn btn--primary btn--lg" [routerLink]="ROUTES.contact">
-              Nous écrire
+              Demander un accès
             </a>
           </div>
         </div>
@@ -356,9 +354,21 @@ export default class AccueilPage {
   }
 }`;
 
-  protected readonly mcpCall = `curl -sS -X POST https://mcp.e-actes.app/mcp \\
-  -H 'Content-Type: application/json' \\
-  -d '{"jsonrpc":"2.0","id":1,"method":"tools/call",
-       "params":{"name":"legifrance_consulter",
-                 "arguments":{"id":"LEGIARTI000032041571"}}}'`;
+  protected readonly links = LINKS;
+
+  /** Un échange type, dans e-actes.app : ce que l'assistant lit, ce qui part vers le serveur. */
+  protected readonly exchange = `Vous      Critique les conclusions adverses n°2
+          du dossier 2026-014.
+
+Lit       la copie anonymisée : CMA_1 c. JDU_1,
+          JAF du tribunal judiciaire de Lyon
+
+Demande   article 271 du Code civil,
+          version au jour des conclusions
+Demande   décisions au visa de l'article 271
+Demande   jurisprudence : prestation compensatoire,
+          durée du mariage, disparité
+
+Rédige    une note de critique, chaque décision
+          citée avec juridiction, date et numéro`;
 }

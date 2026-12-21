@@ -1,106 +1,64 @@
 ---
 title: "Rechercher une jurisprudence avec Judilibre"
 slug: rechercher-une-jurisprudence-avec-judilibre
-description: "Les vingt paramètres de recherche de l'API officielle, la taxonomie des filtres, le texte d'une décision et la zone « textes appliqués » : la mécanique, exemple à l'appui."
+description: "Les décisions au visa d’un article, la jurisprudence récente sur une question, un arrêt lu en entier : ce que votre assistant peut chercher dans Judilibre, comment le lui demander, et ce que vaut son silence."
 categorie: Guide
 date: 2026-12-05
-lecture: 7 min
+lecture: 5 min
 auteur: e-actes
 ---
 
-L'API JUDILIBRE de la Cour de cassation n'expose pas une boîte de recherche : elle expose des filtres. Les
-connaître change le résultat. Le service relaie cette API — avec ses propres credentials, un cache de sept jours, et
-les mêmes paramètres — et importe en plus les archives ouvertes CASS et CAPP.
+Judilibre est la base de données ouverte de la Cour de cassation. Elle publie les décisions rendues
+publiquement par les juridictions judiciaires : la Cour de cassation, les cours d’appel, et progressivement
+les tribunaux. Branché sur mcp.e-actes.app, votre assistant l’interroge en direct.
 
-## La recherche, paramètre par paramètre
+## Trois façons de chercher
 
-```bash
-curl 'https://api.legi.e-actes.app/judilibre/search?query=responsabilit%C3%A9%20du%20fait%20des%20choses&jurisdiction=cc&chamber=civ2&sort=date&order=desc&page_size=10'
-```
+**Par article.** La question est rarement « quelles décisions contiennent tel mot ». Elle est : *qu’a fait le
+juge du texte sur lequel je m’appuie ?* L’assistant trouve les décisions rendues au visa d’un article, les
+plus récentes d’abord.
 
-| Paramètre | Usage |
-|---|---|
-| `query` | Termes recherchés. Sans `field`, la zone courante est utilisée. |
-| `field` | Zone ciblée : texte, sommaire, solution, numéro de pourvoi… |
-| `operator` | `et` / `ou` entre les termes de `query`. |
-| `type` | Type de décision. |
-| `theme` | Thèmes du plan de classification. |
-| `chamber` | Chambre — les valeurs exactes viennent de la taxonomie. |
-| `formation` | Formation de jugement. |
-| `jurisdiction` | Ordre ou juridiction. |
-| `location` | Lieu (cour d'appel, ville). |
-| `publication` | Niveau de publication (bulletin, site…). |
-| `solution` | Rejet, cassation, non-admission… |
-| `date_start` / `date_end` | Bornes de la date de décision, en `AAAA-MM-JJ`. |
-| `sort` / `order` | Champ de tri et sens. `sort=date&order=desc` pour la veille. |
-| `page` / `page_size` | Pagination. |
-| `resolve_references` | Développe les références de textes visées — c'est ce qui permet de chaîner droit écrit et jurisprudence. |
-| `withFileOfType` | Filtre sur la nature des documents rattachés. |
-| `particularInterest` | Décisions signalées comme présentant un intérêt particulier. |
+> Quels arrêts de la chambre sociale ont été rendus au visa de l’article L. 1226-2 du Code du travail depuis
+> 2022 ?
 
-Un piège fréquent : les valeurs de filtre ne sont pas du texte libre. `chamber=civ2` fonctionne,
-`chamber=2ème chambre civile` non. D'où l'opération de taxonomie.
+**Par question.** Sur une question de droit posée en français, l’assistant réunit deux listes : la
+jurisprudence publiée la plus pertinente, et la plus récente. Les doublons sont retirés. C’est la bonne façon
+de ne pas manquer un revirement.
 
-## Demander les valeurs possibles
+> Où en est la jurisprudence de la Cour de cassation sur l’inaptitude et l’obligation de reclassement ?
 
-```bash
-curl 'https://api.legi.e-actes.app/judilibre/taxonomy?id=chamber'
-```
+**Par filtres.** Chambre, formation, solution (rejet, cassation, non-admission), période, publication au
+Bulletin : l’assistant connaît les valeurs admises et ne les devine pas.
 
-La réponse donne les valeurs admises pour le champ — `solution`, `formation`, `publication`, `location`
-suivent la même logique. C'est l'appel à faire une fois, au démarrage de votre client, plutôt que de deviner.
+> Les arrêts de cassation de la deuxième chambre civile publiés au Bulletin en 2025 sur la garde de la chose.
 
-## Le texte d'une décision
+## Lire la décision
 
-Chaque résultat porte un identifiant JUDILIBRE — une chaîne opaque, à ne pas confondre avec les
-`JURITEXT…` des fonds importés CASS et CAPP. Le texte pseudonymisé complet se reprend directement :
+Chaque résultat se lit en entier : le texte pseudonymisé, le sommaire quand la Cour le publie, la date, la
+chambre, la formation, la solution, le numéro de pourvoi et les textes visés. Demandez à l’assistant de citer
+ces références : c’est ce qui vous permet de vérifier avant de porter l’arrêt dans un acte.
 
-```bash
-curl 'https://api.legi.e-actes.app/judilibre/decision?id=6b131eda6c2e177812957073'
-```
+## Ce que vaut un silence
 
-On y trouve le corps de la décision, le sommaire lorsque la Cour le publie, la date, la chambre, la formation,
-la solution, le numéro de pourvoi, et les métadonnées de procédure. Les noms des parties sont retirés à la
-source : le service ne réidentifie personne, et les journaux du serveur n'enregistrent pas les questions posées.
+Une décision absente n’est pas une décision inexistante. Trois causes sont à connaître :
 
-## Le chaînon qui manque d'habitude : les textes appliqués
+- **La publicité.** Seules les décisions rendues en audience publique sont diffusées. La chambre du conseil
+  ne l’est pas, ce qui exclut la majorité du contentieux familial devant le juge aux affaires familiales.
+- **Le calendrier.** Les cours d’appel sont diffusées depuis avril 2022, les tribunaux de commerce depuis fin
+  2024, les tribunaux judiciaires et conseils de prud’hommes en matière civile depuis le 30 septembre 2025.
+- **Les sélections.** Les fonds CASS et CAPP, que nous servons aussi, sont des sélections de la Cour de
+  cassation : une absence y est normale.
 
-La question n'est presque jamais « quelles décisions mentionnent tel mot ». Elle est : *« qu'a fait le juge de
-l'article sur lequel je m'appuie ? »* Deux chemins :
+Demandez à l’assistant d’où vient chaque décision, et ne concluez jamais à l’absence de jurisprudence sur la
+seule foi d’une recherche vide.
 
-1. la zone **textes appliqués** de la recherche, qui rattache une décision aux visas et aux visas d'annulation ;
-2. l'outil MCP `judilibre_citant_article`, qui prend un article (`LEGIARTI…`) et rend les décisions qui le
-   visent, les plus récentes d'abord.
+## Les limites
 
-Inversement, `resolve_references=true` sur une recherche donne les articles visés par les résultats : de la
-jurisprudence au texte, et du texte à la jurisprudence, la boucle est fermée sans sortir de l'API.
+- L’assistant ne filtre pas encore par siège de juridiction (une cour d’appel donnée).
+- Les noms des parties sont retirés à la source ; le service ne réidentifie personne, et le serveur ne
+  stocke pas les recherches.
+- Judilibre est interrogée en direct, avec une réponse gardée sept jours en cache : une décision publiée hier
+  peut mettre quelques jours à apparaître pour une recherche déjà faite.
 
-## Ce qui est importé chez nous, en plus
-
-L'import des archives ouvertes ajoute deux fonds consultables sans dépendre du quota de l'API officielle :
-
-- **CASS** — Cour de cassation ;
-- **CAPP** — cours d'appel, par cour.
-
-Les décisions sont indexées dans Elasticsearch (titre, juridiction, solution, sommaire, contenu) avec un
-analyseur adapté au français : élisions, accents ignorés, formes fléchies rapprochées, et des sous-champs
-`.exact` pour les tris et les facettes. À ce jour, les deux fonds portent 219 804 décisions.
-
-Une précision technique qui a son importance si vous chargez les deux : quelques identifiants `JURITEXT`
-existent deux fois (13 sur 219 804 dans le relevé du 20 décembre 2026), la même décision étant publiée au
-global et dans sa branche de chambre. Documents et index sont donc clés `fond:texte_dir:id`.
-
-## Trois recherches utiles, prêtes à adapter
-
-- **Vigilance sur un texte** : `judilibre_citant_article` sur l'article suivi, puis comparaison avec la liste de
-  la semaine précédente.
-- **Position d'une chambre** : `chamber=…&solution=cassation&date_start=…` pour mesurer ce qui casse, là où
-  `solution=rejet` montre ce qui tient.
-- **Arrêts de principe** : `publication=…&particularInterest=true`, tri par date.
-
-## Honnêteté sur la couverture
-
-JUDILIBRE publie ce que la Cour et les cours d'appel décident de publier. Une décision non publiée, effacée,
-ou publiée avec une pseudonymisation différente n'apparaît pas ici — ou plus. Si une décision que vous attendez
-est absente, la première question à poser est : « est-elle publiée à la source ? » La seconde, pour nous :
-`support@e-actes.app`.
+Une décision attendue reste introuvable ? La première question à poser : est-elle publiée à la source ? La
+seconde, pour nous : `support@e-actes.app`.

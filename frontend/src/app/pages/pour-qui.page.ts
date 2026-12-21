@@ -14,11 +14,10 @@ import { ROUTES, SITE_URL } from '../content/routes';
 
 /** Prochaine étape proposée à chaque profil — page et ancre où la promesse est tenue aujourd’hui. */
 const NEXT_STEP: Record<string, { to: string; fragment: string; label: string }> = {
-  avocats: { to: ROUTES.sources, fragment: 'judilibre', label: 'Les décisions qui appliquent un texte' },
+  avocats: { to: ROUTES.fonctionnalites, fragment: 'mcp', label: 'Ce que l’assistant peut lire' },
   juristes: { to: ROUTES.sources, fragment: 'legi', label: 'Suivre une rédaction dans le temps' },
-  etudiants: { to: ROUTES.sources, fragment: 'legi', label: 'Lire un texte consolidé' },
-  developpeurs: { to: ROUTES.sources, fragment: 'corpora-h', label: 'Ce que l’API sert, corpus par corpus' },
-  ia: { to: ROUTES.fonctionnalites, fragment: 'mcp', label: 'Configurer un assistant' },
+  etudiants: { to: ROUTES.sources, fragment: 'judilibre', label: 'La jurisprudence disponible' },
+  developpeurs: { to: ROUTES.sources, fragment: 'corpora-h', label: 'Les sources, corpus par corpus' },
 };
 
 /** Lien d’une carte d’offre : ancre interne ou formulaire filtré. */
@@ -34,39 +33,39 @@ const VOLUMES = [
   {
     planId: 'decouverte',
     icon: 'book-open',
-    situation: 'Vous lisez, vous citez, vous apprenez',
-    text: 'Un mémoire, un cours, un projet personnel, ou les premières requêtes d’un produit en construction. Rien à demander : l’API répond.',
+    situation: 'Vous essayez, vous étudiez',
+    text: 'Quelques questions par semaine, un mémoire, un cours : trois mois pour juger sur vos propres dossiers.',
   },
   {
     planId: 'cabinet',
     icon: 'briefcase',
-    situation: 'Vous citez tous les jours, seul ou à deux',
-    text: 'La lecture devient un outil de travail : il faut une clé nominative, une file prioritaire sur JUDILIBRE et l’alerte quand un texte suivi change.',
+    situation: 'Vous citez tous les jours',
+    text: 'L’assistant devient un outil de travail du cabinet : un accès prioritaire, un quota confortable et une assistance qui répond.',
   },
 ] as const;
 
 /** Questions réutilisées depuis les autres pages — rien de rédigé ici. */
 const FAQ_POOL: FaqItem[] = [...SOURCE_FAQ, ...HOME_FAQ, ...TECH_FAQ];
 const FAQ_PICKS = [
-  'Faut-il un compte pour appeler l’API ?',
+  'Mon assistant envoie-t-il mes dossiers à votre serveur ?',
+  'Avec quels assistants cela fonctionne-t-il ?',
   'Est-ce la même chose que Légifrance ?',
-  'Quels langages et quels clients sont documentés ?',
-  'Que deviennent les décisions quand elles sont retirées de JUDILIBRE ?',
+  'Faut-il un compte ?',
 ];
 
 export const routeMeta: RouteMeta = {
-  title: 'Pour qui ? · Avocats, juristes, étudiants, développeurs, assistants IA — mcp.e-actes.app',
+  title: 'Pour qui ? · Avocats, juristes, étudiants, éditeurs — mcp.e-actes.app',
   meta: [
     {
       name: 'description',
       content:
-        'Ce que chaque profil cherche dans le droit français et ce que le service lui apporte : avocats, juristes d’entreprise, étudiants et enseignants, développeurs de LegalTech, assistants IA — avec l’offre conseillée.',
+        'Avocats, juristes d’entreprise, étudiants, éditeurs : ce qu’un assistant IA branché sur le droit à la source change à votre travail, et l’offre conseillée.',
     },
     { property: 'og:title', content: 'Pour qui ? — mcp.e-actes.app' },
     {
       property: 'og:description',
       content:
-        'Vérifier avant de plaider, surveiller un périmètre, travailler sur le texte, brancher un produit, faire citer un assistant : cinq usages de la même source officielle.',
+        'Critiquer des conclusions, répondre en interne, commenter un arrêt, brancher un logiciel : un assistant qui lit le droit avant de répondre.',
     },
     { property: 'og:type', content: 'website' },
     { property: 'og:url', content: `${SITE_URL}${ROUTES.pourQui}` },
@@ -122,8 +121,8 @@ export const routeMeta: RouteMeta = {
     <legi-page-hero
       crumb="Pour qui ?"
       eyebrow="Pour qui ?"
-      title="Chaque métier a sa question, la source reste la même"
-      lede="Le service sert la donnée officielle dans le format que votre outil attend : l’article à sa date, la décision qui l’applique, l’identifiant qui permet de vérifier. Choisissez un profil — ce qu’il cherche, ce qu’il obtient, l’offre conseillée."
+      title="Un assistant qui lit le droit, pour chaque métier du droit"
+      lede="L’article à sa date, la décision qui l’applique, la référence qui permet de vérifier : ce que votre assistant va chercher pour vous, selon votre pratique."
       [chips]="chips"
     >
       <a class="btn btn--primary" [routerLink]="ROUTES.tarifs">Comparer les offres</a>
@@ -134,9 +133,9 @@ export const routeMeta: RouteMeta = {
     <section class="section" aria-label="Profils">
       <div class="wrap">
         <legi-section-head
-          eyebrow="Cinq profils"
+          eyebrow="Quatre profils"
           title="Où vous vous reconnaissez"
-          text="Le vocabulaire change d’un métier à l’autre. La donnée, non. Les trois tâches listées à droite sont celles que chaque profil nous demande en premier."
+          text="À droite, les trois tâches que chaque profil confie en premier à son assistant."
         />
 
         <div class="tabs" role="tablist" aria-label="Choisir un profil">
@@ -178,7 +177,7 @@ export const routeMeta: RouteMeta = {
                     Offre conseillée : {{ a.plan }}
                     <legi-icon name="arrow-right" [size]="16" />
                   </a>
-                  <a class="btn btn--secondary" [routerLink]="ROUTES.contact">Voir sur votre cas</a>
+                  <a class="btn btn--secondary" [routerLink]="ROUTES.contact">Parler de votre cas</a>
                 </div>
 
                 <p class="nextstep">
@@ -209,8 +208,8 @@ export const routeMeta: RouteMeta = {
       <div class="wrap">
         <legi-section-head
           eyebrow="Cas d’usage"
-          title="Comment la source arrive vraiment"
-          text="Quatre façons dont l’API est appelée, écrites telles qu’elles se présentent — pas des scénarios inventés pour la vitrine."
+          title="Ce qu’on demande vraiment à l’assistant"
+          text="Quatre situations courantes, et ce que l’assistant va lire pour y répondre."
         />
         <div class="grid grid--4">
           @for (u of useCases; track u.title) {
@@ -225,7 +224,7 @@ export const routeMeta: RouteMeta = {
         </div>
         <p style="margin-top:2rem">
           <a class="textlink" [routerLink]="ROUTES.ressources">
-            Les guides, pas à pas, sur ces cas d’usage
+            Les guides, pas à pas
             <legi-icon name="arrow-right" [size]="16" />
           </a>
         </p>
@@ -237,8 +236,8 @@ export const routeMeta: RouteMeta = {
       <div class="wrap">
         <legi-section-head
           eyebrow="Volume"
-          title="Ce qu’il vous faut, selon combien vous appelez"
-          text="Deux paliers suffisent pour se situer. Les offres, leurs limites et leur facturation tiennent sur la page Tarifs."
+          title="Quelle offre, selon votre usage"
+          text="Deux offres suffisent. Leurs limites et leur facturation sont sur la page Tarifs."
         />
         <div class="grid grid--2">
           @for (v of volumes; track v.planId) {
@@ -294,11 +293,10 @@ export const routeMeta: RouteMeta = {
         <div class="cta">
           <div>
             <p class="eyebrow">Passons à votre cas</p>
-            <h2>Dites-nous ce que vous cherchez, nous le cherchons avec vous.</h2>
+            <h2>Essayez sur une question de votre pratique.</h2>
             <p class="lede" style="margin-top:0.75rem">
-              Écrivez-nous à propos de vos propres textes : un article à la date qui vous intéresse, les
-              décisions qui l’appliquent, la référence à citer — et, si vous codez, le branchement de votre
-              outil ou de votre assistant.
+              Un article à la date qui vous intéresse, les décisions qui l’appliquent, la référence à citer :
+              écrivez-nous, nous ouvrons votre accès et vous aidons à brancher votre assistant.
             </p>
           </div>
           <div class="cta__actions">
@@ -316,10 +314,10 @@ export default class PourQuiPage {
   protected readonly useCases = USE_CASES;
 
   protected readonly chips = [
-    'données DILA et JUDILIBRE',
-    'sans compte pour débuter',
+    'Légifrance et Judilibre',
     'versions à date',
-    'serveur MCP public',
+    'références vérifiables',
+    'avec ou sans e-actes.app',
   ];
 
   private readonly activatedRoute = inject(ActivatedRoute);
@@ -347,7 +345,7 @@ export default class PourQuiPage {
     const monthly = plan.monthly;
     const link: VolumeLink =
       volume.planId === 'decouverte'
-        ? { to: ROUTES.sources, fragment: 'corpora-h', label: 'Tester l’API' }
+        ? { to: ROUTES.contact, query: { s: 'autre', plan: volume.planId }, label: 'Demander un accès' }
         : { to: ROUTES.contact, query: { s: 'autre', plan: volume.planId }, label: 'Réserver mon accès' };
     return {
       ...volume,

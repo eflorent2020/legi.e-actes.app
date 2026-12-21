@@ -6,7 +6,7 @@
  *   /                     Accueil — acquisition
  *   /fonctionnalites      Ce que fait le produit — présentation et conversion
  *   /sources              Légifrance et Judilibre — la donnée
- *   /pour-qui             Avocats, juristes, étudiants, développeurs
+ *   /pour-qui             Avocats, juristes, étudiants, éditeurs
  *   /tarifs               Offres et abonnements
  *   /ressources           Guides et actualités (contus markdown, pré-rendus)
  *   /contact              Support, devis et signalement d'erreur
@@ -30,11 +30,11 @@ export const ROUTES = {
 
 /** Les ressources écrites en markdown (`src/content/ressources/<slug>.md`). */
 export const RESSOURCES = [
-  { slug: 'connecter-un-assistant-ia-au-droit-francais', categorie: 'Guide', date: '2026-12-18' },
+  { slug: 'l-ingenierie-de-contexte-expliquee-aux-avocats', categorie: 'Guide', date: '2026-12-21' },
+  { slug: 'connecter-un-assistant-ia-au-droit-francais', categorie: 'Guide', date: '2026-12-21' },
   { slug: 'version-d-un-article-a-une-date-donnee', categorie: 'Guide', date: '2026-12-12' },
   { slug: 'rechercher-une-jurisprudence-avec-judilibre', categorie: 'Guide', date: '2026-12-05' },
-  { slug: 'le-serveur-mcp-est-public', categorie: 'Actualité', date: '2026-12-20' },
-  { slug: 'import-du-fond-cass', categorie: 'Actualité', date: '2026-12-15' },
+  { slug: 'un-compte-e-actes-app-pour-le-serveur-mcp', categorie: 'Actualité', date: '2026-12-21' },
 ] as const;
 
 /**

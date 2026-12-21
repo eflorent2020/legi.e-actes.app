@@ -1,9 +1,8 @@
 /**
  * « Tarifs » : les offres, la FAQ de facturation. Le nombre d’offres suit `PLANS`, pas un chiffre écrit en dur.
  *
- * Le service est en bêta publique : l'API répond sans clé. Les prix ci-dessous sont
- * des prix de lancement, affichés comme tels — ils deviennent contractuels à l'ouverture
- * des comptes (voir la note en pied de page et `docs/FRONTEND.md`).
+ * L’accès au serveur passe par un compte e-actes.app. Les prix ci-dessous sont des prix de
+ * lancement, affichés comme tels (voir la note de la page Tarifs et `docs/FRONTEND.md`).
  */
 
 export interface Plan {
@@ -25,69 +24,63 @@ export const PLANS: Plan[] = [
   {
     id: 'decouverte',
     name: 'Découverte',
-    tagline: 'L’API publique, sans compte',
+    tagline: 'Pour essayer sur vos propres questions',
     monthly: 0,
     yearly: 0,
     priceNote: 'pendant 3 mois, usage non commercial',
-    cta: { label: 'Tester l’API', to: '/sources' },
-    for: 'Étudiants, enseignants, curieux, projets personnels.',
+    cta: { label: 'Demander un accès', to: '/contact?s=autre&plan=decouverte' },
+    for: 'Avocats qui veulent essayer, étudiants, enseignants.',
     includes: [
-      'Toutes les opérations consultatives, sans inscription',
-      'Serveur MCP public, sept outils',
-      'Contrats OpenAPI et Swagger UI',
-      'Versions à date et textes intégraux',
-      'Recherche dans les décisions de justice',
+      'Un compte e-actes.app',
+      'Le serveur MCP et ses outils, depuis votre assistant',
+      'Les codes et les lois dans leur version à toute date, et la recherche par mots-clés dans Légifrance',
+      'La jurisprudence de Judilibre, décisions intégrales',
     ],
     limits: 'Débit d’appoint, sans engagement de service.',
   },
   {
     id: 'cabinet',
     name: 'Cabinet',
-    tagline: 'Pour un praticien qui cite tous les jours',
+    tagline: 'Pour l’avocat qui cite tous les jours',
     monthly: 12,
     yearly: 120,
     priceNote: 'par utilisateur, TVA incluse',
     cta: { label: 'Réserver mon accès', to: '/contact?s=autre&plan=cabinet' },
     highlight: true,
     badge: 'Le plus demandé',
-    for: 'Avocats indépendants, petits cabinets, juristes en solo.',
+    for: 'Avocats indépendants, cabinets, juristes.',
     includes: [
-      'Tout Découverte, avec une clé API nominative',
-      'File de traitement prioritaire sur l’API et sur JUDILIBRE',
-      'Alertes de nouvelle version d’un texte suivi',
-      'Recherche plein-texte dans les articles et les textes',
-      'Export HTML et JSON des documents consultés',
+      'Tout Découverte, pour un usage professionnel',
+      'Accès prioritaire au serveur et à Judilibre',
       'Assistance par courriel sous un jour ouvré',
     ],
     limits: '10 000 requêtes par mois.',
-  }
+  },
 ];
-
-
 
 export const BILLING_FAQ = [
   {
-    q: 'Pourquoi afficher des prix alors que tout est gratuit aujourd’hui ?',
-    a: 'Pour que vous puissiez vous projeter. L’API est ouverte et sans clé tant que le service est en bêta : gardez le même code, il fonctionnera avec une clé quand les comptes ouvriront. Les tarifs affichés sont des tarifs de lancement, et ils ne monteront pas pour les abonnés qui entrent pendant la bêta.',
+    q: 'Les prix sont-ils définitifs ?',
+    a: 'Ce sont des tarifs de lancement. Ils ne monteront pas pour les abonnés qui entrent pendant cette période.',
   },
   {
-    q: 'Que se passera-t-il pour les usages actuels ?',
-    a: 'L’usage non commercial et la consultation individuelle restent gratuits. Les paiements commencent là où il y a de la consommation industrielle : quota élevé, débit garanti, instance dédiée, assistance contractuelle.',
+    q: 'Combien de requêtes représente une question ?',
+    a: 'Une question à l’assistant déclenche en général quelques appels : lire l’article, chercher les décisions, en lire deux ou trois. 10 000 requêtes par mois couvrent largement un usage quotidien.',
   },
   {
-    q: 'Comment sont facturés les dépassements de quota ?',
-    a: 'Ils ne le sont pas en silence. Vous êtes prévenu à 80 % et à 100 % ; au-delà, le débit ralentit, rien ne casse. Sur une instance dédiée (chiffrée sur devis), le quota est contractuel et les pics sont réservés.',
+    q: 'Que se passe-t-il si je dépasse le quota ?',
+    a: 'Rien ne casse et rien n’est facturé en silence. Vous êtes prévenu à 80 % et à 100 % ; au-delà, le débit ralentit.',
   },
   {
     q: 'Puis-je résilier ?',
-    a: 'À tout moment, depuis la page de compte, sans frais. Un abonnement annuel reste valable jusqu’à son échéance ; aucune donnée n’est supprimée pendant les trente jours qui suivent.',
+    a: 'À tout moment, depuis votre compte, sans frais. Un abonnement annuel reste valable jusqu’à son échéance.',
   },
   {
     q: 'Y a-t-il un tarif pour les étudiants et l’enseignement ?',
-    a: 'Oui : l’offre Découverte couvre les travaux d’étudiants et l’usage pédagogique. Pour un clinique juridique, une fac ou un barreau, écrivez-nous — nous ouvrons des accès Équipe sans frais sur justificatif.',
+    a: 'L’offre Découverte couvre les travaux d’étudiants et l’usage pédagogique. Pour une clinique juridique, une faculté ou un barreau, écrivez-nous.',
   },
   {
     q: 'Que faites-vous des données personnelles ?',
-    a: 'Le site ne dépose aucun cookie de mesure d’audience et n’utilise aucun tiers publicitaire. Les journaux du serveur technique l’adresse IP, l’outil appelé, la durée et l’erreur — jamais la question posée. Détail et contact dans la page Confidentialité.',
+    a: 'Le site ne dépose aucun cookie de mesure d’audience. Le serveur ne stocke pas les recherches de votre assistant et ne garde que votre volume d’utilisation ; son code est ouvert. Le détail est sur la page Confidentialité.',
   },
 ];

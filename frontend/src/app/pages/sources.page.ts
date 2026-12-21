@@ -17,111 +17,19 @@ const SOURCE_ICONS: Record<string, string> = {
   judilibre: 'refresh',
 };
 
-/** Étiquette courte des colonnes du tableau de couverture. */
-const SOURCE_SHORT: Record<string, string> = {
-  legi: 'Légifrance, les textes',
-  cass: 'Cassation, la sélection',
-  capp: 'Cours d’appel, la sélection',
-  judilibre: 'Open data judiciaire',
-};
-
-/**
- * Tableau de couverture. Colonnes dans l’ordre de `DATASETS` : JUDILIBRE, LEGI, CASS,
- * CAPP. Les chiffres viennent de `content/sources.ts` et de `docs/DATAMODEL.md`.
- */
-interface CoverageRow {
-  label: string;
-  hint: string;
-  values: string[];
-}
-
-const COVERAGE: CoverageRow[] = [
-  {
-    label: 'Logique',
-    hint: 'un tri éditorial, ou une visée d’exhaustivité',
-    values: [
-      'une visée exhaustive : toute décision rendue publiquement, au rythme de l’open data',
-      'l’intégralité des textes consolidés publiés par la DILA',
-      'une sélection : les arrêts retenus par le SDER pour le Bulletin',
-      'une sélection restreinte : les arrêts à intérêt juridique particulier',
-    ],
-  },
-  {
-    label: 'Volume',
-    hint: 'mesuré sur le dump complet',
-    values: [
-      'le fond officiel, en direct — pas de copie',
-      '1 845 958 articles · 155 512 textes · 249 955 sections',
-      '≈ 120 000 décisions · 264 Mo',
-      '≈ 100 000 décisions · 292 Mo',
-    ],
-  },
-  {
-    label: 'Fraîcheur',
-    hint: 'ce qui arrive, et quand',
-    values: [
-      'à la demande, puis 7 jours de cache',
-      'deltas publiés chaque soirée',
-      'deltas chaque soirée, fond indépendant',
-      'deltas chaque soirée, fond indépendant',
-    ],
-  },
-  {
-    label: 'Recherche',
-    hint: 'ce que vous pouvez interroger aujourd’hui',
-    values: [
-      'les 20 paramètres du contrat JUDILIBRE, avec leur taxonomie',
-      'structures, tables des matières, identifiants et alias ELI — plein-texte non servi (501)',
-      'texte, sommaire, chambre, formation, solution, dates',
-      'texte, juridiction, solution, dates, textes appliqués',
-    ],
-  },
-  {
-    label: 'Texte intégral',
-    hint: 'le corps du document',
-    values: [
-      'le texte renvoyé par l’API de la Cour',
-      'le HTML de la DILA, restitué tel quel',
-      'texte pseudonymisé et sommaire',
-      'texte pseudonymisé et sommaire',
-    ],
-  },
-  {
-    label: 'Dépendance réseau',
-    hint: 'au moment de l’appel',
-    values: [
-      'oui, sauf réponse déjà en cache',
-      'aucune : le fond est importé',
-      'aucune : le fond est importé',
-      'aucune : le fond est importé',
-    ],
-  },
-  {
-    label: 'Identifiants',
-    hint: 'ce que vous citez',
-    values: [
-      'l’identifiant JUDILIBRE de la décision',
-      'LEGIARTI · LEGISCTA · LEGITEXT · ELI · JORF · NOR',
-      'JURITEXT, par fond et par branche',
-      'JURITEXT, par fond et par branche',
-    ],
-  },
-];
-/** Le pipeline, tel qu’il est décrit dans `docs/DATAMODEL.md`. */
-
 export const routeMeta: RouteMeta = {
   title: 'Sources juridiques · DILA, Cour de cassation, JUDILIBRE — mcp.e-actes.app',
   meta: [
     {
       name: 'description',
       content:
-        'L’inventaire des corpus : ce qui répond aujourd’hui (JUDILIBRE, les décisions judiciaires, les codes et lois de Légifrance) et ce qui est en attente — sept fonds déclarés au contrat Légifrance (LODA, JORF, CETAT, CONSTIT, CNIL, KALI, JUFI) et quatre sources publiques à brancher (BODACC, BOFiP, EUR-LEX, RNE). Puis, par source, les volumes, le calendrier de déploiement, les opérations servies et les limites assumées.',
+        'Ce que votre assistant peut lire : les codes et lois de Légifrance à toute date, la jurisprudence de Judilibre, les arrêts sélectionnés par la Cour de cassation. Couverture, mise à jour et limites de chaque source.',
     },
     { property: 'og:title', content: 'Sources juridiques — mcp.e-actes.app' },
     {
       property: 'og:description',
       content:
-        'CASS et CAPP sont une sélection du SDER ; JUDILIBRE vise les décisions rendues publiquement par toute l’ordre judiciaire. Couverture, fraîcheur, identifiants — et ce qui manque.',
+        'Légifrance et Judilibre, sans réécriture : ce que chaque source contient, ce qu’elle ne contient pas, et ce que vaut un silence de l’assistant.',
     },
     { property: 'og:type', content: 'website' },
     { property: 'og:url', content: `${SITE_URL}${ROUTES.sources}` },
@@ -215,8 +123,8 @@ export const routeMeta: RouteMeta = {
     <legi-page-hero
       crumb="Sources juridiques"
       eyebrow="Sources juridiques"
-      title="Le droit que nous servons vient de sa publication officielle"
-      lede="Plusieurs producteurs publics, plusieurs fonds, sur un même outil. La Direction de l’information légale et administrative (DILA) publie les archives ouvertes de Légifrance : les textes consolidés, et les fonds CASS et CAPP, fruit du tri éditorial de la Cour de cassation. La Cour de cassation produit aussi JUDILIBRE, qui vise l’intégralité des décisions rendues publiquement par l’ordre judiciaire. Nous ne réécrivons rien. Voici ce que chaque base contient."
+      title="D’où viennent les textes et les décisions"
+      lede="Les textes consolidés de Légifrance et deux sélections d’arrêts, publiés par la Direction de l’information légale et administrative (DILA), et la base Judilibre de la Cour de cassation. Nous ne réécrivons rien : voici ce que chaque source contient, et ce qu’elle ne contient pas."
       [chips]="chips"
     >
     </legi-page-hero>
@@ -264,7 +172,7 @@ export const routeMeta: RouteMeta = {
                 </tr>
               }
               <tr class="compare__group">
-                <th colspan="3" scope="colgroup">Hors contrat — une autre source publique à brancher</th>
+                <th colspan="3" scope="colgroup">Autres sources publiques, à venir</th>
               </tr>
               @for (corpus of openNext; track corpus.code) {
                 <tr>
@@ -278,39 +186,6 @@ export const routeMeta: RouteMeta = {
               }
             </tbody>
           </table>
-        </div>
-      </div>
-    </section>
-
-    <!-- Vue d'ensemble -------------------------------------------------------->
-    <section class="section" aria-label="Vue d’ensemble des quatre fonds">
-      <div class="wrap">
-        <legi-section-head
-          eyebrow="Vue d’ensemble"
-          title="Quatre fonds, un seul point d’entrée"
-          text="Le premier est l’API officielle, relayée avec un cache : rien n’en est copié chez nous. Les trois autres sont des archives de la DILA importées et relues chaque soir, chacune avec sa chronologie : un plein sur LEGI ne touche jamais CASS, ni CASS ne touche CAPP."
-        />
-        <div class="grid grid--4">
-          @for (d of sources; track d.id) {
-            <article class="card">
-              <span class="card__icon">
-                <legi-icon [name]="d.icon" [size]="21" />
-              </span>
-              <p class="card__meta mono">{{ d.code }}</p>
-              <h3>{{ d.name }}</h3>
-              <p>{{ d.role }}</p>
-              <div class="card__foot">
-                <span class="card__meta">
-                  <strong class="display" style="font-size:1.2rem">{{ d.volume[0].value }}</strong>
-                  {{ d.volume[0].label }}
-                </span>
-                <a class="textlink" [routerLink]="[]" [fragment]="d.id">
-                  Fiche
-                  <legi-icon name="arrow-right" [size]="15" />
-                </a>
-              </div>
-            </article>
-          }
         </div>
       </div>
     </section>
@@ -384,62 +259,12 @@ export const routeMeta: RouteMeta = {
       </div>
     </section>
 
-    <!-- Comparatif ------------------------------------------------------------>
-    <section class="section" aria-label="Comparatif de couverture">
-      <div class="wrap">
-        <legi-section-head
-          eyebrow="Comparatif"
-          title="Ce que chaque base apporte, ligne par ligne"
-          text="La même question posée aux quatre fonds. Les volumes sont ceux mesurés pendant l’import du dump complet ; ils bougent chaque soir avec les deltas."
-        />
-
-        <div class="table-wrap">
-          <table class="compare">
-            <caption class="visually-hidden">
-              Couverture comparée des fonds LEGI, CASS, CAPP et JUDILIBRE : volume, fraîcheur,
-              recherche, texte intégral, dépendance réseau, identifiants.
-            </caption>
-            <thead>
-              <tr>
-                <th scope="col">Critère</th>
-                @for (d of sources; track d.id) {
-                  <th scope="col">
-                    {{ d.code }}
-                    <small>{{ d.short }}</small>
-                  </th>
-                }
-              </tr>
-            </thead>
-            <tbody>
-              @for (row of coverage; track row.label) {
-                <tr>
-                  <th scope="row">
-                    {{ row.label }}
-                    <span class="hint">{{ row.hint }}</span>
-                  </th>
-                  @for (value of row.values; track value) {
-                    <td>{{ value }}</td>
-                  }
-                </tr>
-              }
-            </tbody>
-          </table>
-        </div>
-
-        <p class="xs mute-3" style="margin-top:0.9rem">
-          219 804 décisions pour CAPP et CASS réunis, importées chez nous, en plus du relais JUDILIBRE.
-          Les identifiants LEGI sont stables ; les alias ELI et les anciens identifiants sont résolus par
-          le contrat.
-        </p>
-      </div>
-    </section>
-
-    <section class="band section" aria-label="Sélection éditoriale et open data judiciaire">
+    <section class="section" aria-label="Sélection éditoriale et open data judiciaire">
       <div class="wrap">
         <legi-section-head
           eyebrow="Jurisprudence"
-          title="Un tri éditorial d’un côté, un programme d’open data de l’autre"
-          text="Les deux logiques coexistent et ne répondent pas à la même question. Les lire comme une seule fait conclure à une absence là où il n’y a qu’un tri, ou croire à une garantie d’exhaustivité là où le déploiement est encore en cours."
+          title="Une sélection d’un côté, l’open data de l’autre"
+          text="Une décision absente d’une sélection n’est pas une décision inexistante, et l’open data judiciaire est encore en cours de déploiement. Savoir où l’assistant a cherché, c’est savoir ce que vaut son silence."
         />
 
         <div class="grid grid--2">
@@ -486,11 +311,11 @@ export const routeMeta: RouteMeta = {
     </section>
 
     <!-- FAQ ------------------------------------------------------------------->
-    <section class="section" aria-label="Questions sur les sources">
+    <section class="band section" aria-label="Questions sur les sources">
       <div class="wrap wrap--narrow">
         <legi-section-head
           eyebrow="Questions"
-          title="Ce qu’on nous demande sur la donnée elle-même"
+          title="Ce qu’on nous demande sur les sources"
         />
         <legi-faq [items]="faq" />
       </div>
@@ -504,15 +329,14 @@ export const routeMeta: RouteMeta = {
             <p class="eyebrow">Après les sources</p>
             <h2>Vérifiez sur votre propre cas.</h2>
             <p class="lede" style="margin-top:0.75rem">
-              Prenez un article à la date qui vous intéresse, une décision qui l’applique, et l’identifiant
-              qui permet de contrôler les deux : l’API répond sans clé, depuis ce soir. Ce qui n’est pas
-              encore implémenté répond 501, jamais un faux 200.
+              Demandez à votre assistant un article à la date qui vous intéresse et les décisions qui
+              l’appliquent, puis contrôlez les références qu’il vous donne.
             </p>
           </div>
           <div class="cta__actions">
             <a class="btn btn--primary btn--lg" [routerLink]="ROUTES.contact">Nous écrire</a>
             <a class="btn btn--onDark btn--lg" [routerLink]="ROUTES.fonctionnalites">
-              Voir les fonctionnalités
+              Le serveur MCP
             </a>
           </div>
         </div>
@@ -524,19 +348,17 @@ export default class SourcesPage {
   protected readonly ROUTES = ROUTES;
 
   protected readonly chips = [
-    'DILA · archives ouvertes',
-    'Cour de cassation',
-    'licence ouverte Etalab',
+    'Légifrance',
+    'Judilibre',
+    'licence ouverte',
     'mise à jour quotidienne',
   ];
 
   protected readonly sources = DATASETS.map((dataset) => ({
     ...dataset,
     icon: SOURCE_ICONS[dataset.id] ?? 'database',
-    short: SOURCE_SHORT[dataset.id] ?? dataset.name,
   }));
 
-  protected readonly coverage = COVERAGE;
   /** L’inventaire ligne par ligne : ce qui répond aujourd’hui, ce qui est en attente. */
   protected readonly served = CORPORA_SERVED;
   /** Corpus à venir : déclaré au contrat (donc 501), ou source publique à brancher. */

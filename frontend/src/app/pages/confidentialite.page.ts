@@ -21,7 +21,7 @@ export const routeMeta: RouteMeta = {
       crumb="Confidentialité"
       eyebrow="Données personnelles"
       title="Ce que le site sait de vous : presque rien"
-      [lede]="'Aucun cookie de mesure d’audience, aucun traceur publicitaire, aucune police chargée depuis un tiers. Cette page détaille la seule chose qui reste : les journaux techniques du serveur et, le cas échéant, votre compte.'"
+      [lede]="'Aucun cookie de mesure d’audience, aucun traceur publicitaire, aucune police chargée depuis un tiers. Le serveur ne stocke pas les recherches de votre assistant : il ne garde que votre volume d’utilisation. Le code est ouvert, vous pouvez le vérifier.'"
       [chips]="['Zéro cookie publicitaire', 'Polices auto-hébergées', 'RGPD — règlement (UE) 2016/679']"
     >
       <section>
@@ -57,21 +57,26 @@ export const routeMeta: RouteMeta = {
       </section>
 
       <section>
-        <h2>3. Journaux techniques de l’API et du serveur MCP</h2>
+        <h2>3. Les recherches de votre assistant</h2>
         <p>
-          Le serveur qui répond aux appels enregistre, pour sa propre exploitation et la détection d’abus :
+          Quand votre assistant interroge le serveur MCP, il transmet des références et des questions de
+          droit : un article, une notion, une période. Le serveur y répond, puis les oublie.
         </p>
         <dl class="kv">
-          <dt>Données</dt>
-          <dd>adresse IP source, outil ou opération appelée, horodatage, durée de traitement, code d’erreur éventuel.</dd>
-          <dt>Ce qui n’est PAS journalisé</dt>
-          <dd>le contenu de la recherche, le texte interrogé, l’identifiant du document demandé. Une question juridique ne transite pas dans les journaux.</dd>
-          <dt>Finalité</dt>
-          <dd>sécurité du service, plafonnement du débit, diagnostic de panne.</dd>
+          <dt>Ce qui est conservé</dt>
+          <dd>le volume d’utilisation de votre compte (le nombre de requêtes), pour appliquer votre quota.</dd>
+          <dt>Ce qui n’est pas conservé</dt>
+          <dd>le contenu des recherches, les textes et les décisions consultés. Aucune recherche n’est stockée.</dd>
+          <dt>Ce qui n’est pas transmis</dt>
+          <dd>aucune donnée personnelle n’est transmise à un tiers par le serveur.</dd>
+          <dt>Vérifiable</dt>
+          <dd>
+            le logiciel est open source : son
+            <a [href]="links.code" rel="noopener">code</a> montre ce que le serveur conserve, et ce qu’il ne
+            conserve pas.
+          </dd>
           <dt>Base légale</dt>
-          <dd>intérêt légitime de l’éditeur à maintenir un service disponible (art. 6.1.f du règlement).</dd>
-          <dt>Durée</dt>
-          <dd>30 jours en ligne, puis agrégation anonymisée à des fins de capacité.</dd>
+          <dd>exécution du contrat (quota de l’abonnement).</dd>
         </dl>
       </section>
 
@@ -91,10 +96,12 @@ export const routeMeta: RouteMeta = {
       </section>
 
       <section>
-        <h2>5. Si vous avez un compte</h2>
+        <h2>5. Votre compte e-actes.app</h2>
         <p>
-          À l’ouverture des abonnements, un compte regroupera : identité de l’abonné (nom, courriel, structure,
-          coordonnées de facturation), clé API, et consommation de quotas. Base légale : exécution du contrat.
+          L’accès au serveur MCP passe par un compte e-actes.app et sa clé d’accès, qui sert à réguler
+          l’accès au service. Le compte regroupe : identité de l’abonné (nom, courriel, structure,
+          coordonnées de facturation), clé d’accès, et volume d’utilisation. Il ne contient aucun dossier ni
+          aucune recherche. Base légale : exécution du contrat.
           Durées : trois ans après la fin de la relation commerciale pour les pièces de facturation,
           suppression sur demande pour le reste. Aucun paiement n’est traité par le site : un prestataire de
           paiement héberge les données cartes, nous n’y avons jamais accès.

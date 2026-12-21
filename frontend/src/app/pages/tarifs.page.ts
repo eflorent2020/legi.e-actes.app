@@ -21,12 +21,12 @@ export const routeMeta: RouteMeta = {
     {
       name: 'description',
       content:
-        `Les offres : ${OFFER_NAMES} — et l’instance dédiée, chiffrée sur devis. Ce que chacune inclut, quotas, assistance et questions de facturation. Tarifs de lancement pendant la bêta publique.`,
+        `Les offres : ${OFFER_NAMES}. Trois mois gratuits pour essayer, puis un abonnement par utilisateur. Ce que chacune inclut, quotas et questions de facturation.`,
     },
-    { property: 'og:title', content: 'Tarifs de mcp.e-actes.app — de gratuit à l’instance dédiée' },
+    { property: 'og:title', content: 'Tarifs de mcp.e-actes.app' },
     {
       property: 'og:description',
-      content: 'Consulter est gratuit. Les offres payantes portent sur le quota, le débit, l’assistance et l’instance dédiée.',
+      content: 'Trois mois gratuits pour essayer sur vos propres questions, puis 12 € par mois et par utilisateur.',
     },
     { property: 'og:url', content: 'https://mcp.e-actes.app/tarifs' },
   ],
@@ -65,10 +65,10 @@ export const routeMeta: RouteMeta = {
     <legi-page-hero
       crumb="Tarifs"
       eyebrow="Tarifs"
-      title="Gratuit pour lire, payant pour consommer"
-      lede="La consultation individuelle et l'usage non commercial ne sont pas facturés. Ce qui coûte — quota, débit garanti, assistance, instance dédiée — a un prix clair, affiché avant l'ouverture des comptes."
+      title="Trois mois pour essayer, puis un prix simple"
+      lede="Un compte gratuit pour juger sur vos propres questions, sans engagement. Ensuite, un abonnement par utilisateur, résiliable à tout moment."
       [chips]="[
-        'Sans carte bancaire',
+        'Sans carte bancaire pour essayer',
         'Annuel : deux mois offerts',
         'Tarifs de lancement garantis',
       ]"
@@ -110,13 +110,11 @@ export const routeMeta: RouteMeta = {
         </div>
 
         <div class="notice notice--warn" style="margin-top:2.25rem">
-          <h4>Pourquoi des prix alors que l’API est ouverte&nbsp;?</h4>
+          <h4>Des tarifs de lancement</h4>
           <p>
-            Le service est en bêta publique : tout se teste sans clé ni compte. Les montants ci-dessus sont des
-            <strong>tarifs de lancement</strong>, qui deviennent contractuels à l’ouverture des comptes et ne
-            augmenteront pas pour les abonnés entrés pendant la bêta. La page
-            <a [routerLink]="ROUTES.sources">Sources juridiques</a> distingue, corpus par corpus, ce qui répond
-            aujourd’hui et ce qui est en attente.
+            Les montants ci-dessus ne monteront pas pour les abonnés qui entrent pendant le lancement. La
+            page <a [routerLink]="ROUTES.sources">Sources</a> distingue, source par source, ce qui est servi
+            aujourd’hui et ce qui est à venir.
           </p>
         </div>
       </div>
@@ -135,7 +133,7 @@ export const routeMeta: RouteMeta = {
             <ul class="rule-list">
               <li>
                 <legi-icon name="file" [size]="18" />
-                <span>Facture avec numéro de commande, SIRET et mentions TVA — service de données, taux réduit non applicable.</span>
+                <span>Facture avec numéro de commande, SIRET et mentions de TVA.</span>
               </li>
               <li>
                 <legi-icon name="target" [size]="18" />
@@ -143,7 +141,7 @@ export const routeMeta: RouteMeta = {
               </li>
               <li>
                 <legi-icon name="shield" [size]="18" />
-                <span>Aucune donnée judiciaire n’est revendue : nous distribons des données publiques, pas un fichier client.</span>
+                <span>Aucune donnée n’est revendue : nous servons des données publiques, et nous ne gardons pas vos questions.</span>
               </li>
             </ul>
             <p style="margin-top:1.5rem">
@@ -163,14 +161,14 @@ export const routeMeta: RouteMeta = {
         <div class="cta">
           <div>
             <p class="eyebrow">Choisir</p>
-            <h2>Commencez gratuitement, décidez avec les chiffres.</h2>
+            <h2>Essayez sur vos dossiers, décidez ensuite.</h2>
             <p class="lede" style="margin-top:.75rem">
-              Branchez l’API ou l’assistant sur un cas réel, mesurez vos appels pendant deux semaines, puis
-              prenez l’offre qui correspond à la consommation constatée — ou aucune.
+              Trois mois pour poser à votre assistant les questions de votre pratique et vérifier ce qu’il
+              vous rend. Ensuite, l’offre Cabinet, ou rien.
             </p>
           </div>
           <div class="cta__actions">
-            <a class="btn btn--primary btn--lg" [routerLink]="ROUTES.contact">Nous écrire</a>
+            <a class="btn btn--primary btn--lg" [routerLink]="ROUTES.contact">Demander un accès</a>
           </div>
         </div>
       </div>
