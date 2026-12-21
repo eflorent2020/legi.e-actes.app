@@ -144,7 +144,8 @@ def at(doc, path):
                 doc = doc[int(key)] if isinstance(doc, list) else None
             elif "=" in key and isinstance(doc, list):
                 field, _, val = key.partition("=")
-                doc = next((x for x in doc if isinstance(x, dict) and x.get(field) == val), None)
+                doc = next((x for x in doc if isinstance(x, dict)
+                            and (x.get(field) == val or (field == "cid" and result_key(x) == val))), None)
             else:
                 doc = None
         else:
