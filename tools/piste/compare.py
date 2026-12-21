@@ -142,8 +142,9 @@ def at(doc, path):
             key = part[1:-1]
             if key.isdigit():
                 doc = doc[int(key)] if isinstance(doc, list) else None
-            elif key.startswith("id=") and isinstance(doc, list):
-                doc = next((x for x in doc if isinstance(x, dict) and x.get("id") == key[3:]), None)
+            elif "=" in key and isinstance(doc, list):
+                field, _, val = key.partition("=")
+                doc = next((x for x in doc if isinstance(x, dict) and x.get(field) == val), None)
             else:
                 doc = None
         else:

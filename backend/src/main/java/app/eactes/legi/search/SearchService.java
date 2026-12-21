@@ -610,8 +610,11 @@ public class SearchService {
         }
         out.set("facets", facets(spec, ar, tr, textes, corpus, json));
         out.put("totalResultNumber", unionTextCount(ar, tr));
-        out.put("totalArticleResultNumber", 0);
-        out.put("typePagination", "DEFAUT");
+        // a code-name filter searches the articles of one specific text: PISTE switches to ARTICLE
+        // pagination and counts the matching articles (recorded in search-code-num-civil.json)
+        boolean articleMode = spec.filtres().stream().anyMatch(f -> f.facette().equals("TEXT_NOM_CODE"));
+        out.put("totalArticleResultNumber", articleMode ? ar.path("hits").path("total").path("value").asLong(0) : 0);
+        out.put("typePagination", articleMode ? "ARTICLE" : "DEFAUT");
         out.putNull("descriptionFusionHtml");
         return out;
     }

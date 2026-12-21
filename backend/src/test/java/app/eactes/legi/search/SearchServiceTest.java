@@ -293,6 +293,19 @@ class SearchServiceTest {
     }
 
     @Test
+    void filtreCodePaginationArticle() {
+        ObjectNode r = req("CODE_ETAT", "NUM_ARTICLE", "1240", "UN_DES_MOTS");
+        ObjectNode f = ((ObjectNode) r.path("recherche")).putArray("filtres").addObject();
+        f.put("facette", "TEXT_NOM_CODE");
+        f.putArray("valeurs").add("Code civil");
+        ObjectNode ar = esArticles();
+        ((ObjectNode) ar.path("hits").path("total")).put("value", 7);
+        ObjectNode out = SearchService.assemble(parse(r), ar, null, articles(), textes(), Map.of(), 3, M, null);
+        assertEquals("ARTICLE", out.path("typePagination").asString());
+        assertEquals(7, out.path("totalArticleResultNumber").asLong());
+    }
+
+    @Test
     void assemblageSansLigneTexteEnBase() {
         // le texte porteur n'est pas (encore) dans Postgres : le document ES porte son titre et sa nature,
         // l'article trouvé ne doit pas disparaître pour autant
