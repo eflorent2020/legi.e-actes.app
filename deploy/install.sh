@@ -12,6 +12,7 @@
 #   5. Caddy site installed, `caddy validate` BEFORE `caddy reload` (the edge serves other sites: on a
 #      validation failure our file is reverted and nothing is reloaded)
 #   6. public checks over HTTPS
+#   7. autodeploy: /usr/local/sbin/legi-autodeploy + its timer, enabled once the checks above have passed
 set -euo pipefail
 
 REPO=${LEGI_REPO:-eflorent2020/legi.e-actes.app}
@@ -58,13 +59,16 @@ install -d -m 0755 "$DIR" "$DIR/deploy/caddy"
 tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT
 for file in docker-compose.yml docker-compose.prod.yml deploy/caddy/mcp.caddy \
-        deploy/systemd/legi-sync.service deploy/systemd/legi-sync.timer; do
+        deploy/systemd/legi-sync.service deploy/systemd/legi-sync.timer \
+        deploy/autodeploy.sh deploy/systemd/legi-autodeploy.service deploy/systemd/legi-autodeploy.timer; do
     curl -fsSL "$RAW/$file" -o "$tmp/$(basename "$file")" || die "cannot fetch $RAW/$file"
 done
 install -m 0644 "$tmp/docker-compose.yml" "$tmp/docker-compose.prod.yml" "$DIR/"
 install -m 0644 "$tmp/mcp.caddy" "$DIR/deploy/caddy/mcp.caddy"
 install -d -m 0755 "$DIR/deploy/systemd"
 install -m 0644 "$tmp/legi-sync.service" "$tmp/legi-sync.timer" "$DIR/deploy/systemd/"
+install -m 0755 "$tmp/autodeploy.sh" "$DIR/deploy/autodeploy.sh"
+install -m 0644 "$tmp/legi-autodeploy.service" "$tmp/legi-autodeploy.timer" "$DIR/deploy/systemd/"
 cd "$DIR"
 
 set_env() {  # key value: rewrite or append one .env line
@@ -174,11 +178,30 @@ curl -fsS -X POST -H 'Content-Type: application/json' \
     -d '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-06-18"}}' \
     "https://$WEB_DOMAIN/mcp" | grep -q '"protocolVersion"' || die "the public MCP server did not answer initialize"
 echo "mcp: https://$WEB_DOMAIN/mcp answers initialize (in the API, both domains)"
+
+log "7. autodeploy (systemd)"
+install -m 0755 "$DIR/deploy/autodeploy.sh" /usr/local/sbin/legi-autodeploy
+if ! cmp -s "$DIR/deploy/systemd/legi-autodeploy.service" /etc/systemd/system/legi-autodeploy.service \
+        || ! cmp -s "$DIR/deploy/systemd/legi-autodeploy.timer" /etc/systemd/system/legi-autodeploy.timer; then
+    install -m 0644 "$DIR/deploy/systemd/legi-autodeploy.service" "$DIR/deploy/systemd/legi-autodeploy.timer" \
+        /etc/systemd/system/
+    systemctl daemon-reload
+    echo "units installed"
+fi
+systemctl enable --now legi-autodeploy.timer
+if grep -qE '^(LEGI_(API|WEB)_IMAGE)=.*:[0-9]' .env; then
+    echo "note: .env pins a version, so the timer will find nothing new. To follow main, set the"
+    echo "      image lines to :main (the default of this script) and run it again."
+else
+    echo "following: $(grep -m1 '^LEGI_API_IMAGE=' .env)"
+fi
 cat <<EOF
 
 Deployed $API_IMAGE + $WEB_IMAGE: https://$WEB_DOMAIN  https://$API_DOMAIN
 Data: the timer imports new DILA archives nightly; to run it now: systemctl start legi-sync.service
   (follow with journalctl -u legi-sync.service -f)
+Images: legi-autodeploy.timer recreates api/web within 3 min of a push to main
+  (kill switch: ENABLED=0 in $DIR/autodeploy.env)
 Next, from a workstation with the GitHub CLI:
   gh workflow run e2e.yaml --repo $REPO && gh run watch --repo $REPO
 EOF
