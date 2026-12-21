@@ -1,5 +1,6 @@
 /**
  * « Pour qui ? » : les métiers, ce qu'ils cherchent, ce qu'ils obtiennent, l'offre conseillée.
+ * Les avocats d'abord : le site leur parle en premier.
  */
 
 export interface Audience {
@@ -18,48 +19,48 @@ export const AUDIENCES: Audience[] = [
     id: 'avocats',
     icon: 'briefcase',
     label: 'Avocats',
-    title: 'Vérifier avant de plaider',
+    title: 'Un assistant qui cite juste, sur un dossier qui reste secret',
     need:
-      'Un article n’est pas figé. Entre deux éditions d’un mémo, la rédaction a changé, l’abrogation a pris effet, une décision est tombée. Il faut la version du jour — et celle du jour où l’on écrit.',
+      'Un assistant IA fait gagner des heures de recherche, à deux conditions : qu’il cite le droit applicable et non un souvenir approximatif, et qu’il ne lève pas le secret professionnel. Branché sur ce serveur, il lit la source avant de répondre ; avec e-actes.app, il travaille sur une copie anonymisée du dossier.',
     jobs: [
       {
-        title: 'Dater la bonne rédaction',
-        text: 'Demander l’article à la date de l’accord, à la date de la décision attaquée, à aujourd’hui, et montrer l’écart sans ouvrir trois onglets.',
+        title: 'Critiquer des conclusions avant dépôt',
+        text: 'L’assistant vérifie chaque texte invoqué dans sa version au jour de l’acte, contrôle les arrêts cités et cherche la jurisprudence plus récente ou contraire.',
       },
       {
-        title: 'Trouver ce qui applique le texte',
-        text: 'Lister les décisions qui visent l’article, les plus récentes en tête, avec la chambre et la solution — le point d’appui d’un moyen.',
+        title: 'Trouver l’arrêt qui porte le moyen',
+        text: 'Les décisions rendues au visa d’un article, les plus récentes en tête, avec la chambre, la solution et le numéro de pourvoi.',
       },
       {
         title: 'Écrire la citation juste',
-        text: 'Numéro, identifiant, date, publication : la référence complète, prête à coller en note de bas de page.',
+        text: 'Juridiction, date, numéro, publication au Bulletin : la référence complète, vérifiable avant de la porter dans l’acte.',
       },
     ],
-    uses: ['versions à date', 'décisions citant un article', 'texte intégral pseudonymisé', 'identifiants et ELI'],
+    uses: ['versions à date', 'décisions au visa d’un article', 'jurisprudence récente', 'avec e-actes.app'],
     plan: 'Cabinet',
   },
   {
     id: 'juristes',
     icon: 'contract',
     label: 'Juristes d’entreprise',
-    title: 'Suivre ce qui change pour vous',
+    title: 'Répondre vite, et sourcé',
     need:
-      'Un parc de textes à surveiller — le secteur, les obligations, les sanctions. Et des questions qui reviennent, posées par des non-juristes, auxquelles il faut répondre vite et sourcé.',
+      'Les questions arrivent des opérationnels et appellent une réponse rapide. L’assistant branché sur la source répond avec la référence ; le juriste valide au lieu de refaire la recherche.',
     jobs: [
       {
-        title: 'Surveiller un périmètre',
-        text: 'Suivre les modifications d’un code, d’une section, d’un règlement : la table des matières et les versions racontent le changement.',
+        title: 'Répondre à une question interne',
+        text: 'Le texte applicable, les décisions récentes, la référence à transmettre : une réponse argumentée en quelques minutes.',
       },
       {
-        title: 'Répondre en interne, sourcé',
-        text: 'Un assistant branché sur MCP répond avec la référence ; le juriste valide, il ne refait pas la recherche.',
+        title: 'Suivre une rédaction dans le temps',
+        text: 'Comparer la version d’un article au jour d’un contrat et aujourd’hui, pour voir ce qui a changé et depuis quand.',
       },
       {
-        title: 'Alimenter la base documentaire',
-        text: 'Le texte consolidé entre dans la GED ou le contrat, en HTML ou en extraction propre, avec sa date.',
+        title: 'Préparer une note',
+        text: 'Les textes et les décisions arrivent avec leurs références : la note se construit sur des sources vérifiables.',
       },
     ],
-    uses: ['structures et tables des matières', 'serveur MCP', 'exports HTML', 'historique des versions'],
+    uses: ['versions à date', 'jurisprudence sur une question', 'références complètes'],
     plan: 'Cabinet',
   },
   {
@@ -68,71 +69,47 @@ export const AUDIENCES: Audience[] = [
     label: 'Étudiants et enseignants',
     title: 'Travailler sur le texte, pas sur le résumé',
     need:
-      'Les manuels résument, les sites résument les manuels. Pour un commentaire d’arrêt ou une dissertation, il faut le texte, sa date, et les décisions qui l’interprètent — gratuitement.',
+      'Pour un commentaire d’arrêt ou une dissertation, il faut le texte à la date de l’arrêt et les décisions qui l’interprètent. L’assistant les lit pour vous ; à vous de raisonner.',
     jobs: [
       {
         title: 'Lire le texte à la date de l’arrêt',
-        text: 'Un ancien article, une ancienne rédaction : la chronologie est publique, sans compte.',
+        text: 'L’ancienne rédaction d’un article, celle qu’appliquait la Cour, et non celle d’aujourd’hui.',
       },
       {
-        title: 'Construire une bibliographie',
-        text: 'Identifiants stables et liens vers les textes appliqués : la citation se vérifie, la note se construit.',
+        title: 'Retrouver la jurisprudence',
+        text: 'Les arrêts publiés sur une question, les plus pertinents et les plus récents, avec leur référence.',
       },
       {
-        title: 'Comprendre une base de données juridique',
-        text: 'Une API documentée, un contrat public, des exemples : le droit et l’informatique se rencontrent au même endroit.',
+        title: 'Citer correctement',
+        text: 'Juridiction, date, numéro : la citation se vérifie, la bibliographie se construit.',
       },
     ],
-    uses: ['accès gratuit', 'versions anciennes', 'décisions publiées', 'contrat d’API ouvert'],
+    uses: ['offre gratuite', 'versions anciennes', 'arrêts publiés'],
     plan: 'Découverte',
   },
   {
     id: 'developpeurs',
     icon: 'code',
-    label: 'Développeurs et éditeurs de LegalTech',
-    title: 'Une brique, pas un projet',
+    label: 'Éditeurs et développeurs',
+    title: 'Le droit français dans votre logiciel',
     need:
-      'Brancher le droit français dans un produit demande de la donnée fiable, un contrat stable et des performances tenues. Le reste du temps, il doit aller dans le produit.',
+      'Pour un éditeur de logiciel juridique, le serveur MCP et une API au format du contrat Légifrance de PISTE, avec un relais Judilibre : la donnée officielle, sans maintenir un connecteur.',
     jobs: [
       {
-        title: 'Partir d’un contrat, pas d’un scraping',
-        text: 'Swagger et OpenAPI téléchargeables, mêmes noms de champs que PISTE : vos types se génèrent, vos tests se écrivent.',
+        title: 'Partir d’un contrat publié',
+        text: 'Les contrats OpenAPI sont téléchargeables : vos types se génèrent, vos tests s’écrivent.',
       },
       {
-        title: 'Un seul appel pour un écran',
-        text: 'Article, contexte, versions, liens : ce que l’écran demande, en une requête, en JSON, sans authentification au départ.',
+        title: 'Brancher un agent',
+        text: 'Les mêmes outils MCP que ceux de nos utilisateurs, dans votre propre agent.',
       },
       {
-        title: 'Tenir la charge',
-        text: 'Cache amont d’une semaine sur JUDILIBRE, Elasticsearch pour les recherches, réponses mesurées dans executionTime.',
+        title: 'Une instance dédiée',
+        text: 'Quota négocié, débit réservé, déploiement chez vous : sur devis.',
       },
     ],
-    uses: ['contrat OpenAPI', 'CORS ouvert', 'healthchecks', '501 explicites'],
+    uses: ['contrat OpenAPI', 'outils MCP', 'instance dédiée'],
     plan: 'Sur devis',
-  },
-  {
-    id: 'ia',
-    icon: 'spark',
-    label: 'Assistants et agents IA',
-    title: 'Des réponses qui citent',
-    need:
-      'Un modèle qui invente un article est un risque professionnel. Branché sur des outils qui lisent la source, il répond avec l’identifiant, la date, le texte — vérifiable.',
-    jobs: [
-      {
-        title: 'Configurer en deux lignes',
-        text: 'Une URL, aucun jeton : Claude Code, Cursor, Cline, ou votre propre agent en HTTP streamable.',
-      },
-      {
-        title: 'Découper les longs textes',
-        text: 'Les réponses sont formatées pour un contexte de modèle, avec un curseur pour reprendre où l’on s’est arrêté.',
-      },
-      {
-        title: 'Ne pas halluciner le vide',
-        text: 'Une opération non servie répond 501 avec l’outil à la place ; l’agent le lit, change d’outil, n’invente pas.',
-      },
-    ],
-    uses: ['7 outils MCP', 'sorties en français', 'curseur de lecture', 'références dans chaque réponse'],
-    plan: 'Cabinet',
   },
 ];
 
@@ -140,22 +117,22 @@ export const AUDIENCES: Audience[] = [
 export const USE_CASES = [
   {
     icon: 'pen',
-    title: 'Un mémoire, ce matin',
-    text: 'Poser la question à l’assistant, obtenir l’article à la date de l’espèce et trois décisions récentes qui l’appliquent, vérifier la référence et écrire.',
+    title: 'Des conclusions adverses, ce matin',
+    text: 'Dans e-actes.app, sur la copie anonymisée : l’assistant vérifie les textes et les arrêts cités, trouve la jurisprudence contraire et rédige une note de critique.',
   },
   {
-    icon: 'radar',
-    title: 'Une veille qui ne dépend de personne',
-    text: 'Répliquer les textes d’un périmètre dans son propre entrepôt, en rejouant les deltas DILA, sans appeler un fournisseur à chaque lecture.',
+    icon: 'clock',
+    title: 'Un litige né il y a cinq ans',
+    text: 'L’article dans sa rédaction au jour des faits, et non dans celle d’aujourd’hui, avec la loi qui l’a modifié depuis.',
   },
   {
-    icon: 'terminal',
-    title: 'Un produit qui cite',
-    text: 'Ajouter à une application métier l’écran « texte consolidé » et l’onglet « jurisprudence », avec les identifiants officiels dans l’URL.',
+    icon: 'scales',
+    title: 'Un moyen à étayer',
+    text: 'Les décisions rendues au visa du texte invoqué, les plus récentes en tête : l’arrêt qui porte le moyen, et celui qui le contredit.',
   },
   {
     icon: 'book-open',
-    title: 'Un cours, un TD, un mémoire de master',
-    text: 'Faire travailler les étudiants sur la rédaction d’un article à une date donnée plutôt que sur sa citation de seconde main.',
+    title: 'Un commentaire d’arrêt',
+    text: 'Le texte appliqué par la Cour à la date de l’arrêt, et les décisions publiées qui l’ont interprété depuis.',
   },
 ] as const;

@@ -9,18 +9,18 @@ import { FEATURE_GROUPS } from '../content/features';
 import { ROUTES } from '../content/routes';
 
 export const routeMeta: RouteMeta = {
-  title: 'Fonctionnalités — donner du contexte à votre assistant IA — mcp.e-actes.app',
+  title: 'Le serveur MCP — ce que votre assistant IA peut lire — mcp.e-actes.app',
   meta: [
     {
       name: 'description',
       content:
-        'Sept outils MCP donnent à un assistant IA le contexte officiel du droit français : legifrance_consulter, judilibre_rechercher, judilibre_decision, judilibre_citant_article, jurisprudence_question, judilibre_taxonomie. Une adresse publique, aucun jeton, des réponses qui citent l’identifiant et la date.',
+        'Les outils que votre assistant IA appelle pour lire le droit : un texte de Légifrance à une date, les décisions de Judilibre, la jurisprudence au visa d’un article ou sur une question. Chaque réponse porte sa référence.',
     },
-    { property: 'og:title', content: 'Donner du contexte à votre assistant IA — mcp.e-actes.app' },
+    { property: 'og:title', content: 'Ce que votre assistant IA peut lire — mcp.e-actes.app' },
     {
       property: 'og:description',
       content:
-        'Le contexte, pas un résumé : sept outils MCP publics, sans clé ni inscription, pour que Claude, Cursor ou votre agent citent le texte officiel, sa date et sa référence.',
+        'Le bon contexte au bon moment : votre assistant lit la version applicable du texte et les décisions utiles avant de répondre, et cite ce qu’il a lu.',
     },
     { property: 'og:url', content: 'https://mcp.e-actes.app/fonctionnalites' },
   ],
@@ -32,11 +32,11 @@ export const routeMeta: RouteMeta = {
   imports: [RouterLink, LegiIcon, PageHero],
   template: `
     <legi-page-hero
-      crumb="Fonctionnalités"
-      eyebrow="Serveur MCP"
-      title="Donner du contexte à votre assistant IA"
-      lede="Les principales sources juridiques sur un seul outil: votre assistant interroge les codes, les lois, les décisions locales, et qui les cite."
-      [chips]="['Outils MCP', 'Tout Judilibre', 'Légifrance']"
+      crumb="Le serveur MCP"
+      eyebrow="Le serveur MCP"
+      title="Ce que votre assistant peut lire"
+      lede="Les codes et les lois à toute date, la jurisprudence de Judilibre : votre assistant va chercher lui-même ce dont il a besoin, et vous répond avec les références."
+      [chips]="['Légifrance', 'Judilibre', 'Références vérifiables']"
     >
       <a class="btn btn--primary" [routerLink]="mcpGuide">
         Brancher votre assistant
@@ -82,14 +82,14 @@ export const routeMeta: RouteMeta = {
 
                 @if (group.tools?.length) {
                   <div class="toolset">
-                    <p class="eyebrow eyebrow--brand">Les outils déclarés à votre assitant IA</p>
+                    <p class="eyebrow eyebrow--brand">Les outils que votre assistant peut appeler</p>
                     <ul class="toolset__list">
                       @for (tool of group.tools; track tool.name) {
                         <li>
                           <div class="toolset__head">
                             <code>{{ tool.name }}</code>
                             <span class="chip chip--sm" [class.chip--ok]="tool.served">
-                              {{ tool.served ? 'servi' : '501' }}
+                              {{ tool.served ? 'disponible' : 'à venir' }}
                             </span>
                           </div>
                           <p>{{ tool.detail }}</p>

@@ -74,7 +74,7 @@ const RESULTS: Record<Tab, { query: string; meta: string; results: Result[]; foo
         ids: ['texte', 'référence', 'date'],
       },
     ],
-    foot: 'POST /mcp · tools/list · aucune authentification',
+    foot: 'mcp.e-actes.app/mcp · compte e-actes.app',
   },
 };
 

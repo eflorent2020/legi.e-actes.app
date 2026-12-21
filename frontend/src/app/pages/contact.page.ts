@@ -15,7 +15,7 @@ import { PageHero } from '../ui/page-hero';
 import { SectionHead } from '../ui/section';
 import { FaqList } from '../ui/blocks';
 import { parseLink } from '../ui/link';
-import { LINKS, PILLARS, SITE } from '../content/site';
+import { LINKS, SITE } from '../content/site';
 import { ROUTES } from '../content/routes';
 import { PLANS } from '../content/plans';
 import { TECH_FAQ } from '../content/faq';
@@ -48,23 +48,23 @@ interface TechLink {
 const OPTIONS: Option[] = [
   {
     value: 'support',
-    label: 'Support et intégration',
-    hint: 'Un appel ne répond pas comme prévu, un champ vous bloque, vous branchez un assistant.',
+    label: 'Brancher mon assistant',
+    hint: 'Vous déclarez le serveur dans votre assistant, ou une réponse ne correspond pas à ce que vous attendiez.',
   },
   {
     value: 'devis',
-    label: 'Devis — instance dédiée et plateforme',
-    hint: 'Quota, débit réservé, instance dédiée ou auto-hébergée, DPA et bon de commande.',
+    label: 'Devis — cabinet, éditeur, instance dédiée',
+    hint: 'Plusieurs utilisateurs, un quota particulier, une instance dédiée, un accord de traitement des données.',
   },
   {
     value: 'correction',
     label: 'Signaler une erreur de donnée',
-    hint: 'Un article, une version ou une décision qui ne correspond pas à la source officielle.',
+    hint: 'Un article, une version ou une décision qui ne correspond pas à la publication officielle.',
   },
   {
     value: 'autre',
-    label: 'Autre demande',
-    hint: 'Un accès à réserver, l’enseignement, la presse, un partenariat, ou toute autre question sur le service.',
+    label: 'Demander un accès, ou autre demande',
+    hint: 'Un accès à ouvrir, l’enseignement, la presse, un partenariat, ou toute autre question.',
   },
 ] as const;
 
@@ -76,17 +76,17 @@ function first(value: string | string[] | undefined): string | undefined {
 /** Canaux directs, affichés en colonne : le formulaire n'est pas le seul chemin. */
 const CHANNELS: Channel[] = [
   {
-    icon: 'terminal',
-    title: 'Support technique',
-    text: 'Question d’appel, de champ, de quota ou de configuration MCP. Réponse sous un jour ouvré, avec un exemple exécutable.',
+    icon: 'spark',
+    title: 'Brancher votre assistant',
+    text: 'La configuration de votre assistant, une réponse inattendue, une question sur votre quota. Réponse sous un jour ouvré.',
     mail: LINKS.mail.support,
-    to: `${ROUTES.fonctionnalites}`,
-    toLabel: 'Voir la référence des opérations',
+    to: `${ROUTES.ressources}/connecter-un-assistant-ia-au-droit-francais`,
+    toLabel: 'Lire le guide de branchement',
   },
   {
     icon: 'briefcase',
-    title: 'Devis — instance dédiée et plateforme',
-    text: 'À partir de 490 € par mois : quota négocié, débit réservé, instance dédiée chez vous, astreinte, DPA. Dites-nous le volume et le calendrier, on répond avec un chiffre.',
+    title: 'Devis',
+    text: 'Pour un cabinet de plusieurs avocats, un éditeur de logiciel ou une instance dédiée (à partir de 490 € par mois). Dites-nous le nombre d’utilisateurs et le calendrier.',
     mail: LINKS.mail.contact,
     to: ROUTES.tarifs,
     toLabel: 'Relire les offres',
@@ -94,15 +94,15 @@ const CHANNELS: Channel[] = [
   {
     icon: 'flag',
     title: 'Erreur de donnée',
-    text: 'Le point le plus important pour un produit juridique. Donnez l’identifiant (LEGIARTI…, LEGITEXT…, Judilibre), la source officielle que vous comparez et ce qui diffère : on vérifie contre l’archive de la Direction de l’information légale et administrative (DILA) et on corrige au prochain import nocturne.',
+    text: 'Le signalement qui compte le plus. Donnez la référence en cause, la publication officielle que vous comparez et ce qui diffère : nous vérifions sous 48 heures et corrigeons à la mise à jour suivante.',
     mail: LINKS.mail.contact,
   },
 ];
 
 const TECH_LINKS: TechLink[] = [
-  { label: 'Contrat Légifrance', href: LINKS.legifranceContract, code: 'legifrance-v2.json', note: 'swagger PISTE 2.4.2' },
-  { label: 'Contrat JUDILIBRE', href: LINKS.judilibreContract, code: 'judilibre.json', note: 'Cour de cassation' },
-  { label: 'Serveur MCP', href: LINKS.mcp, code: '/mcp', note: 'sept outils, sans clé' },
+  { label: 'Contrat Légifrance', href: LINKS.legifranceContract, code: 'legifrance-v2.json', note: 'API, pour les développeurs' },
+  { label: 'Contrat Judilibre', href: LINKS.judilibreContract, code: 'judilibre.json', note: 'API, pour les développeurs' },
+  { label: 'Serveur MCP', href: LINKS.mcp, code: '/mcp', note: 'avec un compte e-actes.app' },
   { label: 'Code du service', href: LINKS.code, code: 'GitHub', note: 'import, API, site, conteneurs' },
 ];
 
@@ -111,18 +111,18 @@ const MESSAGE_MIN = 20;
 const MESSAGE_MAX = 4000;
 
 export const routeMeta: RouteMeta = {
-  title: 'Contact · Support, devis et erreurs de donnée — mcp.e-actes.app',
+  title: 'Contact · Accès, support, devis — mcp.e-actes.app',
   meta: [
     {
       name: 'description',
       content:
-        'Posez une question d’intégration, demandez un devis pour une instance dédiée, réservez un accès, ou signalez une erreur de donnée. Réponse sous un jour ouvré. Le formulaire compose un courriel : aucune donnée n’est envoyée ni stockée par le site.',
+        'Demandez un accès, faites-vous aider pour brancher votre assistant, demandez un devis ou signalez une erreur. Réponse sous un jour ouvré. Le formulaire prépare un courriel : le site n’envoie ni ne stocke rien.',
     },
     { property: 'og:title', content: 'Contact — mcp.e-actes.app' },
     {
       property: 'og:description',
       content:
-        'Support, devis et signalement d’erreur de donnée. Réponse sous un jour ouvré, sans engagement.',
+        'Accès, support, devis et signalement d’erreur. Réponse sous un jour ouvré, sans engagement.',
     },
     { property: 'og:type', content: 'website' },
     { property: 'og:url', content: 'https://mcp.e-actes.app/contact' },
@@ -294,9 +294,9 @@ export const routeMeta: RouteMeta = {
     <legi-page-hero
       crumb="Contact"
       eyebrow="Contact"
-      title="Une question d’intégration, un devis, une erreur de donnée"
-      lede="Dites-nous ce que vous cherchez à faire. On répond aux questions techniques, on chiffre une instance dédiée, on réserve un accès — et on corrige ce qui est faux. Réponse sous un jour ouvré, du lundi au vendredi, heure de Paris."
-      [chips]="['réponse sous 1 jour ouvré', 'sans compte pour débuter', 'sans engagement']"
+      title="Un accès, une aide, un devis"
+      lede="Dites-nous ce que vous cherchez à faire. Nous ouvrons votre accès, vous aidons à brancher votre assistant et corrigeons ce qui est faux. Réponse sous un jour ouvré, du lundi au vendredi."
+      [chips]="['réponse sous 1 jour ouvré', 'sans engagement']"
     >
       <a class="btn btn--primary" [routerLink]="ROUTES.tarifs">
         Voir les offres
@@ -460,10 +460,9 @@ Objet : {{ d.subject }}
                   </div>
                 } @else {
                   <p class="notice">
-                    <strong>Pas de compte, pas de formulaire technique.</strong> Ce site est un build statique
-                    servi par Caddy : il n’a ni base de données ni file de messages. Le bouton ci-dessus compose
-                    un lien <span class="mono">mailto:</span> à partir de ce que vous avez écrit, et c’est votre
-                    messagerie qui l’envoie. Vous pouvez aussi écrire directement à
+                    <strong>Ce formulaire n’envoie rien.</strong> Il prépare un courriel à partir de ce que
+                    vous avez écrit, et c’est votre messagerie qui l’envoie : le site ne garde aucune trace de
+                    votre message. Vous pouvez aussi écrire directement à
                     <a [href]="'mailto:' + LINKS.mail.contact">{{ LINKS.mail.contact }}</a>.
                   </p>
                   @if (queryNote()) {
@@ -521,16 +520,13 @@ Objet : {{ d.subject }}
             <div class="card" style="margin-top:var(--gap)">
               <h3>Horaires et état du service</h3>
               <dl class="kv" style="margin-top:1rem">
-                <dt>Zone</dt>
-                <dd>Europe/Paris — nous écrivons de la même façon à Berlin ou à Montréal.</dd>
                 <dt>Horaires</dt>
                 <dd>Lundi au vendredi, 9 h – 18 h. Réponse sous un jour ouvré ; les week-ends aussi, mais plus tard.</dd>
                 <dt>Délais</dt>
-                <dd>Une erreur de donnée signalée est vérifiée sous 48 h et corrigée au prochain import nocturne.</dd>
+                <dd>Une erreur signalée est vérifiée sous 48 h et corrigée à la mise à jour suivante.</dd>
                 <dt>Statut</dt>
                 <dd>
-                  <a [href]="statusHref" rel="noopener">L’API répond</a> — consultation, relais JUDILIBRE et
-                  serveur MCP publics, sans clé.
+                  <a [href]="statusHref" rel="noopener">État du service en direct</a>
                 </dd>
               </dl>
             </div>
@@ -545,8 +541,8 @@ Objet : {{ d.subject }}
         <legi-section-head
           headingId="contact-apres"
           eyebrow="Après votre message"
-          title="Ce que vous recevez, et ce que nous ne faisons pas"
-          text="Pas de séquence automatique, pas de relance commerciale. Une réponse écrite par la personne qui maintient le service."
+          title="Ce que vous recevez"
+          text="Pas de séquence automatique, pas de relance commerciale : une réponse écrite par la personne qui maintient le service."
         />
         <div class="grid grid--3">
           @for (p of pillars; track p.title) {
@@ -576,11 +572,11 @@ Objet : {{ d.subject }}
         <div class="cta">
           <div>
             <p class="eyebrow">Le plus court chemin</p>
-            <h2>Un appel de dix minutes vaut mieux qu’une page de documentation.</h2>
+            <h2>Dix minutes sur une question de votre pratique.</h2>
             <p class="lede" style="margin-top:.75rem">
-              Donnez-nous un identifiant d’article ou une décision : on vous montre la réponse brute, la version
-              à date, et ce que répond le serveur MCP. Si cela ne colle pas à votre usage, vous le saurez avant
-              de dépenser quoi que ce soit.
+              Donnez-nous un article ou une décision qui vous occupe : nous vous montrons ce que votre
+              assistant en lit et ce qu’il vous rend. Si cela ne sert pas votre pratique, vous le saurez
+              avant de dépenser quoi que ce soit.
             </p>
           </div>
           <div class="cta__actions">
@@ -600,7 +596,24 @@ export default class ContactPage {
   protected readonly options = OPTIONS;
   protected readonly channels = CHANNELS;
   protected readonly techLinks = TECH_LINKS;
-  protected readonly pillars = PILLARS;
+  /** Ce que reçoit la personne qui écrit. */
+  protected readonly pillars = [
+    {
+      icon: 'pen',
+      title: 'Une réponse écrite',
+      text: 'Par la personne qui maintient le service, sous un jour ouvré, avec un exemple sur votre question quand c’est utile.',
+    },
+    {
+      icon: 'key',
+      title: 'Un accès ouvert',
+      text: 'Votre compte e-actes.app, et l’aide pour déclarer le serveur dans votre assistant.',
+    },
+    {
+      icon: 'shield',
+      title: 'Aucune relance',
+      text: 'Pas de séquence commerciale, pas de lettre d’information : votre adresse ne sert qu’à vous répondre.',
+    },
+  ];
   protected readonly faq = TECH_FAQ.slice(0, 3);
   protected readonly messageMax = MESSAGE_MAX;
 

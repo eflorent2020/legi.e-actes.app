@@ -38,15 +38,15 @@ const MONTHS = [
 ];
 
 export const routeMeta: RouteMeta = {
-  title: 'Ressources — guides et actualités — mcp.e-actes.app',
+  title: 'Ressources — guides pour les avocats — mcp.e-actes.app',
   meta: [
     {
       name: 'description',
       content:
-        'Guides d’utilisation de l’API et du serveur MCP, actualités du service : couvrir la jurisprudence, la recherche de décisions, l’import des archives de la Direction de l’information légale et administrative (DILA).',
+        'Des guides pour faire travailler un assistant IA sur le droit français : le brancher, lui faire lire un article à la bonne date, lui faire chercher la jurisprudence.',
     },
     { property: 'og:title', content: 'Ressources — mcp.e-actes.app' },
-    { property: 'og:description', content: 'Guides et actualités du service de données juridiques.' },
+    { property: 'og:description', content: 'Guides pour faire lire le droit français à votre assistant IA.' },
     { property: 'og:url', content: 'https://mcp.e-actes.app/ressources' },
   ],
 };
@@ -97,9 +97,9 @@ export const routeMeta: RouteMeta = {
     <legi-page-hero
       crumb="Ressources"
       eyebrow="Guides et actualités"
-      title="Comment on s'en sert, et ce qui change"
-      lede="Des guides écrits pour être exécutés, pas pour être lus : la requête, le paramètre, le résultat attendu. Et les nouvelles du service, mesurées sur les vraies archives."
-      [chips]="[count() + ' contenus', 'Guides techniques', 'Actualités du service']"
+      title="Faire travailler votre assistant sur le droit"
+      lede="Des guides courts, sur des questions de pratique : brancher l’assistant, lui faire lire un article à la bonne date, lui faire chercher la jurisprudence. Et les nouvelles du service."
+      [chips]="[count() + ' contenus', 'Guides', 'Actualités']"
     >
       <div class="tabs" role="group" aria-label="Filtrer par catégorie" style="border:0;margin:0;padding:0">
         @for (cat of categories; track cat) {
@@ -148,30 +148,24 @@ export const routeMeta: RouteMeta = {
           </div>
 
           <aside class="sticky-side">
-            <legi-section-head eyebrow="Documentation" title="Les textes de référence" />
+            <legi-section-head eyebrow="Pour aller plus loin" title="Ailleurs sur le site" />
             <ul class="anchor-list">
-              <li>
-                <a [href]="links.legifranceContract" rel="noopener">
-                  <legi-icon name="file" [size]="15" />
-                  Contrat Légifrance v2.4.2
-                </a>
-              </li>
-              <li>
-                <a [href]="links.judilibreContract" rel="noopener">
-                  <legi-icon name="file" [size]="15" />
-                  Contrat JUDILIBRE
-                </a>
-              </li>
               <li>
                 <a [routerLink]="ROUTES.fonctionnalites" fragment="mcp">
                   <legi-icon name="spark" [size]="15" />
-                  Configurer le serveur MCP
+                  Ce que votre assistant peut lire
                 </a>
               </li>
               <li>
                 <a [routerLink]="ROUTES.sources">
                   <legi-icon name="book" [size]="15" />
-                  Sources, couverture, fraîcheur
+                  Les sources et leurs limites
+                </a>
+              </li>
+              <li>
+                <a [href]="links.eactes" rel="noopener">
+                  <legi-icon name="external" [size]="15" />
+                  e-actes.app pour Obsidian
                 </a>
               </li>
             </ul>
@@ -179,7 +173,7 @@ export const routeMeta: RouteMeta = {
             <div class="notice" style="margin-top:1.5rem">
               <h4>Une erreur dans un guide&nbsp;?</h4>
               <p class="small">
-                Les guides décrivent l’état servi, pas l’état prévu. Si un exemple ne répond pas comme écrit,
+                Les guides décrivent ce qui fonctionne aujourd’hui. Si un exemple ne répond pas comme écrit,
                 c’est un défaut : écrivez à
                 <a [href]="'mailto:' + links.mail.support">{{ links.mail.support }}</a>.
               </p>

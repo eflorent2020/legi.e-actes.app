@@ -4,10 +4,10 @@ import { ROUTES } from './routes';
 export const SITE = {
   name: 'mcp.e-actes.app',
   legalName: 'mcp.e-actes.app par e-actes',
-  baseline: 'Le droit français, à la source.',
+  baseline: 'Le droit français, lu à la source par votre assistant.',
   domain: 'mcp.e-actes.app',
   description:
-    'Un serveur MCP public — sept outils, sans clé ni inscription — pour que les assistants IA citent le droit français, et derrière, une API conforme au contrat Légifrance et un relais JUDILIBRE : codes, lois, jurisprudences et décisions de justice.',
+    'Le serveur MCP d’e-actes.app : votre assistant IA lit les codes, les lois et la jurisprudence à la source, dans leur version applicable, et cite ce qu’il a lu. Pour les avocats, depuis e-actes.app ou depuis tout assistant compatible.',
 } as const;
 
 /** L’éditeur du site, tel qu’il doit paraître en application de l’article 19 de la LCEN. */
@@ -38,6 +38,8 @@ export const LINKS = {
   readiness: '/healthz/readiness',
   app: 'https://mcp.e-actes.app/app',
   code: 'https://github.com/eflorent2020/legi.e-actes.app',
+  /** Le plugin Obsidian pour cabinets d’avocats, qui branche son assistant sur ce serveur. */
+  eactes: 'https://www.e-actes.app',
   mail: {
     contact: 'contact@e-actes.app',
     support: 'support@e-actes.app',
@@ -47,8 +49,8 @@ export const LINKS = {
 
 /** Navigation principale — six entrées, sans appel à l'action dans l'en-tête. */
 export const NAV = [
-  { label: 'Fonctionnalités', path: ROUTES.fonctionnalites },
-  { label: 'Sources juridiques', path: ROUTES.sources },
+  { label: 'Le serveur MCP', path: ROUTES.fonctionnalites },
+  { label: 'Sources', path: ROUTES.sources },
   { label: 'Pour qui ?', path: ROUTES.pourQui },
   { label: 'Tarifs', path: ROUTES.tarifs },
   { label: 'Ressources', path: ROUTES.ressources },
@@ -60,16 +62,17 @@ export const FOOTER_COLUMNS = [
   {
     title: 'Produit',
     links: [
-      { label: 'Fonctionnalités', path: ROUTES.fonctionnalites },
-      { label: 'Sources juridiques', path: ROUTES.sources },
+      { label: 'Le serveur MCP', path: ROUTES.fonctionnalites },
+      { label: 'Sources', path: ROUTES.sources },
       { label: 'Pour qui ?', path: ROUTES.pourQui },
       { label: 'Tarifs', path: ROUTES.tarifs },
+      { label: 'e-actes.app pour Obsidian', path: LINKS.eactes, external: true },
     ],
   },
   {
-    title: 'Technique',
+    title: 'Développeurs',
     links: [
-      { label: 'Serveur MCP', path: `${ROUTES.fonctionnalites}#mcp` },
+      { label: 'Les outils MCP', path: `${ROUTES.fonctionnalites}#mcp` },
       { label: 'Contrat Légifrance', path: LINKS.legifranceContract, external: true },
       { label: 'Contrat JUDILIBRE', path: LINKS.judilibreContract, external: true },
     ],
@@ -92,29 +95,29 @@ export const FOOTER_COLUMNS = [
   },
 ] as const;
 
-/** Chiffres mesurés sur le dump complet DILA (docs/DATAMODEL.md). */
+/** Chiffres mesurés sur le dump complet DILA (docs/DATAMODEL.md) et annoncés par Judilibre. */
 export const NUMBERS = [
-  { value: '1 845 958', label: 'articles de codes et de textes', note: 'en vigueur et non en vigueur' },
-  { value: '155 512', label: 'textes législatifs et réglementaires', note: 'lois, décrets, arrêtés, TNC' },
-  { value: '219 804', label: 'décisions de justice', note: 'fonds CASS et CAPP, une sélection éditoriale' },
-  { value: 'chaque soir', label: 'prise en compte des deltas DILA', note: 'import nocturne, sans interruption' },
+  { value: '1 845 958', label: 'articles de codes et de textes', note: 'avec toutes leurs versions' },
+  { value: '155 512', label: 'lois, ordonnances, décrets, arrêtés', note: 'textes consolidés de Légifrance' },
+  { value: '219 804', label: 'arrêts sélectionnés', note: 'Cour de cassation et cours d’appel' },
+  { value: '1 300 000', label: 'décisions dans Judilibre', note: 'interrogée en direct' },
 ] as const;
 
 /** Les trois promesses, reprises en accueil et en page de contact. */
 export const PILLARS = [
   {
-    icon: 'spark',
-    title: 'Pensé pour l’IA, et pour les humains',
-    text: 'Un serveur MCP public expose sept outils en français à Claude, Cursor ou à votre agent. Le même moteur répond aux développeurs, aux avocats et aux étudiants.',
+    icon: 'book-open',
+    title: 'L’assistant lit avant de répondre',
+    text: 'Branché sur ce serveur, votre assistant ne cite plus le droit de mémoire : il va lire l’article ou la décision, puis vous répond avec sa référence.',
   },
   {
     icon: 'seal',
-    title: 'La source officielle, rien d’autre',
-    text: 'Les données viennent des archives ouvertes de la DILA (Légifrance) et de l’API JUDILIBRE de la Cour de cassation. Aucune réécriture, aucun résumé : le texte consolidé, avec ses versions.',
+    title: 'La source officielle, à la bonne date',
+    text: 'Les textes consolidés de Légifrance et les décisions de Judilibre, sans réécriture ni résumé. Chaque article dans sa version applicable au jour des faits.',
   },
   {
-    icon: 'contract',
-    title: 'Les choses sont claires',
-    text: 'Optimisation de contexte pour les assistants IA : le service réalise une mise à disposition des données publiques optimisée pour les assistants IA.',
+    icon: 'target',
+    title: 'Du contexte, pas du bruit',
+    text: 'Des réponses taillées pour un assistant : la bonne version, le bon passage, la référence en tête. Il lit ce qu’il faut, rien de plus, et vous pouvez vérifier.',
   },
 ] as const;

@@ -1,22 +1,26 @@
 ---
 title: "Connecter un assistant IA au droit français"
 slug: connecter-un-assistant-ia-au-droit-francais
-description: "Claude Code, Cursor, Cline ou votre propre agent : trois lignes de configuration pour qu'ils répondent sur les codes et la jurisprudence avec l'identifiant et la date du texte."
+description: "Avec e-actes.app ou avec votre assistant habituel : comment brancher mcp.e-actes.app, comment poser vos questions pour obtenir des réponses vérifiables, et ce qu’il ne faut pas en attendre."
 categorie: Guide
-date: 2026-12-18
+date: 2026-12-21
 lecture: 6 min
 auteur: e-actes
 ---
 
-Un assistant qui répond sur le droit sans lire la source invente des articles. Le brancher sur le service, c'est
-lui donner sept outils qui interrogent les textes consolidés de la Direction de l'information légale et
-administrative (DILA) et les décisions de la Cour de
-cassation, et qui répondent en français avec l'identifiant, la date et la chambre.
+Un assistant qui répond sur le droit sans lire la source finit par inventer : un article mal daté, une
+rédaction abrogée, un arrêt qui n’existe pas. Le brancher sur mcp.e-actes.app, c’est lui donner les moyens
+d’aller lire le texte et la jurisprudence avant de répondre, et de vous en donner la référence.
 
-## Ce dont vous avez besoin
+## Deux façons de le brancher
 
-Une URL, et rien d'autre. Le serveur MCP est public : pas de jeton, pas d'en-tête d'authentification, pas de
-compte.
+**Avec e-actes.app.** Le plugin pour Obsidian branche son assistant sur ce serveur. Vous n’avez rien à
+configurer au-delà de votre compte e-actes.app, et l’assistant travaille sur une copie anonymisée de vos
+dossiers.
+
+**Avec votre assistant habituel.** Tout assistant compatible MCP qui accepte un serveur par son adresse
+convient : Claude (Claude Desktop, Claude Code), ChatGPT, Cursor, Cline… Il suffit de lui déclarer l’adresse du serveur, avec
+votre compte e-actes.app :
 
 ```json
 {
@@ -29,80 +33,51 @@ compte.
 }
 ```
 
-Sous Claude Code, la même chose tient en une ligne :
+Le mode d’emploi exact dépend de l’assistant ; si vous bloquez, écrivez-nous, nous faisons le branchement avec
+vous.
 
-```bash
-claude mcp add --transport http mcp-e-actes https://mcp.e-actes.app/mcp
-```
+## Ce que l’assistant peut alors faire
 
-Dans Cursor, Cline, ou n'importe quel client « streamable HTTP », collez le bloc ci-dessus dans le fichier de
-configuration des serveurs. Le transport est JSON-RPC 2.0 sur `POST`, sans session.
+| Vous demandez | L’assistant va lire |
+|---|---|
+| « Que disait l’article 1240 du Code civil au 1ᵉʳ mars 2015 ? » | l’article dans sa version à cette date |
+| « Quels arrêts appliquent l’article L. 1235-3 du Code du travail ? » | les décisions rendues à son visa, les plus récentes d’abord |
+| « Où en est la jurisprudence sur la prestation compensatoire et la durée du mariage ? » | la jurisprudence publiée la plus pertinente et la plus récente |
+| « Lis l’arrêt n° 18-19.080 et résume sa solution. » | le texte intégral de la décision |
 
-## Les sept outils
+Chaque fois, la réponse revient avec sa référence : identifiant et date de version pour un texte ; juridiction,
+chambre, date et numéro pour une décision.
 
-| Outil | Ce qu'il fait | État |
-|---|---|---|
-| `legifrance_consulter` | Texte complet d'un document par son identifiant (`LEGIARTI…`, `LEGISCTA…`, `LEGITEXT…`), avec `version` à une date et `debut` pour reprendre la lecture | servi |
-| `judilibre_rechercher` | Recherche de décisions, filtres officiels : chambre, formation, solution, dates, publication, zone | servi |
-| `judilibre_decision` | Texte pseudonymisé intégral d'une décision par son identifiant | servi |
-| `judilibre_citant_article` | Décisions qui visent un article donné, les plus récentes d'abord | servi |
-| `jurisprudence_question` | Sur une question : décisions publiées les plus pertinentes **et** les plus récentes, dédupliquées | servi |
-| `judilibre_taxonomie` | Valeurs possibles d'un filtre (`chamber`, `solution`, `location`…) | servi |
-| `legifrance_rechercher` | Recherche plein-texte Légifrance | 501 tant que `/search` n'est pas servi |
+## Bien poser la question
 
-Le dernier point est volontaire. Une opération non implémentée répond `501 Not Implemented` avec, dans le
-message, l'outil à utiliser à la place — jamais un `200` vide que l'assistant interpréterait comme « il n'existe
-rien ».
+L’assistant choisit mieux ses lectures quand la question est précise.
 
-## Un aller simple, en trois appels
+- **Donnez la date.** « L’article applicable au jour du licenciement, le 12 janvier 2019 » plutôt que
+  « l’article ».
+- **Donnez le texte.** Un numéro d’article et son code valent mieux qu’une notion vague.
+- **Demandez les deux listes.** Sur une question de fond, demandez les décisions *pertinentes* et les
+  décisions *récentes* : c’est ainsi qu’on repère un revirement.
+- **Demandez les références.** « Cite la juridiction, la date et le numéro de chaque décision » : vous
+  vérifierez plus vite.
 
-Vérifier que le serveur répond, lister les outils, poser une question :
+## Ce qui part vers le serveur
 
-```bash
-curl -sS -X POST https://mcp.e-actes.app/mcp \
-  -H 'Content-Type: application/json' \
-  -d '{"jsonrpc":"2.0","id":1,"method":"initialize",
-       "params":{"protocolVersion":"2025-06-18"}}'
-
-curl -sS -X POST https://mcp.e-actes.app/mcp \
-  -H 'Content-Type: application/json' \
-  -d '{"jsonrpc":"2.0","id":2,"method":"tools/list"}'
-
-curl -sS -X POST https://mcp.e-actes.app/mcp \
-  -H 'Content-Type: application/json' \
-  -d '{"jsonrpc":"2.0","id":3,"method":"tools/call",
-       "params":{"name":"legifrance_consulter",
-                 "arguments":{"id":"LEGIARTI000032041571"}}}'
-```
-
-Le troisième renvoie l'article 1240 du Code civil, précédé de son identifiant, de son état et de sa date
-d'entrée en vigueur. C'est cette ligne de référence qui voyage jusqu'à la réponse finale de l'assistant — et
-que vous pouvez contrôler.
-
-## Bien formuler la question
-
-Les outils fonctionnent mieux avec une question découpée qu'avec une demande globale. Comparez :
-
-- « Que dit la jurisprudence sur la responsabilité ? » — trop large, l'assistant choisira au hasard.
-- « Décisions de la 2ᵉ chambre civile depuis 2020 sur la garde d'une chose sans vie » — `judilibre_rechercher`
-  avec `chamber=civ2`, `date_start=2020-01-01`, puis `judilibre_decision` sur les pourvois retenus.
-
-Pour une question de fond, demandez explicitement les deux listes : les décisions *pertinentes* et les
-décisions *récentes*. `jurisprudence_question` le fait en deux appels et déduplique.
+L’assistant n’envoie que les paramètres de ses recherches : un article, un code, une notion, une période. Pas
+le dossier sur lequel il travaille. Le serveur ne stocke pas ces recherches : il ne garde que votre volume
+d’utilisation. Ce que l’assistant lit de
+vos documents part en revanche chez le fournisseur du modèle d’IA : sur un dossier client, faites-le travailler
+sur une copie anonymisée, comme le fait e-actes.app.
 
 ## Les limites, dites franchement
 
-- La recherche plein-texte dans les articles et les textes n'est pas encore servie : demandez un texte par son
-  identifiant, ou cherchez d'abord la référence ailleurs.
-- Les décisions ne sont pas toutes là : ce que JUDILIBRE ne publie pas n'existe pas ici, et une décision retirée
-  de la source cesse d'être servie.
-- Le relais JUDILIBRE consomme un quota partagé : gardez vos requêtes cachables, évitez les balayages.
-- Rien ici ne remplace une vérification sur la publication officielle quand la date ou la rédaction est
-  contestée.
+- Judilibre ne contient que ce qui est publié : une décision absente de la base n’existe pas pour
+  l’assistant, et la chambre du conseil n’est pas diffusée.
+- L’assistant ne filtre pas encore par siège de juridiction.
+- Un assistant qui cite n’est pas un assistant qui vérifie : contrôlez les références avant de les porter dans
+  un acte.
 
-## À faire ensuite
+## Pour commencer
 
-1. Collez la configuration dans votre client, redémarrez-le.
-2. Demandez `tools/list` pour voir les schémas de paramètres — ce sont les mêmes que le contrat REST.
-3. Testez sur un article que vous connaissez par cœur. Si la réponse diffère de Légifrance, écrivez-nous :
-   c'est un défaut, et il est traité comme tel.
+1. Demandez votre accès depuis la page [Contact](/contact).
+2. Installez e-actes.app, ou déclarez l’adresse du serveur dans votre assistant.
+3. Posez une question dont vous connaissez la réponse, et comparez avec Légifrance.

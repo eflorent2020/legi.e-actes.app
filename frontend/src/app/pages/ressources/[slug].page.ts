@@ -40,7 +40,7 @@ export const routeMeta: RouteMeta = {
     {
       name: 'description',
       content:
-        'Guide ou actualité du service : API Légifrance, relais JUDILIBRE, serveur MCP, import des archives ouvertes.',
+        'Guide ou actualité de mcp.e-actes.app : faire lire le droit français à votre assistant IA.',
     },
     { property: 'og:type', content: 'article' },
     { property: 'og:site_name', content: 'mcp.e-actes.app' },
@@ -156,8 +156,8 @@ export const routeMeta: RouteMeta = {
           <footer>
             <div class="cluster" style="justify-content:space-between;align-items:flex-start">
               <p class="small mute-3" style="max-width:52ch">
-                Publié sur {{ links.domain }}. Les exemples d’appels utilisent l’API publique : ils fonctionnels
-                tels quels, à l’identifiant près.
+                Publié sur {{ links.domain }}. Une question sur ce guide, ou un exemple qui ne répond pas comme
+                écrit : écrivez-nous.
               </p>
               <a class="btn btn--secondary btn--sm" [routerLink]="ROUTES.contact">
                 Poser une question

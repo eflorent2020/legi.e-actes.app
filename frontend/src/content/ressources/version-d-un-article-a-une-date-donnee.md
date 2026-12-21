@@ -1,100 +1,57 @@
 ---
-title: "La version d'un article à une date donnée"
+title: "La version d’un article à une date donnée"
 slug: version-d-un-article-a-une-date-donnee
-description: "Un article n'est pas une chaîne de caractères, c'est une chronologie. Comment demander la rédaction en vigueur à une date, retrouver la précédente, et dater une modification."
+description: "Un article n’est pas un texte figé mais une suite de rédactions. Comment faire lire à votre assistant la version applicable au jour des faits, et éviter les pièges de la renumérotation."
 categorie: Guide
 date: 2026-12-12
-lecture: 5 min
+lecture: 4 min
 auteur: e-actes
 ---
 
-Citer « l'article 1240 du Code civil » ne dit rien de la rédaction que l'on cite. Entre le Code de 1804 et
-aujourd'hui, le texte a été renuméroté, réécrit, et sa date d'entrée en vigueur change ce qu'il impose. Une
-requête bien construite répond sur ce point.
+Citer « l’article 1240 du Code civil » ne dit rien de la rédaction que l’on cite. Un article a été modifié,
+renuméroté, abrogé ; la règle applicable à un litige est celle en vigueur au jour des faits, pas celle
+d’aujourd’hui. C’est l’erreur la plus fréquente d’un assistant IA laissé à sa mémoire : il cite la version
+qu’il a apprise, sans date.
 
-## Demander l'article, puis la version
+## Ce que fait l’assistant
 
-L'opération de base prend un identifiant technique :
+Branché sur mcp.e-actes.app, l’assistant lit un article **dans sa version à une date**. Les textes viennent
+des archives ouvertes de Légifrance, qui conservent chaque rédaction avec sa date de début et, le cas échéant,
+de fin.
 
-```bash
-curl -X POST https://api.legi.e-actes.app/legifrance/consult/getArticle \
-  -H 'Content-Type: application/json' \
-  -d '{"id": "LEGIARTI000032041571"}'
-```
+Demandez-lui par exemple :
 
-La réponse porte `etat`, `dateDebut`, `dateFin`, le `numero`, le titre du texte porteur, et surtout
-`articleVersions` : la liste chronologique des versions du document, chacune avec son propre identifiant et sa
-date de début.
+> Donne-moi la rédaction de l’article L. 1234-1 du Code du travail applicable au 12 janvier 2019, puis la
+> rédaction actuelle, et dis-moi ce qui a changé.
 
-```json
-{
-  "article": {
-    "id": "LEGIARTI000032041571",
-    "etat": "VIGUEUR",
-    "dateDebut": "2016-10-01",
-    "dateFin": "2999-01-01",
-    "numero": "1240",
-    "articleVersions": {
-      "version": [
-        { "id": "LEGIARTI000006334610", "dateDebut": "1804-03-21" },
-        { "id": "LEGIARTI000006334609", "dateDebut": "2016-10-01" }
-      ]
-    }
-  },
-  "executionTime": 11
-}
-```
+L’assistant lit les deux versions et vous rend, pour chacune, sa date de début et son identifiant
+Légifrance : vous pouvez vérifier sur le site officiel.
 
-Deux lectures utiles. La date `2999-01-01` est celle de la Direction de l'information légale et administrative
-(DILA) pour « pas de fin prévue » : elle est conservée
-telle quelle, et non remplacée par `null`, pour que la distinction entre *sans fin connue* et *abrogé à une
-date* reste lisible.
+## Trois réflexes
 
-## Connaître la rédaction d'une date
+- **Toujours donner la date.** Date des faits, de l’acte, de la décision attaquée : c’est elle qui
+  détermine le texte applicable.
+- **Demander l’état.** En vigueur, abrogé, modifié depuis : l’assistant le lit dans la réponse, demandez-lui de
+  vous le dire.
+- **Comparer les rédactions.** Quand deux dates encadrent une réforme, faites lire les deux versions : l’écart
+  est souvent l’argument.
 
-Pour un fait survenu le 4 mars 2015, la version courante n'est pas la bonne. Le chemin est :
+## Le piège de la renumérotation
 
-1. `consult/getArticle` sur l'identifiant courant, pour obtenir `articleVersions`.
-2. Choisir la version dont `dateDebut` précède la date cherchée, la plus proche.
-3. rappeler l'opération avec l'`id` de cette version — ou passer la date au champ de version si votre client
-   l'expose.
+Un numéro ne désigne pas toujours le même article. Depuis la réforme du droit des obligations, entrée en
+vigueur le 1ᵉʳ octobre 2016, l’ancien article 1382 du Code civil est devenu l’article 1240. Pour des faits
+antérieurs, c’est l’ancien article qu’il faut lire, sous son ancien numéro.
 
-C'est aussi ce que fait l'outil MCP `legifrance_consulter` avec son paramètre `version` : il renvoie le texte à
-la date, et l'identifiant de la version retenue dans l'en-tête de sa réponse.
+Dites-le à l’assistant : « pour des faits de 2014, lis l’article applicable à cette date, sous sa
+numérotation d’alors ». Et vérifiez le numéro qu’il vous rend.
 
-## Renumérotation et anciens identifiants
+## Ce qui n’est pas couvert
 
-Un numéro ne désigne pas un article. Après la réforme des obligations, l'ancien 1382 est devenu 1240. Trois
-opérations s'en occupent :
-
-| Situation | Opération |
-|---|---|
-| Retouver l'article `1240` dans tous les textes où ce numéro existe | `consult/sameNumArticle` |
-| Suivre une correspondance ancienne ↔ nouvelle rédaction | `consult/concordanceLinksArticle` |
-| Repartir d'un identifiant périmé | `consult/getCodeWithAncienId` |
-
-À quoi s'ajoutent les liens : `consult/relatedLinksArticle` donne, dans les deux sens, qui cite l'article et ce
-qu'il cite — avec le type de lien (modification, abrogation, application).
-
-## Un article vit dans une structure
-
-`contexte` porte la chaîne des titres au-dessus de l'article : loi ou ordonnance porteuse, code, livre, titre,
-chapitre, section. Le dump réel impose jusqu'à douze niveaux de tables des matières imbriquées ; le champ est
-une liste de niveaux, pas un tuple fixe. Pour lire la structure complète d'un texte, prenez
-`consult/legiPart` ou la table des matières (`consult/code/tableMatieres`, `consult/legi/tableMatieres`).
-
-## Trois pièges classiques
-
-- **Confondre texte et article.** `LEGITEXT…` désigne le texte, `LEGISCTA…` une section, `LEGIARTI…` un article.
-  Ils ne sont pas interchangeables dans une requête.
-- **Ignorer le fonds.** Un même document existe parfois en copie « en vigueur » et « non en vigueur » — 15 542
-  documents du dump sont dans ce cas, et les deux copies *diffèrent*. Les lectures courantes
-  en élisent une de façon déterministe ; si vous traitez les identifiants en base, gardez la clé complète.
-- **Croire qu'une absence vaut réponse.** Une opération non servie répond `501`, un article inconnu répond avec
-  `article: null` — comme l'API officielle. Traitez les deux cas.
+- Les textes non consolidés du Journal officiel ne sont pas encore servis.
+- La doctrine, les commentaires et les notes de jurisprudence ne font pas partie des sources.
 
 ## Vérifier soi-même
 
-Reprenez une décision que vous connaissez, takez la date du fait, et comparez la rédaction obtenue avec celle
-citée par la juridiction. Si elle diffère de la publication officielle, le problème est chez nous :
-`support@e-actes.app`, avec l'identifiant et la date.
+Prenez une décision que vous connaissez, demandez à l’assistant l’article à la date des faits, et comparez
+avec la rédaction que cite la juridiction. Si elle diffère de la publication officielle, le problème est chez
+nous : écrivez à `support@e-actes.app` avec la référence et la date.

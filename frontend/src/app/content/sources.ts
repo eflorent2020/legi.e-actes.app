@@ -22,12 +22,11 @@ export const DATASETS: Dataset[] = [
     code: 'JUDILIBRE',
     name: 'JUDILIBRE — l’open data judiciaire',
     origin: 'api.piste.gouv.fr, contrat JUDILIBRE 1.2.5 — Cour de cassation, gestion de la base depuis 2021',
-    role: 'Judilibre est la base de données officielle et gratuite qui rassemble en open data les décisions rendues par l\'ensemble des juridictions judiciaires françaises (Cour de cassation, cours d\'appel, tribunaux judiciaires, conseils de prud\'hommes et tribunaux de commerce).',
+    role: 'La base officielle de la Cour de cassation, qui publie en open data les décisions rendues publiquement par les juridictions judiciaires : Cour de cassation, cours d’appel, tribunaux judiciaires, conseils de prud’hommes, tribunaux de commerce.',
     volume: [
       { value: '1 300 000', label: 'décisions dans la base officielle' },
       { value: '20', label: 'paramètres de recherche' },
-      { value: '7 jours', label: 'de cache par réponse' },
-      { value: '100%', label: 'Tribunaux judiciaires et conseils de prud’hommes — matière civile depuis sept. 2025' },
+      { value: '7 jours', label: 'de conservation d’une réponse en cache' },
     ],
     coverage: [
       { where: 'Cour de cassation', since: 'arrêts publiés et inédits, depuis 1947' },
@@ -38,10 +37,11 @@ export const DATASETS: Dataset[] = [
         since: 'généralisés au 30 septembre 2025',
       },
     ],
-    update: 'Temps réel.',
+    update: 'En direct : chaque recherche interroge la base de la Cour de cassation.',
     contains: [
-      'La recherche avec les 20 filtres officiels, la pagination et la taxonomie de chaque valeur',
-      'Les décisions citant un article (zone « textes appliqués »)',
+      'La recherche avec les filtres officiels : juridiction, chambre, formation, solution, période, publication',
+      'Le texte intégral pseudonymisé, le sommaire et les textes visés',
+      'Les décisions rendues au visa d’un article',
     ],
     missing: [
       'Les décisions rendues hors audience publique : la chambre du conseil en est exclue, comme la majorité du contentieux familial devant le juge aux affaires familiales',
@@ -92,7 +92,7 @@ export const DATASETS: Dataset[] = [
     contains: [
       'Le texte pseudonymisé, le sommaire et les métadonnées de décision',
       'Les pourvois, les formations, les solutions (rejet, cassation, non-admission…)',
-      'Les textes visés et les décisions rattachees',
+      'Les textes visés et les décisions rattachées',
       'Les arrêts publiés au Bulletin, jugés les plus importants par la Cour',
     ],
     missing: [
@@ -146,33 +146,25 @@ export interface Corpus {
 export const CORPORA_SERVED: Corpus[] = [
   {
     code: 'JUDILIBRE',
-    name: 'Jurisprudence open data',
-    what: 'Décisions de justice en open data — Cour de cassation, cours d’appel, tribunaux. Les 20 filtres du contrat et la taxonomie de chaque valeur.',
-    access: 'GET /judilibre · 5 outils MCP',
+    name: 'Décisions de justice',
+    what: 'Cour de cassation, cours d’appel, tribunaux : les décisions rendues publiquement, en texte intégral pseudonymisé, avec les filtres officiels.',
+    access: 'recherche · lecture · décisions au visa d’un article · question de droit',
     served: true,
   },
   {
-    code: 'LEGI · CODE',
-    name: 'Codes & Lois',
-    what: 'Tous les codes juridiques français : 1 845 958 articles, avec leur rédaction à toute date, leur structure et leurs liens entre textes.',
-    access: '13 opérations /legifrance/consult · legifrance_consulter',
+    code: 'LEGI',
+    name: 'Codes et lois',
+    what: '1 845 958 articles de codes et de textes, dans leur rédaction à toute date, avec leur structure et leurs liens.',
+    access: 'recherche par mots-clés · lecture d’un texte à une date',
     served: true,
   },
   {
-    code: 'LEGI · CASS',
-    name: 'Jurisprudence',
-    what: 'Décisions judiciaires — Cour de cassation, juridictions d’appel et de première instance. Les archives CASS et CAPP importées : 219 804 décisions.',
-    access: 'outils judilibre_* · /search répond 501',
+    code: 'CASS · CAPP',
+    name: 'Arrêts sélectionnés',
+    what: 'La sélection de la Cour de cassation et d’arrêts de cours d’appel à intérêt juridique particulier : 219 804 décisions.',
+    access: 'avec la jurisprudence Judilibre',
     served: true,
   },
-  {
-    code: 'LEGI · CAPP',
-    name: 'Jurisprudence',
-    what: 'Décisions judiciaires — Cour de cassation, juridictions d’appel et de première instance. Les archives CASS et CAPP importées : 219 804 décisions.',
-    access: 'outils judilibre_* · /search répond 501',
-    served: true,
-  }
-
 ];
 
 export const CORPORA_NEXT: Corpus[] = [
@@ -266,30 +258,22 @@ export const CORPORA_NEXT: Corpus[] = [
 export const SOURCE_FAQ = [
   {
     q: 'Est-ce la même chose que Légifrance ?',
-    a: 'Non. Légifrance est le site officiel du Gouvernement. Ce service reprend les mêmes données ouvertes, dans le même format d’API que l’API PISTE, pour que votre logiciel parle au droit français sans dépendre d’un compte, d’un quota ou d’une interface web. Le texte fait foi dans sa publication officielle ; nous le transportons, nous ne l’éditons pas.',
-  },
-  {
-    q: 'JUDILIBRE rend-elle CASS et CAPP inutiles ?',
-    a: 'Non, les trois répondent à deux logiques différentes. CASS et CAPP sont des sélections éditoriales : le Service de documentation, des études et du rapport (SDER) de la Cour de cassation trie les décisions, la DILA publie le résultat sur Légifrance. CASS ne retient que les arrêts jugés les plus importants, publiés au Bulletin — les arrêts inédits retenus allaient dans une base distincte, INCA, qui n’est pas un fond ouvert. CAPP ne retient qu’une liste restreinte d’arrêts de cours d’appel présentant un intérêt juridique particulier. JUDILIBRE, gérée par la Cour de cassation depuis 2021, a au contraire une visée exhaustive : publier en open data l’intégralité des décisions rendues publiquement par l’ordre judiciaire. Nous servons les trois — la sélection pour ce que la Cour a choisi de mettre en avant, JUDILIBRE pour le reste.',
+    a: 'Ce sont les mêmes données : les archives ouvertes que la DILA publie pour Légifrance, et la base Judilibre de la Cour de cassation. La différence est l’usage : Légifrance est un site à consulter, ce serveur est une source que votre assistant lit lui-même. Le texte fait foi dans sa publication officielle ; nous le transportons, nous ne l’éditons pas.',
   },
   {
     q: 'Pourquoi une décision que je sais rendue ne revient-elle pas ?',
-    a: 'Trois causes à ne pas confondre. La décision a pu être rendue hors audience publique : ne sont diffusées que les décisions rendues publiquement, et la chambre du conseil en est exclue — c’est le cas de la majorité du contentieux familial devant le juge aux affaires familiales. Vous cherchez peut-être dans CASS ou CAPP, qui sont des sélections : l’absence y est normale et ne dit rien de l’existence de la décision. Enfin, la juridiction concernée a pu rejoindre JUDILIBRE récemment : cours d’appel depuis avril 2022, tribunaux de commerce depuis fin 2024, tribunaux judiciaires et conseils de prud’hommes en matière civile généralisés au 30 septembre 2025.',
+    a: 'Trois causes à ne pas confondre. La décision a pu être rendue hors audience publique : la chambre du conseil n’est pas diffusée, ce qui exclut la majorité du contentieux familial devant le juge aux affaires familiales. Elle peut être absente d’une sélection (CASS, CAPP), ce qui ne dit rien de son existence. Enfin, la juridiction a pu rejoindre Judilibre récemment : cours d’appel depuis avril 2022, tribunaux de commerce depuis fin 2024, tribunaux judiciaires et conseils de prud’hommes en matière civile depuis le 30 septembre 2025.',
   },
   {
-    q: 'Puis-je chercher uniquement dans le ressort de mon barreau ?',
-    a: 'Par le relais REST, oui : `jurisdiction` choisit la juridiction (cc, ca, tj, tcom) et `location` le siège de la juridiction, avec les codes donnés par la taxonomie — `GET /judilibre/taxonomy?id=location&context_value=ca` pour les cours d’appel, `context_value=tj` pour les tribunaux judiciaires. Dans l’outil MCP `jurisprudence_rechercher`, le filtre de siège n’est pas encore exposé, mais les valeurs restent lisibles par `judilibre_taxonomie`. Un piège, dans les deux cas : une recherche sans `jurisdiction` retourne la seule Cour de cassation.',
-  },
-  {
-    q: 'D’où viennent exactement les chiffres affichés ?',
-    a: 'De nos bases de données : 1 845 958 articles, 249 955 sections, 155 512 textes, 409 210 listes de versions, et 219 804 décisions pour les fonds CAPP et CASS.',
+    q: 'L’assistant peut-il chercher dans le ressort d’une cour d’appel ?',
+    a: 'Pas encore par les outils de l’assistant : le filtre par siège de juridiction n’y est pas exposé. Il peut en revanche lire la liste des juridictions et filtrer par chambre, solution, période et publication. Le filtre par siège existe dans l’API, pour les logiciels.',
   },
   {
     q: 'Et si une donnée manque ou est fausse ?',
-    a: 'Écrivez-nous : chaque écart avec l’API officielle est un défaut, et il est traité comme tel. Les contrôles automatiques comparent nos réponses à des réponses enregistrées de PISTE, et ils tournent à chaque build.',
+    a: 'Écrivez-nous avec la référence en cause : chaque écart avec la source officielle est un défaut, et il est traité comme tel.',
   },
   {
-    q: 'Puis-je brancher un agent IA dessus commercialement ?',
-    a: 'Les données sont des données publiques françaises (Licences ouvertes) ; l’usage commercial est possible, sous réserve de ne pas laisser croire que vous êtes Légifrance et de citer la source. Le relais JUDILIBRE, lui, dépend des quotas de l’API officielle : les offres payantes existent pour absorber cette consommation.',
+    q: 'Puis-je réutiliser ces données ?',
+    a: 'Ce sont des données publiques, réutilisables sous licence ouverte, à condition de citer la source et de ne pas laisser croire que vous êtes Légifrance. Le relais Judilibre dépend des quotas de l’API officielle.',
   },
 ];
