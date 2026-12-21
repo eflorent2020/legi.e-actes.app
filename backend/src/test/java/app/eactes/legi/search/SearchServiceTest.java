@@ -125,6 +125,10 @@ class SearchServiceTest {
         String query = q.path("query").path("bool").path("filter").toString();
         assertTrue(query.contains("texte_titre.exact"), query);
         assertTrue(query.contains("Code civil"), query);
+        // le filtre de nom de code est une clause bool valide (should enveloppé)
+        JsonNode codeFilter = q.path("query").path("bool").path("filter").get(1);
+        assertEquals(1, codeFilter.path("bool").path("minimum_should_match").asInt());
+        assertTrue(codeFilter.path("bool").path("should").get(0).has("match_phrase"));
         assertTrue(query.contains("\"date_debut\":{\"lte\":\"2018-12-31\"}"), query);
         assertTrue(query.contains("\"date_fin\":{\"gte\":\"2015-01-01\"}"), query);
         // CODE_DATE sans enVigueur : les deux branches code

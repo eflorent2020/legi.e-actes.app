@@ -364,7 +364,7 @@ public class SearchService {
                                 json.createObjectNode().put("texte_titre.exact", v)));
                     }
                     b.put("minimum_should_match", 1);
-                    filter.add(b);
+                    filter.add(wrapBool(b, json));
                 }
                 case "ARTICLE_LEGAL_STATUS", "ETAT" -> {
                     ObjectNode terms = json.createObjectNode();

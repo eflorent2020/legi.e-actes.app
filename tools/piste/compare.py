@@ -39,7 +39,7 @@ KNOWN = [
 AUTOLINK = re.compile(r'<a href="/affich[A-Za-z]+\.do[^"]*"[^>]*>|</a>')
 # Lists whose items carry an id and whose PISTE order is internal (indexing batches): matched by id,
 # not by position. Gold-only items with a JORF id come from citing JORF documents (dataset not loaded).
-KEYED = {"liensCite", "liensCitePar", "oldTexts", "newTexts", "sections", "articles"}
+KEYED = {"liensCite", "liensCitePar", "oldTexts", "newTexts", "sections", "articles", "extracts", "titles"}
 
 def result_key(x):
     """A /search result is keyed by its text (the last titles entry carries the text cid)."""
