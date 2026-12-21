@@ -14,6 +14,12 @@
     <stop offset="0" stop-color="#fff" stop-opacity=".32"/>
     <stop offset="1" stop-color="#fff" stop-opacity="0"/>
   </radialGradient>
+  <linearGradient id="gwin" x1="256" y1="98" x2="256" y2="400" gradientUnits="userSpaceOnUse">
+    <stop offset="0" stop-color="#06040c"/><stop offset=".7" stop-color="#110c20"/><stop offset="1" stop-color="#1d1534"/>
+  </linearGradient>
+  <linearGradient id="gmetal" x1="160" y1="126" x2="352" y2="372" gradientUnits="userSpaceOnUse">
+    <stop offset="0" stop-color="#efe9ff"/><stop offset=".45" stop-color="#bfa8ff"/><stop offset="1" stop-color="#8b5cf6"/>
+  </linearGradient>
 </defs><g>
   <polygon points="256,20 410,150 410,338 256,478 102,338 102,150" fill="url(#gbase)"/>
   <polygon points="256,20 102,150 102,292 128,292 172,182" fill="#fff" fill-opacity="0.2"/>
@@ -43,4 +49,19 @@
 <path d="M256 334L342 400" stroke="#cbb8ff" stroke-width="2.4" stroke-opacity="0.32" stroke-linecap="round"/>
 <path d="M256 292L256 478" stroke="#cbb8ff" stroke-width="2.4" stroke-opacity="0.32" stroke-linecap="round"/></g>
   <polygon points="256,20 410,150 410,338 256,478 102,338 102,150" fill="none" stroke="url(#gedge)" stroke-width="4" stroke-linejoin="round"/>
+  <polygon points="256,98 358,184 358,308 256,400 154,308 154,184" fill="url(#gwin)"/>
+  <path d="M154 184L256 98L358 184" stroke="#000" stroke-opacity=".55" stroke-width="6.8" stroke-linejoin="round"/>
+  <path d="M358 308L256 400L154 308" stroke="#cbb8ff" stroke-opacity=".4" stroke-width="4.1" stroke-linejoin="round"/>
+  <g fill="url(#gmetal)" stroke="url(#gmetal)" stroke-linecap="round" stroke-linejoin="round">
+    <polygon points="256,124 267,143 256,162 245,143" stroke="none"/>
+    <rect x="247.0" y="160" width="18" height="192" rx="3" stroke="none"/>
+    <path d="M192 186Q222 164 256 176Q290 164 320 186" fill="none" stroke-width="11.9"/>
+    <circle cx="256" cy="176" r="13.6" stroke="none"/>
+    <circle cx="192" cy="186" r="6" fill="none" stroke-width="6.8"/>
+    <circle cx="320" cy="186" r="6" fill="none" stroke-width="6.8"/>
+    <path d="M192 192L168 264M192 192L216 264M320 192L296 264M320 192L344 264" fill="none" stroke-width="5.8"/>
+    <path d="M164 264H220Q216 288 192 288Q168 288 164 264Z" stroke="none"/>
+    <path d="M292 264H348Q344 288 320 288Q296 288 292 264Z" stroke="none"/>
+    <polygon points="240,346 272,346 288,364 224,364" stroke="none"/>
+  </g>
 </g></svg>
