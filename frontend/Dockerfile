@@ -2,7 +2,7 @@
 # legi-web : le site AnalogJS, pré-rendu en HTML statique, servi par Caddy.
 # Build : docker build -t legi-web frontend/
 # Sortie attendue : dist/analog/public (une page pré-rendue par dossier, /404/index.html, sitemap.xml).
-FROM node:24.24.0-alpine AS build
+FROM node:26.15.1-alpine AS build
 WORKDIR /src
 COPY package.json package-lock.json ./
 RUN --mount=type=cache,target=/root/.npm npm ci --no-audit --no-fund
