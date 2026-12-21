@@ -189,12 +189,17 @@ final class Eactes {
 
     DpopAuthorizer authorizer(FakeJwks jwks, Clock keysClock) {
         HttpClient http = HttpClient.newHttpClient();
-        JwkKeys keys = new JwkKeys(URI.create(jwks.url()), http, keysClock);
+        JwkKeys keys = new JwkKeys(URI.create(jwks.url()), http, keysClock, Runnable::run);
         return new DpopAuthorizer(keys, new DpopProofs(clock), config(), clock);
     }
 
     JwkKeys keys(FakeJwks jwks, Clock keysClock) {
-        return new JwkKeys(URI.create(jwks.url()), HttpClient.newHttpClient(), keysClock);
+        return keys(jwks, keysClock, Runnable::run);
+    }
+
+    /** @param background où tourne la relecture d'un jeu périmé ({@code Runnable::run} : sur place, déterministe) */
+    JwkKeys keys(FakeJwks jwks, Clock keysClock, java.util.concurrent.Executor background) {
+        return new JwkKeys(URI.create(jwks.url()), HttpClient.newHttpClient(), keysClock, background);
     }
 
     /**

@@ -10,6 +10,9 @@ import java.time.Duration;
 import java.time.Instant;
 import java.util.HashMap;
 import java.util.Map;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.Executor;
+import java.util.concurrent.RejectedExecutionException;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -29,6 +32,10 @@ import com.nimbusds.jose.jwk.JWKSet;
  * Seules les clés publiques P-256 (ES256) du jeu sont retenues ; une partie privée publiée par erreur ne serait
  * jamais utilisée pour vérifier une signature. Une erreur réseau ou une réponse invalide conserve le dernier jeu :
  * le service continue d'accueillir les jetons déjà signés, et refuse les autres — jamais il n'ouvre l'accès.
+ *
+ * Une requête ne bloque jamais les autres : une clé connue est servie tout de suite, même périmée, le jeu étant
+ * relu en arrière-plan ; seul un {@code kid} inconnu attend la relecture. Une seule relecture à la fois — les
+ * appels concurrents attendent la même.
  */
 final class JwkKeys {
 
@@ -43,56 +50,106 @@ final class JwkKeys {
     private final HttpClient http;
     private final Clock clock;
 
-    private Map<String, ECKey> keys = Map.of();
-    private Instant fetchedAt = Instant.EPOCH;
+    private final Executor background;
+
+    private volatile Map<String, ECKey> keys = Map.of();
+    private volatile Instant fetchedAt = Instant.EPOCH;
+    /** Gardés par {@code this} : la dernière tentative (rythme) et la relecture en cours (une seule à la fois). */
     private Instant lastAttempt = Instant.EPOCH;
+    private CompletableFuture<Void> inFlight;
 
     JwkKeys(URI url, HttpClient http, Clock clock) {
+        this(url, http, clock, task -> Thread.ofVirtual().name("jwks-refresh").start(task));
+    }
+
+    /** @param background où relire un jeu périmé sans faire attendre la requête (les tests : sur place) */
+    JwkKeys(URI url, HttpClient http, Clock clock, Executor background) {
         this.url = url;
         this.http = http;
         this.clock = clock;
+        this.background = background;
     }
 
     /** La clé publique qui va avec ce {@code kid}, {@code null} si l'émetteur ne la publie pas (ou ne répond pas). */
-    synchronized ECKey get(String kid) {
+    ECKey get(String kid) {
         Instant now = clock.instant();
         ECKey known = keys.get(kid);
-        boolean stale = now.isAfter(fetchedAt.plus(CACHE));
-        if (known != null && !stale) {
+        if (known != null) {
+            if (now.isAfter(fetchedAt.plus(CACHE))) {
+                refreshInBackground(now);
+                return keys.get(kid); // la relecture a pu aboutir entre-temps : son jeu fait foi
+            }
             return known;
         }
-        if (now.isBefore(lastAttempt.plus(RELOAD))) {
-            return known; // déjà rechargé il y a moins d'une minute : l'ancienne clé éventuellement, sinon refus
+        Refresh refresh = claim(now);
+        if (refresh == null) {
+            return null; // relu il y a moins d'une minute : kid inconnu, refus
         }
-        lastAttempt = now;
-        if (fetch(now)) {
-            return keys.get(kid);
+        if (refresh.mine()) {
+            run(refresh.done());
+        } else {
+            refresh.done().join(); // borné par les délais du client HTTP
         }
-        return known;
+        return keys.get(kid);
     }
 
-    /** @return true quand le JWKS a répondu un jeu de clés analysable */
-    private boolean fetch(Instant now) {
+    /** Une relecture : celle qu'on vient de réserver ({@code mine}), ou celle déjà en cours qu'on attend. */
+    private record Refresh(CompletableFuture<Void> done, boolean mine) {
+    }
+
+    /** {@code null} quand une relecture a déjà été tentée il y a moins d'une {@link #RELOAD}. */
+    private synchronized Refresh claim(Instant now) {
+        if (inFlight != null && !inFlight.isDone()) {
+            return new Refresh(inFlight, false);
+        }
+        if (now.isBefore(lastAttempt.plus(RELOAD))) {
+            return null;
+        }
+        lastAttempt = now;
+        inFlight = new CompletableFuture<>();
+        return new Refresh(inFlight, true);
+    }
+
+    private void refreshInBackground(Instant now) {
+        Refresh refresh = claim(now);
+        if (refresh == null || !refresh.mine()) {
+            return;
+        }
+        try {
+            background.execute(() -> run(refresh.done()));
+        } catch (RejectedExecutionException e) {
+            refresh.done().complete(null);
+        }
+    }
+
+    private void run(CompletableFuture<Void> done) {
+        try {
+            fetch(clock.instant());
+        } finally {
+            done.complete(null);
+        }
+    }
+
+    /** Remplace le jeu quand le JWKS répond un jeu de clés analysable ; sinon garde le précédent. */
+    private void fetch(Instant now) {
         try {
             HttpRequest request = HttpRequest.newBuilder(url).timeout(TIMEOUT).GET().build();
             HttpResponse<String> res = http.send(request, HttpResponse.BodyHandlers.ofString(StandardCharsets.UTF_8));
             if (res.statusCode() != 200) {
                 log.warn("jwks: {} -> HTTP {}", url, res.statusCode());
-                return false;
+                return;
             }
             String body = res.body();
             if (body.length() > MAX_BODY) {
                 log.warn("jwks: {} -> réponse trop volumineuse ({} octets)", url, body.length());
-                return false;
+                return;
             }
             Map<String, ECKey> parsed = parse(body);
             this.keys = parsed;
             this.fetchedAt = now;
             log.info("jwks: {} clés publiques de l'émetteur chargées", parsed.size());
-            return true;
         } catch (Exception e) {
             log.warn("jwks: {} -> {}", url, e.toString());
-            return false;
         }
     }
 

@@ -25,14 +25,18 @@ import com.nimbusds.jwt.SignedJWT;
  * possède la clé privée à laquelle le jeton est lié. Seule une preuve {@code ES256} signée par une clé publique
  * P-256 est acceptée ; le {@code jti} ne sert qu'une fois.
  *
- * Les {@code jti} déjà vus vivent en mémoire {@link #REPLAY} (5 min : la fenêtre couverte par {@code iat} plus la
- * durée de vie du jeton). Le jeu est borné — une requête n'y entre qu'avec une preuve signature valide.
+ * Les {@code jti} déjà vus vivent en mémoire {@link #REPLAY} (5 min, au-delà de la fenêtre de {@code iat}). Un
+ * {@code jti} n'y entre qu'une fois la preuve entièrement vérifiée, liaison {@code cnf.jkt} comprise : il faut donc
+ * le jeton <em>et</em> sa clé privée pour le remplir. Le jeu est borné ({@code maxSeen}) : plein, il refuse
+ * (fermé, jamais ouvert) jusqu'à la prochaine purge des {@code jti} périmés.
  */
 final class DpopProofs {
 
     static final Duration MAX_AGE = Duration.ofSeconds(60);
     static final Duration REPLAY = Duration.ofMinutes(5);
     private static final int MAX_LENGTH = 4096;
+    /** Un jti est un identifiant aléatoire (RFC 9449 §4.2) : 256 caractères suffisent, et bornent la mémoire. */
+    private static final int MAX_JTI = 256;
     private static final int MAX_SEEN = 50_000;
     private static final Duration PRUNE_AFTER = Duration.ofMinutes(1);
     private static final JOSEObjectType DPOP = new JOSEObjectType("dpop+jwt");
@@ -40,10 +44,16 @@ final class DpopProofs {
     private final Clock clock;
     /** jti -> moment où il peut être oublié. */
     private final Map<String, Instant> seen = new ConcurrentHashMap<>();
+    private final int maxSeen;
     private Instant prunedAt = Instant.EPOCH;
 
     DpopProofs(Clock clock) {
+        this(clock, MAX_SEEN);
+    }
+
+    DpopProofs(Clock clock, int maxSeen) {
         this.clock = clock;
+        this.maxSeen = maxSeen;
     }
 
     /**
@@ -51,9 +61,9 @@ final class DpopProofs {
      * @param method       la méthode HTTP de la requête (htm attendu)
      * @param url          l'URL externe de la requête, sans query ni fragment (htu attendu)
      * @param tokenHash    {@code base64url(sha256(jeton d'accès))} (ath attendu)
-     * @return l'empreinte RFC 7638 de la clé qui a signé la preuve — à comparer au {@code cnf.jkt} du jeton
+     * @param boundKey     le {@code cnf.jkt} du jeton : l'empreinte RFC 7638 attendue de la clé de la preuve
      */
-    String verify(List<String> headerValues, String method, String url, String tokenHash) {
+    void verify(List<String> headerValues, String method, String url, String tokenHash, String boundKey) {
         SignedJWT jwt = parse(onlyProof(headerValues));
         JWSHeader header = jwt.getHeader();
         if (!DPOP.equals(header.getType()) || !JWSAlgorithm.ES256.equals(header.getAlgorithm())) {
@@ -63,7 +73,7 @@ final class DpopProofs {
         signed(jwt, key);
         JWTClaimsSet claims = claims(jwt);
         String jti = claims.getJWTID();
-        if (jti == null || jti.isBlank() || jti.length() > MAX_LENGTH) {
+        if (jti == null || jti.isBlank() || jti.length() > MAX_JTI) {
             throw AccessDeniedException.invalidToken("preuve: jti absent");
         }
         if (!method.equals(string(claims, "htm")) || !url.equals(string(claims, "htu"))) {
@@ -77,10 +87,24 @@ final class DpopProofs {
         if (!tokenHash.equals(string(claims, "ath"))) {
             throw AccessDeniedException.invalidToken("preuve: ath différent du jeton présenté");
         }
+        if (!boundKey.equals(thumbprint(key))) {
+            throw AccessDeniedException.invalidToken("preuve signée par une autre clé que cnf.jkt");
+        }
+        remember(jti, now);
+    }
+
+    /** Le jti d'une preuve désormais acceptée : refusé s'il a déjà servi, ou si le jeu est plein. */
+    private void remember(String jti, Instant now) {
+        forgetOldProofs(now);
+        if (seen.size() >= maxSeen) {
+            throw AccessDeniedException.invalidToken("preuve: jeu anti-rejeu plein");
+        }
         if (seen.putIfAbsent(jti, now.plus(REPLAY)) != null) {
             throw AccessDeniedException.invalidToken("preuve: déjà utilisée (jti)");
         }
-        forgetOldProofs(now);
+    }
+
+    private static String thumbprint(ECKey key) {
         try {
             return key.computeThumbprint().toString();
         } catch (JOSEException e) {
@@ -142,9 +166,12 @@ final class DpopProofs {
         }
     }
 
-    /** Le {@code jti} d'une preuve plus assez récente pour être acceptée ne protège plus : il peut sortir du jeu. */
-    private void forgetOldProofs(Instant now) {
-        if (seen.size() > MAX_SEEN || now.isAfter(prunedAt.plus(PRUNE_AFTER))) {
+    /**
+     * Le {@code jti} d'une preuve plus assez récente pour être acceptée ne protège plus : il peut sortir du jeu.
+     * Une purge par minute au plus, jamais à chaque requête — même jeu plein.
+     */
+    private synchronized void forgetOldProofs(Instant now) {
+        if (now.isAfter(prunedAt.plus(PRUNE_AFTER))) {
             seen.values().removeIf(until -> until.isBefore(now));
             prunedAt = now;
         }

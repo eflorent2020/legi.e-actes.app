@@ -5,6 +5,8 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 
 import java.time.Duration;
+import java.util.ArrayList;
+import java.util.List;
 
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -86,6 +88,26 @@ class JwkKeysTest {
         clock.advance(Duration.ofMinutes(11));
         assertNotNull(keys.get(kid));
         assertEquals(3, jwks.hits(), "la minute passée, le cache expiré réessaie");
+    }
+
+    @Test
+    void servesAStaleKeyAtOnceAndRefreshesInTheBackgroundOnlyOnce() {
+        List<Runnable> queued = new ArrayList<>();
+        JwkKeys keys = eactes.keys(jwks, clock, queued::add);
+        String kid = eactes.idpKey().getKeyID();
+        assertNotNull(keys.get(kid));   // kid inconnu au départ : relecture sur place
+        assertEquals(1, jwks.hits());
+
+        clock.advance(Duration.ofMinutes(11));
+        assertNotNull(keys.get(kid), "périmée, la clé connue est servie sans attendre l'émetteur");
+        assertNotNull(keys.get(kid));
+        assertEquals(1, queued.size(), "une seule relecture en arrière-plan à la fois");
+        assertEquals(1, jwks.hits(), "la requête n'a pas attendu la relecture");
+
+        queued.getFirst().run();
+        assertEquals(2, jwks.hits());
+        assertNotNull(keys.get(kid));
+        assertEquals(1, queued.size(), "jeu relu : plus rien à relire avant dix minutes");
     }
 
     @Test

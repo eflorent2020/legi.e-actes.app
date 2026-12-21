@@ -84,10 +84,7 @@ final class DpopAuthorizer {
         JWTClaimsSet claims = claims(jwt);
         checkSignature(jwt);
         checkClaims(claims);
-        String jkt = proofs.verify(proofHeaders, method, url, sha256(token));
-        if (!jkt.equals(boundKey(claims))) {
-            throw AccessDeniedException.invalidToken("preuve signée par une autre clé que cnf.jkt");
-        }
+        proofs.verify(proofHeaders, method, url, sha256(token), boundKey(claims));
         checkScopeAndRoles(claims);
         return new AuthPrincipal(text(claims, "sub"), text(claims, "sid"));
     }
