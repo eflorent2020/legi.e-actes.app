@@ -92,6 +92,17 @@ frontend/
   les ancres promises d'une page à l'autre.
 - **Styles** : CSS vanilla (pas de préprocesseur), classes BEM plates, jetons `--*` définis dans
   `styles/base.css`. Les polices sont auto-hébergées (`@fontsource-variable/*`), aucun CDN, aucun cookie.
+- **Direction artistique** : le look & feel d'[obsidian.md](https://obsidian.md) — nuit violacée
+  (`--paper: #0b0914`), accent améthyste (`--brand: #a882ff`, boutons `#7c3aed`), **Inter partout**
+  (titres compris, `--font-display` alias de `--font-sans`), grain SVG (`--grain`) et halos radiaux sur
+  les bandes sombres. La palette de code est celle d'Obsidian (rose, vert, jaune, cyan, orange).
+- **Marque** : la gemme facettée (`public/brand/logo.svg`, viewBox 512) est dérivée de l'image de
+  référence — hexagone allongé, couronne à table, ceinture, pavillon en chevrons, lumière venant du
+  haut gauche. Déclinaisons dans `public/` : `favicon.svg` + `favicon.ico` (16/32/48),
+  `brand/apple-touch-icon.png` (180), `brand/icon-{192,512}.png`, `brand/icon-maskable-512.png`,
+  `brand/mask-icon.svg` (onglet épinglé Safari), `brand/app-icon.svg` (tuile arrondie),
+  `brand/og.{svg,png}` (1200×630) et `site.webmanifest`. Les SVG sont la source ; les PNG sont
+  rasterisés via Chrome headless (voir `.tmp/brand/gen.py` dans l'historique de la refonte).
 - **Français** : typographie soignée (`’`, `« »` avec espace insécable quand c'est visible), pas de
   superlatif invérifiable. Les chiffres viennent de `docs/DATAMODEL.md` ; les réserves (bêta,
   opérations non servies) sont affichées, pas cachées.
@@ -149,7 +160,9 @@ une fonction à expression rationnelle ont été supprimés : invariants de donn
 
 ## Reste à faire
 
-- [ ] Vraie image Open Graph (`/brand/…`) au format PNG/JPG, 1200×630.
+- [x] Vraie image Open Graph (`/brand/og.png`) au format PNG, 1200×630 — gemme de marque sur nuit
+      violacée, promesse et chiffres ; `og:image` corrigé dans `index.html` (pointait vers un fichier
+      inexistant).
 - [ ] Forme définitive des offres à l'ouverture des comptes (les prix de `plans.ts` sont des prix de
   lancement, signalés comme tels on-page).
 - [x] Coordonnées de l'éditeur dans les mentions légales : `EDITOR` et `HOST` dans `content/site.ts`,

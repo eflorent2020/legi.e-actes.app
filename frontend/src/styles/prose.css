@@ -1,10 +1,12 @@
 /* =============================================================================
    mcp.e-actes.app — contenu rédigé (guides et actualités en markdown)
+   Coloration Prism : la palette de code d'Obsidian (rose, vert, jaune, cyan,
+   orange sur nuit violacée).
    ============================================================================= */
 
 .prose {
   font-size: var(--fs-400);
-  color: var(--ink);
+  color: var(--ink-2);
   line-height: 1.72;
 }
 
@@ -17,6 +19,7 @@
 .prose h4 {
   margin-block-start: 2em;
   line-height: 1.25;
+  color: var(--ink);
 }
 
 .prose h2 {
@@ -51,7 +54,7 @@
 
 .prose a {
   text-decoration: underline;
-  text-decoration-color: color-mix(in oklab, var(--brand) 30%, transparent);
+  text-decoration-color: color-mix(in oklab, var(--brand) 40%, transparent);
   font-weight: 500;
 }
 
@@ -67,16 +70,16 @@
 }
 
 .prose li::marker {
-  color: var(--accent);
+  color: var(--brand);
 }
 
 .prose blockquote {
   margin-block: 1.5rem;
   padding: 1rem 1.25rem;
-  border-inline-start: 3px solid var(--accent);
-  background: var(--accent-soft);
+  border-inline-start: 3px solid var(--brand-bright);
+  background: var(--brand-soft);
   border-radius: 0 var(--r-md) var(--r-md) 0;
-  color: var(--accent-ink);
+  color: var(--ink-2);
   font-size: var(--fs-300);
 }
 
@@ -88,7 +91,7 @@
 .prose code:not(pre code) {
   font-family: var(--font-mono);
   font-size: 0.85em;
-  background: var(--paper-2);
+  background: var(--paper-3);
   border: 1px solid var(--line);
   border-radius: 6px;
   padding: 0.1rem 0.36rem;
@@ -96,7 +99,7 @@
 }
 
 .prose pre {
-  background: #0c1a2b;
+  background: #0d0a18;
   border: 1px solid var(--night-line);
   border-radius: var(--r-md);
   padding: 1rem 1.1rem;
@@ -128,7 +131,7 @@
 }
 
 .prose th {
-  background: var(--paper-2);
+  background: var(--paper-3);
   font-weight: 650;
   color: var(--ink);
 }
@@ -148,29 +151,34 @@
   margin: 0;
 }
 
-/* Thème Prism : on garde la lueur sombre de nos blocs de code. */
+/* Thème Prism : la palette de code d'Obsidian sur nos blocs sombres. */
 .prose pre[class*='language-'],
 .code pre[class*='language-'],
 code[class*='language-'] {
-  color: #d7e3f2;
+  color: #d6d2e2;
   text-shadow: none;
 }
 
-pre[class*='language-'].operator,
 .token.comment,
 .token.prolog,
 .token.doctype,
 .token.cdata {
-  color: #7f93ac;
+  color: #7d7891;
 }
 
-.token.property,
-.token.tag,
+.token.property {
+  color: #53dfdd;
+}
+
+.token.tag {
+  color: #fb464c;
+}
+
 .token.boolean,
 .token.number,
 .token.constant,
 .token.symbol {
-  color: #e3b078;
+  color: #e9973f;
 }
 
 .token.selector,
@@ -179,30 +187,36 @@ pre[class*='language-'].operator,
 .token.char,
 .token.builtin,
 .token.inserted {
-  color: #8fd6c4;
+  color: #44cf6e;
 }
 
 .token.operator,
-.token.entity,
+.token.entity {
+  color: #fb464c;
+}
+
 .token.url {
-  color: #9fb6d4;
+  color: #53dfdd;
 }
 
 .token.atrule,
 .token.attr-value,
 .token.keyword {
-  color: #7fb2f0;
+  color: #fa99cd;
 }
 
-.token.function,
+.token.function {
+  color: #e0de71;
+}
+
 .token.class-name {
-  color: #c7a6f0;
+  color: #a882ff;
 }
 
 .token.punctuation {
-  color: #8298b3;
+  color: #8b85a1;
 }
 
 .language-bash .token.function {
-  color: #8fd6c4;
+  color: #44cf6e;
 }

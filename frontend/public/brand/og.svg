@@ -1,46 +1,127 @@
-<svg width="1200" height="630" viewBox="0 0 1200 630" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="mcp.e-actes.app — le droit français à la source">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 630" width="1200" height="630" fill="none" font-family="Inter, system-ui, sans-serif">
   <defs>
-    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="#17293f"/>
-      <stop offset="0.55" stop-color="#101d31"/>
-      <stop offset="1" stop-color="#0b1524"/>
+    <linearGradient id="bg" x1="0" y1="0" x2="1200" y2="630" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#0d0a18"/>
+      <stop offset="1" stop-color="#0a0813"/>
     </linearGradient>
-    <radialGradient id="glow" cx="0.82" cy="0.1" r="0.75">
-      <stop offset="0" stop-color="#2a67b8" stop-opacity="0.45"/>
-      <stop offset="1" stop-color="#2a67b8" stop-opacity="0"/>
+    <radialGradient id="glow" cx="0" cy="0" r="1" gradientTransform="matrix(0 -340 460 0 950 300)" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#7c3aed" stop-opacity=".4"/>
+      <stop offset=".6" stop-color="#7c3aed" stop-opacity=".12"/>
+      <stop offset="1" stop-color="#7c3aed" stop-opacity="0"/>
     </radialGradient>
-    <pattern id="grid" width="72" height="72" patternUnits="userSpaceOnUse">
-      <path d="M72 0H0v72" fill="none" stroke="#ffffff" stroke-opacity="0.05"/>
+    <radialGradient id="glow2" cx="0" cy="0" r="1" gradientTransform="matrix(0 -260 420 0 180 0)" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#8b5cf6" stop-opacity=".14"/>
+      <stop offset="1" stop-color="#8b5cf6" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="title" x1="88" y1="300" x2="560" y2="380" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#c9b6ff"/>
+      <stop offset="1" stop-color="#8b5cf6"/>
+    </linearGradient>
+    <pattern id="grid" width="64" height="64" patternUnits="userSpaceOnUse">
+      <path d="M64 0H0v64" fill="none" stroke="#a882ff" stroke-opacity=".05"/>
     </pattern>
+    <radialGradient id="gridmask" cx="0" cy="0" r="1" gradientTransform="matrix(560 0 0 420 240 120)" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#fff"/>
+      <stop offset="1" stop-color="#fff" stop-opacity="0"/>
+    </radialGradient>
+    <mask id="gridfade"><rect width="1200" height="630" fill="url(#gridmask)"/></mask>
+    
+  <linearGradient id="gbase" x1="120" y1="40" x2="400" y2="480" gradientUnits="userSpaceOnUse">
+    <stop offset="0" stop-color="#9d8bc0"/>
+    <stop offset=".45" stop-color="#654796"/>
+    <stop offset=".8" stop-color="#4d3970"/>
+    <stop offset="1" stop-color="#2c1e46"/>
+  </linearGradient>
+  <linearGradient id="gedge" x1="102" y1="20" x2="410" y2="478" gradientUnits="userSpaceOnUse">
+    <stop offset="0" stop-color="#d9ccff" stop-opacity=".9"/>
+    <stop offset=".5" stop-color="#d9ccff" stop-opacity=".35"/>
+    <stop offset="1" stop-color="#654796" stop-opacity=".5"/>
+  </linearGradient>
+  <radialGradient id="gshine" cx="0" cy="0" r="1" gradientTransform="matrix(150 -260 210 120 190 170)" gradientUnits="userSpaceOnUse">
+    <stop offset="0" stop-color="#fff" stop-opacity=".32"/>
+    <stop offset="1" stop-color="#fff" stop-opacity="0"/>
+  </radialGradient>
+
   </defs>
 
   <rect width="1200" height="630" fill="url(#bg)"/>
-  <rect width="1200" height="630" fill="url(#grid)"/>
+  <rect width="1200" height="630" fill="url(#grid)" mask="url(#gridfade)"/>
+  <rect width="1200" height="630" fill="url(#glow2)"/>
   <rect width="1200" height="630" fill="url(#glow)"/>
 
+  <!-- gemme -->
+  <g transform="translate(952 318) scale(.94) translate(-256 -249)"><g>
+  <polygon points="256,20 410,150 410,338 256,478 102,338 102,150" fill="url(#gbase)"/>
+  <polygon points="256,20 102,150 102,292 128,292 172,182" fill="#fff" fill-opacity="0.2"/>
+<polygon points="256,20 172,182 256,182" fill="#fff" fill-opacity="0.26"/>
+<polygon points="256,20 256,182 340,182" fill="#fff" fill-opacity="0.1"/>
+<polygon points="256,20 410,150 410,292 384,292 340,182" fill="#000" fill-opacity="0.1"/>
+<polygon points="172,182 256,182 256,292 128,292" fill="#fff" fill-opacity="0.08"/>
+<polygon points="256,182 340,182 384,292 256,292" fill="#000" fill-opacity="0.06"/>
+<polygon points="128,292 256,292 256,334" fill="#fff" fill-opacity="0.1"/>
+<polygon points="256,292 384,292 256,334" fill="#000" fill-opacity="0.1"/>
+<polygon points="102,292 128,292 256,334 170,400 102,338" fill="#000" fill-opacity="0.14"/>
+<polygon points="410,292 384,292 256,334 342,400 410,338" fill="#000" fill-opacity="0.22"/>
+<polygon points="256,334 170,400 256,478 342,400" fill="#fff" fill-opacity="0.05"/>
+<polygon points="102,338 170,400 256,478" fill="#000" fill-opacity="0.2"/>
+<polygon points="410,338 342,400 256,478" fill="#000" fill-opacity="0.3"/>
+  <polygon points="256,20 410,150 410,338 256,478 102,338 102,150" fill="url(#gshine)"/>
+  <g fill="none"><path d="M256 20L172 182" stroke="#cbb8ff" stroke-width="2.4" stroke-opacity="0.32" stroke-linecap="round"/>
+<path d="M256 20L340 182" stroke="#cbb8ff" stroke-width="2.4" stroke-opacity="0.32" stroke-linecap="round"/>
+<path d="M172 182L340 182" stroke="#cbb8ff" stroke-width="2.4" stroke-opacity="0.32" stroke-linecap="round"/>
+<path d="M172 182L128 292" stroke="#cbb8ff" stroke-width="2.4" stroke-opacity="0.32" stroke-linecap="round"/>
+<path d="M340 182L384 292" stroke="#cbb8ff" stroke-width="2.4" stroke-opacity="0.32" stroke-linecap="round"/>
+<path d="M256 182L256 292" stroke="#cbb8ff" stroke-width="2.4" stroke-opacity="0.32" stroke-linecap="round"/>
+<path d="M102 292L410 292" stroke="#cbb8ff" stroke-width="2.4" stroke-opacity="0.32" stroke-linecap="round"/>
+<path d="M128 292L256 334" stroke="#cbb8ff" stroke-width="2.4" stroke-opacity="0.32" stroke-linecap="round"/>
+<path d="M384 292L256 334" stroke="#cbb8ff" stroke-width="2.4" stroke-opacity="0.32" stroke-linecap="round"/>
+<path d="M256 334L170 400" stroke="#cbb8ff" stroke-width="2.4" stroke-opacity="0.32" stroke-linecap="round"/>
+<path d="M256 334L342 400" stroke="#cbb8ff" stroke-width="2.4" stroke-opacity="0.32" stroke-linecap="round"/>
+<path d="M256 292L256 478" stroke="#cbb8ff" stroke-width="2.4" stroke-opacity="0.32" stroke-linecap="round"/></g>
+  <polygon points="256,20 410,150 410,338 256,478 102,338 102,150" fill="none" stroke="url(#gedge)" stroke-width="4" stroke-linejoin="round"/>
+</g></g>
+
   <!-- marque -->
-  <g transform="translate(96 92)">
-    <rect width="76" height="76" rx="20" fill="#2a67b8"/>
-    <g fill="none" stroke="#ffffff" stroke-width="5" stroke-linecap="round" transform="translate(14 14)">
-      <path d="M3.5 44h41M10 44V30M24 44V30M38 44V30M7 26h34M24 4 8 14h32z"/>
-    </g>
-    <text x="104" y="52" font-family="'Source Serif 4', 'Liberation Serif', Georgia, serif" font-size="52" font-weight="600" fill="#ffffff">MCP</text>
-    <text x="104" y="78" font-family="'Inter', 'DejaVu Sans', sans-serif" font-size="15" letter-spacing="5" fill="#9fb0c6">PAR E-ACTES</text>
-  </g>
+  <g transform="translate(104 86) scale(.105) translate(-256 -249)"><g>
+  <polygon points="256,20 410,150 410,338 256,478 102,338 102,150" fill="url(#gbase)"/>
+  <polygon points="256,20 102,150 102,292 128,292 172,182" fill="#fff" fill-opacity="0.2"/>
+<polygon points="256,20 172,182 256,182" fill="#fff" fill-opacity="0.26"/>
+<polygon points="256,20 256,182 340,182" fill="#fff" fill-opacity="0.1"/>
+<polygon points="256,20 410,150 410,292 384,292 340,182" fill="#000" fill-opacity="0.1"/>
+<polygon points="172,182 256,182 256,292 128,292" fill="#fff" fill-opacity="0.08"/>
+<polygon points="256,182 340,182 384,292 256,292" fill="#000" fill-opacity="0.06"/>
+<polygon points="128,292 256,292 256,334" fill="#fff" fill-opacity="0.1"/>
+<polygon points="256,292 384,292 256,334" fill="#000" fill-opacity="0.1"/>
+<polygon points="102,292 128,292 256,334 170,400 102,338" fill="#000" fill-opacity="0.14"/>
+<polygon points="410,292 384,292 256,334 342,400 410,338" fill="#000" fill-opacity="0.22"/>
+<polygon points="256,334 170,400 256,478 342,400" fill="#fff" fill-opacity="0.05"/>
+<polygon points="102,338 170,400 256,478" fill="#000" fill-opacity="0.2"/>
+<polygon points="410,338 342,400 256,478" fill="#000" fill-opacity="0.3"/>
+  <polygon points="256,20 410,150 410,338 256,478 102,338 102,150" fill="url(#gshine)"/>
+  <g fill="none"><path d="M256 20L172 182" stroke="#cbb8ff" stroke-width="2.4" stroke-opacity="0.32" stroke-linecap="round"/>
+<path d="M256 20L340 182" stroke="#cbb8ff" stroke-width="2.4" stroke-opacity="0.32" stroke-linecap="round"/>
+<path d="M172 182L340 182" stroke="#cbb8ff" stroke-width="2.4" stroke-opacity="0.32" stroke-linecap="round"/>
+<path d="M172 182L128 292" stroke="#cbb8ff" stroke-width="2.4" stroke-opacity="0.32" stroke-linecap="round"/>
+<path d="M340 182L384 292" stroke="#cbb8ff" stroke-width="2.4" stroke-opacity="0.32" stroke-linecap="round"/>
+<path d="M256 182L256 292" stroke="#cbb8ff" stroke-width="2.4" stroke-opacity="0.32" stroke-linecap="round"/>
+<path d="M102 292L410 292" stroke="#cbb8ff" stroke-width="2.4" stroke-opacity="0.32" stroke-linecap="round"/>
+<path d="M128 292L256 334" stroke="#cbb8ff" stroke-width="2.4" stroke-opacity="0.32" stroke-linecap="round"/>
+<path d="M384 292L256 334" stroke="#cbb8ff" stroke-width="2.4" stroke-opacity="0.32" stroke-linecap="round"/>
+<path d="M256 334L170 400" stroke="#cbb8ff" stroke-width="2.4" stroke-opacity="0.32" stroke-linecap="round"/>
+<path d="M256 334L342 400" stroke="#cbb8ff" stroke-width="2.4" stroke-opacity="0.32" stroke-linecap="round"/>
+<path d="M256 292L256 478" stroke="#cbb8ff" stroke-width="2.4" stroke-opacity="0.32" stroke-linecap="round"/></g>
+  <polygon points="256,20 410,150 410,338 256,478 102,338 102,150" fill="none" stroke="url(#gedge)" stroke-width="4" stroke-linejoin="round"/>
+</g></g>
+  <text x="150" y="97" font-size="27" font-weight="700" fill="#f2effa" letter-spacing="-.3">mcp.e-actes.app</text>
 
   <!-- promesse -->
-  <text x="96" y="286" font-family="'Source Serif 4', 'Liberation Serif', Georgia, serif" font-size="76" font-weight="500" fill="#ffffff">Le droit français,</text>
-  <text x="96" y="372" font-family="'Source Serif 4', 'Liberation Serif', Georgia, serif" font-size="76" font-weight="500" fill="#c9a227">à la source.</text>
+  <text x="88" y="212" font-size="17" font-weight="600" letter-spacing="3.2" fill="#a882ff">SERVEUR MCP PUBLIC · SANS CLÉ NI INSCRIPTION</text>
+  <text x="86" y="290" font-size="74" font-weight="700" letter-spacing="-2.2" fill="#f4f1fb">Le droit français,</text>
+  <text x="86" y="376" font-size="74" font-weight="700" letter-spacing="-2.2" fill="url(#title)">à la source.</text>
 
-  <text x="96" y="440" font-family="'Inter', 'DejaVu Sans', sans-serif" font-size="27" fill="#9fb0c6">API conforme à Légifrance · relais JUDILIBRE · serveur MCP</text>
-  <text x="96" y="482" font-family="'Inter', 'DejaVu Sans', sans-serif" font-size="27" fill="#9fb0c6">pour vos logiciels et vos assistants IA.</text>
+  <text x="88" y="432" font-size="24" fill="#b6b1c8">Sept outils MCP pour vos assistants IA — et derrière, les API</text>
+  <text x="88" y="466" font-size="24" fill="#b6b1c8">Légifrance et JUDILIBRE, conformes au contrat officiel.</text>
 
-  <!-- pieds : code et domaines -->
-  <g transform="translate(96 536)">
-    <text font-family="ui-monospace, 'DejaVu Sans Mono', monospace" font-size="21" fill="#6f88a8">1 845 958 articles · 219 804 décisions · mise à jour chaque soir</text>
-  </g>
-  <g transform="translate(1104 560)" text-anchor="end">
-    <text font-family="ui-monospace, 'DejaVu Sans Mono', monospace" font-size="25" fill="#ffffff" text-anchor="end">mcp.e-actes.app</text>
-  </g>
-  <rect x="0" y="0" width="1200" height="6" fill="#a86a22"/>
+  <path d="M88 522h600" stroke="#a882ff" stroke-opacity=".18"/>
+  <text x="88" y="562" font-size="19" fill="#8d87a3" font-family="ui-monospace, Menlo, monospace">1 845 958 articles · 219 804 décisions · mis à jour chaque soir</text>
 </svg>

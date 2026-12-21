@@ -38,10 +38,10 @@ interface RuntimeConfig {
     }
     .pill b {
       font-weight: 650;
-      color: #8fd6c4;
+      color: var(--ok);
     }
     .pill[data-state='down'] b {
-      color: #f0a89f;
+      color: #ff8f94;
     }
     .pill[data-state='wait'] b {
       color: var(--night-mute);

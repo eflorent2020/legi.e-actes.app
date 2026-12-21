@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" fill="none"><defs>
+  <linearGradient id="fbase" x1="120" y1="40" x2="400" y2="480" gradientUnits="userSpaceOnUse">
+    <stop offset="0" stop-color="#b7a0f5"/>
+    <stop offset=".45" stop-color="#8b5cf6"/>
+    <stop offset=".8" stop-color="#5b3fa8"/>
+    <stop offset="1" stop-color="#33235c"/>
+  </linearGradient>
+  <linearGradient id="fedge" x1="102" y1="20" x2="410" y2="478" gradientUnits="userSpaceOnUse">
+    <stop offset="0" stop-color="#e4dbff" stop-opacity=".9"/>
+    <stop offset=".5" stop-color="#e4dbff" stop-opacity=".35"/>
+    <stop offset="1" stop-color="#8b5cf6" stop-opacity=".5"/>
+  </linearGradient>
+  <radialGradient id="fshine" cx="0" cy="0" r="1" gradientTransform="matrix(150 -260 210 120 190 170)" gradientUnits="userSpaceOnUse">
+    <stop offset="0" stop-color="#fff" stop-opacity=".32"/>
+    <stop offset="1" stop-color="#fff" stop-opacity="0"/>
+  </radialGradient>
+</defs><g>
+  <polygon points="256,20 410,150 410,338 256,478 102,338 102,150" fill="url(#fbase)"/>
+  <polygon points="256,20 102,150 102,292 128,292 172,182" fill="#fff" fill-opacity=".18"/>
+  <polygon points="256,20 172,182 256,182" fill="#fff" fill-opacity=".24"/>
+  <polygon points="102,338 170,400 256,478 342,400 410,338 410,292 384,292 256,334" fill="#000" fill-opacity=".16"/>
+  <polygon points="256,20 410,150 410,338 256,478 102,338 102,150" fill="url(#fshine)"/>
+  <g fill="none"><path d="M102 292L410 292" stroke="#efe9ff" stroke-width="7" stroke-opacity=".5" stroke-linecap="round"/>
+<path d="M172 182L340 182" stroke="#efe9ff" stroke-width="7" stroke-opacity=".5" stroke-linecap="round"/>
+<path d="M256 182L256 292" stroke="#efe9ff" stroke-width="7" stroke-opacity=".5" stroke-linecap="round"/>
+<path d="M256 292L256 478" stroke="#efe9ff" stroke-width="7" stroke-opacity=".5" stroke-linecap="round"/></g>
+  <polygon points="256,20 410,150 410,338 256,478 102,338 102,150" fill="none" stroke="url(#fedge)" stroke-width="10" stroke-linejoin="round"/>
+</g></svg>

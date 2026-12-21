@@ -19,9 +19,7 @@ import { ROUTES } from '../content/routes';
         <div class="site-header__bar">
           <a class="logo" [routerLink]="ROUTES.accueil" aria-label="mcp.e-actes.app — accueil">
             <span class="logo__mark">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round">
-                <path d="M3.5 20h17M6 20v-7.5M12 20v-7.5M18 20v-7.5M4 12.5h16M12 4 4.5 8.5h15z" />
-              </svg>
+              <img src="/brand/logo.svg" alt="" width="34" height="34" />
             </span>
             <span class="logo__text">
               <span class="logo__name">MCP</span>

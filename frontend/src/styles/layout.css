@@ -1,5 +1,7 @@
 /* =============================================================================
    mcp.e-actes.app — trame de page : conteneurs, sections, grilles, bandes
+   Les bandes alternées restent dans la nuit ; les bandes « ink » reçoivent un
+   halo améthyste et le grain, comme les sections d'obsidian.md.
    ============================================================================= */
 
 .wrap {
@@ -133,16 +135,17 @@ section[id] {
 
 .band--ink {
   background:
-    radial-gradient(120% 140% at 85% 0%, rgba(42, 103, 184, 0.35) 0%, transparent 55%),
+    radial-gradient(110% 130% at 85% -10%, rgba(124, 58, 237, 0.28) 0%, transparent 55%),
+    radial-gradient(70% 90% at 8% 110%, rgba(139, 92, 246, 0.12) 0%, transparent 60%),
     linear-gradient(180deg, var(--night-2) 0%, var(--night) 100%);
   color: var(--night-text);
-  border-block-color: transparent;
+  border-block-color: var(--night-line);
 }
 
 .band--ink h2,
 .band--ink h3,
 .band--ink h4 {
-  color: #fff;
+  color: var(--ink);
 }
 
 .band--ink .lede,
@@ -152,23 +155,23 @@ section[id] {
 }
 
 .band--ink .eyebrow {
-  color: color-mix(in oklab, var(--accent) 60%, #fff);
+  color: var(--brand);
 }
 
 .band--ink a:not(.btn) {
-  color: #fff;
-  text-decoration-color: rgba(255, 255, 255, 0.4);
+  color: var(--brand-strong);
+  text-decoration-color: rgba(201, 182, 255, 0.4);
 }
 
-/* Grain discret posé sur les bandes sombres, pour la chaleur du rendu. */
+/* Grain discret posé sur les bandes sombres, comme chez Obsidian. */
 .band--ink::after {
   content: '';
   position: absolute;
   inset: 0;
   pointer-events: none;
-  opacity: 0.5;
-  background-image: radial-gradient(rgba(255, 255, 255, 0.05) 1px, transparent 1px);
-  background-size: 4px 4px;
+  opacity: 0.05;
+  background-image: var(--grain);
+  background-size: 160px 160px;
   mix-blend-mode: overlay;
 }
 

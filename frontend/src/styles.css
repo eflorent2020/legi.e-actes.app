@@ -1,10 +1,11 @@
 /* =============================================================================
    mcp.e-actes.app — feuille globale
-   Les polices sont auto-hébergées (aucune requête vers un tiers, aucun cookie).
+   Direction artistique obsidian.md : Inter partout (titres compris), nuit
+   violacée, accent améthyste. Les polices sont auto-hébergées (aucune requête
+   vers un tiers, aucun cookie).
    ============================================================================= */
 
 @import '@fontsource-variable/inter/index.css';
-@import '@fontsource-variable/source-serif-4/index.css';
 @import 'prismjs/themes/prism-tomorrow.css';
 
 @import './styles/base.css';
