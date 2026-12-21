@@ -24,7 +24,7 @@ import tools.jackson.databind.node.ObjectNode;
 /**
  * Serveur MCP public « droit français » intégré à l'API (Model Context Protocol,
  * https://modelcontextprotocol.io) : https://api.legi.e-actes.app/mcp et, via l'edge Caddy qui route
- * /mcp* sur le même service, https://legi.e-actes.app/mcp. JSON-RPC 2.0 sur HTTP — transport « Streamable
+ * /mcp* sur le même service, https://mcp.e-actes.app/mcp. JSON-RPC 2.0 sur HTTP — transport « Streamable
  * HTTP » réduit aux réponses JSON : méthodes initialize, ping, tools/list, tools/call (lots acceptés),
  * sans session ni flux SSE. Aucune authentification pour l'instant.
  *
@@ -37,8 +37,8 @@ import tools.jackson.databind.node.ObjectNode;
 @RestController
 public class McpServer {
 
-    /** Nom du serveur (serverInfo de initialize ; préfixe des outils côté assistant : mcp__legi-e-actes__…). */
-    static final String SERVER_NAME = "legi-e-actes";
+    /** Nom du serveur (serverInfo de initialize ; préfixe des outils côté assistant : mcp__mcp-e-actes__…). */
+    static final String SERVER_NAME = "mcp-e-actes";
 
     /** Versions du protocole acceptées, par préférence (celle demandée est rendue si connue). */
     static final List<String> SUPPORTED_VERSIONS = List.of("2025-06-18", "2025-03-26", "2024-11-05");
@@ -48,7 +48,7 @@ public class McpServer {
     private static final Logger log = LoggerFactory.getLogger(McpServer.class);
 
     private static final String INSTRUCTIONS = "Accès aux bases juridiques officielles françaises, servies par "
-            + "legi.e-actes.app : Légifrance (codes, lois et décrets, des données ouvertes DILA) et Judilibre "
+            + "mcp.e-actes.app : Légifrance (codes, lois et décrets, des données ouvertes DILA) et Judilibre "
             + "(décisions de la Cour de cassation, des cours d'appel, des tribunaux judiciaires et de "
             + "commerce). Utiliser ces outils pour VÉRIFIER tout article ou toute décision cité : ne jamais "
             + "inventer de droit. Citer l'identifiant (LEGIARTI…, numéro de pourvoi, ECLI) des sources "

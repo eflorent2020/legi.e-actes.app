@@ -4,7 +4,7 @@ The stack runs in `/opt/legi` (Compose project `legi`) behind the host's shared 
 the OCR API (`/opt/ocr`) and PianoML.
 
 - **The edge is not ours.** `/opt/pianoml/edge/caddy/Caddyfile` (Ansible-managed by PianoML) ends with
-  `import sites/*.caddy`. We only add `sites/legi.caddy` (from `deploy/caddy/legi.caddy`), then
+  `import sites/*.caddy`. We only add `sites/mcp.caddy` (from `deploy/caddy/mcp.caddy`), then
   **`caddy validate` before `caddy reload`**: a broken site file blocks reloads for every site on the host.
 - **No published ports** in production (`docker-compose.prod.yml`): published ports bypass the host
   firewall. `api` and `web` join the `pianoml-edge` network as `legi-api` / `legi-web`; `db` and `es` stay on
@@ -25,8 +25,9 @@ ssh root@poney.pianoml.org 'bash -s' < deploy/install.sh                        
 ssh root@poney.pianoml.org 'LEGI_IMAGE_TAG=1.0.0 bash -s' < deploy/install.sh    # pin a release
 ```
 
-It checks prerequisites (edge hook, network, Caddy container, DNS of both names, `vm.max_map_count`),
-fetches `docker-compose.yml`, `docker-compose.prod.yml`, `deploy/caddy/legi.caddy` at `LEGI_REF` (default
+It checks prerequisites (edge hook, network, Caddy container, DNS of the names the site file serves — including
+the old host it redirects from —, `vm.max_map_count`),
+fetches `docker-compose.yml`, `docker-compose.prod.yml`, `deploy/caddy/mcp.caddy` at `LEGI_REF` (default
 `main`), creates `.env` and the data directories once (later runs only rewrite `LEGI_API_IMAGE` /
 `LEGI_WEB_IMAGE`), runs `docker compose pull && up -d --no-build`, waits for every service to be healthy,
 installs the Caddy site (validate → reload, revert on failure) and checks both public URLs.
@@ -34,6 +35,20 @@ Then run the e2e workflow: `gh workflow run e2e.yaml --repo eflorent2020/legi.e-
 
 Roll back by re-running with the previous `LEGI_IMAGE_TAG` (a release or `sha-<12>`). Migrations only move
 forward: roll back across one only with a database backup.
+
+### Domains
+
+| Variable | Default | What it is |
+|---|---|---|
+| `LEGI_WEB_DOMAIN` | `mcp.e-actes.app` | the public site, and the public MCP URL `https://mcp.e-actes.app/mcp` |
+| `LEGI_API_DOMAIN` | `api.legi.e-actes.app` | the API host — **unchanged by the rebranding**, every API path stays there |
+| `LEGI_LEGACY_DOMAIN` | `legi.e-actes.app` | the former site domain, kept in the site file only for the redirect below |
+| `LEGI_CORS_ORIGINS` | `https://$LEGI_WEB_DOMAIN` (written by `install.sh`) | browser origins allowed to call the API; `application.yml` defaults to `http://localhost:4200` |
+
+The repository, the container names (`legi-api`, `legi-web`), the GHCR images, the systemd units
+(`legi-sync.*`) and the `LEGI_*` variables keep their names: only the brand and the site domain changed.
+`legi.e-actes.app` (the former address, "Légi") is kept **only** for a 301 redirect to `mcp.e-actes.app`;
+`/mcp*` still answers on that host, so an assistant configured with the old MCP URL keeps working.
 
 ## Data import (DILA LEGI)
 
@@ -84,7 +99,7 @@ line per tool call (IP, tool, duration — never the query).
 ## Removing it
 
 ```bash
-rm /opt/pianoml/edge/caddy/sites/legi.caddy
+rm /opt/pianoml/edge/caddy/sites/mcp.caddy
 docker exec pianoml-edge-caddy-1 caddy validate --config /etc/caddy/Caddyfile \
   && docker exec pianoml-edge-caddy-1 caddy reload --config /etc/caddy/Caddyfile
 cd /opt/legi && docker compose down      # data stays in /opt/legi/data

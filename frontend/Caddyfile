@@ -1,4 +1,8 @@
 # Static server inside the frontend container (the host's edge Caddy terminates TLS in front of it).
+#
+# The site is pre-rendered by Analog: every route exists on disk as <route>/index.html, so there is no
+# SPA fallback to index.html. An unknown path ends up in handle_errors, which serves the pre-rendered
+# 404 page and keeps the 404 status (handle_errors must sit at the site level, not inside handle).
 {
 	admin off
 	auto_https off
@@ -19,12 +23,19 @@
 		respond "ok"
 	}
 
-	handle {
-		# Hashed bundles are immutable; index.html must always be revalidated.
-		@hashed path_regexp -[0-9A-Z]{8}\.(js|css)$
-		header @hashed Cache-Control "public, max-age=31536000, immutable"
-		header /index.html Cache-Control no-cache
-		try_files {path} /index.html
+	# Hashed bundles and fonts are immutable; documents must always be revalidated.
+	@hashed path_regexp -[0-9A-Za-z_-]{8}\.(js|css|woff2)$
+	header @hashed Cache-Control "public, max-age=31536000, immutable"
+	header /index.html Cache-Control no-cache
+	header /404/index.html Cache-Control no-cache
+
+	# /tarifs -> /tarifs/index.html, /ressources/<slug> -> .../index.html, real files as themselves.
+	try_files {path} {path}/index.html {path}.html
+
+	file_server
+
+	handle_errors {
+		rewrite * /404/index.html
 		file_server
 	}
 }

@@ -8,3 +8,5 @@ node_modules/
 *.swp
 PROMPT.md
 __pycache__/
+.tmp/
+bin/

@@ -1,0 +1,178 @@
+/* =============================================================================
+   mcp.e-actes.app — trame de page : conteneurs, sections, grilles, bandes
+   ============================================================================= */
+
+.wrap {
+  width: 100%;
+  max-width: var(--wrap);
+  margin-inline: auto;
+  padding-inline: var(--pad);
+}
+
+.wrap--narrow {
+  max-width: 880px;
+}
+
+.section {
+  padding-block: var(--section-y);
+  position: relative;
+}
+
+/* Une section qu’on peut lier (#corpora-h, …) ne doit pas passer sous l’en-tête collant. */
+section[id] {
+  scroll-margin-top: calc(var(--header-h) + 1.5rem);
+}
+
+.section--tight {
+  padding-block: clamp(2.75rem, 5vw, 4.25rem);
+}
+
+.section--flush {
+  padding-block-start: 0;
+}
+
+.section__head {
+  max-width: 62rem;
+  margin-block-end: clamp(2rem, 4vw, 3.25rem);
+  display: grid;
+  gap: 0.9rem;
+}
+
+.section__head p {
+  color: var(--ink-2);
+  font-size: var(--fs-500);
+  max-width: 68ch;
+}
+
+.section__head--center {
+  margin-inline: auto;
+  text-align: center;
+  justify-items: center;
+}
+
+.grid {
+  display: grid;
+  gap: var(--gap);
+}
+
+.grid--2 {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr));
+}
+
+.grid--3 {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 285px), 1fr));
+}
+
+.grid--4 {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
+}
+
+.grid--sidebar {
+  grid-template-columns: minmax(0, 1fr);
+  gap: clamp(2rem, 5vw, 4rem);
+  align-items: start;
+}
+
+@media (min-width: 900px) {
+  .grid--sidebar {
+    grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
+  }
+
+  .grid--sidebar--reverse {
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+  }
+}
+
+.stack {
+  display: grid;
+  gap: 1.15rem;
+}
+
+.stack--sm {
+  gap: 0.6rem;
+}
+
+.stack--lg {
+  gap: 2rem;
+}
+
+.cluster {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  align-items: center;
+}
+
+.cluster--loose {
+  gap: 1.25rem;
+}
+
+/* Un hero sans bouton projeté ne doit pas laisser un cran de respiration vide. */
+.cluster:empty {
+  display: none;
+}
+
+.divider {
+  height: 1px;
+  background: var(--line);
+  border: 0;
+  margin-block: clamp(2rem, 4vw, 3rem);
+}
+
+/* --- bandes --------------------------------------------------------------- */
+
+.band {
+  position: relative;
+  background: var(--paper-2);
+  border-block: 1px solid var(--line);
+}
+
+.band--white {
+  background: var(--card);
+}
+
+.band--ink {
+  background:
+    radial-gradient(120% 140% at 85% 0%, rgba(42, 103, 184, 0.35) 0%, transparent 55%),
+    linear-gradient(180deg, var(--night-2) 0%, var(--night) 100%);
+  color: var(--night-text);
+  border-block-color: transparent;
+}
+
+.band--ink h2,
+.band--ink h3,
+.band--ink h4 {
+  color: #fff;
+}
+
+.band--ink .lede,
+.band--ink .section__head p,
+.band--ink .muted {
+  color: var(--night-mute);
+}
+
+.band--ink .eyebrow {
+  color: color-mix(in oklab, var(--accent) 60%, #fff);
+}
+
+.band--ink a:not(.btn) {
+  color: #fff;
+  text-decoration-color: rgba(255, 255, 255, 0.4);
+}
+
+/* Grain discret posé sur les bandes sombres, pour la chaleur du rendu. */
+.band--ink::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0.5;
+  background-image: radial-gradient(rgba(255, 255, 255, 0.05) 1px, transparent 1px);
+  background-size: 4px 4px;
+  mix-blend-mode: overlay;
+}
+
+.band--ink > .wrap {
+  position: relative;
+  z-index: 1;
+}

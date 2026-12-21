@@ -1,0 +1,208 @@
+/* =============================================================================
+   mcp.e-actes.app — contenu rédigé (guides et actualités en markdown)
+   ============================================================================= */
+
+.prose {
+  font-size: var(--fs-400);
+  color: var(--ink);
+  line-height: 1.72;
+}
+
+.prose > * + * {
+  margin-block-start: 1.15em;
+}
+
+.prose h2,
+.prose h3,
+.prose h4 {
+  margin-block-start: 2em;
+  line-height: 1.25;
+}
+
+.prose h2 {
+  font-size: var(--fs-600);
+  padding-block-end: 0.4rem;
+  border-bottom: 1px solid var(--line);
+}
+
+.prose h3 {
+  font-size: var(--fs-500);
+  font-family: var(--font-sans);
+  font-weight: 650;
+  letter-spacing: -0.008em;
+}
+
+.prose h4 {
+  font-family: var(--font-sans);
+  font-size: var(--fs-400);
+  font-weight: 650;
+}
+
+.prose p,
+.prose li {
+  color: var(--ink-2);
+  max-width: 72ch;
+}
+
+.prose strong {
+  color: var(--ink);
+  font-weight: 650;
+}
+
+.prose a {
+  text-decoration: underline;
+  text-decoration-color: color-mix(in oklab, var(--brand) 30%, transparent);
+  font-weight: 500;
+}
+
+.prose a:hover {
+  text-decoration-color: currentColor;
+}
+
+.prose ul,
+.prose ol {
+  padding-inline-start: 1.3rem;
+  display: grid;
+  gap: 0.45rem;
+}
+
+.prose li::marker {
+  color: var(--accent);
+}
+
+.prose blockquote {
+  margin-block: 1.5rem;
+  padding: 1rem 1.25rem;
+  border-inline-start: 3px solid var(--accent);
+  background: var(--accent-soft);
+  border-radius: 0 var(--r-md) var(--r-md) 0;
+  color: var(--accent-ink);
+  font-size: var(--fs-300);
+}
+
+.prose blockquote p {
+  color: inherit;
+  margin: 0;
+}
+
+.prose code:not(pre code) {
+  font-family: var(--font-mono);
+  font-size: 0.85em;
+  background: var(--paper-2);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  padding: 0.1rem 0.36rem;
+  color: var(--brand-strong);
+}
+
+.prose pre {
+  background: #0c1a2b;
+  border: 1px solid var(--night-line);
+  border-radius: var(--r-md);
+  padding: 1rem 1.1rem;
+  overflow-x: auto;
+  margin-block: 1.5rem;
+}
+
+.prose pre code {
+  font-size: 0.82rem;
+  line-height: 1.6;
+  background: transparent;
+}
+
+.prose table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--fs-300);
+  margin-block: 1.5rem;
+  display: block;
+  overflow-x: auto;
+}
+
+.prose th,
+.prose td {
+  border: 1px solid var(--line);
+  padding: 0.6rem 0.8rem;
+  text-align: left;
+  vertical-align: top;
+}
+
+.prose th {
+  background: var(--paper-2);
+  font-weight: 650;
+  color: var(--ink);
+}
+
+.prose hr {
+  margin-block: 2.5rem;
+}
+
+.prose img {
+  border-radius: var(--r-md);
+  border: 1px solid var(--line);
+  margin-block: 1.5rem;
+}
+
+.prose .article-title {
+  font-size: var(--fs-800);
+  margin: 0;
+}
+
+/* Thème Prism : on garde la lueur sombre de nos blocs de code. */
+.prose pre[class*='language-'],
+.code pre[class*='language-'],
+code[class*='language-'] {
+  color: #d7e3f2;
+  text-shadow: none;
+}
+
+pre[class*='language-'].operator,
+.token.comment,
+.token.prolog,
+.token.doctype,
+.token.cdata {
+  color: #7f93ac;
+}
+
+.token.property,
+.token.tag,
+.token.boolean,
+.token.number,
+.token.constant,
+.token.symbol {
+  color: #e3b078;
+}
+
+.token.selector,
+.token.attr-name,
+.token.string,
+.token.char,
+.token.builtin,
+.token.inserted {
+  color: #8fd6c4;
+}
+
+.token.operator,
+.token.entity,
+.token.url {
+  color: #9fb6d4;
+}
+
+.token.atrule,
+.token.attr-value,
+.token.keyword {
+  color: #7fb2f0;
+}
+
+.token.function,
+.token.class-name {
+  color: #c7a6f0;
+}
+
+.token.punctuation {
+  color: #8298b3;
+}
+
+.language-bash .token.function {
+  color: #8fd6c4;
+}

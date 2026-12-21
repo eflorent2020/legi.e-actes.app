@@ -1,38 +1,33 @@
-import { Component, inject, signal } from '@angular/core';
-import { HttpClient } from '@angular/common/http';
+import { ChangeDetectionStrategy, Component } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
-import { firstValueFrom } from 'rxjs';
+import { SiteHeader } from './ui/site-header';
+import { SiteFooter } from './ui/site-footer';
 
-/** Runtime settings served by the container at /config.json (see frontend/Caddyfile). */
-interface RuntimeConfig {
-  apiUrl: string;
-}
-
+/**
+ * Le gabarit du site : une page entre l'en-tête et le pied, une seule balise
+ * `app-root` dans le HTML pré-rendu (contrôle attendu par `scripts/ci_smoke.sh`).
+ */
 @Component({
-  imports: [RouterOutlet],
   selector: 'app-root',
-  styleUrl: './app.scss',
-  templateUrl: './app.html',
-})
-export class App {
-  private readonly http = inject(HttpClient);
-  protected readonly apiUrl = signal('');
-  protected readonly apiStatus = signal('checking…');
-
-  constructor() {
-    void this.checkApi();
-  }
-
-  private async checkApi(): Promise<void> {
-    try {
-      const config = await firstValueFrom(this.http.get<RuntimeConfig>('/config.json'));
-      this.apiUrl.set(config.apiUrl);
-      const health = await firstValueFrom(
-        this.http.get<{ status: string }>(`${config.apiUrl}/healthz/readiness`),
-      );
-      this.apiStatus.set(health.status);
-    } catch {
-      this.apiStatus.set('unreachable');
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  imports: [RouterOutlet, SiteHeader, SiteFooter],
+  styles: `
+    :host {
+      display: flex;
+      flex-direction: column;
+      min-height: 100vh;
     }
-  }
-}
+    main {
+      flex: 1 1 auto;
+    }
+  `,
+  template: `
+    <a class="skip-link" href="#contenu">Aller au contenu principal</a>
+    <legi-site-header />
+    <main id="contenu">
+      <router-outlet />
+    </main>
+    <legi-site-footer />
+  `,
+})
+export class App {}

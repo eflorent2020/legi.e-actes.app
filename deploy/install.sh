@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Install or update legi.e-actes.app ON THE HOST, behind its shared edge Caddy (DEPLOY.md). As root, e.g.:
+# Install or update mcp.e-actes.app ON THE HOST, behind its shared edge Caddy (DEPLOY.md). As root, e.g.:
 #   ssh root@poney.pianoml.org 'bash -s' < deploy/install.sh                        # follow :main
 #   ssh root@poney.pianoml.org 'LEGI_IMAGE_TAG=1.0.0 bash -s' < deploy/install.sh   # pin a release
 # Idempotent. Steps (each one checks before it changes anything):
@@ -18,8 +18,9 @@ REPO=${LEGI_REPO:-eflorent2020/legi.e-actes.app}
 REF=${LEGI_REF:-main}                             # git ref for the compose files + Caddy site
 IMAGE_TAG=${LEGI_IMAGE_TAG:-main}                 # :main follows main; pin X.Y.Z for releases
 DIR=${LEGI_DIR:-/opt/legi}
-WEB_DOMAIN=${LEGI_WEB_DOMAIN:-legi.e-actes.app}
+WEB_DOMAIN=${LEGI_WEB_DOMAIN:-mcp.e-actes.app}
 API_DOMAIN=${LEGI_API_DOMAIN:-api.legi.e-actes.app}
+LEGACY_DOMAIN=${LEGI_LEGACY_DOMAIN:-legi.e-actes.app}   # former site domain: 301 to $WEB_DOMAIN, /mcp* still answers
 DATA_DIR=${LEGI_DATA_DIR:-$DIR/data}
 CADDY_DIR=${CADDY_DIR:-/opt/pianoml/edge/caddy}
 CADDY_CONTAINER=${CADDY_CONTAINER:-pianoml-edge-caddy-1}
@@ -44,6 +45,11 @@ for domain in "$WEB_DOMAIN" "$API_DOMAIN"; do
     [ -n "$resolved" ] || die "$domain does not resolve (create the A record first: Let's Encrypt rate limits)"
     grep -qx "$resolved" < <(hostname -I | tr ' ' '\n') || die "$domain resolves to $resolved, not this host"
 done
+# The 301 block is only worth keeping while the old name still points here; otherwise Caddy would knock
+# on Let's Encrypt forever for a domain nobody uses.
+if ! getent ahostsv4 "$LEGACY_DOMAIN" >/dev/null 2>&1; then
+    echo "note: $LEGACY_DOMAIN no longer resolves — drop its site block from deploy/caddy/mcp.caddy"
+fi
 [ "$(sysctl -n vm.max_map_count)" -ge 262144 ] || die "vm.max_map_count < 262144 (Elasticsearch)"
 echo "ok"
 
@@ -51,12 +57,12 @@ log "2. files in $DIR (ref $REF)"
 install -d -m 0755 "$DIR" "$DIR/deploy/caddy"
 tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT
-for file in docker-compose.yml docker-compose.prod.yml deploy/caddy/legi.caddy \
+for file in docker-compose.yml docker-compose.prod.yml deploy/caddy/mcp.caddy \
         deploy/systemd/legi-sync.service deploy/systemd/legi-sync.timer; do
     curl -fsSL "$RAW/$file" -o "$tmp/$(basename "$file")" || die "cannot fetch $RAW/$file"
 done
 install -m 0644 "$tmp/docker-compose.yml" "$tmp/docker-compose.prod.yml" "$DIR/"
-install -m 0644 "$tmp/legi.caddy" "$DIR/deploy/caddy/legi.caddy"
+install -m 0644 "$tmp/mcp.caddy" "$DIR/deploy/caddy/mcp.caddy"
 install -d -m 0755 "$DIR/deploy/systemd"
 install -m 0644 "$tmp/legi-sync.service" "$tmp/legi-sync.timer" "$DIR/deploy/systemd/"
 cd "$DIR"
@@ -91,6 +97,11 @@ else
 fi
 set_env LEGI_API_IMAGE "$API_IMAGE"
 set_env LEGI_WEB_IMAGE "$WEB_IMAGE"
+# A domain move has to reach the running containers too: .env is created once and kept afterwards, so
+# without these two lines the API would still advertise, and the browser would still be allowed, the
+# old origin only.
+set_env LEGI_API_URL "https://$API_DOMAIN"
+set_env LEGI_CORS_ORIGINS "https://$WEB_DOMAIN"
 # The JUDILIBRE proxy credentials (a PISTE app subscribed to JUDILIBRE), when passed in install.sh's
 # environment; .env keeps them afterwards (they never live in the repository).
 if [ -n "${LEGI_JUDILIBRE_CLIENT_ID:-}" ]; then set_env LEGI_JUDILIBRE_CLIENT_ID "$LEGI_JUDILIBRE_CLIENT_ID"; fi
@@ -129,18 +140,22 @@ systemctl enable --now legi-sync.timer
 systemctl list-timers legi-sync.timer --no-pager | head -2 || true
 
 log "5. Caddy site"
-site="$CADDY_DIR/sites/legi.caddy"
+site="$CADDY_DIR/sites/mcp.caddy"
+legacy="$CADDY_DIR/sites/legi.caddy"   # the file mcp.caddy replaces: both loaded would declare each host twice
 previous=""
-[ -f "$site" ] && previous=$(cat "$site")
-if [ "$previous" = "$(cat deploy/caddy/legi.caddy)" ]; then
+if [ -f "$site" ]; then previous=$(cat "$site"); fi
+legacy_backup=""
+if [ "$previous" = "$(cat deploy/caddy/mcp.caddy)" ] && [ ! -e "$legacy" ]; then
     echo "site file unchanged: no reload"
 else
-    install -m 0644 deploy/caddy/legi.caddy "$site"
+    install -m 0644 deploy/caddy/mcp.caddy "$site"
+    if [ -e "$legacy" ]; then legacy_backup=$(cat "$legacy"); rm -f "$legacy"; fi
     if docker exec "$CADDY_CONTAINER" caddy validate --config /etc/caddy/Caddyfile </dev/null >/dev/null 2>&1; then
         docker exec "$CADDY_CONTAINER" caddy reload --config /etc/caddy/Caddyfile </dev/null
         echo "validated + reloaded"
     else
         if [ -n "$previous" ]; then printf '%s\n' "$previous" > "$site"; else rm -f "$site"; fi
+        if [ -n "$legacy_backup" ]; then printf '%s\n' "$legacy_backup" > "$legacy"; fi
         docker exec "$CADDY_CONTAINER" caddy validate --config /etc/caddy/Caddyfile </dev/null || true
         die "caddy validate failed: our site file was reverted, nothing reloaded"
     fi

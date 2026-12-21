@@ -62,7 +62,8 @@ legi:
     client-id: ${LEGI_JUDILIBRE_CLIENT_ID:}
     client-secret: ${LEGI_JUDILIBRE_CLIENT_SECRET:}
   public-host: ${LEGI_PUBLIC_HOST:api.legi.e-actes.app}
-  # Browser origins allowed to call the API (the Angular frontend).
+  # Browser origins allowed to call the API (the Angular frontend, https://mcp.e-actes.app in production —
+  # the api host itself stays api.legi.e-actes.app, so the site is a cross-origin caller).
   cors-origins: ${LEGI_CORS_ORIGINS:http://localhost:4200}
 
 # Only the health endpoints are exposed, at /healthz (aggregate, without details),

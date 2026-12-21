@@ -8,7 +8,7 @@ proxy to the live JUDILIBRE API on PISTE. No authentication yet.
 
 | | |
 |---|---|
-| Endpoints | `https://legi.e-actes.app/mcp` (edge route `/mcp*` → the API) and `https://api.legi.e-actes.app/mcp` |
+| Endpoints | `https://mcp.e-actes.app/mcp` (edge route `/mcp*` → the API) and `https://api.legi.e-actes.app/mcp` |
 | Transport | MCP “Streamable HTTP”: JSON-RPC 2.0 over `POST`, plain JSON answers (no session, no SSE stream) |
 | Methods | `initialize`, `ping`, `tools/list`, `tools/call` (JSON-RPC batches accepted, notifications → `202`) |
 | Protocol versions | `2025-06-18`, `2025-03-26`, `2024-11-05` |
@@ -17,6 +17,10 @@ proxy to the live JUDILIBRE API on PISTE. No authentication yet.
 | Code | [`backend/src/main/java/app/eactes/legi/mcp/`](../backend/src/main/java/app/eactes/legi/mcp/) — port of the MCP server of the Obsidian plugin `e-actes` (`src/mcp/`) |
 
 `GET /mcp` answers `405` with a JSON card (name, tools, how to connect) instead of a stack of HTML.
+
+The server name advertised in `initialize` (`serverInfo`) is **`mcp-e-actes`**. The former public address
+`https://legi.e-actes.app/mcp` still answers — the old host only 301-redirects to `mcp.e-actes.app`, and
+`/mcp*` keeps being routed to the API in place — but it is no longer the address to publish.
 
 ## Tools
 
@@ -39,7 +43,7 @@ the error text tells the assistant which tool to use instead, and it never retri
 Claude Code:
 
 ```bash
-claude mcp add --transport http legi-e-actes https://legi.e-actes.app/mcp
+claude mcp add --transport http mcp-e-actes https://mcp.e-actes.app/mcp
 ```
 
 `.mcp.json` / Cursor / Cline / any “streamable HTTP” client:
@@ -47,9 +51,9 @@ claude mcp add --transport http legi-e-actes https://legi.e-actes.app/mcp
 ```json
 {
   "mcpServers": {
-    "legi-e-actes": {
+    "mcp-e-actes": {
       "type": "http",
-      "url": "https://legi.e-actes.app/mcp"
+      "url": "https://mcp.e-actes.app/mcp"
     }
   }
 }
@@ -78,4 +82,5 @@ No header, no token.
 `src/test/resources/judilibre/`), `McpServerTest` (the JSON-RPC transport and the tools against the web
 slice), `JudilibreUpstreamTest` (token, cache, errors against the fake PISTE). `scripts/ci_smoke.sh`
 exercises the built image end to end (an article imported from the fixtures answers through
-`legifrance_consulter`), and the e2e workflow checks the live `/mcp` on both domains daily.
+`legifrance_consulter`), and the e2e workflow checks the live `/mcp` on both hosts
+(`mcp.e-actes.app`, `api.legi.e-actes.app`) daily.

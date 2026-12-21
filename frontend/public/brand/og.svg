@@ -1,0 +1,46 @@
+<svg width="1200" height="630" viewBox="0 0 1200 630" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="mcp.e-actes.app — le droit français à la source">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#17293f"/>
+      <stop offset="0.55" stop-color="#101d31"/>
+      <stop offset="1" stop-color="#0b1524"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="0.82" cy="0.1" r="0.75">
+      <stop offset="0" stop-color="#2a67b8" stop-opacity="0.45"/>
+      <stop offset="1" stop-color="#2a67b8" stop-opacity="0"/>
+    </radialGradient>
+    <pattern id="grid" width="72" height="72" patternUnits="userSpaceOnUse">
+      <path d="M72 0H0v72" fill="none" stroke="#ffffff" stroke-opacity="0.05"/>
+    </pattern>
+  </defs>
+
+  <rect width="1200" height="630" fill="url(#bg)"/>
+  <rect width="1200" height="630" fill="url(#grid)"/>
+  <rect width="1200" height="630" fill="url(#glow)"/>
+
+  <!-- marque -->
+  <g transform="translate(96 92)">
+    <rect width="76" height="76" rx="20" fill="#2a67b8"/>
+    <g fill="none" stroke="#ffffff" stroke-width="5" stroke-linecap="round" transform="translate(14 14)">
+      <path d="M3.5 44h41M10 44V30M24 44V30M38 44V30M7 26h34M24 4 8 14h32z"/>
+    </g>
+    <text x="104" y="52" font-family="'Source Serif 4', 'Liberation Serif', Georgia, serif" font-size="52" font-weight="600" fill="#ffffff">MCP</text>
+    <text x="104" y="78" font-family="'Inter', 'DejaVu Sans', sans-serif" font-size="15" letter-spacing="5" fill="#9fb0c6">PAR E-ACTES</text>
+  </g>
+
+  <!-- promesse -->
+  <text x="96" y="286" font-family="'Source Serif 4', 'Liberation Serif', Georgia, serif" font-size="76" font-weight="500" fill="#ffffff">Le droit français,</text>
+  <text x="96" y="372" font-family="'Source Serif 4', 'Liberation Serif', Georgia, serif" font-size="76" font-weight="500" fill="#c9a227">à la source.</text>
+
+  <text x="96" y="440" font-family="'Inter', 'DejaVu Sans', sans-serif" font-size="27" fill="#9fb0c6">API conforme à Légifrance · relais JUDILIBRE · serveur MCP</text>
+  <text x="96" y="482" font-family="'Inter', 'DejaVu Sans', sans-serif" font-size="27" fill="#9fb0c6">pour vos logiciels et vos assistants IA.</text>
+
+  <!-- pieds : code et domaines -->
+  <g transform="translate(96 536)">
+    <text font-family="ui-monospace, 'DejaVu Sans Mono', monospace" font-size="21" fill="#6f88a8">1 845 958 articles · 219 804 décisions · mise à jour chaque soir</text>
+  </g>
+  <g transform="translate(1104 560)" text-anchor="end">
+    <text font-family="ui-monospace, 'DejaVu Sans Mono', monospace" font-size="25" fill="#ffffff" text-anchor="end">mcp.e-actes.app</text>
+  </g>
+  <rect x="0" y="0" width="1200" height="6" fill="#a86a22"/>
+</svg>

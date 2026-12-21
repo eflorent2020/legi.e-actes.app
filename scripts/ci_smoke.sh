@@ -8,7 +8,7 @@
 #      the PISTE credentials, answers its degraded 502
 #   2. importer (same image): the LEGI, CAPP and CASS fixtures packed as a full dump then a delta each
 #      -> Postgres -> Elasticsearch
-#   3. web: index.html served, /config.json reflects API_URL, SPA fallback on a deep link
+#   3. web: pre-rendered pages served, /config.json reflects API_URL, real 404 on an unknown path
 set -euo pipefail
 
 API_IMAGE=${1:?usage: ci_smoke.sh <api-image> <web-image>}
@@ -159,9 +159,29 @@ echo "importer: LEGI + CAPP + CASS full/delta into Postgres, Elasticsearch index
 echo "== 3. web ($WEB_IMAGE)"
 docker run -d --name "$P-web" -p "127.0.0.1:$WEB_PORT:8080" -e API_URL=https://api.example.test "$WEB_IMAGE" >/dev/null
 for _ in $(seq 30); do curl -fsS "http://127.0.0.1:$WEB_PORT/healthz" >/dev/null 2>&1 && break; sleep 1; done
+# Le site est pré-rendu (AnalogJS) : chaque route est un fichier, une route inconnue est une vraie 404.
 curl -fsS "http://127.0.0.1:$WEB_PORT/" | grep -q '<app-root' || fail "index.html"
+curl -fsS "http://127.0.0.1:$WEB_PORT/" | grep -q '<h1' || fail "index.html pré-rendu (pas de <h1>)"
+curl -fsS "http://127.0.0.1:$WEB_PORT/tarifs" | grep -q '<h1' || fail "/tarifs non pré-rendu"
+curl -fsS "http://127.0.0.1:$WEB_PORT/ressources" | grep -q 'Ressources' || fail "/ressources non pré-rendu"
+# un lien portant une ancre ou une requête, passé tel quel à routerLink, sort encodé (%23, %3F)
+# et sa cible n'existe pas: voir frontend/src/app/ui/link.ts
+if curl -fsS "http://127.0.0.1:$WEB_PORT/" | grep -qE 'href="[^"]*(%23|%3F)'; then
+    fail "index.html: lien interne encodé (%23, %3F) - ancre ou requête à découper avec parseLink"
+fi
 curl -fsS "http://127.0.0.1:$WEB_PORT/config.json" | grep -qF '"apiUrl":"https://api.example.test"' || fail "config.json"
-curl -fsS "http://127.0.0.1:$WEB_PORT/some/deep/link" | grep -q '<app-root' || fail "SPA fallback"
-echo "web: index, config.json, SPA fallback"
+# les ancres que le site se promet entre pages doivent exister sur la page visée
+for a in "/fonctionnalites#mcp" "/sources#corpora-h" "/sources#legi" "/sources#cass" "/sources#capp" "/sources#judilibre"; do
+    page=${a%%#*}; frag=${a#*#}
+    curl -fsS "http://127.0.0.1:$WEB_PORT$page" | grep -q "id=\"$frag\"" \
+        || fail "ancre #$frag absente de $page (lien interne cassé)"
+done
+curl -fsS "http://127.0.0.1:$WEB_PORT/sitemap.xml" | grep -q 'mcp.e-actes.app/tarifs' || fail "sitemap.xml"
+curl -fsS "http://127.0.0.1:$WEB_PORT/robots.txt" | grep -q 'Sitemap:' || fail "robots.txt"
+code=$(curl -s -o "$ROOT/.smoke-404.html" -w '%{http_code}' "http://127.0.0.1:$WEB_PORT/some/deep/link")
+[ "$code" = 404 ] || fail "/some/deep/link: $code (expected 404)"
+grep -q '<app-root' "$ROOT/.smoke-404.html" || fail "page 404 non rendue"
+rm -f "$ROOT/.smoke-404.html"
+echo "web: pages pré-rendues, config.json, sitemap, 404"
 
 echo "SMOKE OK: $API_IMAGE $WEB_IMAGE"

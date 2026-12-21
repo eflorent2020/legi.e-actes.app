@@ -12,7 +12,7 @@ on:
         default: "https://api.legi.e-actes.app"
       web_url:
         description: "Frontend URL"
-        default: "https://legi.e-actes.app"
+        default: "https://mcp.e-actes.app"
   schedule:
     - cron: "30 6 * * *"  # daily 06:30 UTC
 
@@ -30,7 +30,7 @@ jobs:
     timeout-minutes: 10
     env:
       API_URL: ${{ inputs.api_url || 'https://api.legi.e-actes.app' }}
-      WEB_URL: ${{ inputs.web_url || 'https://legi.e-actes.app' }}
+      WEB_URL: ${{ inputs.web_url || 'https://mcp.e-actes.app' }}
     steps:
       - name: API ready
         run: |
@@ -65,7 +65,15 @@ jobs:
 
       - name: Frontend and its runtime config
         run: |
+          # AnalogJS pre-renders every route: the served HTML must already contain the content.
           curl -fsS "$WEB_URL/" | grep -q '<app-root'
+          curl -fsS "$WEB_URL/" | grep -q '<h1'
+          for route in fonctionnalites sources pour-qui tarifs ressources contact; do
+            curl -fsS --retry 3 --retry-all-errors "$WEB_URL/$route" | grep -q '<h1' || { echo "$route: not pre-rendered"; exit 1; }
+          done
+          curl -fsS "$WEB_URL/sitemap.xml" | grep -q '<urlset'
+          code=$(curl -s -o /dev/null -w '%{http_code}' "$WEB_URL/nope-not-a-page")
+          [ "$code" = 404 ] || { echo "unknown path: $code (expected 404)"; exit 1; }
           curl -fsS "$WEB_URL/config.json" | tee /dev/stderr | grep -qF "\"apiUrl\":\"$API_URL\""
 
       - name: MCP server (public, in the API, served on both domains)

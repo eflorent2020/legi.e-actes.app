@@ -65,6 +65,6 @@ public class DilaClient {
     }
 
     private static HttpRequest.Builder get(URI uri) {
-        return HttpRequest.newBuilder(uri).header("User-Agent", "legi.e-actes.app importer").GET();
+        return HttpRequest.newBuilder(uri).header("User-Agent", "mcp.e-actes.app importer").GET();
     }
 }

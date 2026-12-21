@@ -1,0 +1,35 @@
+# Site file for the host's shared edge Caddy (DEPLOY.md). Installed as
+# /opt/pianoml/edge/caddy/sites/mcp.caddy; the edge Caddyfile imports sites/*.caddy. Every name below must
+# resolve to the host before this file is loaded: Caddy requests the Let's Encrypt certificates as soon as
+# Caddy reads it.
+# Upstreams are the container aliases on the edge network (docker-compose.prod.yml).
+
+mcp.e-actes.app {
+	encode zstd gzip
+
+	# The public MCP server lives in the API itself (app.eactes.legi.mcp.McpServer): same domain, path /mcp.
+	handle /mcp* {
+		reverse_proxy legi-api:8080
+	}
+
+	handle {
+		reverse_proxy legi-web:8080
+	}
+}
+
+api.legi.e-actes.app {
+	encode zstd gzip
+	reverse_proxy legi-api:8080
+}
+
+legi.e-actes.app {
+	# /mcp* still answers here: MCP clients POST without following redirects, and the configurations
+	# already handed out point at this host. Everything else follows the move to mcp.e-actes.app.
+	handle /mcp* {
+		reverse_proxy legi-api:8080
+	}
+
+	handle {
+		redir https://mcp.e-actes.app{uri} 301
+	}
+}

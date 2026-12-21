@@ -3,7 +3,7 @@
 #
 # - NO published port anywhere. Published ports are DNATed before the host firewall, so they would expose
 #   plain HTTP (and the databases) to the internet. The only way in is the host's edge Caddy, over HTTPS.
-# - api and web join the shared edge network under the aliases deploy/caddy/legi.caddy proxies to.
+# - api and web join the shared edge network under the aliases deploy/caddy/mcp.caddy proxies to.
 #   db and es stay on this stack's private network: the edge network is flat and shared with other stacks.
 # - Resource caps: the host (12 cores / 31 GB) also runs PianoML and the OCR API.
 

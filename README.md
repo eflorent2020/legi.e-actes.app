@@ -1,4 +1,11 @@
-# legi.e-actes.app
+# mcp.e-actes.app
+
+The product is **mcp.e-actes.app**: the public site and the public MCP server live at
+https://mcp.e-actes.app. **The API host is unchanged** — https://api.legi.e-actes.app serves every API path
+(`/swagger-ui.html`, `/legifrance-v2.json`, `/judilibre.json`, `/healthz/readiness`, `/mcp`). The former
+*Légi* address https://legi.e-actes.app is no longer the address of the service: it only answers with a 301
+redirect to the new site, except `/mcp*`, which keeps being served there. The repository, the `LEGI_*`
+environment variables and the `legi.*` configuration keys keep their names.
 
 Goal: serve the same API as Légifrance
 (PISTE swagger 2.4.2, vendored in [`backend/src/main/resources/openapi/`](backend/src/main/resources/openapi/README.md))
@@ -7,8 +14,8 @@ plus incremental `LEGI_*.tar.gz` deltas, the latter handy for tests).
 
 | Directory | What |
 |---|---|
-| [`backend/`](backend/) | API + public MCP server, Spring Boot 4.2 / Java 25 → https://api.legi.e-actes.app, https://legi.e-actes.app/mcp |
-| [`frontend/`](frontend/) | web client, Angular 22 (static build served by Caddy) → https://legi.e-actes.app |
+| [`backend/`](backend/) | API + public MCP server, Spring Boot 4.2 / Java 25 → https://api.legi.e-actes.app, https://mcp.e-actes.app/mcp |
+| [`frontend/`](frontend/) | web client, Angular 22 (static build served by Caddy) → https://mcp.e-actes.app |
 | [`deploy/`](deploy/) | edge Caddy site file, systemd nightly sync, host install script |
 | [`docs/`](docs/) | [data model and import pipeline](docs/DATAMODEL.md), [MCP server](docs/MCP.md) |
 | [`scripts/`](scripts/) | CI image smoke test |
@@ -16,12 +23,13 @@ plus incremental `LEGI_*.tar.gz` deltas, the latter handy for tests).
 
 ```
 Internet ─443─► edge Caddy (shared, /opt/pianoml/edge; TLS + Let's Encrypt)
-                  │ sites/legi.caddy
-                  ├─ legi.e-actes.app      → legi-web:8080  (Caddy, Angular static + /config.json)
+                  │ sites/mcp.caddy
+                  ├─ mcp.e-actes.app       → legi-web:8080  (Caddy, Angular static + /config.json)
                   │    └─ /mcp*            → legi-api:8080  (the MCP server lives in the API)
-                  └─ api.legi.e-actes.app  → legi-api:8080  (Spring Boot, /mcp too)
-                                               ├─ db  postgres:19   (private network)
-                                               └─ es  elasticsearch:9.5 (private network)
+                  ├─ api.legi.e-actes.app  → legi-api:8080  (Spring Boot, /mcp too)
+                  │                           ├─ db  postgres:19   (private network)
+                  │                           └─ es  elasticsearch:9.5 (private network)
+                  └─ legi.e-actes.app      → 301 → mcp.e-actes.app  (old address; /mcp* → legi-api:8080)
 ```
 
 The API serves the Légifrance contract under the `/legifrance` prefix (`POST /legifrance/consult/getArticle`,
@@ -40,8 +48,9 @@ The data comes from the DILA LEGI archives through the importer (same image,
 `docker compose run --rm importer sync`, nightly on the server): see [docs/DATAMODEL.md](docs/DATAMODEL.md).
 
 A public MCP server lives in the API itself (`app.eactes.legi.mcp`, JSON-RPC 2.0 over `POST /mcp`, no
-authentication yet): 7 French-law tools for AI assistants — `legifrance_consulter` / `legifrance_rechercher`
-and the Judilibre suite — answering formatted French text from the same services as the REST API: see
+authentication yet), advertised at https://mcp.e-actes.app/mcp: 7 French-law tools for AI assistants —
+`legifrance_consulter` / `legifrance_rechercher` and the Judilibre suite — answering formatted French text
+from the same services as the REST API: see
 [docs/MCP.md](docs/MCP.md).
 
 State is on the host disk (bind mounts): `$LEGI_DATA_DIR/postgres`, `$LEGI_DATA_DIR/elasticsearch`.

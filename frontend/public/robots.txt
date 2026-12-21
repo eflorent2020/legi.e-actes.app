@@ -1,0 +1,9 @@
+# robots.txt — site public de mcp.e-actes.app
+# Sitemap généré au build (pré-render des routes de src/app/content/routes.ts).
+Sitemap: https://mcp.e-actes.app/sitemap.xml
+
+User-agent: *
+Allow: /
+
+# Les pages de résultat de l'application, quand elle existera, ne sont pas indexables :
+# elles n'ont pas de contenu stable. Rien à bloquer aujourd'hui, le site est statique.

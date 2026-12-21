@@ -53,8 +53,9 @@ jobs:
           cache-dependency-path: frontend/package-lock.json
 
       - run: npm ci --no-audit --no-fund
-      - run: npx ng test --watch=false
-      - run: npx ng build --configuration production
+      # AnalogJS: Vitest pour les tests, vite build pour le pré-rendu (dist/analog/public).
+      - run: npx vitest run
+      - run: npm run build
 
   workflows:
     name: Workflow lint
