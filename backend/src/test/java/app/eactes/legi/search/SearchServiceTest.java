@@ -12,6 +12,7 @@ import java.util.Map;
 import org.junit.jupiter.api.Test;
 
 import app.eactes.legi.api.NotImplementedException;
+import app.eactes.legi.consult.Contexte;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.ObjectMapper;
 import tools.jackson.databind.node.ArrayNode;
@@ -173,9 +174,9 @@ class SearchServiceTest {
     static Map<String, Map<String, Object>> articles() {
         Map<String, Map<String, Object>> out = new LinkedHashMap<>();
         out.put("A1", row("id", "A1", "num", "1240", "etat", "VIGUEUR", "date_debut", "2016-10-01",
-                "date_fin", "2999-01-01", "bloc_textuel", "<p>Tout fait quelconque de l'homme.</p>"));
+                "date_fin", "2999-01-01", "bloc_textuel", "<p>Tout fait quelconque de l'homme.</p>", "contexte", "{}"));
         out.put("A2", row("id", "A2", "num", "1240", "etat", "MODIFIE", "date_debut", "1804-03-21",
-                "date_fin", "2016-10-01", "bloc_textuel", "<p>Ancienne version.</p>"));
+                "date_fin", "2016-10-01", "bloc_textuel", "<p>Ancienne version.</p>", "contexte", "{}"));
         out.put("A3", row("id", "A3", "num", "5", "etat", "VIGUEUR", "date_debut", "2000-01-01",
                 "date_fin", "2999-01-01", "bloc_textuel", "<p>Article cinq.</p>"));
         return out;
@@ -204,7 +205,7 @@ class SearchServiceTest {
     @Test
     void assemblageFormatPiste() {
         SearchService.Spec spec = parse(req("CODE_ETAT", "ALL", "divorce", "UN_DES_MOTS"));
-        ObjectNode r = SearchService.assemble(spec, esArticles(), esTextes(), articles(), textes(), 1_800_000, M, null);
+        ObjectNode r = SearchService.assemble(spec, esArticles(), esTextes(), articles(), textes(), Map.of(), 1_800_000, M, null);
         assertEquals(3, r.path("totalResultNumber").asLong());
         assertEquals(0, r.path("totalArticleResultNumber").asLong());
         assertEquals("DEFAUT", r.path("typePagination").asString());
@@ -268,7 +269,7 @@ class SearchServiceTest {
     @Test
     void assemblageLodaFacettesNature() {
         SearchService.Spec spec = parse(req("LODA_ETAT", "ALL", "divorce", "UN_DES_MOTS"));
-        ObjectNode r = SearchService.assemble(spec, esArticles(), esTextes(), articles(), textes(), 100, M, null);
+        ObjectNode r = SearchService.assemble(spec, esArticles(), esTextes(), articles(), textes(), Map.of(), 100, M, null);
         JsonNode facets = r.path("facets");
         assertEquals("TEXT_LEGAL_STATUS", facets.get(0).path("facetElem").asString());
         assertEquals("ARTICLE_LEGAL_STATUS", facets.get(1).path("facetElem").asString());
@@ -285,7 +286,7 @@ class SearchServiceTest {
         ObjectNode vide = M.createObjectNode();
         vide.putObject("hits").putArray("hits");
         vide.putObject("aggregations").putObject("textes").putArray("buckets");
-        ObjectNode r = SearchService.assemble(spec, vide, null, Map.of(), Map.of(), 0, M, null);
+        ObjectNode r = SearchService.assemble(spec, vide, null, Map.of(), Map.of(), Map.of(), 0, M, null);
         assertEquals(0, r.path("totalResultNumber").asLong());
         assertEquals(0, r.path("results").size());
         assertEquals("DEFAUT", r.path("typePagination").asString());
@@ -296,13 +297,37 @@ class SearchServiceTest {
         // le texte porteur n'est pas (encore) dans Postgres : le document ES porte son titre et sa nature,
         // l'article trouvé ne doit pas disparaître pour autant
         SearchService.Spec spec = parse(req("CODE_ETAT", "NUM_ARTICLE", "1240", "UN_DES_MOTS"));
-        ObjectNode r = SearchService.assemble(spec, esArticles(), null, articles(), Map.of(), 3, M, null);
+        ObjectNode r = SearchService.assemble(spec, esArticles(), null, articles(), Map.of(), Map.of(), 3, M, null);
         assertEquals(2, r.path("totalResultNumber").asLong());
         assertEquals(2, r.path("results").size());
         JsonNode civil = r.path("results").get(0);
         assertEquals("Code civil", civil.path("titles").path(2).path("title").asString());
         assertEquals("CODE", civil.path("nature").asString());
         assertEquals("A1", civil.path("sections").get(0).path("extracts").get(0).path("id").asString());
+    }
+
+    @Test
+    void sectionsRegroupeesParChronicleAvecLeTitreCourant() {
+        // deux versions d'une même section (ids différents, cid commun) : un seul groupe, titre courant
+        Contexte contexte = org.mockito.Mockito.mock(Contexte.class);
+        ObjectNode section = M.createObjectNode();
+        section.put("id", "LEGISCTA_VERSION_2009");
+        section.put("cid", "LEGISCTA_CHRONICLE");
+        section.put("titre", "Ancien titre de la section");
+        org.mockito.Mockito.when(contexte.titresTM(org.mockito.ArgumentMatchers.any(),
+                org.mockito.ArgumentMatchers.any(), org.mockito.ArgumentMatchers.anyString(),
+                org.mockito.ArgumentMatchers.anyBoolean())).thenReturn(List.of(section));
+        SearchService.Spec spec = parse(req("CODE_ETAT", "ALL", "divorce", "UN_DES_MOTS"));
+        ObjectNode r = SearchService.assemble(spec, esArticles(), null, articles(), textes(),
+                Map.of("LEGISCTA_CHRONICLE", "Sous-section 4 : L'appel."), 3, M, contexte);
+        JsonNode civil = r.path("results").get(0);
+        assertEquals(1, civil.path("sections").size());
+        JsonNode s = civil.path("sections").get(0);
+        assertEquals("LEGISCTA_CHRONICLE", s.path("id").asString());
+        assertEquals("Sous-section 4 : L'appel.", s.path("title").asString());
+        assertEquals(2, s.path("extracts").size());
+        // les entrées de titles portent le cid de la section
+        assertEquals("LEGISCTA_CHRONICLE", civil.path("titles").get(0).path("cid").asString());
     }
 
     // ------------------------------------------------------------------ surlignage

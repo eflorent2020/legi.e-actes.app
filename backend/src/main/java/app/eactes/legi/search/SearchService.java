@@ -183,6 +183,8 @@ public class SearchService {
         inner.put("size", EXTRACTS_PER_TEXT);
         inner.put("_source", false);
         inner.set("highlight", highlight(json));
+        // chronological extracts, like the live API's sections
+        inner.putArray("sort").addObject().put("date_debut", "asc");
         ObjectNode aggs = q.putObject("aggs");
         aggs.putObject("textes").putObject("terms").put("field", "texte_cid").put("size", FACET_TEXTS);
         aggs.putObject("etats").putObject("terms").put("field", "etat").put("size", 30);
@@ -460,9 +462,10 @@ public class SearchService {
         }
         Map<String, Map<String, Object>> textes = textesByCid(facetCids);
         Map<String, Map<String, Object>> articles = articlesById(articleIds);
+        Map<String, String> sectionTitles = sectionTitles(articles.values());
         long corpus = esCount(prefix + "_articles") + esCount(prefix + "_textes");
 
-        ObjectNode out = assemble(spec, ar, tr, articles, textes, corpus, json, contexte);
+        ObjectNode out = assemble(spec, ar, tr, articles, textes, sectionTitles, corpus, json, contexte);
         out.put("executionTime", System.currentTimeMillis() - started);
         return out;
     }
@@ -523,6 +526,43 @@ public class SearchService {
         return jdbc.execute((java.sql.Connection c) -> c.createArrayOf("text", values.toArray()));
     }
 
+    /**
+     * The current title of every section the page's articles may sit in: their CONTEXTE lists the section
+     * version ids, structure_item gives the chronicle cid, and the title is the one of its version in force
+     * (the latest otherwise) — the live API shows the current section title, not the one at the article's date.
+     */
+    private Map<String, String> sectionTitles(java.util.Collection<Map<String, Object>> articleRows) {
+        Set<String> ids = new LinkedHashSet<>();
+        for (Map<String, Object> a : articleRows) {
+            Object ctx = a.get("contexte");
+            if (ctx == null) {
+                continue;
+            }
+            for (JsonNode level : json.readTree(ctx.toString()).path("tm")) {
+                for (JsonNode t : level) {
+                    String id = t.path("id").asString("");
+                    if (!id.isEmpty()) {
+                        ids.add(id);
+                    }
+                }
+            }
+        }
+        Map<String, String> out = new LinkedHashMap<>();
+        if (ids.isEmpty()) {
+            return out;
+        }
+        for (Map<String, Object> r : jdbc.queryForList("""
+                SELECT DISTINCT ON (si.cid) si.cid, st.titre_ta
+                FROM structure_item si JOIN section_ta st ON st.id = si.id AND st.courant
+                WHERE si.kind = 'S' AND si.id = ANY (?)
+                ORDER BY si.cid, (si.etat = 'VIGUEUR') DESC, si.debut DESC NULLS LAST""", array(ids))) {
+            if (r.get("titre_ta") != null) {
+                out.put((String) r.get("cid"), r.get("titre_ta").toString());
+            }
+        }
+        return out;
+    }
+
     // ------------------------------------------------------------------ response assembly (pure, tested)
 
     /**
@@ -530,8 +570,8 @@ public class SearchService {
      * its arguments (the section path comes from {@link Contexte} on the article's CONTEXTE).
      */
     static ObjectNode assemble(Spec spec, ObjectNode ar, ObjectNode tr,
-            Map<String, Map<String, Object>> articles, Map<String, Map<String, Object>> textes, long corpus,
-            ObjectMapper json, Contexte contexte) {
+            Map<String, Map<String, Object>> articles, Map<String, Map<String, Object>> textes,
+            Map<String, String> sectionTitles, long corpus, ObjectMapper json, Contexte contexte) {
         // groups by text cid: article hits first (with their extracts), then text-only hits
         Map<String, Group> groups = new LinkedHashMap<>();
         forEachHit(ar, h -> {
@@ -565,7 +605,7 @@ public class SearchService {
                 texte = fallbackTexte(e.getKey(), e.getValue().source);
             }
             if (texte != null) {
-                results.add(result(spec, e.getKey(), texte, e.getValue(), articles, json, contexte));
+                results.add(result(spec, e.getKey(), texte, e.getValue(), articles, sectionTitles, json, contexte));
             }
         }
         out.set("facets", facets(spec, ar, tr, textes, corpus, json));
@@ -609,7 +649,8 @@ public class SearchService {
     }
 
     private static ObjectNode result(Spec spec, String cid, Map<String, Object> texte, Group g,
-            Map<String, Map<String, Object>> articles, ObjectMapper json, Contexte contexte) {
+            Map<String, Map<String, Object>> articles, Map<String, String> sectionTitles,
+            ObjectMapper json, Contexte contexte) {
         String titre = str(texte.get("titre"));
         String nature = str(texte.get("nature"));
         String etat = str(texte.get("etat"));
@@ -634,7 +675,13 @@ public class SearchService {
                 extractDates.add(versionDate);
             }
             ObjectNode parent = parentSection(a, debut, contexte, json);
-            String sid = parent == null ? null : parent.path("id").asString(null);
+            // the section chronicle (cid), not the version id: versions of one section group together,
+            // under the section's current title (the live API's shape)
+            String sid = parent == null ? null : parent.path("cid").asString(parent.path("id").asString(null));
+            String sectionTitle = sid == null ? null : sectionTitles.get(sid);
+            if (sectionTitle == null && parent != null) {
+                sectionTitle = parent.path("titre").asString("");
+            }
             // one titles entry per extract: its section, carrying the text title (PISTE's shape)
             ObjectNode t = titles.addObject();
             t.put("id", sid);
@@ -649,7 +696,7 @@ public class SearchService {
             if (section == null) {
                 section = sections.addObject();
                 section.put("id", sid);
-                section.put("title", parent == null ? null : markTerms(parent.path("titre").asString(""), spec.terms()));
+                section.put("title", sectionTitle == null ? null : markTerms(sectionTitle, spec.terms()));
                 section.put("dateVersion", versionDate);
                 section.putNull("legalStatus");
                 section.putArray("extracts");
