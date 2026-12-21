@@ -98,6 +98,26 @@ Pipeline and data model: [docs/DATAMODEL.md](docs/DATAMODEL.md). On the host:
   ~25 min total), so no downtime; the nightly `sync` is unaffected (it resumes from the new runs).
 - Archives: `/opt/legi/data/dila/` (kept; owned by uid 10001, the image's user).
 
+### Automatic deploy (systemd timer)
+
+`deploy/autodeploy.sh` is installed as `/usr/local/sbin/legi-autodeploy` by step 7 of `deploy/install.sh`, with
+`legi-autodeploy.timer` waking it every 3 minutes. A run pulls `api` and `web`, recreates only the services whose
+container does not run the image its tag now points to, waits for them to be healthy, checks
+`http://127.0.0.1:8080/healthz/readiness`, writes `/var/lib/legi-autodeploy/state.json` and drops the replaced
+images. The database, Elasticsearch and the one-shot `importer` are never touched.
+
+**Only images move here.** Compose files, `.env`, the Caddy sites and `legi-sync` still go through
+`deploy/install.sh`. This stack publishes `:main` on every merge to `main` (build.yaml has no release channel),
+so the timer deploys each merged pull request; `LEGI_IMAGE_TAG=X.Y.Z` in `.env` pins the host instead.
+
+```bash
+systemctl start legi-autodeploy.service                         # deploy now, without waiting for the tick
+journalctl -u legi-autodeploy.service -f                        # follow a run
+DRY_RUN=1 /usr/local/sbin/legi-autodeploy                       # pull and report, change nothing
+echo 'ENABLED=0' >> /opt/legi/autodeploy.env                    # kill switch, no unit change
+systemctl disable --now legi-autodeploy.timer                   # stop checking entirely
+```
+
 ## Operations
 
 ```bash
