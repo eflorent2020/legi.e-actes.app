@@ -2,19 +2,21 @@ name: Build and publish images
 
 # CI first, then both images are built, smoke tested together in the runner's daemon and only then
 # pushed to GHCR (ghcr.io/<owner>/legi-api, ghcr.io/<owner>/legi-web). Tags:
+#   push to develop -> :develop, :sha-<12>
 #   push to main  -> :main, :sha-<12>
-#   tag vX.Y.Z    -> :X.Y.Z, :X.Y, :latest, :sha-<12>
+#   tag vX.Y.Z    -> :X.Y.Z, :X.Y, :latest, :sha-<12>   (X.Y.Z-beta.N: only :X.Y.Z-beta.N)
+#   (release tags are created by release.yaml, which dispatches this workflow on them)
 # Deploying is a separate, manual step on the host (deploy/install.sh, DEPLOY.md).
 on:
   push:
-    branches: [main]
+    branches: [develop, main]
     tags: ["v*.*.*"]
   workflow_dispatch:
 
 permissions:
   contents: read
 
-# A newer push to main supersedes an in-flight build, so an older run can never finish last
+# A newer push supersedes an in-flight build, so an older run can never finish last
 # and leave :main pointing at stale code. Release tags are never cancelled.
 concurrency:
   group: build-${{ github.ref }}
@@ -51,9 +53,10 @@ jobs:
             local image="$1" tags="$1:sha-${SHA:0:12}"
             if [ "$REF_TYPE" = tag ]; then
               local version="${REF_NAME#v}"
-              tags="${tags},${image}:${version},${image}:${version%.*},${image}:latest"
-            elif [ "$REF_NAME" = main ]; then
-              tags="${tags},${image}:main"
+              tags="${tags},${image}:${version}"
+              case "$version" in *-*) ;; *) tags="${tags},${image}:${version%.*},${image}:latest" ;; esac
+            elif [ "$REF_NAME" = main ] || [ "$REF_NAME" = develop ]; then
+              tags="${tags},${image}:${REF_NAME}"
             fi
             echo "$tags"
           }
