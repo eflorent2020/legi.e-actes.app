@@ -203,5 +203,199 @@
   },
   "why": "the ELIs of the LEGI dataset point to JORF articles: PISTE resolves this JO ELI to the JORFARTI document",
   "known": "the JORF article documents are not in the LEGI dataset (eli_version only maps ELIs to JORF ids); reproducing this answer needs the optional JORF import"
+ },
+ {
+  "name": "search-code-num",
+  "path": "/search",
+  "body": {
+   "fond": "CODE_ETAT",
+   "recherche": {
+    "champs": [
+     {
+      "typeChamp": "NUM_ARTICLE",
+      "operateur": "ET",
+      "criteres": [
+       {
+        "valeur": "1240",
+        "operateur": "ET",
+        "typeRecherche": "UN_DES_MOTS"
+       }
+      ]
+     }
+    ],
+    "operateur": "ET",
+    "pageNumber": 1,
+    "pageSize": 10
+   }
+  },
+  "why": "article number search: deterministic results, the parity anchor for /search"
+ },
+ {
+  "name": "search-code-num-civil",
+  "path": "/search",
+  "body": {
+   "fond": "CODE_ETAT",
+   "recherche": {
+    "champs": [
+     {
+      "typeChamp": "NUM_ARTICLE",
+      "operateur": "ET",
+      "criteres": [
+       {
+        "valeur": "1240",
+        "operateur": "ET",
+        "typeRecherche": "UN_DES_MOTS"
+       }
+      ]
+     }
+    ],
+    "operateur": "ET",
+    "pageNumber": 1,
+    "pageSize": 10,
+    "filtres": [
+     {
+      "facette": "TEXT_NOM_CODE",
+      "valeurs": [
+       "Code civil"
+      ]
+     }
+    ]
+   }
+  },
+  "why": "article number search filtered by code name (facette TEXT_NOM_CODE)"
+ },
+ {
+  "name": "search-code-notion",
+  "path": "/search",
+  "body": {
+   "fond": "CODE_ETAT",
+   "recherche": {
+    "champs": [
+     {
+      "typeChamp": "ALL",
+      "operateur": "ET",
+      "criteres": [
+       {
+        "valeur": "responsabilité civile",
+        "operateur": "ET",
+        "typeRecherche": "TOUS_LES_MOTS_DANS_UN_CHAMP"
+       }
+      ]
+     }
+    ],
+    "operateur": "ET",
+    "pageNumber": 1,
+    "pageSize": 5
+   }
+  },
+  "why": "full-text notion in codes: structure parity (ranking and totals are PISTE-index specific)",
+  "known": "full-text ranking, totals and extracts: PISTE's index vs our Elasticsearch (structure parity only)"
+ },
+ {
+  "name": "search-loda",
+  "path": "/search",
+  "body": {
+   "fond": "LODA_ETAT",
+   "recherche": {
+    "champs": [
+     {
+      "typeChamp": "ALL",
+      "operateur": "ET",
+      "criteres": [
+       {
+        "valeur": "divorce",
+        "operateur": "ET",
+        "typeRecherche": "TOUS_LES_MOTS_DANS_UN_CHAMP"
+       }
+      ]
+     }
+    ],
+    "operateur": "ET",
+    "pageNumber": 1,
+    "pageSize": 5
+   }
+  },
+  "why": "laws and decrees full-text: structure parity",
+  "known": "full-text ranking, totals and extracts: PISTE's index vs our Elasticsearch (structure parity only)"
+ },
+ {
+  "name": "search-exacte",
+  "path": "/search",
+  "body": {
+   "fond": "CODE_ETAT",
+   "recherche": {
+    "champs": [
+     {
+      "typeChamp": "ALL",
+      "operateur": "ET",
+      "criteres": [
+       {
+        "valeur": "faute inexcusable",
+        "operateur": "ET",
+        "typeRecherche": "EXACTE"
+       }
+      ]
+     }
+    ],
+    "operateur": "ET",
+    "pageNumber": 1,
+    "pageSize": 5
+   }
+  },
+  "why": "exact phrase search (typeRecherche EXACTE)",
+  "known": "full-text ranking, totals and extracts: PISTE's index vs our Elasticsearch (structure parity only)"
+ },
+ {
+  "name": "search-unknown",
+  "path": "/search",
+  "body": {
+   "fond": "ALL",
+   "recherche": {
+    "champs": [
+     {
+      "typeChamp": "ALL",
+      "operateur": "ET",
+      "criteres": [
+       {
+        "valeur": "zzqqxxwwkkvv",
+        "operateur": "ET",
+        "typeRecherche": "TOUS_LES_MOTS_DANS_UN_CHAMP"
+       }
+      ]
+     }
+    ],
+    "operateur": "ET",
+    "pageNumber": 1,
+    "pageSize": 10
+   }
+  },
+  "why": "no result: the empty answer shape"
+ },
+ {
+  "name": "search-code-date",
+  "path": "/search",
+  "body": {
+   "fond": "CODE_DATE",
+   "recherche": {
+    "champs": [
+     {
+      "typeChamp": "NUM_ARTICLE",
+      "operateur": "ET",
+      "criteres": [
+       {
+        "valeur": "1240",
+        "operateur": "ET",
+        "typeRecherche": "UN_DES_MOTS"
+       }
+      ]
+     }
+    ],
+    "operateur": "ET",
+    "pageNumber": 1,
+    "pageSize": 10
+   }
+  },
+  "why": "CODE_DATE fund: version search semantics",
+  "known": "PISTE's CODE_DATE answers one data_legi result per text version; we answer date-filtered grouped results (data_text_arti)"
  }
 ]

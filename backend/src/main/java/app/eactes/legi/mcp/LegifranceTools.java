@@ -9,16 +9,19 @@ import org.springframework.stereotype.Component;
 
 import app.eactes.legi.consult.ArticleService;
 import app.eactes.legi.consult.TextService;
+import app.eactes.legi.search.SearchService;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.node.ArrayNode;
 import tools.jackson.databind.node.ObjectNode;
 
 /**
  * Outil MCP Légifrance du serveur : consultation des documents par identifiant, servie par les mêmes
  * services que l'API ({@link ArticleService}, {@link TextService} — données ouvertes DILA), et recherche
- * (déclarée, en attente de POST /legifrance/search côté backend). Mêmes schémas de paramètres que
- * l'API PISTE « Légifrance » (le contrat que sert ce backend), même mise en forme française des réponses
- * que le plugin Obsidian e-actes (src/mcp/legifrance.ts).
+ * ({@link SearchService}, POST /legifrance/search : fonds ALL, CODE_ETAT, CODE_DATE, LODA_ETAT, LODA_DATE ;
+ * les autres fonds du contrat répondent 501). Mêmes schémas de paramètres que l'API PISTE « Légifrance »
+ * (le contrat que sert ce backend), même mise en forme française des réponses que le plugin Obsidian
+ * e-actes (src/mcp/legifrance.ts).
  */
 @Component
 public class LegifranceTools {
@@ -229,13 +232,16 @@ public class LegifranceTools {
     private final ArticleService articles;
     private final TextService texts;
     private final SectionIndex sections;
+    private final SearchService search;
     private final List<Tool> tools;
 
-    LegifranceTools(ObjectMapper mapper, ArticleService articles, TextService texts, SectionIndex sections) {
+    LegifranceTools(ObjectMapper mapper, ArticleService articles, TextService texts, SectionIndex sections,
+            SearchService search) {
         this.mapper = mapper;
         this.articles = articles;
         this.texts = texts;
         this.sections = sections;
+        this.search = search;
         this.tools = List.of(rechercherTool(), consulterTool());
     }
 
@@ -272,13 +278,102 @@ public class LegifranceTools {
                 + "code=\"Code de procédure civile\", recherche=\"délai d'appel\") ; loi ou décret (fond=LODA_ETAT) ; "
                 + "Conseil d'État (fond=CETAT) ; Conseil constitutionnel (fond=CONSTIT) ; convention collective "
                 + "(fond=KALI). Pour la Cour de cassation, préférer judilibre_rechercher. Consulter ensuite le "
-                + "texte complet avec legifrance_consulter. (La recherche n'est pas encore servie par ce "
-                + "serveur : l'outil répond 501 tant que l'opération n'est pas implémentée — consulter alors "
-                + "les codes et lois par identifiant.)",
+                + "texte complet avec legifrance_consulter. (Servis par ce serveur : ALL, CODE_ETAT, CODE_DATE, "
+                + "LODA_ETAT, LODA_DATE — les codes, lois et décrets des données ouvertes DILA ; les autres "
+                + "fonds répondent 501 : la jurisprudence se cherche avec judilibre_rechercher.)",
                 searchParams(mapper),
                 args -> {
-                    throw new ToolError(NOT_IMPLEMENTED);
+                    ObjectNode req = searchRequest(args, mapper);
+                    int page = Params.clampInt(args.get("page"), 1, 10000, 1);
+                    int taille = Params.clampInt(args.get("taille"), 1, 50, 10);
+                    return formatSearch(search.search(req), page, taille);
                 });
+    }
+
+    /** Les arguments de l'outil en requête POST /search du contrat (pure, testée). */
+    static ObjectNode searchRequest(Map<String, Object> args, ObjectMapper mapper) {
+        String fond = Params.str(args, "fond") == null ? "ALL" : Params.str(args, "fond").trim().toUpperCase();
+        if (!SearchService.SERVED_FUNDS.contains(fond)) {
+            throw new ToolError("Légifrance : le fonds « " + fond + " » n'est pas servi par ce serveur (501). "
+                    + "Seuls ALL, CODE_ETAT, CODE_DATE, LODA_ETAT et LODA_DATE le sont (codes, lois et décrets "
+                    + "des données ouvertes DILA). La jurisprudence judiciaire se cherche avec judilibre_rechercher.");
+        }
+        ObjectNode req = mapper.createObjectNode();
+        req.put("fond", fond);
+        req.put("enVigueur", Params.bool(args, "en_vigueur", true));
+        ObjectNode recherche = req.putObject("recherche");
+        ObjectNode champ = recherche.putArray("champs").addObject();
+        champ.put("typeChamp", Params.str(args, "champ") == null ? "ALL" : Params.str(args, "champ").trim().toUpperCase());
+        champ.put("operateur", "ET");
+        ObjectNode critere = champ.putArray("criteres").addObject();
+        critere.put("valeur", Params.str(args, "recherche"));
+        critere.put("operateur", "ET");
+        critere.put("typeRecherche", Params.str(args, "type_recherche") == null ? "TOUS_LES_MOTS_DANS_UN_CHAMP"
+                : Params.str(args, "type_recherche").trim().toUpperCase());
+        ArrayNode filtres = recherche.putArray("filtres");
+        String code = Params.str(args, "code");
+        if (code != null) {
+            ObjectNode f = filtres.addObject();
+            f.put("facette", "TEXT_NOM_CODE");
+            f.putArray("valeurs").add(code);
+        }
+        String debut = Params.str(args, "date_debut");
+        String fin = Params.str(args, "date_fin");
+        if (debut != null || fin != null) {
+            ObjectNode f = filtres.addObject();
+            f.put("facette", "DATE_VERSION");
+            ObjectNode dates = f.putObject("dates");
+            if (debut != null) {
+                dates.put("start", debut);
+            }
+            if (fin != null) {
+                dates.put("end", fin);
+            }
+        }
+        recherche.put("operateur", "ET");
+        recherche.put("pageNumber", Params.clampInt(args.get("page"), 1, 10000, 1));
+        recherche.put("pageSize", Params.clampInt(args.get("taille"), 1, 50, 10));
+        return req;
+    }
+
+    /**
+     * Réponse de /search en texte lisible pour l'assistant : les textes trouvés, leurs articles avec extraits
+     * surlignés (**gras**), les identifiants à consulter. (fonction pure, testée)
+     */
+    static String formatSearch(JsonNode r, int page, int taille) {
+        List<JsonNode> results = new ArrayList<>();
+        r.path("results").forEach(results::add);
+        long total = r.path("totalResultNumber").asLong(results.size());
+        List<String> out = new ArrayList<>();
+        out.add(total + " texte(s) Légifrance" + (results.isEmpty() ? "." : " (page " + page + ")."));
+        for (int i = 0; i < results.size(); i++) {
+            JsonNode x = results.get(i);
+            JsonNode title = x.path("titles").path(x.path("titles").size() - 1);
+            out.add("\n" + (i + 1) + ". " + Texts.highlight(title.path("title").asString(""))
+                    + " — " + x.path("nature").asString("") + " — " + x.path("etat").asString(""));
+            for (JsonNode s : x.path("sections")) {
+                for (JsonNode e : s.path("extracts")) {
+                    String value = e.path("values").path(0).asString("");
+                    if (!e.path("id").isNull() && !e.path("id").isMissingNode()) {
+                        String etat = e.path("legalStatus").asString("");
+                        out.add("   Article " + e.path("num").asString("")
+                                + (etat.isEmpty() || "VIGUEUR".equals(etat) ? "" : " (" + etat + ")")
+                                + " — " + e.path("id").asString(""));
+                    }
+                    if (!value.isEmpty()) {
+                        out.add("   " + Texts.highlight(value));
+                    }
+                }
+            }
+            if (x.path("moreArticle").asBoolean(false)) {
+                out.add("   … " + x.path("moreArticlesCount").asLong(0)
+                        + " autre(s) article(s) dans ce texte — le texte complet : legifrance_consulter.");
+            }
+        }
+        if (!results.isEmpty() && total > (long) page * taille) {
+            out.add("\nPage suivante : page=" + (page + 1) + ".");
+        }
+        return String.join("\n", out);
     }
 
     private Tool consulterTool() {

@@ -20,9 +20,9 @@ import tools.jackson.databind.node.ObjectNode;
  * every etat and the titreTxt cid empty.
  */
 @Component
-class Contexte {
+public class Contexte {
 
-    static final String ARTICLE = "/ARTICLE/CONTEXTE/TEXTE";
+    public static final String ARTICLE = "/ARTICLE/CONTEXTE/TEXTE";
     static final String SECTION = "/SECTION_TA/CONTEXTE/TEXTE";
 
     private final LegiData data;
@@ -32,7 +32,7 @@ class Contexte {
     }
 
     /** One TITRE_TM per level of CONTEXTE/TEXTE/TM: the title valid at {@code at}, else the last one. */
-    List<ObjectNode> titresTM(JsonNode ctx, LocalDate at, String prefix, boolean sectionMode) {
+    public List<ObjectNode> titresTM(JsonNode ctx, LocalDate at, String prefix, boolean sectionMode) {
         List<ObjectNode> out = new ArrayList<>();
         List<JsonNode> chosen = new ArrayList<>();
         for (JsonNode level : ctx.path("tm")) {

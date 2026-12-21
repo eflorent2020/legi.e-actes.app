@@ -27,7 +27,7 @@ The server name advertised in `initialize` (`serverInfo`) is **`mcp-e-actes`**. 
 | Tool | What | Status |
 |---|---|---|
 | `legifrance_consulter` | Full text of a document by its identifier (`LEGIARTI…`, `LEGISCTA…`, `LEGITEXT…`), with a dated version (`date`) and chunked reading (`debut`) | ✅ codes and statutes, from the DILA open data (same services as `/legifrance/consult/*`) |
-| `legifrance_rechercher` | Full-text search across the Légifrance fonds | ⚠️ readable `501` until the backend implements `POST /legifrance/search` — the parameter schema is already the contract's |
+| `legifrance_rechercher` | Full-text search across the Légifrance fonds | ✅ codes, lois et décrets from the DILA open data (`POST /legifrance/search`, Elasticsearch): funds `ALL`, `CODE_ETAT`, `CODE_DATE`, `LODA_ETAT`, `LODA_DATE`; the other funds of the contract (JORF, JURI, CETAT, CONSTIT, KALI…) answer a readable `501` — no such dataset here |
 | `judilibre_rechercher` | Search of judicial decisions (filters: chamber, type, publication, solution, dates, zones…) | ✅ live JUDILIBRE API through the backend (same OAuth as the `/judilibre` proxy) |
 | `judilibre_decision` | Full (pseudonymized) text of a decision by its Judilibre id | ✅ |
 | `judilibre_citant_article` | Decisions citing a given statute article (the “textes appliqués” zone), most recent first | ✅ |
@@ -80,7 +80,10 @@ No header, no token.
 
 `backend`: `McpFormatTest` (pure functions + recorded real Judilibre answers,
 `src/test/resources/judilibre/`), `McpServerTest` (the JSON-RPC transport and the tools against the web
-slice), `JudilibreUpstreamTest` (token, cache, errors against the fake PISTE). `scripts/ci_smoke.sh`
+slice), `JudilibreUpstreamTest` (token, cache, errors against the fake PISTE), `SearchServiceTest`
+(the /search request → Elasticsearch DSL and the PISTE-shaped assembly, pure). `scripts/ci_smoke.sh`
 exercises the built image end to end (an article imported from the fixtures answers through
-`legifrance_consulter`), and the e2e workflow checks the live `/mcp` on both hosts
-(`mcp.e-actes.app`, `api.legi.e-actes.app`) daily.
+`legifrance_consulter` and `legifrance_rechercher`), and the e2e workflow checks the live `/mcp` on both hosts
+(`mcp.e-actes.app`, `api.legi.e-actes.app`) daily. Field-level parity of `/search` with the live PISTE API:
+`tools/piste/compare.py` against the recorded `search-*.json` references (ranking, totals and facet counts
+are index-specific — documented gaps; the deterministic anchors are the article-number searches).

@@ -6,6 +6,8 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.mockito.ArgumentMatchers.argThat;
+import static org.mockito.Mockito.when;
 
 import java.util.List;
 import java.util.concurrent.atomic.AtomicInteger;
@@ -28,10 +30,12 @@ import app.eactes.legi.consult.ArticleService;
 import app.eactes.legi.consult.ArticleLinkService;
 import app.eactes.legi.consult.SectionService;
 import app.eactes.legi.consult.TextService;
+import app.eactes.legi.api.NotImplementedException;
 import app.eactes.legi.mcp.JudilibreTools;
 import app.eactes.legi.mcp.JudilibreUpstream;
 import app.eactes.legi.mcp.LegifranceTools;
 import app.eactes.legi.mcp.SectionIndex;
+import app.eactes.legi.search.SearchService;
 import org.springframework.context.annotation.Import;
 
 /**
@@ -85,6 +89,9 @@ class LegiApiApplicationTests {
     @MockitoBean
     SectionIndex mcpSectionIndex;
 
+    @MockitoBean
+    SearchService search;
+
     @Test
     void rootAnswers() throws Exception {
         mvc.perform(get("/")).andExpect(status().isOk()).andExpect(jsonPath("$.service").value("legi-api"));
@@ -98,9 +105,27 @@ class LegiApiApplicationTests {
                 .andExpect(status().isNotImplemented())
                 .andExpect(jsonPath("$.error").value("NOT_IMPLEMENTED"))
                 .andExpect(jsonPath("$.operation").value("POST /legifrance/consult/jorf"));
-        mvc.perform(post("/legifrance/search").contentType(MediaType.APPLICATION_JSON).content("{}"))
-                .andExpect(status().isNotImplemented());
         mvc.perform(get("/legifrance/misc/commitId")).andExpect(status().isNotImplemented());
+    }
+
+    @Test
+    void searchAnswersOnServedFundsAnd501OnTheOthers() throws Exception {
+        String body = "{\"fond\":\"%s\",\"recherche\":{\"champs\":[{\"typeChamp\":\"ALL\","
+                + "\"criteres\":[{\"valeur\":\"divorce\",\"operateur\":\"ET\",\"typeRecherche\":\"UN_DES_MOTS\"}]}],"
+                + "\"pageNumber\":1,\"pageSize\":10}}";
+        when(search.search(argThat(r -> r != null && "JURI".equals(r.path("fond").asString()))))
+                .thenThrow(new NotImplementedException("POST /legifrance/search (fond JURI)"));
+        // the mocked service answers null here: the controller wraps it (field parity is compare.py's job)
+        mvc.perform(post("/legifrance/search").contentType(MediaType.APPLICATION_JSON)
+                        .content(body.formatted("CODE_ETAT")))
+                .andExpect(status().isOk());
+        mvc.perform(post("/legifrance/search").contentType(MediaType.APPLICATION_JSON)
+                        .content(body.formatted("JURI")))
+                .andExpect(status().isNotImplemented())
+                .andExpect(jsonPath("$.error").value("NOT_IMPLEMENTED"));
+        // the other Search Controller operations keep the generated 501
+        mvc.perform(post("/legifrance/search/nearestVersion").contentType(MediaType.APPLICATION_JSON).content("{}"))
+                .andExpect(status().isNotImplemented());
     }
 
     @Test

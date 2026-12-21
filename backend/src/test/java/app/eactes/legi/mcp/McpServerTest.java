@@ -31,6 +31,7 @@ import app.eactes.legi.consult.ArticleLinkService;
 import app.eactes.legi.consult.ArticleService;
 import app.eactes.legi.consult.SectionService;
 import app.eactes.legi.consult.TextService;
+import app.eactes.legi.search.SearchService;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.ObjectMapper;
 
@@ -64,6 +65,9 @@ class McpServerTest {
 
     @MockitoBean
     SectionIndex sectionIndex;
+
+    @MockitoBean
+    SearchService search;
 
     @MockitoBean
     JudilibreUpstream upstream;
@@ -184,9 +188,41 @@ class McpServerTest {
         // type non servi : 501 lisible
         assertTrue(toolText(callTool("legifrance_consulter", "{\"id\":\"JORFTEXT000000886460\"}"))
                 .contains("501"));
-        // recherche : pas encore servie
-        assertTrue(toolText(callTool("legifrance_rechercher", "{\"recherche\":\"x\"}"))
-                .contains("non implémentée sur ce serveur (501)"));
+        // recherche : un fonds sans données ici (JURI) reste un 501 lisible, avec l'alternative
+        String txt = toolText(callTool("legifrance_rechercher", "{\"recherche\":\"x\",\"fond\":\"JURI\"}"));
+        assertTrue(txt.contains("n'est pas servi"), txt);
+        assertTrue(txt.contains("judilibre_rechercher"), txt);
+    }
+
+    @Test
+    void legifranceRechercherSertLeServiceSearch() throws Exception {
+        when(search.search(any())).thenReturn((tools.jackson.databind.node.ObjectNode) mapper.readTree("""
+                {"totalResultNumber":12,"typePagination":"DEFAUT","results":[
+                  {"titles":[{"id":"LEGISCTA1","cid":"LEGISCTA1","title":"Code civil"},
+                             {"id":"LEGITEXT1_01-01-2018","cid":"LEGITEXT1","title":"Code civil",
+                              "legalStatus":"VIGUEUR","nature":"CODE"}],
+                   "type":"data_text_arti","nature":"CODE","origin":"LEGI","etat":"VIGUEUR",
+                   "moreArticle":true,"moreArticlesCount":4,
+                   "sections":[{"id":"LEGISCTA1","title":"Chapitre Ier","extracts":[
+                     {"id":"LEGIARTI000032041571","num":"1240","legalStatus":"VIGUEUR",
+                      "values":["[...]un <mark>dommage</mark> certain[...]"],"type":"articles"}]}]}]}"""));
+        String txt = okToolText(callTool("legifrance_rechercher",
+                "{\"recherche\":\"dommage\",\"fond\":\"CODE_ETAT\",\"code\":\"Code civil\",\"taille\":5}"));
+        assertTrue(txt.contains("12 texte(s) Légifrance (page 1)."), txt);
+        assertTrue(txt.contains("1. Code civil — CODE — VIGUEUR"), txt);
+        assertTrue(txt.contains("Article 1240 — LEGIARTI000032041571"), txt);
+        assertTrue(txt.contains("**dommage**"), txt);
+        assertTrue(txt.contains("4 autre(s) article(s)"), txt);
+        assertTrue(txt.contains("Page suivante : page=2."), txt);
+        ArgumentCaptor<tools.jackson.databind.node.ObjectNode> req =
+                ArgumentCaptor.forClass(tools.jackson.databind.node.ObjectNode.class);
+        verify(search).search(req.capture());
+        assertEquals("CODE_ETAT", req.getValue().path("fond").asString());
+        assertEquals("dommage", req.getValue().path("recherche").path("champs").get(0)
+                .path("criteres").get(0).path("valeur").asString());
+        assertEquals("Code civil", req.getValue().path("recherche").path("filtres").get(0)
+                .path("valeurs").get(0).asString());
+        assertEquals(5, req.getValue().path("recherche").path("pageSize").asInt());
     }
 
     // ------------------------------------------------------------------ Judilibre (amont simulé)

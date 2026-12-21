@@ -1,0 +1,58 @@
+{
+ "request": {
+  "path": "/search",
+  "body": {
+   "fond": "ALL",
+   "recherche": {
+    "champs": [
+     {
+      "typeChamp": "ALL",
+      "operateur": "ET",
+      "criteres": [
+       {
+        "valeur": "zzqqxxwwkkvv",
+        "operateur": "ET",
+        "typeRecherche": "TOUS_LES_MOTS_DANS_UN_CHAMP"
+       }
+      ]
+     }
+    ],
+    "operateur": "ET",
+    "pageNumber": 1,
+    "pageSize": 10
+   }
+  }
+ },
+ "why": "no result: the empty answer shape",
+ "status": 200,
+ "recorded": "2026-12-21",
+ "response": {
+  "executionTime": 40,
+  "results": [],
+  "facets": [
+   {
+    "facetElem": "FOND",
+    "field": "origine",
+    "values": {
+     "ACCO": 409068,
+     "CETAT": 576417,
+     "CIRC": 10633,
+     "CNIL": 26959,
+     "CODE": 76,
+     "CONSTIT": 7443,
+     "JORF": 1134532,
+     "JUFI": 3517,
+     "JURI": 610728,
+     "KALI": 22460,
+     "LEGI": 120122
+    },
+    "childs": {},
+    "totalElement": 0
+   }
+  ],
+  "totalResultNumber": 0,
+  "totalArticleResultNumber": 0,
+  "typePagination": "DEFAUT",
+  "descriptionFusionHtml": null
+ }
+}

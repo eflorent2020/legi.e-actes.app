@@ -32,12 +32,19 @@ KNOWN = [
     # comporteLiens comes from PISTE's own link index: identical DILA LIENS answer true or false
     # depending on links only PISTE knows (proved on loi 78-17 pairs with the same lien profile).
     (r"\.comporteLiens$", "PISTE's internal link index: not derivable from the DILA LIENS"),
+    # search facets count our own corpus (LEGI open data only) and our Elasticsearch index, not PISTE's.
+    (r"^facets(\[|$)", "search facets: our corpus and index, not PISTE's"),
 ]
 # PISTE wraps references to other texts in links of its own: <a href="/affichTexte.do?...">…</a>.
 AUTOLINK = re.compile(r'<a href="/affich[A-Za-z]+\.do[^"]*"[^>]*>|</a>')
 # Lists whose items carry an id and whose PISTE order is internal (indexing batches): matched by id,
 # not by position. Gold-only items with a JORF id come from citing JORF documents (dataset not loaded).
 KEYED = {"liensCite", "liensCitePar", "oldTexts", "newTexts", "sections", "articles"}
+
+def result_key(x):
+    """A /search result is keyed by its text (the last titles entry carries the text cid)."""
+    titles = x.get("titles") or []
+    return titles[-1].get("cid") if titles else None
 JORF_GAP = "citing JORF documents: JORF dataset not loaded"
 
 def load(name):
@@ -68,6 +75,23 @@ def diff(a, b, path, out):
                 diff(a[k], b[k], p, out)
     elif isinstance(a, list) and isinstance(b, list):
         leaf = path.rsplit(".", 1)[-1]
+        if leaf == "results" and all(isinstance(x, dict) and result_key(x) for x in a + b):
+            ours_by_key = {}
+            for y in b:
+                ours_by_key.setdefault(result_key(y), y)
+            seen = set()
+            for x in a:
+                k = result_key(x)
+                seen.add(k)
+                p = f"{path}[cid={k}]"
+                if k not in ours_by_key:
+                    out.append((p, "missing in ours", x))
+                else:
+                    diff(x, ours_by_key[k], p, out)
+            for y in b:
+                if result_key(y) not in seen:
+                    out.append((f"{path}[cid={result_key(y)}]", "extra in ours", y))
+            return
         if leaf in KEYED and all(isinstance(x, dict) and "id" in x for x in a + b):
             ours_by_id = {}
             for y in b:

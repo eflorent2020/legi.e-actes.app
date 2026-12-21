@@ -1,0 +1,681 @@
+{
+ "request": {
+  "path": "/search",
+  "body": {
+   "fond": "LODA_ETAT",
+   "recherche": {
+    "champs": [
+     {
+      "typeChamp": "ALL",
+      "operateur": "ET",
+      "criteres": [
+       {
+        "valeur": "divorce",
+        "operateur": "ET",
+        "typeRecherche": "TOUS_LES_MOTS_DANS_UN_CHAMP"
+       }
+      ]
+     }
+    ],
+    "operateur": "ET",
+    "pageNumber": 1,
+    "pageSize": 5
+   }
+  }
+ },
+ "why": "laws and decrees full-text: structure parity",
+ "status": 200,
+ "recorded": "2026-12-21",
+ "response": {
+  "executionTime": 401,
+  "results": [
+   {
+    "titles": [
+     {
+      "id": "JORFSCTA000039637400",
+      "cid": "JORFSCTA000039637400",
+      "title": "Décret n° 2019-1380 du 17 décembre 2019 relatif à la procédure applicable aux <mark>divorces</mark> contentieux et à la séparation de corps ou au <mark>divorce</mark> sans intervention judiciaire",
+      "legalStatus": null,
+      "startDate": null,
+      "endDate": null,
+      "nature": null
+     },
+     {
+      "id": "JORFSCTA000039637400",
+      "cid": "JORFSCTA000039637400",
+      "title": "Décret n° 2019-1380 du 17 décembre 2019 relatif à la procédure applicable aux divorces contentieux et à la séparation de corps ou au divorce sans intervention judiciaire",
+      "legalStatus": null,
+      "startDate": null,
+      "endDate": null,
+      "nature": null
+     },
+     {
+      "id": "JORFSCTA000039637402",
+      "cid": "JORFSCTA000039637402",
+      "title": "Décret n° 2019-1380 du 17 décembre 2019 relatif à la procédure applicable aux divorces contentieux et à la séparation de corps ou au divorce sans intervention judiciaire",
+      "legalStatus": null,
+      "startDate": null,
+      "endDate": null,
+      "nature": null
+     },
+     {
+      "id": "LEGITEXT000039638960_23-12-2019",
+      "cid": "JORFTEXT000039637386",
+      "title": "Décret n° 2019-1380 du 17 décembre 2019 relatif à la procédure applicable aux divorces contentieux et à la séparation de corps ou au divorce sans intervention judiciaire",
+      "legalStatus": "VIGUEUR",
+      "startDate": "2019-12-20T00:00:00.000+0000",
+      "endDate": "2999-01-01T00:00:00.000+0000",
+      "nature": "DECRET"
+     }
+    ],
+    "text": null,
+    "type": "data_text_arti",
+    "nature": "DECRET",
+    "origin": "LEGI",
+    "etat": "VIGUEUR",
+    "solution": null,
+    "moreArticlesCount": 16,
+    "date": "2999-01-01T00:00:00.000+0000",
+    "sections": [
+     {
+      "id": "JORFSCTA000039637400",
+      "title": "Chapitre II : Dispositions relatives au <mark>divorce</mark> et à la séparation de corps par consentement mutuel sans intervention judiciaire",
+      "dateVersion": "2019-12-20T00:00:00.000+0000",
+      "legalStatus": null,
+      "extracts": [
+       {
+        "id": "LEGIARTI000039638988",
+        "title": "Décret n° 2019-1380 du 17 décembre 2019 relatif à la procédure applicable aux divorces contentieux et à la séparation de corps ou au divorce sans intervention judiciaire",
+        "legalStatus": "VIGUEUR",
+        "dateVersion": "2019-12-20T00:00:00.000+0000",
+        "dateDebut": "2019-12-20T00:00:00.000+0000",
+        "dateFin": "2999-01-01T00:00:00.000+0000",
+        "searchFieldName": null,
+        "num": "11",
+        "values": [
+         "[...] A l'article R. 351-12 du code de la construction et de l'habitation, après les mots : « convention de <mark>divorce</mark> », sont insérés les mots : « ou de séparation de corps ». [...]"
+        ],
+        "type": "articles"
+       },
+       {
+        "id": "LEGIARTI000039638980",
+        "title": "Décret n° 2019-1380 du 17 décembre 2019 relatif à la procédure applicable aux divorces contentieux et à la séparation de corps ou au divorce sans intervention judiciaire",
+        "legalStatus": "INITIALE",
+        "dateVersion": null,
+        "dateDebut": "2999-01-01T00:00:00.000+0000",
+        "dateFin": "2999-01-01T00:00:00.000+0000",
+        "searchFieldName": null,
+        "num": "8",
+        "values": [
+         "[...] Chapitre V bis : Le <mark>divorce</mark> et la séparation de corps par consentement mutuel par acte sous signature privée contresigné par avocats, déposé au rang des minutes d'un notaire A créé les dispositions suivantes [...]"
+        ],
+        "type": "articles"
+       }
+      ]
+     },
+     {
+      "id": "JORFSCTA000039637402",
+      "title": "Section 1 : Dispositions de procédure",
+      "dateVersion": null,
+      "legalStatus": null,
+      "extracts": [
+       {
+        "id": "LEGIARTI000039639006",
+        "title": "Décret n° 2019-1380 du 17 décembre 2019 relatif à la procédure applicable aux divorces contentieux et à la séparation de corps ou au divorce sans intervention judiciaire",
+        "legalStatus": "INITIALE",
+        "dateVersion": null,
+        "dateDebut": "2999-01-01T00:00:00.000+0000",
+        "dateFin": "2999-01-01T00:00:00.000+0000",
+        "searchFieldName": null,
+        "num": "5",
+        "values": [
+         "[...] Paragraphe 6 : Dispositions particulières au <mark>divorce</mark> pour faute , Sct. Paragraphe 5 : Dispositions particulières au <mark>divorce</mark> pour altération définitive du lien conjugal , Sct. [...] Paragraphe 4 : Dispositions particulières au <mark>divorce</mark> accepté , Sct. Paragraphe 3 : Les voies de recours , Sct. Paragraphe 2 : Les mesures provisoires , Sct. [...]"
+        ],
+        "type": "articles"
+       },
+       {
+        "id": null,
+        "title": null,
+        "legalStatus": null,
+        "dateVersion": null,
+        "dateDebut": null,
+        "dateFin": null,
+        "searchFieldName": "Sections parentes dans le texte",
+        "num": null,
+        "values": [
+         " Chapitre Ier : Dispositions relatives à la procédure applicable aux <mark>divorces</mark> contentieux &gt; Section 1 : Dispositions de procédure "
+        ],
+        "type": null
+       }
+      ]
+     }
+    ],
+    "num": "2019-1380",
+    "jorfText": null,
+    "numParution": null,
+    "datePublication": null,
+    "dossiersLegislatifs": [],
+    "nor": "JUSC1927431D",
+    "motsCles": [],
+    "appellations": [],
+    "idAttachment": null,
+    "sizeAttachment": null,
+    "moreArticle": true,
+    "additionalResult": {},
+    "raisonSociale": null,
+    "idcc": null,
+    "descriptionFusionHtml": null,
+    "dateSignature": null,
+    "dateDiffusion": null,
+    "reference": null,
+    "themes": [],
+    "conforme": false,
+    "resumePrincipal": [],
+    "autreResume": []
+   },
+   {
+    "titles": [
+     {
+      "id": "JORFSCTA000033723565",
+      "cid": "JORFSCTA000033723565",
+      "title": "Décret n° 2016-1907 du 28 décembre 2016 relatif au <mark>divorce</mark> prévu à l'article 229-1 du code civil et à diverses dispositions en matière successorale",
+      "legalStatus": null,
+      "startDate": null,
+      "endDate": null,
+      "nature": null
+     },
+     {
+      "id": "JORFSCTA000033723565",
+      "cid": "JORFSCTA000033723565",
+      "title": "Décret n° 2016-1907 du 28 décembre 2016 relatif au divorce prévu à l'article 229-1 du code civil et à diverses dispositions en matière successorale",
+      "legalStatus": null,
+      "startDate": null,
+      "endDate": null,
+      "nature": null
+     },
+     {
+      "id": "JORFSCTA000033723564",
+      "cid": "JORFSCTA000033723564",
+      "title": "Décret n° 2016-1907 du 28 décembre 2016 relatif au divorce prévu à l'article 229-1 du code civil et à diverses dispositions en matière successorale",
+      "legalStatus": null,
+      "startDate": null,
+      "endDate": null,
+      "nature": null
+     },
+     {
+      "id": "LEGITEXT000033731483_01-01-2017",
+      "cid": "JORFTEXT000033723532",
+      "title": "Décret n° 2016-1907 du 28 décembre 2016 relatif au divorce prévu à l'article 229-1 du code civil et à diverses dispositions en matière successorale",
+      "legalStatus": "VIGUEUR",
+      "startDate": "2017-01-01T00:00:00.000+0000",
+      "endDate": "2999-01-01T00:00:00.000+0000",
+      "nature": "DECRET"
+     }
+    ],
+    "text": null,
+    "type": "data_text_arti",
+    "nature": "DECRET",
+    "origin": "LEGI",
+    "etat": "VIGUEUR",
+    "solution": null,
+    "moreArticlesCount": 34,
+    "date": "2017-01-01T00:00:00.000+0000",
+    "sections": [
+     {
+      "id": "JORFSCTA000033723565",
+      "title": "Chapitre Ier : Dispositions de procédure",
+      "dateVersion": null,
+      "legalStatus": null,
+      "extracts": [
+       {
+        "id": "LEGIARTI000033731598",
+        "title": "Décret n° 2016-1907 du 28 décembre 2016 relatif au divorce prévu à l'article 229-1 du code civil et à diverses dispositions en matière successorale",
+        "legalStatus": "INITIALE",
+        "dateVersion": null,
+        "dateDebut": "2999-01-01T00:00:00.000+0000",
+        "dateFin": "2999-01-01T00:00:00.000+0000",
+        "searchFieldName": null,
+        "num": "3",
+        "values": [
+         "[...] Section II : Le <mark>divorce</mark> judiciaire et la séparation de corps , Sct. Sous-section II : Le <mark>divorce</mark> judiciaire par consentement mutuel , Sct. [...] Sous-section III : Les autres procédures de <mark>divorce</mark> judiciaire [...]"
+        ],
+        "type": "articles"
+       },
+       {
+        "id": "LEGIARTI000033731600",
+        "title": "Décret n° 2016-1907 du 28 décembre 2016 relatif au divorce prévu à l'article 229-1 du code civil et à diverses dispositions en matière successorale",
+        "legalStatus": "INITIALE",
+        "dateVersion": null,
+        "dateDebut": "2999-01-01T00:00:00.000+0000",
+        "dateFin": "2999-01-01T00:00:00.000+0000",
+        "searchFieldName": null,
+        "num": "4",
+        "values": [
+         "[...] Chapitre V bis : Le <mark>divorce</mark> par consentement mutuel par acte sous signature privée contresigné par avocats, déposé au rang des minutes d'un notaire , Art. 1144-1 , Art. 1144-2 , Art. 1144-3 , Art. 1144 [...]"
+        ],
+        "type": "articles"
+       },
+       {
+        "id": null,
+        "title": null,
+        "legalStatus": null,
+        "dateVersion": null,
+        "dateDebut": null,
+        "dateFin": null,
+        "searchFieldName": "Sections parentes dans le texte",
+        "num": null,
+        "values": [
+         " Titre Ier : DISPOSITIONS RELATIVES AU <mark>DIVORCE</mark> PAR CONSENTEMENT MUTUEL PRÉVU À L'ARTICLE 229-1 DU CODE CIVIL &gt; Chapitre Ier : Dispositions de procédure "
+        ],
+        "type": null
+       }
+      ]
+     },
+     {
+      "id": "JORFSCTA000033723564",
+      "title": "Titre III : DISPOSITIONS DIVERSES ET TRANSITOIRES",
+      "dateVersion": "2017-01-01T00:00:00.000+0000",
+      "legalStatus": null,
+      "extracts": [
+       {
+        "id": "LEGIARTI000033731588",
+        "title": "Décret n° 2016-1907 du 28 décembre 2016 relatif au divorce prévu à l'article 229-1 du code civil et à diverses dispositions en matière successorale",
+        "legalStatus": "VIGUEUR",
+        "dateVersion": "2017-01-01T00:00:00.000+0000",
+        "dateDebut": "2017-01-01T00:00:00.000+0000",
+        "dateFin": "2999-01-01T00:00:00.000+0000",
+        "searchFieldName": null,
+        "num": "40",
+        "values": [
+         "[...] . - Les requêtes en <mark>divorce</mark> par consentement mutuel déposées au greffe avant le 1er janvier 2017 sont traitées selon les règles en vigueur avant cette date. [...] d'attribution de l'aide juridictionnelle antérieure au 1er janvier 2017 est intervenue dans le cadre d'une procédure de <mark>divorce</mark> par consentement mutuel judiciaire. [...]"
+        ],
+        "type": "articles"
+       }
+      ]
+     }
+    ],
+    "num": "2016-1907",
+    "jorfText": null,
+    "numParution": null,
+    "datePublication": null,
+    "dossiersLegislatifs": [],
+    "nor": "JUSC1633390D",
+    "motsCles": [],
+    "appellations": [],
+    "idAttachment": null,
+    "sizeAttachment": null,
+    "moreArticle": true,
+    "additionalResult": {},
+    "raisonSociale": null,
+    "idcc": null,
+    "descriptionFusionHtml": null,
+    "dateSignature": null,
+    "dateDiffusion": null,
+    "reference": null,
+    "themes": [],
+    "conforme": false,
+    "resumePrincipal": [],
+    "autreResume": []
+   },
+   {
+    "titles": [
+     {
+      "id": "LEGITEXT000042724920_24-12-2020",
+      "cid": "JORFTEXT000042722539",
+      "title": "Décret n° 2020-1641 du 22 décembre 2020 reportant la date d'entrée en vigueur de l'assignation à date dans les procédures autres que celles de <mark>divorce</mark> et de séparation de corps judiciaires",
+      "legalStatus": "VIGUEUR",
+      "startDate": "2020-12-24T00:00:00.000+0000",
+      "endDate": "2999-01-01T00:00:00.000+0000",
+      "nature": "DECRET"
+     }
+    ],
+    "text": null,
+    "type": "data_text_arti",
+    "nature": "DECRET",
+    "origin": null,
+    "etat": "VIGUEUR",
+    "solution": null,
+    "moreArticlesCount": 0,
+    "date": null,
+    "sections": [
+     {
+      "id": null,
+      "title": null,
+      "dateVersion": null,
+      "legalStatus": null,
+      "extracts": [
+       {
+        "id": null,
+        "title": null,
+        "legalStatus": null,
+        "dateVersion": null,
+        "dateDebut": null,
+        "dateFin": null,
+        "searchFieldName": "Visas",
+        "num": null,
+        "values": [
+         "[...]procédure applicable aux <mark>divorces</mark> contentieux et à la séparation de corps ou au <mark>divorce</mark> sans intervention judiciaire[...]"
+        ],
+        "type": null
+       }
+      ]
+     }
+    ],
+    "num": "2020-1641",
+    "jorfText": null,
+    "numParution": null,
+    "datePublication": null,
+    "dossiersLegislatifs": [],
+    "nor": "JUSC2031719D",
+    "motsCles": [],
+    "appellations": [],
+    "idAttachment": null,
+    "sizeAttachment": null,
+    "moreArticle": false,
+    "additionalResult": {},
+    "raisonSociale": null,
+    "idcc": null,
+    "descriptionFusionHtml": null,
+    "dateSignature": null,
+    "dateDiffusion": null,
+    "reference": null,
+    "themes": [],
+    "conforme": false,
+    "resumePrincipal": [],
+    "autreResume": []
+   },
+   {
+    "titles": [
+     {
+      "id": "LEGISCTA000006114148",
+      "cid": "LEGISCTA000006114148",
+      "title": "Loi n° 2004-439 du 26 mai 2004 relative au <mark>divorce</mark> (1).",
+      "legalStatus": null,
+      "startDate": null,
+      "endDate": null,
+      "nature": null
+     },
+     {
+      "id": "LEGISCTA000006114146",
+      "cid": "LEGISCTA000006114146",
+      "title": "LOI n° 2004-439 du 26 mai 2004  relative au divorce (1)",
+      "legalStatus": null,
+      "startDate": null,
+      "endDate": null,
+      "nature": null
+     },
+     {
+      "id": "LEGISCTA000006114146",
+      "cid": "LEGISCTA000006114146",
+      "title": "LOI n° 2004-439 du 26 mai 2004  relative au divorce (1)",
+      "legalStatus": null,
+      "startDate": null,
+      "endDate": null,
+      "nature": null
+     },
+     {
+      "id": "LEGITEXT000005773380_01-01-2005",
+      "cid": "JORFTEXT000000439268",
+      "title": "Loi n° 2004-439 du 26 mai 2004 relative au divorce (1).",
+      "legalStatus": "VIGUEUR",
+      "startDate": "2005-01-01T00:00:00.000+0000",
+      "endDate": "2999-01-01T00:00:00.000+0000",
+      "nature": "LOI"
+     }
+    ],
+    "text": null,
+    "type": "data_text_arti",
+    "nature": "LOI",
+    "origin": "LEGI",
+    "etat": "VIGUEUR",
+    "solution": null,
+    "moreArticlesCount": 20,
+    "date": null,
+    "sections": [
+     {
+      "id": "LEGISCTA000006114148",
+      "title": "Chapitre III : Des conséquences du <mark>divorce</mark>.",
+      "dateVersion": null,
+      "legalStatus": null,
+      "extracts": [
+       {
+        "id": "LEGIARTI000006284812",
+        "title": "LOI n° 2004-439 du 26 mai 2004  relative au divorce (1)",
+        "legalStatus": "INITIALE",
+        "dateVersion": null,
+        "dateDebut": "2999-01-01T00:00:00.000+0000",
+        "dateFin": "2999-01-01T00:00:00.000+0000",
+        "searchFieldName": null,
+        "num": "19",
+        "values": [
+         "[...]a modifié les dispositions suivantes[...]"
+        ],
+        "type": "articles"
+       }
+      ]
+     },
+     {
+      "id": "LEGISCTA000006114146",
+      "title": "Chapitre Ier : Des cas de <mark>divorce</mark>.",
+      "dateVersion": null,
+      "legalStatus": null,
+      "extracts": [
+       {
+        "id": "LEGIARTI000006284799",
+        "title": "LOI n° 2004-439 du 26 mai 2004  relative au divorce (1)",
+        "legalStatus": "INITIALE",
+        "dateVersion": null,
+        "dateDebut": "2999-01-01T00:00:00.000+0000",
+        "dateFin": "2999-01-01T00:00:00.000+0000",
+        "searchFieldName": null,
+        "num": "6",
+        "values": [
+         "[...]a modifié les dispositions suivantes[...]"
+        ],
+        "type": "articles"
+       },
+       {
+        "id": "LEGIARTI000006284796",
+        "title": "LOI n° 2004-439 du 26 mai 2004  relative au divorce (1)",
+        "legalStatus": "INITIALE",
+        "dateVersion": null,
+        "dateDebut": "2999-01-01T00:00:00.000+0000",
+        "dateFin": "2999-01-01T00:00:00.000+0000",
+        "searchFieldName": null,
+        "num": "3",
+        "values": [
+         "[...]a modifié les dispositions suivantes[...]"
+        ],
+        "type": "articles"
+       }
+      ]
+     }
+    ],
+    "num": "2004-439",
+    "jorfText": null,
+    "numParution": null,
+    "datePublication": null,
+    "dossiersLegislatifs": [
+     {
+      "id": "JORFDOLE000017759477",
+      "ancienId": null,
+      "origine": null,
+      "url": null,
+      "nature": null,
+      "titre": "LOI n° 2004-439 du 26 mai 2004 relative au divorce",
+      "type": null,
+      "dateCreation": null,
+      "dateDerniereModification": 1203552000000,
+      "legislature": null,
+      "echeancier": "<table class=\"DOLE-echeancier-table\"><caption>Liste des mesures d'application de la loi</caption><thead><tr><th class=\"columnHeader\" scope=\"col\">Articles</th><th class=\"columnHeader\" scope=\"col\">Base légale</th><th class=\"columnHeader\" scope=\"col\">Objet</th><th class=\"columnHeader\" scope=\"col\">Objectif initial de publication / Décrets publiés / Observations</th></tr></thead><tbody><tr><td> Article(Réforme de la procédure en matière familiale)</td><td></td><td></td><td><a href=\"/loda/id/JORFTEXT000000237595\"> Décret n° 2004-1158 du 29/10/2004</a></td></tr><tr><td> Article 18</td><td> Article 276-4 et 280 du Code civil</td><td></td><td><a href=\"/loda/id/JORFTEXT000000787189\"> Décret n° 2004-1157 du 29/10/2004</a></td></tr></tbody></table>",
+      "dateMajEcheancier": null,
+      "exposeMotif": null,
+      "arborescence": null,
+      "dossiers": [],
+      "refInjection": null,
+      "idTechInjection": null
+     }
+    ],
+    "nor": "JUSX0300062L",
+    "motsCles": [],
+    "appellations": [],
+    "idAttachment": null,
+    "sizeAttachment": null,
+    "moreArticle": true,
+    "additionalResult": {},
+    "raisonSociale": null,
+    "idcc": null,
+    "descriptionFusionHtml": null,
+    "dateSignature": null,
+    "dateDiffusion": null,
+    "reference": null,
+    "themes": [],
+    "conforme": false,
+    "resumePrincipal": [],
+    "autreResume": []
+   },
+   {
+    "titles": [
+     {
+      "id": "LEGITEXT000047048029_26-01-2023",
+      "cid": "JORFTEXT000047047071",
+      "title": "Décret n° 2023-25 du 23 janvier 2023 pris pour l'application de règlements européens en matière familiale, d'obtention des preuves et de signification ou notification des actes et portant diverses dispositions relatives au <mark>divorce</mark>, aux sûretés et à la légalisation et l'apostille",
+      "legalStatus": "VIGUEUR",
+      "startDate": "2023-01-26T00:00:00.000+0000",
+      "endDate": "2999-01-01T00:00:00.000+0000",
+      "nature": "DECRET"
+     }
+    ],
+    "text": null,
+    "type": "data_text_arti",
+    "nature": "DECRET",
+    "origin": null,
+    "etat": "VIGUEUR",
+    "solution": null,
+    "moreArticlesCount": 0,
+    "date": null,
+    "sections": [],
+    "num": "2023-25",
+    "jorfText": null,
+    "numParution": null,
+    "datePublication": null,
+    "dossiersLegislatifs": [],
+    "nor": "JUSC2220797D",
+    "motsCles": [],
+    "appellations": [],
+    "idAttachment": null,
+    "sizeAttachment": null,
+    "moreArticle": false,
+    "additionalResult": {},
+    "raisonSociale": null,
+    "idcc": null,
+    "descriptionFusionHtml": null,
+    "dateSignature": null,
+    "dateDiffusion": null,
+    "reference": null,
+    "themes": [],
+    "conforme": false,
+    "resumePrincipal": [],
+    "autreResume": []
+   }
+  ],
+  "facets": [
+   {
+    "facetElem": "TEXT_LEGAL_STATUS",
+    "field": "textTitles.etat",
+    "values": {
+     "ABROGE": 130,
+     "ABROGE_DIFF": 1,
+     "ANNULE": 0,
+     "DENONCE": 0,
+     "DISJOINT": 0,
+     "INITIALE": 0,
+     "MODIFIE": 29,
+     "MODIFIE_MORT_NE": 0,
+     "PERIME": 7,
+     "REMPLACE": 0,
+     "SANS_ETAT": 0,
+     "SUBSTITUE": 0,
+     "TRANSFERE": 0,
+     "VIGUEUR": 300,
+     "VIGUEUR_DIFF": 0,
+     "VIGUEUR_ETEN": 0,
+     "VIGUEUR_NON_ETEN": 0
+    },
+    "childs": {},
+    "totalElement": 0
+   },
+   {
+    "facetElem": "ARTICLE_LEGAL_STATUS",
+    "field": "articles.etat",
+    "values": {
+     "ABROGE": 251,
+     "ABROGE_DIFF": 5,
+     "ANNULE": 0,
+     "DENONCE": 0,
+     "DEPLACE": 0,
+     "DISJOINT": 0,
+     "INITIALE": 0,
+     "MODIFIE": 520,
+     "MODIFIE_MORT_NE": 14,
+     "PERIME": 15,
+     "REMPLACE": 0,
+     "SANS_ETAT": 0,
+     "SUBSTITUE": 0,
+     "TRANSFERE": 7,
+     "VIGUEUR": 327,
+     "VIGUEUR_DIFF": 6,
+     "VIGUEUR_ETEN": 0,
+     "VIGUEUR_NON_ETEN": 0
+    },
+    "childs": {},
+    "totalElement": 1145
+   },
+   {
+    "facetElem": "FOND",
+    "field": "origine",
+    "values": {
+     "ACCO": 409068,
+     "CETAT": 576417,
+     "CIRC": 10633,
+     "CNIL": 26959,
+     "CODE": 76,
+     "CONSTIT": 7443,
+     "JORF": 1134532,
+     "JUFI": 3517,
+     "JURI": 610728,
+     "KALI": 22460,
+     "LEGI": 120122
+    },
+    "childs": {},
+    "totalElement": 0
+   },
+   {
+    "facetElem": "TEXT_NATURE",
+    "field": "textTitles.nature",
+    "values": {
+     "ACCORD_FONCTION_PUBLIQUE": 3,
+     "ARRETE": 178,
+     "AVIS": 0,
+     "CIRCULAIRE": 0,
+     "CODE": 0,
+     "CONSTITUTION": 0,
+     "CONVENTION": 0,
+     "DECISION": 1,
+     "DECLARATION": 0,
+     "DECRET": 186,
+     "DECRET_LOI": 0,
+     "DELIBERATION": 0,
+     "LOI": 67,
+     "ORDONNANCE": 3
+    },
+    "childs": {},
+    "totalElement": 0
+   }
+  ],
+  "totalResultNumber": 438,
+  "totalArticleResultNumber": 0,
+  "typePagination": "DEFAUT",
+  "descriptionFusionHtml": null
+ }
+}

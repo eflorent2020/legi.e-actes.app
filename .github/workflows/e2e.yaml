@@ -42,6 +42,12 @@ jobs:
         run: |
           curl -fsS "$API_URL/legifrance-v2.json" | grep -q '"swagger"'
           curl -fsSL -o /dev/null "$API_URL/swagger-ui.html"
+          # Légifrance search on the DILA open data (article 1240 of the Code civil)
+          curl -fsS -X POST -H 'Content-Type: application/json' \
+            -d '{"fond":"CODE_ETAT","recherche":{"champs":[{"typeChamp":"NUM_ARTICLE","operateur":"ET","criteres":[{"valeur":"1240","operateur":"ET","typeRecherche":"UN_DES_MOTS"}]}],"pageNumber":1,"pageSize":10}}' \
+            "$API_URL/legifrance/search" -o /tmp/lf-search.json
+          grep -q '"totalResultNumber":[1-9]' /tmp/lf-search.json
+          grep -q 'LEGIARTI000032041571' /tmp/lf-search.json
           curl -fsS -X POST -H 'Content-Type: application/json' -d '{}' "$API_URL/legifrance/consult/getArticle" \
             | tee /dev/stderr | grep -q '"article":null'
           curl -fsS -X POST -H 'Content-Type: application/json' -d '{}' "$API_URL/legifrance/consult/getSectionByCid" \
@@ -85,6 +91,9 @@ jobs:
           # real chain: mcp -> services -> the DILA open data (article 1240 of the Code civil)
           rpc "$WEB_URL" '{"jsonrpc":"2.0","id":3,"method":"tools/call","params":{"name":"legifrance_consulter","arguments":{"id":"LEGIARTI000032041571"}}}' \
             | tee /dev/stderr | grep -q '1240'
+          # Légifrance search: mcp -> SearchService -> Elasticsearch
+          rpc "$WEB_URL" '{"jsonrpc":"2.0","id":5,"method":"tools/call","params":{"name":"legifrance_rechercher","arguments":{"recherche":"1240","fond":"CODE_ETAT","champ":"NUM_ARTICLE","code":"Code civil"}}}' \
+            | tee /dev/stderr | grep -q 'LEGIARTI000032041571'
           # Judilibre through the PISTE proxy (cached a week in the process)
           rpc "$WEB_URL" '{"jsonrpc":"2.0","id":4,"method":"tools/call","params":{"name":"judilibre_taxonomie","arguments":{"id":"chamber"}}}' \
             | grep -q 'Chambre sociale'

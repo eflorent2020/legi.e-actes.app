@@ -1,6 +1,7 @@
 package app.eactes.legi.mcp;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -152,7 +153,61 @@ class McpFormatTest {
         assertEquals("Titre\n\nCorps", LegifranceTools.formatConsult(wrapped), "titre repris de l'enveloppe");
     }
 
-    // ------------------------------------------------------------------ Judilibre
+    // ------------------------------------------------------------------ Légifrance : recherche
+
+    @Test
+    void requeteSearchDepuisLesArguments() {
+        Map<String, Object> args = Map.of("recherche", "1240", "fond", "code_etat", "champ", "num_article",
+                "code", "Code civil", "type_recherche", "un_des_mots", "page", 2, "taille", 5,
+                "date_debut", "2015-01-01", "date_fin", "2018-12-31");
+        tools.jackson.databind.node.ObjectNode req = LegifranceTools.searchRequest(args, M);
+        assertEquals("CODE_ETAT", req.path("fond").asString());
+        assertTrue(req.path("enVigueur").asBoolean());
+        JsonNode champ = req.path("recherche").path("champs").get(0);
+        assertEquals("NUM_ARTICLE", champ.path("typeChamp").asString());
+        assertEquals("1240", champ.path("criteres").get(0).path("valeur").asString());
+        assertEquals("UN_DES_MOTS", champ.path("criteres").get(0).path("typeRecherche").asString());
+        assertEquals(2, req.path("recherche").path("pageNumber").asInt());
+        assertEquals(5, req.path("recherche").path("pageSize").asInt());
+        JsonNode filtres = req.path("recherche").path("filtres");
+        assertEquals("TEXT_NOM_CODE", filtres.get(0).path("facette").asString());
+        assertEquals("Code civil", filtres.get(0).path("valeurs").get(0).asString());
+        assertEquals("DATE_VERSION", filtres.get(1).path("facette").asString());
+        assertEquals("2015-01-01", filtres.get(1).path("dates").path("start").asString());
+        // fonds sans données : erreur lisible avec l'alternative Judilibre
+        ToolError e = assertThrows(ToolError.class, () -> LegifranceTools.searchRequest(
+                Map.of("recherche", "x", "fond", "JURI"), M));
+        assertTrue(e.getMessage().contains("judilibre_rechercher"), e.getMessage());
+    }
+
+    @Test
+    void reponseSearchMiseEnForme() throws Exception {
+        JsonNode r = M.readTree("""
+            {"totalResultNumber":12,"results":[
+              {"titles":[{"id":"LEGISCTA1","title":"Code civil"},
+                         {"id":"LEGITEXT1_01-01-2018","cid":"LEGITEXT1","title":"Code civil",
+                          "legalStatus":"VIGUEUR","nature":"CODE"}],
+               "nature":"CODE","etat":"VIGUEUR","moreArticle":true,"moreArticlesCount":10,
+               "sections":[{"id":"LEGISCTA1","title":"Chapitre Ier","extracts":[
+                 {"id":"LEGIARTI000032041571","num":"1240","legalStatus":"VIGUEUR",
+                  "values":["[...]un <mark>dommage</mark> certain[...]"],"type":"articles"},
+                 {"id":"LEGIARTI000006437044","num":"1240","legalStatus":"MODIFIE",
+                  "values":["[...]ancienne version[...]"],"type":"articles"}]}]}]}""");
+        String txt = LegifranceTools.formatSearch(r, 1, 10);
+        assertTrue(txt.startsWith("12 texte(s) Légifrance (page 1)."), txt);
+        assertTrue(txt.contains("1. Code civil — CODE — VIGUEUR"), txt);
+        assertTrue(txt.contains("Article 1240 — LEGIARTI000032041571"), txt);
+        assertTrue(txt.contains("Article 1240 (MODIFIE) — LEGIARTI000006437044"), txt);
+        assertTrue(txt.contains("**dommage**"), txt);
+        assertTrue(txt.contains("10 autre(s) article(s)"), txt);
+        assertTrue(txt.contains("Page suivante : page=2."), txt);
+        // dernière page : pas de « page suivante »
+        assertFalse(LegifranceTools.formatSearch(r, 2, 10).contains("Page suivante"));
+        JsonNode vide = M.readTree("{\"totalResultNumber\":0,\"results\":[]}");
+        assertEquals("0 texte(s) Légifrance.", LegifranceTools.formatSearch(vide, 1, 10));
+    }
+
+    // ------------------------------------------------------------------ Judilibre (suite)
 
     @Test
     void queryDeSearchDefautsEtBornes() {
