@@ -13,6 +13,7 @@ RUN --mount=type=cache,target=/root/.npm npm run build
 
 FROM caddy:2.11.9-alpine
 COPY Caddyfile /etc/caddy/Caddyfile
+COPY auth.caddy /etc/caddy/auth.caddy
 COPY --from=build /src/dist/analog/public /srv
 ENV API_URL=http://localhost:8090
 EXPOSE 8080

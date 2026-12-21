@@ -123,5 +123,8 @@ services:
     environment:
       # The API base URL the browser calls (served as /config.json).
       API_URL: ${LEGI_API_URL:-http://localhost:8090}
+      # Temporary password gate on the site: SITE_AUTH=/etc/caddy/auth.caddy (frontend/auth.caddy,
+      # baked into the image) makes every page private; /dev/null (default) keeps it public.
+      SITE_AUTH: ${SITE_AUTH:-/dev/null}
     ports:
       - "127.0.0.1:${LEGI_WEB_PORT:-8081}:8080"

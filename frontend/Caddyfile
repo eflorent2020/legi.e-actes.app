@@ -12,6 +12,10 @@
 	root * /srv
 	encode zstd gzip
 
+	# Temporary private mode: SITE_AUTH points to a basic_auth snippet (auth.caddy is baked into the
+	# image at /etc/caddy/auth.caddy), or /dev/null (default) for the public site. See DEPLOY.md.
+	import {$SITE_AUTH:/dev/null}
+
 	# Runtime settings, from the container environment (docker-compose.yml): one image for every environment.
 	handle /config.json {
 		header Content-Type application/json
