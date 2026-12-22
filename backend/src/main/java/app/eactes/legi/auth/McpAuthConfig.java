@@ -19,7 +19,7 @@ import org.springframework.context.annotation.Configuration;
  * Tout vient de la configuration ({@code legi.auth.*}, variables {@code LEGI_AUTH_*}) ; les valeurs par défaut
  * d'application.yml sont celles de la production : émetteur {@code https://api.e-actes.app}, ressource
  * {@code https://mcp.e-actes.app} (l'audience du jeton), scope {@code mcp:tools}, client
- * {@code eactes-desktop}, rôles {@code CUSTOMER} et {@code FREEBIE} ; en Bearer, le client {@code claude-code}
+ * {@code eactes-desktop}, rôles {@code CUSTOMER} et {@code FREEBIE} ; en Bearer, le client {@code eactes-assistant}
  * ({@code legi.auth.bearer-client-ids}, vide = DPoP seulement).
  */
 @Configuration

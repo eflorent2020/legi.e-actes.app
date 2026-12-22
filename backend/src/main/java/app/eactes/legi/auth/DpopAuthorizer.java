@@ -26,7 +26,7 @@ import com.nimbusds.jwt.SignedJWT;
  *
  * <ol>
  * <li>un jeton présenté comme {@code Authorization: DPoP <jwt>} ; en {@code Bearer} seulement pour un client sans clé
- * ({@code claude-code} : Claude Code ne peut pas signer une preuve par requête), jeton sans {@code cnf} — un jeton
+ * ({@code eactes-assistant} : les assistants MCP comme Claude Code ne peuvent pas signer une preuve par requête), jeton sans {@code cnf} — un jeton
  * lié à une clé n'est jamais accepté en Bearer ;</li>
  * <li>l'en-tête JOSE : {@code alg} exactement ES256, {@code typ} exactement {@code at+jwt}, un {@code kid} —
  * contrôlé <em>avant</em> toute lecture de clé, donc {@code none}, {@code HS256} et les clés embarquées
