@@ -19,7 +19,8 @@ import org.springframework.context.annotation.Configuration;
  * Tout vient de la configuration ({@code legi.auth.*}, variables {@code LEGI_AUTH_*}) ; les valeurs par défaut
  * d'application.yml sont celles de la production : émetteur {@code https://api.e-actes.app}, ressource
  * {@code https://mcp.e-actes.app} (l'audience du jeton), scope {@code mcp:tools}, client
- * {@code eactes-desktop}, rôles {@code CUSTOMER} et {@code FREEBIE}.
+ * {@code eactes-desktop}, rôles {@code CUSTOMER} et {@code FREEBIE} ; en Bearer, le client {@code claude-code}
+ * ({@code legi.auth.bearer-client-ids}, vide = DPoP seulement).
  */
 @Configuration
 class McpAuthConfig {
@@ -32,12 +33,14 @@ class McpAuthConfig {
             @Value("${legi.auth.issuer}") String issuer,
             @Value("${legi.auth.resource}") String resource,
             @Value("${legi.auth.client-id}") String clientId,
+            @Value("${legi.auth.bearer-client-ids:}") String[] bearerClientIds,
             @Value("${legi.auth.scope}") String scope,
             @Value("${legi.auth.roles}") String[] roles) {
         Clock clock = Clock.systemUTC();
         HttpClient http = HttpClient.newBuilder().connectTimeout(CONNECT_TIMEOUT).build();
         JwkKeys keys = new JwkKeys(URI.create(jwksUrl), http, clock);
-        DpopAuthorizer.Config config = new DpopAuthorizer.Config(issuer, resource, clientId, scope, List.of(roles));
+        DpopAuthorizer.Config config = new DpopAuthorizer.Config(issuer, resource, clientId, scope, List.of(roles),
+                java.util.Arrays.stream(bearerClientIds).map(String::strip).filter(s -> !s.isEmpty()).toList());
         return new DpopAuthorizer(keys, new DpopProofs(clock), config, clock);
     }
 

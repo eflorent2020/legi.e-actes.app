@@ -25,7 +25,9 @@ import com.nimbusds.jwt.SignedJWT;
  * Ce que vérifie un service sur chaque requête (e-actes.app/DESIGN.md §2), dans l'ordre des sept contrôles :
  *
  * <ol>
- * <li>un jeton présenté comme {@code Authorization: DPoP <jwt>} — jamais en {@code Bearer} ;</li>
+ * <li>un jeton présenté comme {@code Authorization: DPoP <jwt>} ; en {@code Bearer} seulement pour un client sans clé
+ * ({@code claude-code} : Claude Code ne peut pas signer une preuve par requête), jeton sans {@code cnf} — un jeton
+ * lié à une clé n'est jamais accepté en Bearer ;</li>
  * <li>l'en-tête JOSE : {@code alg} exactement ES256, {@code typ} exactement {@code at+jwt}, un {@code kid} —
  * contrôlé <em>avant</em> toute lecture de clé, donc {@code none}, {@code HS256} et les clés embarquées
  * ({@code jwk}, {@code jku}, {@code x5u}) sont ignorés, jamais suivis ;</li>
@@ -33,7 +35,7 @@ import com.nimbusds.jwt.SignedJWT;
  * <li>les claims : {@code iss}, {@code aud} contenant cette ressource, {@code exp} / {@code nbf} (60 s de
  * décalage d'horloge au plus), {@code client_id} ;</li>
  * <li>la preuve DPoP de la requête ({@link DpopProofs}) et son empreinte de clé, liée au {@code cnf.jkt} du
- * jeton ;</li>
+ * jeton (pas de preuve pour un jeton Bearer) ;</li>
  * <li>l'autorisation : le scope de cette ressource et un rôle admis — sinon {@code 403} ;</li>
  * <li>l'identité pour les journaux et les quotas : {@code sub} (l'utilisateur) et {@code sid} (l'appareil).</li>
  * </ol>
@@ -44,11 +46,25 @@ import com.nimbusds.jwt.SignedJWT;
 final class DpopAuthorizer {
 
     /** Ce que le service est : son URI de ressource (l'audience), son scope, ses rôles admis. */
-    record Config(String issuer, String resource, String clientId, String scope, List<String> roles) {
+    record Config(String issuer, String resource, String clientId, String scope, List<String> roles,
+            List<String> bearerClientIds) {
+
+        Config {
+            bearerClientIds = bearerClientIds == null ? List.of() : List.copyOf(bearerClientIds);
+        }
+
+        Config(String issuer, String resource, String clientId, String scope, List<String> roles) {
+            this(issuer, resource, clientId, scope, roles, List.of());
+        }
+    }
+
+    /** Le jeton présenté et son schéma ({@code DPoP} ou {@code Bearer}). */
+    private record Presented(String token, boolean bearer) {
     }
 
     private static final JOSEObjectType ACCESS_TOKEN = new JOSEObjectType("at+jwt");
     private static final String SCHEME = "DPoP";
+    private static final String BEARER = "Bearer";
     /** Décalage d'horloge accepté sur exp / nbf (design §2.4) : 60 s au plus. */
     private static final Duration SKEW = Duration.ofSeconds(60);
     private static final int MAX_TOKEN_LENGTH = 8192;
@@ -79,31 +95,47 @@ final class DpopAuthorizer {
      * @param url           l'URL externe de la requête, sans query ni fragment
      */
     AuthPrincipal authenticate(String authorization, List<String> proofHeaders, String method, String url) {
-        String token = accessToken(authorization);
+        Presented presented = accessToken(authorization);
+        if (presented.bearer() && config.bearerClientIds().isEmpty()) {
+            throw AccessDeniedException.invalidToken("Bearer non admis sur ce service");
+        }
+        String token = presented.token();
         SignedJWT jwt = signed(token);
         JWTClaimsSet claims = claims(jwt);
+        if (presented.bearer()) {
+            // tri avant toute clé (comme §2.2) : client admis en Bearer et jeton sans cnf, revérifiés signés ensuite
+            checkBearerShape(claims);
+        }
         checkSignature(jwt);
-        checkClaims(claims);
-        proofs.verify(proofHeaders, method, url, sha256(token), boundKey(claims));
+        checkClaims(claims, presented.bearer());
+        if (presented.bearer()) {
+            checkBearerShape(claims);
+        } else {
+            proofs.verify(proofHeaders, method, url, sha256(token), boundKey(claims));
+        }
         checkScopeAndRoles(claims);
         return new AuthPrincipal(text(claims, "sub"), text(claims, "sid"));
     }
 
-    /** §2.1 — le schéma {@code DPoP} seulement : un jeton lié à une clé ne se présente pas comme Bearer. */
-    private static String accessToken(String authorization) {
+    /**
+     * §2.1 — le schéma {@code DPoP}, ou {@code Bearer} (contrôlé ensuite : client sans clé, jeton sans
+     * {@code cnf}).
+     */
+    private static Presented accessToken(String authorization) {
         if (authorization == null || authorization.isBlank()) {
             throw AccessDeniedException.invalidToken("en-tête Authorization absent");
         }
         int space = authorization.indexOf(' ');
         String scheme = space < 0 ? authorization.trim() : authorization.substring(0, space);
-        if (!SCHEME.equalsIgnoreCase(scheme)) {
+        boolean bearer = BEARER.equalsIgnoreCase(scheme);
+        if (!SCHEME.equalsIgnoreCase(scheme) && !bearer) {
             throw AccessDeniedException.invalidToken("schéma " + scheme);
         }
         String token = space < 0 ? "" : authorization.substring(space + 1).trim();
         if (token.isEmpty() || token.length() > MAX_TOKEN_LENGTH) {
             throw AccessDeniedException.invalidToken("jeton absent ou trop long");
         }
-        return token;
+        return new Presented(token, bearer);
     }
 
     /** §2.2 — l'en-tête JOSE du jeton, avant toute clé. */
@@ -142,8 +174,8 @@ final class DpopAuthorizer {
         }
     }
 
-    /** §2.4 — émetteur, audience, fenêtres de validité, client. */
-    private void checkClaims(JWTClaimsSet claims) {
+    /** §2.4 — émetteur, audience, fenêtres de validité, client (DPoP : l'app de bureau ; Bearer : la liste admise). */
+    private void checkClaims(JWTClaimsSet claims, boolean bearer) {
         Instant now = clock.instant();
         if (!config.issuer().equals(text(claims, "iss"))) {
             throw AccessDeniedException.invalidToken("iss différent de " + config.issuer());
@@ -159,11 +191,23 @@ final class DpopAuthorizer {
         if (nbf != null && now.isBefore(nbf.toInstant().minus(SKEW))) {
             throw AccessDeniedException.invalidToken("jeton pas encore valide");
         }
-        if (!config.clientId().equals(text(claims, "client_id"))) {
-            throw AccessDeniedException.invalidToken("client_id différent de " + config.clientId());
+        String clientId = text(claims, "client_id");
+        if (bearer ? !config.bearerClientIds().contains(clientId) : !config.clientId().equals(clientId)) {
+            throw AccessDeniedException.invalidToken("client_id " + clientId + " non admis"
+                    + (bearer ? " en Bearer" : ""));
         }
         if (text(claims, "sub") == null || text(claims, "sid") == null) {
             throw AccessDeniedException.invalidToken("sub et sid requis (journaux, quotas)");
+        }
+    }
+
+    /** Bearer : un client admis sans clé, et un jeton qui n'est lié à aucune clé (pas de {@code cnf}). */
+    private void checkBearerShape(JWTClaimsSet claims) {
+        if (!config.bearerClientIds().contains(text(claims, "client_id"))) {
+            throw AccessDeniedException.invalidToken("client non admis en Bearer");
+        }
+        if (claims.getClaim("cnf") != null) {
+            throw AccessDeniedException.invalidToken("jeton lié à une clé présenté en Bearer");
         }
     }
 

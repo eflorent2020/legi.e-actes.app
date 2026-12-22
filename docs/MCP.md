@@ -13,7 +13,7 @@ ES256 access tokens, verified offline — see below); only the `GET /mcp` card i
 | Transport | MCP “Streamable HTTP”: JSON-RPC 2.0 over `POST`, plain JSON answers (no session, no SSE stream) |
 | Methods | `initialize`, `ping`, `tools/list`, `tools/call` (JSON-RPC batches accepted, notifications → `202`) |
 | Protocol versions | `2025-06-18`, `2025-03-26`, `2024-11-05` |
-| Authorization | `Authorization: DPoP <access token>` + `DPoP: <proof>` on every `POST` — e-actes.app tokens, resource `https://mcp.e-actes.app`, scope `mcp:tools`, roles `CUSTOMER` or `FREEBIE` |
+| Authorization | `Authorization: DPoP <access token>` + `DPoP: <proof>` on every `POST` — e-actes.app tokens, resource `https://mcp.e-actes.app`, scope `mcp:tools`, roles `CUSTOMER` or `FREEBIE`; `Authorization: Bearer` only for client `claude-code` (Claude Code) |
 | Answers | French text formatted for an assistant (references, identifiers, long texts chunked with a `debut` cursor) |
 | Code | [`backend/src/main/java/app/eactes/legi/mcp/`](../backend/src/main/java/app/eactes/legi/mcp/) — port of the MCP server of the Obsidian plugin `e-actes` (`src/mcp/`) |
 
@@ -74,16 +74,26 @@ A client must speak the desktop flow of `DESIGN.md` §1: authorize the account o
 `htu=https://mcp.e-actes.app/mcp`, `ath`, unique `jti`). The reference client is the e-actes desktop app
 (Java reference: `DesktopApp.java` in the API's tests).
 
-A static-header configuration (`.mcp.json`, `claude mcp add --header …`) **cannot** work: the proof is
-signed per request and never reused. Point a DPoP-capable client — or a local signing proxy that holds the
-account's refresh token — at:
+A static-header configuration (`.mcp.json` with a fixed `Authorization` header) **cannot** work: a DPoP proof is
+signed per request and never reused.
+
+**Claude Code (and Claudian in Obsidian)** has its own OAuth client, `claude-code`: Claude Code signs in itself
+(`/mcp`, browser, consent on `https://www.e-actes.app/autoriser`) and gets **bearer** tokens for this server only
+(no `cnf`, no proof; `legi.auth.bearer-client-ids`, `LEGI_AUTH_BEARER_CLIENT_IDS`, default `claude-code`, empty =
+DPoP only). A token bound to a key is never accepted as bearer, and the desktop app keeps DPoP. The Obsidian plugin
+writes this entry in the vault's `.mcp.json`:
 
 ```json
 {
   "mcpServers": {
-    "mcp-e-actes": {
+    "e-actes": {
       "type": "http",
-      "url": "https://mcp.e-actes.app/mcp"
+      "url": "https://mcp.e-actes.app/mcp",
+      "oauth": {
+        "clientId": "claude-code",
+        "scopes": "mcp:tools",
+        "authServerMetadataUrl": "https://api.e-actes.app/.well-known/oauth-authorization-server"
+      }
     }
   }
 }
