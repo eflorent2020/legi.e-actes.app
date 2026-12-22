@@ -77,6 +77,9 @@ legi:
     resource: ${LEGI_AUTH_RESOURCE:https://mcp.e-actes.app}
     scope: ${LEGI_AUTH_SCOPE:mcp:tools}
     client-id: ${LEGI_AUTH_CLIENT_ID:eactes-desktop}
+    # Clients admis en Bearer (jeton sans cnf, pas de preuve) : assistants MCP (Claude Code, lancé par Claudian ; e-actes.app DESIGN.md §1).
+    # Vide : DPoP seulement.
+    bearer-client-ids: ${LEGI_AUTH_BEARER_CLIENT_IDS:eactes-assistant}
     roles: ${LEGI_AUTH_ROLES:CUSTOMER,FREEBIE}
     # Servlet paths requiring a token + proof on POST. GET /mcp (the card) and OPTIONS (CORS preflight) stay open.
     protect: ${LEGI_AUTH_PROTECT:/mcp}
