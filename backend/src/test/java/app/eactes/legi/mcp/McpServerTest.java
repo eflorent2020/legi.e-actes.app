@@ -38,8 +38,8 @@ import tools.jackson.databind.ObjectMapper;
 /**
  * Le serveur MCP dans la tranche web : protocole JSON-RPC (initialize, ping, tools/list, tools/call,
  * lots, notifications), exécution des outils sur les services simulés (Légifrance) et sur l'amont
- * simulé (Judilibre), carte de visite du GET /mcp. Pas d'authentification, pas de limitation de débit :
- * le serveur est public.
+ * simulé (Judilibre), carte de visite du GET /mcp. L'autorisation (jeton e-actes + preuve DPoP) est un
+ * filtre en amont, testé à part (app.eactes.legi.auth) : cette tranche parle protocole, sans lui.
  */
 @WebMvcTest(McpServer.class)
 @Import({LegifranceTools.class, JudilibreTools.class})
@@ -278,7 +278,7 @@ class McpServerTest {
         assertEquals("mcp-e-actes", card.path("service").asString());
         assertEquals("POST /mcp", card.path("endpoint").asString());
         assertEquals(7, card.path("tools").size());
-        assertTrue(card.path("auth").asString().contains("aucune"));
+        assertTrue(card.path("auth").asString().contains("DPoP"));
     }
 
     private static JsonNode find(JsonNode tools, String name) {

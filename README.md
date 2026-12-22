@@ -1,6 +1,6 @@
 # mcp.e-actes.app
 
-The product is **mcp.e-actes.app**: the public site and the public MCP server live at
+The product is **mcp.e-actes.app**: the public site and the MCP server live at
 https://mcp.e-actes.app. **The API host is unchanged** — https://api.legi.e-actes.app serves every API path
 (`/swagger-ui.html`, `/legifrance-v2.json`, `/judilibre.json`, `/healthz/readiness`, `/mcp`). The former
 *Légi* address https://legi.e-actes.app is no longer the address of the service: it only answers with a 301
@@ -14,7 +14,7 @@ plus incremental `LEGI_*.tar.gz` deltas, the latter handy for tests).
 
 | Directory | What |
 |---|---|
-| [`backend/`](backend/) | API + public MCP server, Spring Boot 4.2 / Java 25 → https://api.legi.e-actes.app, https://mcp.e-actes.app/mcp |
+| [`backend/`](backend/) | API + MCP server (e-actes DPoP authorization), Spring Boot 4.2 / Java 25 → https://api.legi.e-actes.app, https://mcp.e-actes.app/mcp |
 | [`frontend/`](frontend/) | web client, Angular 22 (static build served by Caddy) → https://mcp.e-actes.app |
 | [`deploy/`](deploy/) | edge Caddy site file, systemd nightly sync, host install script |
 | [`docs/`](docs/) | [data model and import pipeline](docs/DATAMODEL.md), [MCP server](docs/MCP.md) |
@@ -47,11 +47,14 @@ credentials) and returns its answer as is. The Swagger UI spec selector offers t
 The data comes from the DILA LEGI archives through the importer (same image,
 `docker compose run --rm importer sync`, nightly on the server): see [docs/DATAMODEL.md](docs/DATAMODEL.md).
 
-A public MCP server lives in the API itself (`app.eactes.legi.mcp`, JSON-RPC 2.0 over `POST /mcp`, no
-authentication yet), advertised at https://mcp.e-actes.app/mcp: 7 French-law tools for AI assistants —
-`legifrance_consulter` / `legifrance_rechercher` and the Judilibre suite — answering formatted French text
-from the same services as the REST API: see
-[docs/MCP.md](docs/MCP.md).
+An MCP server lives in the API itself (`app.eactes.legi.mcp`, JSON-RPC 2.0 over `POST /mcp`), advertised at
+https://mcp.e-actes.app/mcp: 7 French-law tools for AI assistants — `legifrance_consulter` /
+`legifrance_rechercher` and the Judilibre suite — answering formatted French text from the same services as
+the REST API. Calls are authorized by **e-actes.app account tokens**: DPoP-bound ES256 access tokens
+(`Authorization: DPoP <token>` + a `DPoP` proof per request, resource `https://mcp.e-actes.app`, scope
+`mcp:tools`, roles `CUSTOMER`/`FREEBIE`), verified offline against the issuer's JWKS — the contract is
+`e-actes.app/DESIGN.md` §2, the implementation `app.eactes.legi.auth`, the details [docs/MCP.md](docs/MCP.md).
+Only the `GET /mcp` card is public.
 
 State is on the host disk (bind mounts): `$LEGI_DATA_DIR/postgres`, `$LEGI_DATA_DIR/elasticsearch`.
 
@@ -63,7 +66,7 @@ mkdir -p data/postgres data/elasticsearch
 docker compose up -d --build
 curl localhost:8090/healthz/readiness     # api: {"status":"UP"} once db + es are up
 open http://localhost:8081                # web
-curl -s localhost:8090/mcp | head         # mcp: the 405 card of the public MCP server (inside the api)
+curl -s localhost:8090/mcp | head         # mcp: the 405 card (POST /mcp needs an e-actes DPoP token)
 ```
 
 Without Docker: `cd backend && ./mvnw spring-boot:run` (needs db + es: `docker compose up -d db es`),

@@ -82,9 +82,18 @@ services:
       LEGI_ES_USER: elastic
       LEGI_ES_PASSWORD: ${ELASTIC_PASSWORD}
       LEGI_CORS_ORIGINS: ${LEGI_CORS_ORIGINS:-http://localhost:4200,http://localhost:8081}
+      # MCP authorization: e-actes.app issues the DPoP-bound access tokens (e-actes.app/DESIGN.md §2).
+      # Default = production; local dev against a local e-actes stack: see .env.example (the issuer is the
+      # tokens' `iss`, localhost; the JWKS is fetched through host.docker.internal).
+      LEGI_AUTH_ISSUER: ${LEGI_AUTH_ISSUER:-https://api.e-actes.app}
+      LEGI_AUTH_JWKS_URL: ${LEGI_AUTH_JWKS_URL:-${LEGI_AUTH_ISSUER:-https://api.e-actes.app}/.well-known/jwks.json}
       # The /judilibre proxy: PISTE app credentials of the JUDILIBRE subscription (.env; empty -> 502).
       LEGI_JUDILIBRE_CLIENT_ID: ${LEGI_JUDILIBRE_CLIENT_ID:-}
       LEGI_JUDILIBRE_CLIENT_SECRET: ${LEGI_JUDILIBRE_CLIENT_SECRET:-}
+    # Local dev: fetch the JWKS of an e-actes API published on the host
+    # (LEGI_AUTH_JWKS_URL=http://host.docker.internal:8085/api/.well-known/jwks.json).
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
     depends_on:
       db: { condition: service_healthy }
       es: { condition: service_healthy }
