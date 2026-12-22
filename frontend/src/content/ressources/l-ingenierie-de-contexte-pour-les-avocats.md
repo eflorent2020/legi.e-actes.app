@@ -1,6 +1,6 @@
 ---
-title: "L’ingénierie de contexte, expliquée aux avocats"
-slug: l-ingenierie-de-contexte-expliquee-aux-avocats
+title: "L’ingénierie de contexte pour les avocats"
+slug: l-ingenierie-de-contexte-pour-les-avocats
 description: "Pourquoi un assistant IA se trompe sur le droit, et comment on le fait juste : lui donner à lire la bonne source, à la bonne date, à la bonne taille, au moment où il répond."
 categorie: Guide
 date: 2026-12-21

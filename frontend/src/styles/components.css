@@ -1876,6 +1876,33 @@ table.compare .access--wait {
   color: var(--ink-2);
 }
 
+/* « Ouverture par juridiction » : les libellés sont longs — une colonne étroite
+   les coupe sur plusieurs lignes. Chaque juridiction tient sur sa ligne, la date
+   dessous, un filet entre les entrées. */
+.kv--coverage {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.3rem;
+}
+
+.kv--coverage dt {
+  padding-block-start: 0.9rem;
+  border-top: 1px solid var(--line);
+  text-transform: none;
+  letter-spacing: 0;
+  font-size: var(--fs-300);
+  font-weight: 650;
+  color: var(--ink);
+}
+
+.kv--coverage dt:first-of-type {
+  border-top: 0;
+  padding-block-start: 0;
+}
+
+.kv--coverage dd {
+  color: var(--ink-2);
+}
+
 .rule-list {
   list-style: none;
   padding: 0;

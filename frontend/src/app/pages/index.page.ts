@@ -8,6 +8,7 @@ import { FaqList, PlanCard } from '../ui/blocks';
 import { ConsoleMock } from '../ui/console-mock';
 import { CodeBlock } from '../ui/code-block';
 import { ApiStatus } from '../ui/api-status';
+import { mailHref } from '../ui/link';
 import { LINKS, NUMBERS, PILLARS, SITE } from '../content/site';
 import { HOME_PREVIEW } from '../content/features';
 import { AUDIENCES } from '../content/audiences';
@@ -289,7 +290,7 @@ export const routeMeta: RouteMeta = {
           headingId="accueil-tarifs"
           eyebrow="Tarifs"
           title="Trois mois pour essayer, puis un prix simple"
-          text="Un compte gratuit pour juger sur vos propres questions, puis une offre Cabinet par utilisateur."
+          text="Un compte gratuit pour juger sur vos propres questions, puis deux offres par utilisateur : Cabinet, et Intégrale avec l’application e-actes et l’OCR."
         />
         <div class="plans">
           @for (plan of plans; track plan.id) {
@@ -327,7 +328,7 @@ export const routeMeta: RouteMeta = {
             <p style="margin-top:1.25rem"><legi-api-status /></p>
           </div>
           <div class="cta__actions">
-            <a class="btn btn--primary btn--lg" [routerLink]="ROUTES.contact">
+            <a class="btn btn--primary btn--lg" [href]="accessHref">
               Demander un accès
             </a>
           </div>
@@ -338,6 +339,7 @@ export const routeMeta: RouteMeta = {
 })
 export default class AccueilPage {
   protected readonly ROUTES = ROUTES;
+  protected readonly accessHref = mailHref('mcp.e-actes.app — Demander un accès');
   protected readonly numbers = NUMBERS;
   protected readonly pillars = PILLARS;
   protected readonly preview = HOME_PREVIEW;

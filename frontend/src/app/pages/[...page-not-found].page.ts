@@ -3,7 +3,7 @@ import { RouterLink } from '@angular/router';
 import type { RouteMeta } from '@analogjs/router';
 
 import { LegiIcon } from '../ui/icon';
-import { parseLink } from '../ui/link';
+import { mailHref, parseLink } from '../ui/link';
 import { ROUTES } from '../content/routes';
 
 export const routeMeta: RouteMeta = {
@@ -100,7 +100,7 @@ export const routeMeta: RouteMeta = {
             <legi-icon name="arrow-left" [size]="16" />
             Retour à l’accueil
           </a>
-          <a class="btn btn--ghost" [routerLink]="ROUTES.contact">Signaler un lien cassé</a>
+          <a class="btn btn--ghost" [href]="brokenHref">Signaler un lien cassé</a>
         </div>
 
         <p class="small mute-3">
@@ -114,6 +114,7 @@ export const routeMeta: RouteMeta = {
 })
 export default class PageIntrouvablePage {
   protected readonly ROUTES = ROUTES;
+  protected readonly brokenHref = mailHref('mcp.e-actes.app — Lien cassé');
 
   protected readonly links = [
     { label: 'Le serveur MCP, sept outils', to: `${ROUTES.fonctionnalites}#mcp`, icon: 'spark' },
