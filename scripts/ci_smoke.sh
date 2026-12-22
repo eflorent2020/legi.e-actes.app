@@ -5,7 +5,8 @@
 #   1. api: container healthcheck healthy, /healthz/readiness UP (db + es), / answers, Flyway ran,
 #      getArticle/getSectionByCid answer like PISTE on an empty database, an unimplemented
 #      operation answers 501, the two contracts are served and the JUDILIBRE proxy, running without
-#      the PISTE credentials, answers its degraded 502
+#      the PISTE credentials, answers its degraded 502; /mcp challenges an unauthenticated call and
+#      answers DPoP-authorized calls (fake issuer: scripts/mcp_token.py)
 #   2. importer (same image): the LEGI, CAPP and CASS fixtures packed as a full dump then a delta each
 #      -> Postgres -> Elasticsearch
 #   3. web: pre-rendered pages served, /config.json reflects API_URL, real 404 on an unknown path
@@ -20,8 +21,13 @@ API_PORT=${SMOKE_API_PORT:-18090}
 WEB_PORT=${SMOKE_WEB_PORT:-18091}
 P=legi-smoke-$$
 PASS=smoke-$(date +%s)
+JWKS_PORT=${SMOKE_JWKS_PORT:-18095}
+TOKEN_STATE=$(mktemp)
+JWKS_PID=""
 
 cleanup() {
+    [ -n "$JWKS_PID" ] && kill "$JWKS_PID" 2>/dev/null || true
+    rm -f "$TOKEN_STATE"
     for c in "$P-api" "$P-web" "$P-db" "$P-es"; do
         if docker inspect "$c" >/dev/null 2>&1; then
             [ "${SMOKE_FAILED:-0}" = 1 ] && { echo "--- logs of $c"; docker logs "$c" 2>&1 | tail -40 || true; }
@@ -34,6 +40,17 @@ trap cleanup EXIT
 fail() { SMOKE_FAILED=1; echo "SMOKE FAILED: $*" >&2; exit 1; }
 
 docker network create "$P" >/dev/null
+# The fake e-actes issuer: its JWKS must be reachable from the api container (the bridge gateway).
+python3 -c 'import cryptography' 2>/dev/null || pip install --quiet cryptography \
+    || pip install --quiet --break-system-packages cryptography
+python3 "$ROOT/scripts/mcp_token.py" jwks --port "$JWKS_PORT" --state "$TOKEN_STATE" >/dev/null 2>&1 &
+JWKS_PID=$!
+for _ in $(seq 50); do
+    curl -fsS "http://127.0.0.1:$JWKS_PORT/.well-known/jwks.json" >/dev/null 2>&1 && break
+    sleep 0.2
+done
+curl -fsS "http://127.0.0.1:$JWKS_PORT/.well-known/jwks.json" | grep -q '"keys"' || fail "fake issuer JWKS"
+GATEWAY=$(docker network inspect -f '{{(index .IPAM.Config 0).Gateway}}' "$P")
 docker run -d --name "$P-db" --network "$P" --network-alias db \
     -e POSTGRES_DB=legi -e POSTGRES_USER=legi -e POSTGRES_PASSWORD="$PASS" "$PG_IMAGE" >/dev/null
 docker run -d --name "$P-es" --network "$P" --network-alias es \
@@ -51,7 +68,9 @@ echo "== 1. api ($API_IMAGE)"
 docker run -d --name "$P-api" --network "$P" -p "127.0.0.1:$API_PORT:8080" \
     -e LEGI_DB_URL=jdbc:postgresql://db:5432/legi -e LEGI_DB_USER=legi -e LEGI_DB_PASSWORD="$PASS" \
     -e LEGI_ES_URL=http://es:9200 -e LEGI_ES_USER=elastic -e LEGI_ES_PASSWORD="$PASS" \
-    -e LEGI_CORS_ORIGINS="http://127.0.0.1:$WEB_PORT" "$API_IMAGE" >/dev/null
+    -e LEGI_CORS_ORIGINS="http://127.0.0.1:$WEB_PORT" \
+    -e LEGI_AUTH_ISSUER="http://127.0.0.1:$API_PORT" \
+    -e LEGI_AUTH_JWKS_URL="http://$GATEWAY:$JWKS_PORT/.well-known/jwks.json" "$API_IMAGE" >/dev/null
 ready=""
 for _ in $(seq 90); do
     ready=$(curl -fsS "http://127.0.0.1:$API_PORT/healthz/readiness" 2>/dev/null || true)
@@ -91,8 +110,27 @@ echo "$config" | grep -q '"url":"/legifrance-v2.json"' || fail "Swagger UI not c
 echo "$config" | grep -q '"url":"/judilibre.json"' || fail "Swagger UI not configured on the JUDILIBRE contract"
 curl -fsSL -o /dev/null "http://127.0.0.1:$API_PORT/swagger-ui.html" || fail "Swagger UI not served"
 
-# the public MCP server, in the same process: JSON-RPC over POST /mcp (no auth)
-mcp() { curl -fsS -X POST -H 'Content-Type: application/json' "http://127.0.0.1:$API_PORT/mcp" -d "$1"; }
+# the MCP server, in the same process: JSON-RPC over POST /mcp, guarded by e-actes DPoP tokens
+# (e-actes.app/DESIGN.md §2). Without credentials: 401 + the DPoP challenge; Bearer is never accepted.
+code=$(curl -s -o /tmp/mcp-401.json -D /tmp/mcp-401.h -w '%{http_code}' -X POST \
+    -H 'Content-Type: application/json' "http://127.0.0.1:$API_PORT/mcp" \
+    -d '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-06-18"}}')
+[ "$code" = 401 ] || fail "POST /mcp without a token: $code (expected 401)"
+grep -qi '^www-authenticate: DPoP error="invalid_token", algs="ES256"' /tmp/mcp-401.h \
+    || fail "POST /mcp: no DPoP challenge ($(cat /tmp/mcp-401.h))"
+grep -q '"error":"invalid_token"' /tmp/mcp-401.json || fail "POST /mcp: $(cat /tmp/mcp-401.json)"
+code=$(curl -s -o /dev/null -w '%{http_code}' -X POST -H 'Content-Type: application/json' \
+    -H 'Authorization: Bearer whatever' "http://127.0.0.1:$API_PORT/mcp" -d '{}')
+[ "$code" = 401 ] || fail "POST /mcp with Bearer: $code (expected 401, DPoP-bound tokens are not bearer)"
+# an authorized call: a fresh token + proof of the fake issuer for every request
+mcp() {
+    local pair
+    pair=$(python3 "$ROOT/scripts/mcp_token.py" call --state "$TOKEN_STATE" \
+        --issuer "http://127.0.0.1:$API_PORT" --htu "http://127.0.0.1:$API_PORT/mcp")
+    curl -fsS -X POST -H 'Content-Type: application/json' \
+        -H "Authorization: DPoP $(echo "$pair" | sed -n 1p)" -H "DPoP: $(echo "$pair" | sed -n 2p)" \
+        "http://127.0.0.1:$API_PORT/mcp" -d "$1"
+}
 mcp '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-06-18"}}' \
     | grep -q '"protocolVersion":"2025-06-18"' || fail "mcp initialize"
 mcp '{"jsonrpc":"2.0","id":2,"method":"tools/list"}' > /tmp/mcp-tools.json
@@ -103,7 +141,8 @@ done
 code=$(curl -s -o /tmp/mcp-get.json -w '%{http_code}' "http://127.0.0.1:$API_PORT/mcp")
 [ "$code" = 405 ] || fail "GET /mcp: $code (expected the 405 card)"
 grep -q '"protocol"' /tmp/mcp-get.json || fail "GET /mcp: no card ($(cat /tmp/mcp-get.json))"
-echo "mcp: /mcp answers POST (initialize, 7 tools) and the GET 405 card"
+grep -q 'DPoP' /tmp/mcp-get.json || fail "GET /mcp: the card does not describe the DPoP authorization"
+echo "mcp: /mcp challenges anonymous calls, answers DPoP-authorized POST (initialize, 7 tools) and the GET 405 card"
 echo "api: ready (db + es), healthcheck healthy, getArticle like PISTE, judilibre proxy degraded 502, contracts served"
 
 echo "== 2. importer"

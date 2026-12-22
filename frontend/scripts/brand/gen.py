@@ -5,7 +5,8 @@ La gemme facettée est dérivée de l'image de référence (un cristal d'obsidie
 sur fond noir) : hexagone allongé, couronne à table, ceinture, pavillon en
 chevrons, lumière venant du haut gauche. La géométrie ci-dessous a été extraite
 de l'image (enveloppe convexe + simplification Douglas-Peucker), puis les
-facettes ont été redrawn au trait.
+facettes ont été redrawn au trait. Une fenêtre sombre au cœur de la gemme
+porte la balance de la justice (traits épaissis pour le logo et le favicon).
 
 Sortie (depuis frontend/) :
   public/favicon.svg            gemme simplifiée, vive, lisible à 16 px
@@ -104,9 +105,40 @@ def defs(pfx, vivid=False):
     <stop offset="0" stop-color="#fff" stop-opacity=".32"/>
     <stop offset="1" stop-color="#fff" stop-opacity="0"/>
   </radialGradient>
+  <linearGradient id="{pfx}win" x1="256" y1="98" x2="256" y2="400" gradientUnits="userSpaceOnUse">
+    <stop offset="0" stop-color="#06040c"/><stop offset=".7" stop-color="#110c20"/><stop offset="1" stop-color="#1d1534"/>
+  </linearGradient>
+  <linearGradient id="{pfx}metal" x1="160" y1="126" x2="352" y2="372" gradientUnits="userSpaceOnUse">
+    <stop offset="0" stop-color="#efe9ff"/><stop offset=".45" stop-color="#bfa8ff"/><stop offset="1" stop-color="#8b5cf6"/>
+  </linearGradient>
 </defs>'''
 
-def gem_group(pfx, vivid=False, facet_lines=True, line_opacity=0.32):
+# --- balance de la justice, dans une fenêtre sombre au cœur de la gemme ----------
+# Fenêtre : l'hexagone de la gemme réduit à 0.66 autour du centre (256, 249).
+WINDOW = pts((256, 98), (358, 184), (358, 308), (256, 400), (154, 308), (154, 184))
+
+def justice(pfx, bold=False):
+    """Fenêtre + balance ; `bold` épaissit les traits pour les petites tailles."""
+    k = 1.7 if bold else 1.0
+    w = lambda v: f'{v * k:.1f}'
+    pillar = 18 if bold else 12
+    return f'''<polygon points="{WINDOW}" fill="url(#{pfx}win)"/>
+  <path d="M154 184L256 98L358 184" stroke="#000" stroke-opacity=".55" stroke-width="{w(4)}" stroke-linejoin="round"/>
+  <path d="M358 308L256 400L154 308" stroke="#cbb8ff" stroke-opacity=".4" stroke-width="{w(2.4)}" stroke-linejoin="round"/>
+  <g fill="url(#{pfx}metal)" stroke="url(#{pfx}metal)" stroke-linecap="round" stroke-linejoin="round">
+    <polygon points="256,124 267,143 256,162 245,143" stroke="none"/>
+    <rect x="{256 - pillar / 2}" y="160" width="{pillar}" height="192" rx="3" stroke="none"/>
+    <path d="M192 186Q222 164 256 176Q290 164 320 186" fill="none" stroke-width="{w(7)}"/>
+    <circle cx="256" cy="176" r="{w(8)}" stroke="none"/>
+    <circle cx="192" cy="186" r="6" fill="none" stroke-width="{w(4)}"/>
+    <circle cx="320" cy="186" r="6" fill="none" stroke-width="{w(4)}"/>
+    <path d="M192 192L168 264M192 192L216 264M320 192L296 264M320 192L344 264" fill="none" stroke-width="{w(3.4)}"/>
+    <path d="M164 264H220Q216 288 192 288Q168 288 164 264Z" stroke="none"/>
+    <path d="M292 264H348Q344 288 320 288Q296 288 292 264Z" stroke="none"/>
+    <polygon points="240,346 272,346 288,364 224,364" stroke="none"/>
+  </g>'''
+
+def gem_group(pfx, vivid=False, facet_lines=True, line_opacity=0.32, bold=False):
     stroke = '#e9e2ff' if vivid else '#cbb8ff'
     overlays = {
         'crown-left':  ('#fff', .20),
@@ -134,6 +166,7 @@ def gem_group(pfx, vivid=False, facet_lines=True, line_opacity=0.32):
   <polygon points="{OUTLINE}" fill="url(#{pfx}shine)"/>
   <g fill="none">{lines}</g>
   <polygon points="{OUTLINE}" fill="none" stroke="url(#{pfx}edge)" stroke-width="4" stroke-linejoin="round"/>
+  {justice(pfx, bold)}
 </g>'''
 
 def svg(body, vb='0 0 512 512', w=None, h=None):
@@ -146,7 +179,7 @@ def write(path, content):
     print('écrit', os.path.relpath(path, ROOT), f'({len(content)} o)')
 
 # --- 1. logo maître -------------------------------------------------------------
-write(f'{BRAND}/logo.svg', svg(defs('g') + gem_group('g')))
+write(f'{BRAND}/logo.svg', svg(defs('g') + gem_group('g', bold=True)))
 
 # --- 2. favicon simplifié -------------------------------------------------------
 fav_lines = '\n'.join(
@@ -161,6 +194,7 @@ fav = defs('f', vivid=True) + f'''<g>
   <polygon points="{OUTLINE}" fill="url(#fshine)"/>
   <g fill="none">{fav_lines}</g>
   <polygon points="{OUTLINE}" fill="none" stroke="url(#fedge)" stroke-width="10" stroke-linejoin="round"/>
+  {justice('f', bold=True)}
 </g>'''
 write(f'{PUBLIC}/favicon.svg', svg(fav))
 
@@ -230,7 +264,7 @@ og = f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 630" width="1
   <g transform="translate(952 318) scale(.94) translate(-256 -249)">{gem_group('g')}</g>
 
   <!-- marque -->
-  <g transform="translate(104 86) scale(.105) translate(-256 -249)">{gem_group('g')}</g>
+  <g transform="translate(104 86) scale(.105) translate(-256 -249)">{gem_group('g', bold=True)}</g>
   <text x="150" y="97" font-size="27" font-weight="700" fill="#f2effa" letter-spacing="-.3">mcp.e-actes.app</text>
 
   <!-- promesse -->

@@ -7,7 +7,8 @@
 mcp.e-actes.app {
 	encode zstd gzip
 
-	# The public MCP server lives in the API itself (app.eactes.legi.mcp.McpServer): same domain, path /mcp.
+	# The MCP server lives in the API itself (app.eactes.legi.mcp.McpServer, e-actes DPoP authorization on
+	# POST /mcp): same domain, path /mcp.
 	handle /mcp* {
 		reverse_proxy legi-api:8080
 	}

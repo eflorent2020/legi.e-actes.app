@@ -40,7 +40,7 @@ forward: roll back across one only with a database backup.
 
 | Variable | Default | What it is |
 |---|---|---|
-| `LEGI_WEB_DOMAIN` | `mcp.e-actes.app` | the public site, and the public MCP URL `https://mcp.e-actes.app/mcp` |
+| `LEGI_WEB_DOMAIN` | `mcp.e-actes.app` | the public site, and the MCP URL `https://mcp.e-actes.app/mcp` |
 | `LEGI_API_DOMAIN` | `api.legi.e-actes.app` | the API host — **unchanged by the rebranding**, every API path stays there |
 | `LEGI_LEGACY_DOMAIN` | `legi.e-actes.app` | the former site domain, kept in the site file only for the redirect below |
 | `LEGI_CORS_ORIGINS` | `https://$LEGI_WEB_DOMAIN` (written by `install.sh`) | browser origins allowed to call the API; `application.yml` defaults to `http://localhost:4200` |
@@ -71,8 +71,8 @@ To make it public again: set `SITE_AUTH=/dev/null` in `.env` (or remove the line
 
 - `/healthz` (container healthcheck) and `/config.json` (install.sh check; only advertises the public
   API URL) stay open; everything else — pages, assets, sitemap — requires the password.
-- Only the site is gated: `/mcp*` and `api.legi.e-actes.app` are routed to the API by the edge and stay
-  public, so MCP clients keep working and the data remains reachable through the API.
+- Only the site is gated: `/mcp*` and `api.legi.e-actes.app` are routed to the API by the edge, outside the
+  site gate (`POST /mcp` has its own authorization, below; the REST data stays reachable through the API).
 - The e2e workflow (`e2e.yaml`) fetches the site without credentials: its web checks fail while the
   gate is on — expected; run it again after reopening.
 - Change the password: `docker run --rm caddy:2.11.9-alpine caddy hash-password --plaintext '<pw>'
@@ -98,6 +98,26 @@ Pipeline and data model: [docs/DATAMODEL.md](docs/DATAMODEL.md). On the host:
   ~25 min total), so no downtime; the nightly `sync` is unaffected (it resumes from the new runs).
 - Archives: `/opt/legi/data/dila/` (kept; owned by uid 10001, the image's user).
 
+### Automatic deploy (systemd timer)
+
+`deploy/autodeploy.sh` is installed as `/usr/local/sbin/legi-autodeploy` by step 7 of `deploy/install.sh`, with
+`legi-autodeploy.timer` waking it every 3 minutes. A run pulls `api` and `web`, recreates only the services whose
+container does not run the image its tag now points to, waits for them to be healthy, checks
+`http://127.0.0.1:8080/healthz/readiness`, writes `/var/lib/legi-autodeploy/state.json` and drops the replaced
+images. The database, Elasticsearch and the one-shot `importer` are never touched.
+
+**Only images move here.** Compose files, `.env`, the Caddy sites and `legi-sync` still go through
+`deploy/install.sh`. This stack publishes `:main` on every merge to `main` (build.yaml has no release channel),
+so the timer deploys each merged pull request; `LEGI_IMAGE_TAG=X.Y.Z` in `.env` pins the host instead.
+
+```bash
+systemctl start legi-autodeploy.service                         # deploy now, without waiting for the tick
+journalctl -u legi-autodeploy.service -f                        # follow a run
+DRY_RUN=1 /usr/local/sbin/legi-autodeploy                       # pull and report, change nothing
+echo 'ENABLED=0' >> /opt/legi/autodeploy.env                    # kill switch, no unit change
+systemctl disable --now legi-autodeploy.timer                   # stop checking entirely
+```
+
 ## Operations
 
 ```bash
@@ -118,11 +138,16 @@ the proxy answers 502).
 Health: `https://api.legi.e-actes.app/healthz/readiness` (api + Postgres + Elasticsearch),
 `/healthz/liveness` (process only, used by the container healthcheck).
 
-MCP server: `https://legi.e-actes.app/mcp` (also `https://api.legi.e-actes.app/mcp`) — public, no
-authentication yet; it lives in the api container (`app.eactes.legi.mcp`), the edge only routes `/mcp*`
-to `legi-api` (tools, clients and coverage in [docs/MCP.md](docs/MCP.md)). Its JUDILIBRE answers are
-cached in-process 7 days (saves the PISTE quota). `docker compose logs -f api | grep mcp:` shows one
-line per tool call (IP, tool, duration — never the query).
+MCP server: `https://mcp.e-actes.app/mcp` (also `https://legi.e-actes.app/mcp` and
+`https://api.legi.e-actes.app/mcp`) — it lives in the api container (`app.eactes.legi.mcp`), the edge only
+routes `/mcp*` to `legi-api` (tools, clients and coverage in [docs/MCP.md](docs/MCP.md)). `POST /mcp` is
+authorized by **e-actes.app account tokens**: DPoP-bound ES256 access tokens issued by
+`https://api.e-actes.app` (`LEGI_AUTH_ISSUER`, JWKS at `<issuer>/.well-known/jwks.json`), resource
+`https://mcp.e-actes.app`, scope `mcp:tools`, roles `CUSTOMER`/`FREEBIE` — verified offline by
+`app.eactes.legi.auth` (e-actes.app/DESIGN.md §2); anonymous calls get `401` + a `DPoP` challenge, only the
+`GET /mcp` card is public. Its JUDILIBRE answers are cached in-process 7 days (saves the PISTE quota).
+`docker compose logs -f api | grep mcp:` shows one line per tool call (IP, account/device, tool, duration —
+never the query, never the token).
 
 ## Removing it
 
