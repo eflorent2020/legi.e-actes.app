@@ -49,7 +49,7 @@ for _ in $(seq 50); do
     curl -fsS "http://127.0.0.1:$JWKS_PORT/.well-known/jwks.json" >/dev/null 2>&1 && break
     sleep 0.2
 done
-curl -fsS "http://127.0.0.1:$JWKS_PORT/.well-known/jwks.json" | grep -q '"keys"' || fail "fake issuer JWKS"
+grep -q '"keys"' <<< "$(curl -fsS "http://127.0.0.1:$JWKS_PORT/.well-known/jwks.json")" || fail "fake issuer JWKS"
 GATEWAY=$(docker network inspect -f '{{(index .IPAM.Config 0).Gateway}}' "$P")
 docker run -d --name "$P-db" --network "$P" --network-alias db \
     -e POSTGRES_DB=legi -e POSTGRES_USER=legi -e POSTGRES_PASSWORD="$PASS" "$PG_IMAGE" >/dev/null
@@ -78,7 +78,7 @@ for _ in $(seq 90); do
     sleep 2
 done
 [ "$ready" = '{"status":"UP"}' ] || fail "readiness: '$ready'"
-curl -fsS "http://127.0.0.1:$API_PORT/" | grep -q '"service":"legi-api"' || fail "root banner"
+grep -q '"service":"legi-api"' <<< "$(curl -fsS "http://127.0.0.1:$API_PORT/")" || fail "root banner"
 docker exec "$P-db" psql -U legi -d legi -tAc 'select 1 from flyway_schema_history limit 1' >/dev/null \
     || fail "flyway did not run"
 for _ in $(seq 30); do
@@ -88,26 +88,26 @@ done
 [ "$(docker inspect -f '{{.State.Health.Status}}' "$P-api")" = healthy ] || fail "api container healthcheck"
 body=$(curl -fsS -X POST -H 'Content-Type: application/json' -d '{}' \
     "http://127.0.0.1:$API_PORT/legifrance/consult/getArticle")
-echo "$body" | grep -q '"article":null' || fail "POST /consult/getArticle: $body (expected article null)"
+grep -q '"article":null' <<< "$body" || fail "POST /consult/getArticle: $body (expected article null)"
 body=$(curl -fsS -X POST -H 'Content-Type: application/json' -d '{}' \
     "http://127.0.0.1:$API_PORT/legifrance/consult/getSectionByCid")
-echo "$body" | grep -q '"listSection":\[\]' || fail "POST /consult/getSectionByCid: $body (expected empty list)"
+grep -q '"listSection":\[\]' <<< "$body" || fail "POST /consult/getSectionByCid: $body (expected empty list)"
 code=$(curl -s -o /dev/null -w '%{http_code}' -X POST -H 'Content-Type: application/json' -d '{}' \
     "http://127.0.0.1:$API_PORT/legifrance/consult/jorf")
 [ "$code" = 501 ] || fail "POST /consult/jorf: $code (expected 501)"
 code=$(curl -s -o /dev/null -w '%{http_code}' -X POST -H 'Content-Type: application/json' -d '{}' \
     "http://127.0.0.1:$API_PORT/consult/getArticle")
 [ "$code" = 404 ] || fail "POST /consult/getArticle without the /legifrance prefix: $code (expected 404)"
-curl -fsS "http://127.0.0.1:$API_PORT/legifrance-v2.json" | grep -q '"swagger"' || fail "contract not served"
-curl -fsS "http://127.0.0.1:$API_PORT/judilibre.json" | grep -q '"openapi"' || fail "judilibre contract not served"
+grep -q '"swagger"' <<< "$(curl -fsS "http://127.0.0.1:$API_PORT/legifrance-v2.json")" || fail "contract not served"
+grep -q '"openapi"' <<< "$(curl -fsS "http://127.0.0.1:$API_PORT/judilibre.json")" || fail "judilibre contract not served"
 # the smoke container runs without the PISTE credentials: the proxy answers its degraded 502
 code=$(curl -s -o /dev/null -w '%{http_code}' "http://127.0.0.1:$API_PORT/judilibre/healthcheck")
 [ "$code" = 502 ] || fail "GET /judilibre/healthcheck without credentials: $code (expected 502)"
 code=$(curl -s -o /dev/null -w '%{http_code}' "http://127.0.0.1:$API_PORT/healthcheck")
 [ "$code" = 404 ] || fail "GET /healthcheck without the /judilibre prefix: $code (expected 404)"
 config=$(curl -fsS "http://127.0.0.1:$API_PORT/v3/api-docs/swagger-config")
-echo "$config" | grep -q '"url":"/legifrance-v2.json"' || fail "Swagger UI not configured on the Légifrance contract"
-echo "$config" | grep -q '"url":"/judilibre.json"' || fail "Swagger UI not configured on the JUDILIBRE contract"
+grep -q '"url":"/legifrance-v2.json"' <<< "$config" || fail "Swagger UI not configured on the Légifrance contract"
+grep -q '"url":"/judilibre.json"' <<< "$config" || fail "Swagger UI not configured on the JUDILIBRE contract"
 curl -fsSL -o /dev/null "http://127.0.0.1:$API_PORT/swagger-ui.html" || fail "Swagger UI not served"
 
 # the MCP server, in the same process: JSON-RPC over POST /mcp, guarded by e-actes DPoP tokens
@@ -131,8 +131,9 @@ mcp() {
         -H "Authorization: DPoP $(echo "$pair" | sed -n 1p)" -H "DPoP: $(echo "$pair" | sed -n 2p)" \
         "http://127.0.0.1:$API_PORT/mcp" -d "$1"
 }
-mcp '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-06-18"}}' \
-    | grep -q '"protocolVersion":"2025-06-18"' || fail "mcp initialize"
+grep -q '"protocolVersion":"2025-06-18"' \
+    <<< "$(mcp '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-06-18"}}')" \
+    || fail "mcp initialize"
 mcp '{"jsonrpc":"2.0","id":2,"method":"tools/list"}' > /tmp/mcp-tools.json
 for tool in legifrance_rechercher legifrance_consulter judilibre_rechercher judilibre_citant_article \
         jurisprudence_question judilibre_decision judilibre_taxonomie; do
@@ -174,9 +175,9 @@ echo "mcp: legifrance_consulter served from the imported data"
 # Légifrance search: the imported fixture article answers by number and by full text
 search() { curl -fsS -X POST -H 'Content-Type: application/json' -d "$1" "http://127.0.0.1:$API_PORT/legifrance/search"; }
 body=$(search '{"fond":"CODE_ETAT","recherche":{"champs":[{"typeChamp":"NUM_ARTICLE","operateur":"ET","criteres":[{"valeur":"L641-7","operateur":"ET","typeRecherche":"UN_DES_MOTS"}]}],"pageNumber":1,"pageSize":10}}')
-echo "$body" | grep -q 'LEGIARTI000006584697' || fail "search NUM_ARTICLE: $body"
+grep -q 'LEGIARTI000006584697' <<< "$body" || fail "search NUM_ARTICLE: $body"
 body=$(search '{"fond":"ALL","recherche":{"champs":[{"typeChamp":"ALL","operateur":"ET","criteres":[{"valeur":"appellation","operateur":"ET","typeRecherche":"TOUS_LES_MOTS_DANS_UN_CHAMP"}]}],"pageNumber":1,"pageSize":10}}')
-echo "$body" | grep -q '"totalResultNumber":[1-9]' || fail "search full text: $body"
+grep -q '"totalResultNumber":[1-9]' <<< "$body" || fail "search full text: $body"
 code=$(curl -s -o /dev/null -w '%{http_code}' -X POST -H 'Content-Type: application/json' \
     -d '{"fond":"JURI","recherche":{"champs":[{"typeChamp":"ALL","criteres":[{"valeur":"x"}]}]}}' \
     "http://127.0.0.1:$API_PORT/legifrance/search")
@@ -213,24 +214,24 @@ echo "== 3. web ($WEB_IMAGE)"
 docker run -d --name "$P-web" -p "127.0.0.1:$WEB_PORT:8080" -e API_URL=https://api.example.test "$WEB_IMAGE" >/dev/null
 for _ in $(seq 30); do curl -fsS "http://127.0.0.1:$WEB_PORT/healthz" >/dev/null 2>&1 && break; sleep 1; done
 # Le site est pré-rendu (AnalogJS) : chaque route est un fichier, une route inconnue est une vraie 404.
-curl -fsS "http://127.0.0.1:$WEB_PORT/" | grep -q '<app-root' || fail "index.html"
-curl -fsS "http://127.0.0.1:$WEB_PORT/" | grep -q '<h1' || fail "index.html pré-rendu (pas de <h1>)"
-curl -fsS "http://127.0.0.1:$WEB_PORT/tarifs" | grep -q '<h1' || fail "/tarifs non pré-rendu"
-curl -fsS "http://127.0.0.1:$WEB_PORT/ressources" | grep -q 'Ressources' || fail "/ressources non pré-rendu"
+grep -q '<app-root' <<< "$(curl -fsS "http://127.0.0.1:$WEB_PORT/")" || fail "index.html"
+grep -q '<h1' <<< "$(curl -fsS "http://127.0.0.1:$WEB_PORT/")" || fail "index.html pré-rendu (pas de <h1>)"
+grep -q '<h1' <<< "$(curl -fsS "http://127.0.0.1:$WEB_PORT/tarifs")" || fail "/tarifs non pré-rendu"
+grep -q 'Ressources' <<< "$(curl -fsS "http://127.0.0.1:$WEB_PORT/ressources")" || fail "/ressources non pré-rendu"
 # un lien portant une ancre ou une requête, passé tel quel à routerLink, sort encodé (%23, %3F)
 # et sa cible n'existe pas: voir frontend/src/app/ui/link.ts
-if curl -fsS "http://127.0.0.1:$WEB_PORT/" | grep -qE 'href="[^"]*(%23|%3F)'; then
+if grep -qE 'href="[^"]*(%23|%3F)' <<< "$(curl -fsS "http://127.0.0.1:$WEB_PORT/")"; then
     fail "index.html: lien interne encodé (%23, %3F) - ancre ou requête à découper avec parseLink"
 fi
-curl -fsS "http://127.0.0.1:$WEB_PORT/config.json" | grep -qF '"apiUrl":"https://api.example.test"' || fail "config.json"
+grep -qF '"apiUrl":"https://api.example.test"' <<< "$(curl -fsS "http://127.0.0.1:$WEB_PORT/config.json")" || fail "config.json"
 # les ancres que le site se promet entre pages doivent exister sur la page visée
 for a in "/fonctionnalites#mcp" "/sources#corpora-h" "/sources#legi" "/sources#cass" "/sources#capp" "/sources#judilibre"; do
     page=${a%%#*}; frag=${a#*#}
-    curl -fsS "http://127.0.0.1:$WEB_PORT$page" | grep -q "id=\"$frag\"" \
+    grep -q "id=\"$frag\"" <<< "$(curl -fsS "http://127.0.0.1:$WEB_PORT$page")" \
         || fail "ancre #$frag absente de $page (lien interne cassé)"
 done
-curl -fsS "http://127.0.0.1:$WEB_PORT/sitemap.xml" | grep -q 'mcp.e-actes.app/tarifs' || fail "sitemap.xml"
-curl -fsS "http://127.0.0.1:$WEB_PORT/robots.txt" | grep -q 'Sitemap:' || fail "robots.txt"
+grep -q 'mcp.e-actes.app/tarifs' <<< "$(curl -fsS "http://127.0.0.1:$WEB_PORT/sitemap.xml")" || fail "sitemap.xml"
+grep -q 'Sitemap:' <<< "$(curl -fsS "http://127.0.0.1:$WEB_PORT/robots.txt")" || fail "robots.txt"
 code=$(curl -s -o "$ROOT/.smoke-404.html" -w '%{http_code}' "http://127.0.0.1:$WEB_PORT/some/deep/link")
 [ "$code" = 404 ] || fail "/some/deep/link: $code (expected 404)"
 grep -q '<app-root' "$ROOT/.smoke-404.html" || fail "page 404 non rendue"

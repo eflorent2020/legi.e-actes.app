@@ -34,13 +34,14 @@ jobs:
     steps:
       - name: API ready
         run: |
-          curl -fsS --retry 5 --retry-delay 10 --retry-all-errors "$API_URL/healthz/readiness" | tee /dev/stderr \
-            | grep -q '"status":"UP"'
-          curl -fsS "$API_URL/" | grep -q '"service":"legi-api"'
+          ready=$(curl -fsS --retry 5 --retry-delay 10 --retry-all-errors "$API_URL/healthz/readiness")
+          echo "$ready"
+          grep -q '"status":"UP"' <<< "$ready"
+          grep -q '"service":"legi-api"' <<< "$(curl -fsS "$API_URL/")"
 
       - name: Légifrance contract (implemented operations, Swagger UI)
         run: |
-          curl -fsS "$API_URL/legifrance-v2.json" | grep -q '"swagger"'
+          grep -q '"swagger"' <<< "$(curl -fsS "$API_URL/legifrance-v2.json")"
           curl -fsSL -o /dev/null "$API_URL/swagger-ui.html"
           # Légifrance search on the DILA open data (article 1240 of the Code civil)
           curl -fsS -X POST -H 'Content-Type: application/json' \
@@ -48,10 +49,12 @@ jobs:
             "$API_URL/legifrance/search" -o /tmp/lf-search.json
           grep -q '"totalResultNumber":[1-9]' /tmp/lf-search.json
           grep -q 'LEGIARTI000032041571' /tmp/lf-search.json
-          curl -fsS -X POST -H 'Content-Type: application/json' -d '{}' "$API_URL/legifrance/consult/getArticle" \
-            | tee /dev/stderr | grep -q '"article":null'
-          curl -fsS -X POST -H 'Content-Type: application/json' -d '{}' "$API_URL/legifrance/consult/getSectionByCid" \
-            | tee /dev/stderr | grep -q '"listSection":\[\]'
+          body=$(curl -fsS -X POST -H 'Content-Type: application/json' -d '{}' "$API_URL/legifrance/consult/getArticle")
+          echo "$body"
+          grep -q '"article":null' <<< "$body"
+          body=$(curl -fsS -X POST -H 'Content-Type: application/json' -d '{}' "$API_URL/legifrance/consult/getSectionByCid")
+          echo "$body"
+          grep -q '"listSection":\[\]' <<< "$body"
           code=$(curl -s -o /dev/null -w '%{http_code}' -X POST -H 'Content-Type: application/json' -d '{}' \
             "$API_URL/legifrance/consult/jorf")
           [ "$code" = 501 ] || { echo "jorf: $code"; exit 1; }
@@ -61,8 +64,10 @@ jobs:
 
       - name: JUDILIBRE proxy (the live upstream through PISTE)
         run: |
-          curl -fsS "$API_URL/judilibre.json" | grep -q '"openapi"'
-          curl -fsS "$API_URL/judilibre/healthcheck" | tee /dev/stderr | grep -q '"status"'
+          grep -q '"openapi"' <<< "$(curl -fsS "$API_URL/judilibre.json")"
+          health=$(curl -fsS "$API_URL/judilibre/healthcheck")
+          echo "$health"
+          grep -q '"status"' <<< "$health"
           curl -fsS "$API_URL/judilibre/search?query=brevet" -o /tmp/judilibre-search.json
           head -c 300 /tmp/judilibre-search.json | tee /dev/stderr; echo
           grep -q '"total"' /tmp/judilibre-search.json
@@ -72,15 +77,17 @@ jobs:
       - name: Frontend and its runtime config
         run: |
           # AnalogJS pre-renders every route: the served HTML must already contain the content.
-          curl -fsS "$WEB_URL/" | grep -q '<app-root'
-          curl -fsS "$WEB_URL/" | grep -q '<h1'
+          grep -q '<app-root' <<< "$(curl -fsS "$WEB_URL/")"
+          grep -q '<h1' <<< "$(curl -fsS "$WEB_URL/")"
           for route in fonctionnalites sources pour-qui tarifs ressources contact; do
-            curl -fsS --retry 3 --retry-all-errors "$WEB_URL/$route" | grep -q '<h1' || { echo "$route: not pre-rendered"; exit 1; }
+            grep -q '<h1' <<< "$(curl -fsS --retry 3 --retry-all-errors "$WEB_URL/$route")" || { echo "$route: not pre-rendered"; exit 1; }
           done
-          curl -fsS "$WEB_URL/sitemap.xml" | grep -q '<urlset'
+          grep -q '<urlset' <<< "$(curl -fsS "$WEB_URL/sitemap.xml")"
           code=$(curl -s -o /dev/null -w '%{http_code}' "$WEB_URL/nope-not-a-page")
           [ "$code" = 404 ] || { echo "unknown path: $code (expected 404)"; exit 1; }
-          curl -fsS "$WEB_URL/config.json" | tee /dev/stderr | grep -qF "\"apiUrl\":\"$API_URL\""
+          config=$(curl -fsS "$WEB_URL/config.json")
+          echo "$config"
+          grep -qF "\"apiUrl\":\"$API_URL\"" <<< "$config"
 
       - name: MCP server (e-actes DPoP authorization, in the API, served on both domains)
         run: |
@@ -106,7 +113,7 @@ jobs:
 
       - name: CORS for the frontend origin only
         run: |
-          curl -fsS -D - -o /dev/null -H "Origin: $WEB_URL" "$API_URL/healthz/readiness" \
-            | grep -qi "^access-control-allow-origin: $WEB_URL"
+          headers=$(curl -fsS -D - -o /dev/null -H "Origin: $WEB_URL" "$API_URL/healthz/readiness")
+          grep -qi "^access-control-allow-origin: $WEB_URL" <<< "$headers"
           code=$(curl -s -o /dev/null -w '%{http_code}' -H 'Origin: https://evil.example' "$API_URL/healthz/readiness")
           [ "$code" = 403 ] || { echo "foreign origin got $code"; exit 1; }
