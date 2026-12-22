@@ -10,7 +10,7 @@
 	</parent>
 	<groupId>app.eactes</groupId>
 	<artifactId>legi-api</artifactId>
-	<version>0.1.0</version>
+	<version>0.1.1</version>
 	<name>legi-api</name>
 	<description>Legifrance-compatible API over the DILA LEGI dataset</description>
 	<url/>
