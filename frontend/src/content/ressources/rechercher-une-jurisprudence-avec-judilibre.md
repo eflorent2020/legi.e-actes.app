@@ -54,11 +54,10 @@ seule foi d’une recherche vide.
 
 ## Les limites
 
-- L’assistant ne filtre pas encore par siège de juridiction (une cour d’appel donnée).
 - Les noms des parties sont retirés à la source ; le service ne réidentifie personne, et le serveur ne
   stocke pas les recherches.
 - Judilibre est interrogée en direct, avec une réponse gardée sept jours en cache : une décision publiée hier
   peut mettre quelques jours à apparaître pour une recherche déjà faite.
 
 Une décision attendue reste introuvable ? La première question à poser : est-elle publiée à la source ? La
-seconde, pour nous : `support@e-actes.app`.
+seconde, pour nous : `contact@e-actes.app`.

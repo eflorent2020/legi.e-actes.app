@@ -9,7 +9,6 @@
  *   /pour-qui             Avocats, juristes, étudiants, éditeurs
  *   /tarifs               Offres et abonnements
  *   /ressources           Guides et actualités (contus markdown, pré-rendus)
- *   /contact              Support, devis et signalement d'erreur
  *   /mentions-legales /confidentialite /accessibilite
  */
 
@@ -22,7 +21,6 @@ export const ROUTES = {
   pourQui: '/pour-qui',
   tarifs: '/tarifs',
   ressources: '/ressources',
-  contact: '/contact',
   mentionsLegales: '/mentions-legales',
   confidentialite: '/confidentialite',
   accessibilite: '/accessibilite',
@@ -30,11 +28,10 @@ export const ROUTES = {
 
 /** Les ressources écrites en markdown (`src/content/ressources/<slug>.md`). */
 export const RESSOURCES = [
-  { slug: 'l-ingenierie-de-contexte-expliquee-aux-avocats', categorie: 'Guide', date: '2026-12-21' },
+  { slug: 'l-ingenierie-de-contexte-pour-les-avocats', categorie: 'Guide', date: '2026-12-21' },
   { slug: 'connecter-un-assistant-ia-au-droit-francais', categorie: 'Guide', date: '2026-12-21' },
   { slug: 'version-d-un-article-a-une-date-donnee', categorie: 'Guide', date: '2026-12-12' },
   { slug: 'rechercher-une-jurisprudence-avec-judilibre', categorie: 'Guide', date: '2026-12-05' },
-  { slug: 'un-compte-e-actes-app-pour-le-serveur-mcp', categorie: 'Actualité', date: '2026-12-21' },
 ] as const;
 
 /**
@@ -48,7 +45,6 @@ export const PRERENDER_ROUTES: string[] = [
   ROUTES.pourQui,
   ROUTES.tarifs,
   ROUTES.ressources,
-  ROUTES.contact,
   ROUTES.mentionsLegales,
   ROUTES.confidentialite,
   ROUTES.accessibilite,

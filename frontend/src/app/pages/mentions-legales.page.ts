@@ -126,7 +126,7 @@ export const routeMeta: RouteMeta = {
           <li>Le service est fourni avec une exigence d’exactitude, sans garantie absolue : une indisponibilité, un retard d’import ou une divergence avec la source reste possible.</li>
           <li>Sont exclus les dommages indirects résultant d’un usage professionnel des données (décision, rédaction d’un acte, dépôt de mémoire) sans vérification auprès de la source officielle.</li>
           <li>Les opérations non encore implémentées répondent <code class="inline-code">501 Not Implemented</code> : aucune réponse ne vaut opération servie.</li>
-          <li>Tout signalement d’inexactitude est traité via <a [href]="'mailto:' + links.mail.support">{{ links.mail.support }}</a>.</li>
+          <li>Tout signalement d’inexactitude est traité via <a [href]="'mailto:' + links.mail.contact">{{ links.mail.contact }}</a>.</li>
         </ul>
       </section>
 

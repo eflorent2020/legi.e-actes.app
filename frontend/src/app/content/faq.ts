@@ -7,7 +7,7 @@ export const HOME_FAQ = [
   },
   {
     q: 'Avec quels assistants cela fonctionne-t-il ?',
-    a: 'Avec tout assistant compatible MCP qui accepte un serveur par son adresse : Claude (Claude Desktop, Claude Code), ChatGPT, Cursor, Cline, et Claudian, l’assistant intégré à e-actes.app dans Obsidian. Le branchement tient en une adresse.',
+    a: 'Avec tout assistant compatible MCP qui accepte un serveur par son adresse : Mistral, Claude, ChatGPT, et Claudian, l’assistant intégré à e-actes.app dans Obsidian. Le branchement tient en une adresse.',
   },
   {
     q: 'Mon assistant envoie-t-il mes dossiers à votre serveur ?',

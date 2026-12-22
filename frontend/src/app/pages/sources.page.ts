@@ -6,6 +6,7 @@ import { LegiIcon } from '../ui/icon';
 import { PageHero } from '../ui/page-hero';
 import { SectionHead } from '../ui/section';
 import { FaqList } from '../ui/blocks';
+import { mailHref } from '../ui/link';
 import { CORPORA_NEXT, CORPORA_SERVED, DATASETS, SOURCE_FAQ } from '../content/sources';
 import { ROUTES, SITE_URL } from '../content/routes';
 
@@ -211,7 +212,7 @@ export const routeMeta: RouteMeta = {
 
               @if (d.coverage?.length) {
                 <h4 class="subhead">Ouverture par juridiction</h4>
-                <dl class="kv">
+                <dl class="kv kv--coverage">
                   @for (c of d.coverage; track c.where) {
                     <dt>{{ c.where }}</dt>
                     <dd>{{ c.since }}</dd>
@@ -334,7 +335,7 @@ export const routeMeta: RouteMeta = {
             </p>
           </div>
           <div class="cta__actions">
-            <a class="btn btn--primary btn--lg" [routerLink]="ROUTES.contact">Nous écrire</a>
+            <a class="btn btn--primary btn--lg" [href]="writeHref">Nous écrire</a>
             <a class="btn btn--onDark btn--lg" [routerLink]="ROUTES.fonctionnalites">
               Le serveur MCP
             </a>
@@ -346,6 +347,7 @@ export const routeMeta: RouteMeta = {
 })
 export default class SourcesPage {
   protected readonly ROUTES = ROUTES;
+  protected readonly writeHref = mailHref('mcp.e-actes.app — Nous écrire');
 
   protected readonly chips = [
     'Légifrance',

@@ -5,6 +5,8 @@
  * lancement, affichés comme tels (voir la note de la page Tarifs et `docs/FRONTEND.md`).
  */
 
+import { mailHref } from '../ui/link';
+
 export interface Plan {
   id: string;
   name: string;
@@ -27,8 +29,8 @@ export const PLANS: Plan[] = [
     tagline: 'Pour essayer sur vos propres questions',
     monthly: 0,
     yearly: 0,
-    priceNote: 'pendant 3 mois, usage non commercial',
-    cta: { label: 'Demander un accès', to: '/contact?s=autre&plan=decouverte' },
+    priceNote: 'pendant 3 mois',
+    cta: { label: 'Demander un accès', to: mailHref('mcp.e-actes.app — Demander un accès · offre Découverte') },
     for: 'Avocats qui veulent essayer, étudiants, enseignants.',
     includes: [
       'Un compte e-actes.app',
@@ -45,7 +47,7 @@ export const PLANS: Plan[] = [
     monthly: 12,
     yearly: 120,
     priceNote: 'par utilisateur, TVA incluse',
-    cta: { label: 'Réserver mon accès', to: '/contact?s=autre&plan=cabinet' },
+    cta: { label: 'Réserver mon accès', to: mailHref('mcp.e-actes.app — Réserver mon accès · offre Cabinet') },
     highlight: true,
     badge: 'Le plus demandé',
     for: 'Avocats indépendants, cabinets, juristes.',
@@ -53,6 +55,22 @@ export const PLANS: Plan[] = [
       'Tout Découverte, pour un usage professionnel',
       'Accès prioritaire au serveur et à Judilibre',
       'Assistance par courriel sous un jour ouvré',
+    ],
+    limits: '10 000 requêtes par mois.',
+  },
+  {
+    id: 'integrale',
+    name: 'Intégrale',
+    tagline: 'Le serveur MCP, l’application e-actes et l’OCR',
+    monthly: 29,
+    yearly: 290,
+    priceNote: 'par utilisateur, TVA incluse',
+    cta: { label: 'Demander un accès', to: mailHref('mcp.e-actes.app — Demander un accès · offre Intégrale') },
+    for: 'Cabinets qui veulent l’ensemble : le droit à la source et la gestion du cabinet.',
+    includes: [
+      'Tout l’abonnement Cabinet, pour un usage professionnel',
+      'L’application e-actes pour Obsidian : dossiers, pièces, délais et audiences',
+      'L’OCR inclus : PDF et images scannés convertis en Markdown',
     ],
     limits: '10 000 requêtes par mois.',
   },

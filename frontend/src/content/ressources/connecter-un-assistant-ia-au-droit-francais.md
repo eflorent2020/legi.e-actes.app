@@ -19,7 +19,7 @@ configurer au-delà de votre compte e-actes.app, et l’assistant travaille sur 
 dossiers.
 
 **Avec votre assistant habituel.** Tout assistant compatible MCP qui accepte un serveur par son adresse
-convient : Claude (Claude Desktop, Claude Code), ChatGPT, Cursor, Cline… Il suffit de lui déclarer l’adresse du serveur, avec
+convient : Mistral, Claude, ChatGPT, … Il suffit de lui déclarer l’adresse du serveur, avec
 votre compte e-actes.app :
 
 ```json
@@ -33,8 +33,8 @@ votre compte e-actes.app :
 }
 ```
 
-Le mode d’emploi exact dépend de l’assistant ; si vous bloquez, écrivez-nous, nous faisons le branchement avec
-vous.
+Le mode d’emploi exact dépend de l’assistant ; celui-ci saura vous répondre facilement sur comment configurer
+un nouveau MCP.
 
 ## Ce que l’assistant peut alors faire
 
@@ -72,12 +72,11 @@ sur une copie anonymisée, comme le fait e-actes.app.
 
 - Judilibre ne contient que ce qui est publié : une décision absente de la base n’existe pas pour
   l’assistant, et la chambre du conseil n’est pas diffusée.
-- L’assistant ne filtre pas encore par siège de juridiction.
 - Un assistant qui cite n’est pas un assistant qui vérifie : contrôlez les références avant de les porter dans
   un acte.
 
 ## Pour commencer
 
-1. Demandez votre accès depuis la page [Contact](/contact).
+1. Demandez votre accès en écrivant à [contact@e-actes.app](mailto:contact@e-actes.app).
 2. Installez e-actes.app, ou déclarez l’adresse du serveur dans votre assistant.
 3. Posez une question dont vous connaissez la réponse, et comparez avec Légifrance.

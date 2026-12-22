@@ -5,6 +5,7 @@ import { injectContent, injectContentFiles } from '@analogjs/content';
 import { injectParams, type RouteMeta } from '@analogjs/router';
 
 import { LegiIcon } from '../../ui/icon';
+import { mailHref } from '../../ui/link';
 import { LINKS } from '../../content/site';
 import { ROUTES } from '../../content/routes';
 
@@ -159,7 +160,7 @@ export const routeMeta: RouteMeta = {
                 Publié sur {{ links.domain }}. Une question sur ce guide, ou un exemple qui ne répond pas comme
                 écrit : écrivez-nous.
               </p>
-              <a class="btn btn--secondary btn--sm" [routerLink]="ROUTES.contact">
+              <a class="btn btn--secondary btn--sm" [href]="questionHref">
                 Poser une question
                 <legi-icon name="arrow-right" [size]="15" />
               </a>
@@ -187,7 +188,7 @@ export const routeMeta: RouteMeta = {
               <legi-icon name="arrow-left" [size]="16" />
               Toutes les ressources
             </a>
-            <a class="btn btn--secondary" [routerLink]="ROUTES.contact">Signaler le lien</a>
+            <a class="btn btn--secondary" [href]="brokenHref">Signaler le lien</a>
           </div>
         </div>
       }
@@ -197,6 +198,9 @@ export const routeMeta: RouteMeta = {
 export default class RessourceDetailPage {
   protected readonly ROUTES = ROUTES;
   protected readonly links = { ...LINKS, domain: 'mcp.e-actes.app' };
+
+  protected readonly questionHref = mailHref('mcp.e-actes.app — Question sur un guide');
+  protected readonly brokenHref = mailHref('mcp.e-actes.app — Lien de guide introuvable');
 
   private readonly params = injectParams();
 

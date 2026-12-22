@@ -26,6 +26,10 @@ import { parseLink } from './link';
               </span>
             </a>
             <p>{{ site.description }}</p>
+            <p class="footer-note">
+              Aucune télémétrie, aucune publicité, aucun cookie de suivi : ni sur ce site, ni dans
+              le service.
+            </p>
             <legi-api-status />
           </div>
 
@@ -37,7 +41,8 @@ import { parseLink } from './link';
                   <li>
                     @if (link.external) {
                       <a [href]="link.path" rel="noopener"
-                        >{{ link.label }} <legi-icon name="external" [size]="13"
+                        >{{ link.label }}
+                        <legi-icon [name]="link.route.startsWith('mailto:') ? 'mail' : 'external'" [size]="13"
                       /></a>
                     } @else {
                       <a
@@ -64,7 +69,7 @@ import { parseLink } from './link';
             <li><a [routerLink]="ROUTES.confidentialite">Confidentialité</a></li>
             <li><a [routerLink]="ROUTES.accessibilite">Accessibilité</a></li>
             <li>
-              <a [href]="'mailto:' + links.mail.support">{{ links.mail.support }}</a>
+              <a [href]="'mailto:' + links.mail.contact">{{ links.mail.contact }}</a>
             </li>
           </ul>
         </div>

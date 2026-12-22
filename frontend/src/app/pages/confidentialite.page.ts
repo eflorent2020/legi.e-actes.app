@@ -47,7 +47,7 @@ export const routeMeta: RouteMeta = {
           </li>
           <li>
             <legi-icon name="check" [size]="18" />
-            <span>Le formulaire de contact <strong>n’envoie rien à un serveur</strong> : il prépare un courriel dans votre logique messagerie. Rien n’est enregistré de notre côté.</span>
+            <span>Les liens « Nous écrire » <strong>n’envoient rien à un serveur</strong> : ils préparent un courriel dans votre logiciel de messagerie. Rien n’est enregistré de notre côté.</span>
           </li>
           <li>
             <legi-icon name="check" [size]="18" />

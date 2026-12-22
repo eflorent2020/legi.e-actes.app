@@ -54,4 +54,4 @@ numérotation d’alors ». Et vérifiez le numéro qu’il vous rend.
 
 Prenez une décision que vous connaissez, demandez à l’assistant l’article à la date des faits, et comparez
 avec la rédaction que cite la juridiction. Si elle diffère de la publication officielle, le problème est chez
-nous : écrivez à `support@e-actes.app` avec la référence et la date.
+nous : écrivez à `contact@e-actes.app` avec la référence et la date.

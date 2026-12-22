@@ -6,6 +6,7 @@ import { LegiIcon } from '../ui/icon';
 import { PageHero } from '../ui/page-hero';
 import { SectionHead } from '../ui/section';
 import { FaqList, PlanCard } from '../ui/blocks';
+import { mailHref } from '../ui/link';
 import { BILLING_FAQ, PLANS } from '../content/plans';
 import { LINKS } from '../content/site';
 import { ROUTES } from '../content/routes';
@@ -92,7 +93,7 @@ export const routeMeta: RouteMeta = {
           <span class="save">2 mois offerts</span>
         </button>
       </div>
-      <a class="btn btn--secondary" [routerLink]="ROUTES.contact">
+      <a class="btn btn--secondary" [href]="volumeHref">
         Parler d’un volume particulier
         <legi-icon name="arrow-right" [size]="16" />
       </a>
@@ -137,7 +138,7 @@ export const routeMeta: RouteMeta = {
               </li>
               <li>
                 <legi-icon name="target" [size]="18" />
-                <span>Gratuité maintenue pour l’usage non commercial, les étudiants et l’enseignement.</span>
+                <span>Gratuité maintenue pour les étudiants et l’enseignement.</span>
               </li>
               <li>
                 <legi-icon name="shield" [size]="18" />
@@ -164,11 +165,11 @@ export const routeMeta: RouteMeta = {
             <h2>Essayez sur vos dossiers, décidez ensuite.</h2>
             <p class="lede" style="margin-top:.75rem">
               Trois mois pour poser à votre assistant les questions de votre pratique et vérifier ce qu’il
-              vous rend. Ensuite, l’offre Cabinet, ou rien.
+              vous rend. Ensuite, l’offre Cabinet, l’offre Intégrale, ou rien.
             </p>
           </div>
           <div class="cta__actions">
-            <a class="btn btn--primary btn--lg" [routerLink]="ROUTES.contact">Demander un accès</a>
+            <a class="btn btn--primary btn--lg" [href]="accessHref">Demander un accès</a>
           </div>
         </div>
       </div>
@@ -180,6 +181,9 @@ export default class TarifsPage {
   protected readonly links = LINKS;
   protected readonly plans = PLANS;
   protected readonly faq = BILLING_FAQ;
+
+  protected readonly volumeHref = mailHref('mcp.e-actes.app — Un volume particulier');
+  protected readonly accessHref = mailHref('mcp.e-actes.app — Demander un accès');
 
   protected readonly period = signal<Period>('monthly');
 

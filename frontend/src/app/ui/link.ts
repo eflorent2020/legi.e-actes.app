@@ -6,8 +6,10 @@
  * passent séparément, ce que fait ce découpage.
  */
 
+import { LINKS } from '../content/site';
+
 export interface ParsedLink {
-  /** Une URL complète pointe hors du site : elle se rend avec `href`. */
+  /** Une URL complète (http(s) ou mailto) pointe hors du site : elle se rend avec `href`. */
   external: boolean;
   route: string;
   fragment?: string;
@@ -15,7 +17,7 @@ export interface ParsedLink {
 }
 
 export function parseLink(path: string): ParsedLink {
-  if (/^https?:\/\//i.test(path)) return { external: true, route: path };
+  if (/^(https?:\/\/|mailto:)/i.test(path)) return { external: true, route: path };
 
   const [beforeFragment, fragment] = path.split('#');
   const [route, search] = beforeFragment.split('?');
@@ -27,4 +29,9 @@ export function parseLink(path: string): ParsedLink {
     fragment: fragment || undefined,
     queryParams: Object.keys(params).length ? params : undefined,
   };
+}
+
+/** Un lien « nous écrire » : ouvre la messagerie du visiteur, objet pré-rempli. */
+export function mailHref(subject: string): string {
+  return `mailto:${LINKS.mail.contact}?subject=${encodeURIComponent(subject)}`;
 }
