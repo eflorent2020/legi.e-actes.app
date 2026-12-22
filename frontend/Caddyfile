@@ -36,6 +36,12 @@
 	# /tarifs -> /tarifs/index.html, /ressources/<slug> -> .../index.html, real files as themselves.
 	try_files {path} {path}/index.html {path}.html
 
+	# L'ancienne adresse du guide d'ingénierie de contexte, renommée : les liens partagés suivent.
+	redir /ressources/l-ingenierie-de-contexte-expliquee-aux-avocats* /ressources/l-ingenierie-de-contexte-pour-les-avocats permanent
+
+	# L'article « un compte e-actes.app pour le serveur MCP », retiré : renvoi vers les ressources.
+	redir /ressources/un-compte-e-actes-app-pour-le-serveur-mcp* /ressources permanent
+
 	file_server
 
 	handle_errors {

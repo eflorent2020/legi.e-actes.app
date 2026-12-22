@@ -73,15 +73,26 @@ export class FaqList {
 
       <p class="plan__quota">{{ plan().limits }}</p>
 
-      <a
-        class="btn"
-        [class.btn--primary]="plan().highlight"
-        [class.btn--secondary]="!plan().highlight"
-        [routerLink]="cta().route"
-        [fragment]="cta().fragment"
-      >
-        {{ plan().cta.label }}
-      </a>
+      @if (cta().external) {
+        <a
+          class="btn"
+          [class.btn--primary]="plan().highlight"
+          [class.btn--secondary]="!plan().highlight"
+          [href]="cta().route"
+        >
+          {{ plan().cta.label }}
+        </a>
+      } @else {
+        <a
+          class="btn"
+          [class.btn--primary]="plan().highlight"
+          [class.btn--secondary]="!plan().highlight"
+          [routerLink]="cta().route"
+          [fragment]="cta().fragment"
+        >
+          {{ plan().cta.label }}
+        </a>
+      }
     </article>
   `,
 })
@@ -89,7 +100,7 @@ export class PlanCard {
   readonly plan = input.required<Plan>();
   readonly period = input<'monthly' | 'yearly'>('monthly');
 
-  /** L’appel à l’action d’une offre peut viser une ancre (`/sources#judilibre`). */
+  /** L’appel à l’action d’une offre peut viser une ancre (`/sources#judilibre`) ou un courriel (`mailto:`). */
   protected readonly cta = computed(() => parseLink(this.plan().cta.to));
 
   protected amount(): number | null {

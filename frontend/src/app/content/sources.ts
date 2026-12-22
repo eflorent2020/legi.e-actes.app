@@ -265,10 +265,6 @@ export const SOURCE_FAQ = [
     a: 'Trois causes à ne pas confondre. La décision a pu être rendue hors audience publique : la chambre du conseil n’est pas diffusée, ce qui exclut la majorité du contentieux familial devant le juge aux affaires familiales. Elle peut être absente d’une sélection (CASS, CAPP), ce qui ne dit rien de son existence. Enfin, la juridiction a pu rejoindre Judilibre récemment : cours d’appel depuis avril 2022, tribunaux de commerce depuis fin 2024, tribunaux judiciaires et conseils de prud’hommes en matière civile depuis le 30 septembre 2025.',
   },
   {
-    q: 'L’assistant peut-il chercher dans le ressort d’une cour d’appel ?',
-    a: 'Pas encore par les outils de l’assistant : le filtre par siège de juridiction n’y est pas exposé. Il peut en revanche lire la liste des juridictions et filtrer par chambre, solution, période et publication. Le filtre par siège existe dans l’API, pour les logiciels.',
-  },
-  {
     q: 'Et si une donnée manque ou est fausse ?',
     a: 'Écrivez-nous avec la référence en cause : chaque écart avec la source officielle est un défaut, et il est traité comme tel.',
   },

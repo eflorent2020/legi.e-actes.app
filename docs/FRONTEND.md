@@ -20,7 +20,6 @@ npx vitest run     # tests (jsdom)
 | `/pour-qui` | Avocats, juristes, étudiants, éditeurs (`#avocats`…), offre conseillée par profil |
 | `/tarifs` | Découverte (compte gratuit, 3 mois) et Cabinet, FAQ de facturation |
 | `/ressources`, `/ressources/<slug>` | Guides et actualités en Markdown (`src/content/ressources/`) |
-| `/contact` | Accès, aide au branchement, devis, erreur de donnée (`?s=support\|devis\|correction\|autre`) |
 | `/mentions-legales`, `/confidentialite`, `/accessibilite` | Légal |
 | `/404` | Page introuvable pré-rendue |
 

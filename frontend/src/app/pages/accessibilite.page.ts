@@ -1,11 +1,9 @@
 import { ChangeDetectionStrategy, Component } from '@angular/core';
-import { RouterLink } from '@angular/router';
 import type { RouteMeta } from '@analogjs/router';
 
 import { LegiIcon } from '../ui/icon';
 import { LegalShell } from '../ui/legal-shell';
 import { LINKS, SITE } from '../content/site';
-import { ROUTES } from '../content/routes';
 
 export const routeMeta: RouteMeta = {
   title: 'Accessibilité : déclaration de conformité — mcp.e-actes.app',
@@ -15,7 +13,7 @@ export const routeMeta: RouteMeta = {
 @Component({
   selector: 'page-accessibilite',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [RouterLink, LegiIcon, LegalShell],
+  imports: [LegiIcon, LegalShell],
   template: `
     <legi-legal-shell
       crumb="Accessibilité"
@@ -35,7 +33,7 @@ export const routeMeta: RouteMeta = {
           <dt>Méthode</dt>
           <dd>Vérification des gabarits, des contrastes, de la structure de titres, du focus visible, du zoom à 200 %, de la navigation sans pointeur ; lecture des pages avec un lecteur d’écran (NVDA / Firefox, VoiceOver / Safari).</dd>
           <dt>Pages testées</dt>
-          <dd>Accueil, Fonctionnalités, Sources, Pour qui, Tarifs, Ressources et une fiche guide, Contact.</dd>
+          <dd>Accueil, Fonctionnalités, Sources, Pour qui, Tarifs, Ressources et une fiche guide.</dd>
           <dt>Technologies</dt>
           <dd>Angular 22, AnalogJS (HTML pré-rendu), CSS natif. Le site fonctionne JavaScript désactivé pour la lecture du contenu, car les pages sont livrées en HTML statique.</dd>
           <dt>Date de test</dt>
@@ -120,7 +118,7 @@ export const routeMeta: RouteMeta = {
         <h2>5. Signaler un blocage, obtenir une version accessible</h2>
         <p>
           Si une page vous empêche d’accéder à une information, écrivez à
-          <a [href]="'mailto:' + links.mail.support">{{ links.mail.support }}</a> en indiquant l’adresse de la
+          <a [href]="'mailto:' + links.mail.contact">{{ links.mail.contact }}</a> en indiquant l’adresse de la
           page et le problème rencontré. Nous répondons sous quinze jours ouvrables et fournissons l’information
           par un moyen alternatif : texte brut, courriel, ou document au format demandé. Pour un usage
           professionnel lié à un dossier, la réponse prioritaire est de renvoyer directement la donnée depuis
@@ -138,8 +136,7 @@ export const routeMeta: RouteMeta = {
           L’accessibilité est traitée comme un défaut : une non-conformité signalée entre dans la file du
           dépôt avec les autres anomalies. Prochaine revue complète du site : après l’ouverture de
           l’application de consultation, qui sera testée dès sa première version — un outil de travail pour des
-          professionnels du droit n’a pas le droit d’être inégalitaire. Voir aussi la page
-          <a [routerLink]="ROUTES.contact">Contact</a>.
+          professionnels du droit n’a pas le droit d’être inégalitaire.
         </p>
       </section>
     </legi-legal-shell>
@@ -148,5 +145,4 @@ export const routeMeta: RouteMeta = {
 export default class AccessibilitePage {
   protected readonly site = SITE;
   protected readonly links = LINKS;
-  protected readonly ROUTES = ROUTES;
 }

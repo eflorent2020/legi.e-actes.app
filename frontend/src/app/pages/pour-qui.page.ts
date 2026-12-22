@@ -6,6 +6,7 @@ import { LegiIcon } from '../ui/icon';
 import { PageHero } from '../ui/page-hero';
 import { SectionHead } from '../ui/section';
 import { FaqList, type FaqItem } from '../ui/blocks';
+import { mailHref } from '../ui/link';
 import { AUDIENCES, USE_CASES } from '../content/audiences';
 import { PLANS } from '../content/plans';
 import { SOURCE_FAQ } from '../content/sources';
@@ -20,11 +21,9 @@ const NEXT_STEP: Record<string, { to: string; fragment: string; label: string }>
   developpeurs: { to: ROUTES.sources, fragment: 'corpora-h', label: 'Les sources, corpus par corpus' },
 };
 
-/** Lien d’une carte d’offre : ancre interne ou formulaire filtré. */
+/** Lien d’une carte d’offre : courriel pré-rempli, offre rappelée en objet. */
 interface VolumeLink {
-  to: string;
-  fragment?: string;
-  query?: Record<string, string>;
+  href: string;
   label: string;
 }
 
@@ -41,6 +40,12 @@ const VOLUMES = [
     icon: 'briefcase',
     situation: 'Vous citez tous les jours',
     text: 'L’assistant devient un outil de travail du cabinet : un accès prioritaire, un quota confortable et une assistance qui répond.',
+  },
+  {
+    planId: 'integrale',
+    icon: 'layers',
+    situation: 'Vous voulez tout l’équipement',
+    text: 'Le serveur MCP, l’application e-actes pour Obsidian et l’OCR : le cabinet complet, dans un seul abonnement.',
   },
 ] as const;
 
@@ -126,7 +131,7 @@ export const routeMeta: RouteMeta = {
       [chips]="chips"
     >
       <a class="btn btn--primary" [routerLink]="ROUTES.tarifs">Comparer les offres</a>
-      <a class="btn btn--secondary" [routerLink]="ROUTES.contact">Parler de votre cas</a>
+      <a class="btn btn--secondary" [href]="caseHref">Parler de votre cas</a>
     </legi-page-hero>
 
     <!-- Profils ------------------------------------------------------------->
@@ -177,7 +182,7 @@ export const routeMeta: RouteMeta = {
                     Offre conseillée : {{ a.plan }}
                     <legi-icon name="arrow-right" [size]="16" />
                   </a>
-                  <a class="btn btn--secondary" [routerLink]="ROUTES.contact">Parler de votre cas</a>
+                  <a class="btn btn--secondary" [href]="caseHref">Parler de votre cas</a>
                 </div>
 
                 <p class="nextstep">
@@ -237,9 +242,9 @@ export const routeMeta: RouteMeta = {
         <legi-section-head
           eyebrow="Volume"
           title="Quelle offre, selon votre usage"
-          text="Deux offres suffisent. Leurs limites et leur facturation sont sur la page Tarifs."
+          text="Trois offres suffisent. Leurs limites et leur facturation sont sur la page Tarifs."
         />
-        <div class="grid grid--2">
+        <div class="grid grid--3">
           @for (v of volumes; track v.planId) {
             <article class="card">
               <span class="card__icon">
@@ -265,9 +270,7 @@ export const routeMeta: RouteMeta = {
                 </span>
                 <a
                   class="textlink"
-                  [routerLink]="v.link.to"
-                  [fragment]="v.link.fragment"
-                  [queryParams]="v.link.query"
+                  [href]="v.link.href"
                 >
                   {{ v.link.label }}
                   <legi-icon name="arrow-right" [size]="15" />
@@ -300,7 +303,7 @@ export const routeMeta: RouteMeta = {
             </p>
           </div>
           <div class="cta__actions">
-            <a class="btn btn--primary btn--lg" [routerLink]="ROUTES.contact">Nous écrire</a>
+            <a class="btn btn--primary btn--lg" [href]="writeHref">Nous écrire</a>
             <a class="btn btn--onDark btn--lg" [routerLink]="ROUTES.tarifs">Voir les tarifs</a>
           </div>
         </div>
@@ -312,6 +315,9 @@ export default class PourQuiPage {
   protected readonly ROUTES = ROUTES;
   protected readonly audiences = AUDIENCES;
   protected readonly useCases = USE_CASES;
+
+  protected readonly caseHref = mailHref('mcp.e-actes.app — Parler de votre cas');
+  protected readonly writeHref = mailHref('mcp.e-actes.app — Nous écrire');
 
   protected readonly chips = [
     'Légifrance et Judilibre',
@@ -343,15 +349,16 @@ export default class PourQuiPage {
       throw new Error(`palier sans offre correspondante : ${volume.planId} — voir content/plans.ts`);
     }
     const monthly = plan.monthly;
-    const link: VolumeLink =
-      volume.planId === 'decouverte'
-        ? { to: ROUTES.contact, query: { s: 'autre', plan: volume.planId }, label: 'Demander un accès' }
-        : { to: ROUTES.contact, query: { s: 'autre', plan: volume.planId }, label: 'Réserver mon accès' };
+    const label = plan.cta.label;
+    const link: VolumeLink = {
+      href: mailHref(`mcp.e-actes.app — ${label} · offre ${plan.name}`),
+      label,
+    };
     return {
       ...volume,
       name: plan.name,
       price: monthly === null || monthly === undefined ? 'Sur devis' : monthly === 0 ? 'Gratuit' : `${monthly} €`,
-      note: monthly === 0 ? 'usage non commercial' : plan.priceNote,
+      note: plan.priceNote,
       points: plan.includes.slice(0, 3),
       link,
     };

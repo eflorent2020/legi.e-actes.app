@@ -8,7 +8,7 @@ import { LegiIcon } from '../../ui/icon';
 import { PageHero } from '../../ui/page-hero';
 import { SectionHead } from '../../ui/section';
 import { LINKS } from '../../content/site';
-import { ROUTES } from '../../content/routes';
+import { RESSOURCES, ROUTES } from '../../content/routes';
 
 /** Attributs de frontmatter des fichiers `src/content/ressources/*.md`. */
 interface RessourceAttrs {
@@ -99,7 +99,6 @@ export const routeMeta: RouteMeta = {
       eyebrow="Guides et actualités"
       title="Faire travailler votre assistant sur le droit"
       lede="Des guides courts, sur des questions de pratique : brancher l’assistant, lui faire lire un article à la bonne date, lui faire chercher la jurisprudence. Et les nouvelles du service."
-      [chips]="[count() + ' contenus', 'Guides', 'Actualités']"
     >
       <div class="tabs" role="group" aria-label="Filtrer par catégorie" style="border:0;margin:0;padding:0">
         @for (cat of categories; track cat) {
@@ -175,7 +174,7 @@ export const routeMeta: RouteMeta = {
               <p class="small">
                 Les guides décrivent ce qui fonctionne aujourd’hui. Si un exemple ne répond pas comme écrit,
                 c’est un défaut : écrivez à
-                <a [href]="'mailto:' + links.mail.support">{{ links.mail.support }}</a>.
+                <a [href]="'mailto:' + links.mail.contact">{{ links.mail.contact }}</a>.
               </p>
             </div>
           </aside>
@@ -197,13 +196,20 @@ export default class RessourcesListPage {
   protected readonly categories = ['Tout', 'Guide', 'Actualité'] as const;
   protected readonly category = signal<string>(this.initialCategory());
 
-  protected readonly count = computed(() => this.all.length);
-
   protected readonly visible = computed(() => {
     const cat = this.category();
     const items = cat === 'Tout' ? this.all : this.all.filter((f) => f.attributes['categorie'] === cat);
-    return [...items].sort((a, b) => this.dateKey(b).localeCompare(this.dateKey(a)));
+    return [...items].sort(
+      (a, b) =>
+        this.dateKey(b).localeCompare(this.dateKey(a)) || this.editorialRank(a) - this.editorialRank(b),
+    );
   });
+
+  /** À date égale, l'ordre de `RESSOURCES` départage : la fiche choisie reste en tête. */
+  private editorialRank(file: { slug?: string }): number {
+    const rank = RESSOURCES.findIndex((r) => r.slug === file.slug);
+    return rank === -1 ? RESSOURCES.length : rank;
+  }
 
   /** Clé de tri `AAAA-MM-JJ`, quelle que soit la forme renvoyée par le YAML. */
   private dateKey(file: { attributes: RessourceAttrs }): string {

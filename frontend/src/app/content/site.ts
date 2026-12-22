@@ -15,7 +15,7 @@ export const EDITOR = {
   name: 'Maître Isabelle Rostaing-Tayard',
   profession: 'avocat au Barreau de Lyon (toque 1919), exerçant à titre individuel',
   address: '123 rue Garibaldi, 69006 Lyon',
-  email: 'support@e-actes.app',
+  email: 'contact@e-actes.app',
   siren: '529 672 735',
   vat: 'FR 10 529 672 735',
   director: 'Isabelle Rostaing-Tayard',
@@ -42,19 +42,17 @@ export const LINKS = {
   eactes: 'https://www.e-actes.app',
   mail: {
     contact: 'contact@e-actes.app',
-    support: 'support@e-actes.app',
     privacy: 'dpo@e-actes.app',
   },
 } as const;
 
-/** Navigation principale — six entrées, sans appel à l'action dans l'en-tête. */
+/** Navigation principale — cinq entrées, sans appel à l'action dans l'en-tête. */
 export const NAV = [
   { label: 'Le serveur MCP', path: ROUTES.fonctionnalites },
   { label: 'Sources', path: ROUTES.sources },
   { label: 'Pour qui ?', path: ROUTES.pourQui },
   { label: 'Tarifs', path: ROUTES.tarifs },
   { label: 'Ressources', path: ROUTES.ressources },
-  { label: 'Contact', path: ROUTES.contact },
 ] as const;
 
 /** Plan du site, en pied de page, dans l'ordre de l'arborescence. */
@@ -82,7 +80,7 @@ export const FOOTER_COLUMNS = [
     links: [
       { label: 'Guides', path: `${ROUTES.ressources}?c=Guide` },
       { label: 'Actualités', path: `${ROUTES.ressources}?c=Actualité` },
-      { label: 'Support', path: `${ROUTES.contact}?s=support` },
+      { label: 'Support', path: `mailto:${LINKS.mail.contact}` },
     ],
   },
   {
@@ -103,7 +101,7 @@ export const NUMBERS = [
   { value: '1 300 000', label: 'décisions dans Judilibre', note: 'interrogée en direct' },
 ] as const;
 
-/** Les trois promesses, reprises en accueil et en page de contact. */
+/** Les trois promesses, reprises en accueil. */
 export const PILLARS = [
   {
     icon: 'book-open',
