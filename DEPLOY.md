@@ -145,7 +145,7 @@ authorized by **e-actes.app account tokens**: DPoP-bound ES256 access tokens iss
 `https://api.e-actes.app` (`LEGI_AUTH_ISSUER`, JWKS at `<issuer>/.well-known/jwks.json`), resource
 `https://mcp.e-actes.app`, scope `mcp:tools`, roles `CUSTOMER`/`FREEBIE` — verified offline by
 `app.eactes.legi.auth` (e-actes.app/DESIGN.md §2); anonymous calls get `401` + a `DPoP` challenge, only the
-`GET /mcp` card is public. Its JUDILIBRE answers are cached in-process 7 days (saves the PISTE quota).
+`GET /mcp` card is public. Its JUDILIBRE answers are cached in-process 1 day (saves the PISTE quota).
 `docker compose logs -f api | grep mcp:` shows one line per tool call (IP, account/device, tool, duration —
 never the query, never the token).
 

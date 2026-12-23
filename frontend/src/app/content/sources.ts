@@ -26,7 +26,7 @@ export const DATASETS: Dataset[] = [
     volume: [
       { value: '1 300 000', label: 'décisions dans la base officielle' },
       { value: '20', label: 'paramètres de recherche' },
-      { value: '7 jours', label: 'de conservation d’une réponse en cache' },
+      { value: '1 jour', label: 'de conservation d’une réponse en cache' },
     ],
     coverage: [
       { where: 'Cour de cassation', since: 'arrêts publiés et inédits, depuis 1947' },
