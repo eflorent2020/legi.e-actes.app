@@ -1,0 +1,261 @@
+# JUDILIBRE : copie locale exhaustive (plan de réalisation)
+
+> Plan direct, à exécuter par un agent phase par phase. **Étape A** : on code l'aspiration, on la lance, l'API
+> reste en proxy (`live`). **Étape B**, quand on le décide : index, service local, mode `shadow` sur 100 % du
+> trafic, puis bascule en `local` quand l'écart est validé. À l'intérieur d'une étape, pas d'intervention
+> humaine : chaque choix a une valeur par défaut fixée dans la conception, et chaque phase se termine par des
+> critères que l'agent vérifie lui-même. Deux décisions restent humaines : démarrer l'étape B, et passer en
+> `local`. Les références « § » renvoient à la conception : [JUDILIBRE-importer.md](JUDILIBRE-importer.md).
+
+Conventions du dépôt : Java 25 / Spring Boot, migrations Flyway, tests JUnit + Testcontainers ; règle `cccc`
+(AGENT.md) : toute fonction de complexité cognitive > 5 a des tests ; messages et docs en français ou anglais
+comme les fichiers voisins. Une PR par phase, sur une branche `feature/judilibre-<phase>`.
+
+Quotas à appliquer partout ([§4](JUDILIBRE-importer.md)), d'après l'en-tête `x-rate-limit` observé :
+1 000 000 appels / jour (00:00 UTC) et 20 / s, **partagés** avec le proxy et les outils MCP (identifiants
+`LEGI_JUDILIBRE_CLIENT_ID/SECRET` existants). Réglages par défaut de l'importeur :
+
+| Variable | Défaut | Rôle |
+|---|---|---|
+| `LEGI_JUDILIBRE_IMPORT_RPS` | 4 | débit maximal de l'importeur (16/s restent au proxy) |
+| `LEGI_JUDILIBRE_IMPORT_CONCURRENCY` | 2 | requêtes `/scan` simultanées |
+| `LEGI_JUDILIBRE_DAILY_CALLS` | 50 000 | budget propre de l'import complet, en appels par jour UTC |
+| `LEGI_JUDILIBRE_DAILY_BYTES` | 50 Go | budget propre de l'import complet, en volume par jour UTC (un import ≈ 37 Go tient dans la journée) |
+| `LEGI_JUDILIBRE_DELTA_DAILY_CALLS` | 10 000 | budget propre du delta et des contrôles (séparé : une pause de l'import ne bloque jamais le delta) |
+| `LEGI_JUDILIBRE_RESERVE` | 200 000 | sous ce reste journalier annoncé par PISTE, l'**import complet** se met en pause (pas le delta) |
+
+Règle de prudence en production : on ne cherche jamais à atteindre une limite pour l'observer ; tout appel à
+l'API respecte les réglages ci-dessus.
+
+## Vue d'ensemble
+
+| Phase | Contenu | Mode de l'API | Travail (agent) | Durée calendaire |
+|---|---|---|---|---|
+| **0** | cache du proxy `JudilibreUpstream` : 7 jours → 1 jour | `live` | ≈ 1 h | |
+| **A** | aspiration complète + synchro + contrôles + statut (verrou, règles d'écriture, alertes inclus) | `live` | 3 – 4 j | + ≈ 1 h 15 d'aspiration, puis 7 nuits d'observation |
+| *décision humaine : démarrer l'étape B* | | | | |
+| **B1** | fiabiliser `SearchIndexer` | `live` | ≈ 1 j | + 1 nuit (test pendant un `sync`) |
+| **B2** | index ES JUDILIBRE | `live` | 1 – 1,5 j | + 30 – 60 min de construction |
+| **B3** | service local + mode `shadow` léger | `live` | 3 – 4 j | |
+| **B4** | `shadow` en production, ajustements | `shadow` | selon les écarts | ≥ 14 jours |
+| *décision humaine : passer en `local` quand `shadow.valide = true`* | | `local` | | |
+
+Les durées de travail sont des estimations ; la relecture des PR s'y ajoute.
+
+---
+
+## Phase 0 — Cache du proxy à 1 jour
+
+Avant tout le reste, une PR minuscule et indépendante.
+
+- `JudilibreUpstream.CACHE_TTL` : `Duration.ofDays(7)` → `Duration.ofDays(1)` ; corriger le commentaire
+  (« une décision publiée ne change plus » est faux : JUDILIBRE publie ≈ 2 400 opérations par jour, dont des
+  mises à jour et des suppressions).
+- `docs/MCP.md` (§ Quota) : « 7 days » → « 1 day ». `JudilibreUpstreamTest` : adapter le test d'expiration s'il
+  suppose 7 jours.
+- Ce cache ne concerne que `JudilibreUpstream`, donc les **outils MCP** : le proxy REST
+  (`JudilibreProxyController`) fait ses propres appels, sans cache.
+- **Fini quand** : CI verte, PR fusionnée et déployée ; une réponse des outils MCP n'est jamais servie depuis le
+  cache plus de 24 h après sa récupération.
+
+---
+
+# Étape A — Aspirer, rester en `live`
+
+## Phase A — Aspiration, synchronisation, contrôles
+
+**Code (une PR) :**
+
+- **Migration `V4__judilibre.sql`** ([§5](JUDILIBRE-importer.md)) : `CREATE SCHEMA judilibre`, toutes les
+  tables dans ce schéma (`run`, `decision`, `taxonomy`, `slice`, `history`, `sync_state`, `stats_snapshot`,
+  `quota_usage`, `tombstone`), contrainte `kind` de `public.search_outbox` étendue à `'judilibre'` ; `public.import_run`
+  inchangé. Règles du §5 : schéma créé par la migration sans toucher à la configuration Flyway, jamais nommé
+  `legi`, `search_path` inchangé, nouveau code qualifiant toujours ses tables via `JudilibreTables.SCHEMA`.
+- **Client et quotas** ([§4](JUDILIBRE-importer.md)) : `JudilibreScanClient` (scan, history, decision, stats,
+  taxonomy ; lecture en flux) et `JudilibreRateLimiter` (fenêtres de `x-rate-limit` ; budgets **séparés** import
+  complet / delta ; réserve appliquée au seul import complet ; refus ; pause quota **par commande**
+  `full_paused_until` / `delta_paused_until` et code de sortie 75) ; jeton via `PisteAuth`.
+- **Verrou** ([§4](JUDILIBRE-importer.md), règle 10) : verrou consultatif Postgres commun à toutes les commandes
+  de l'importeur (`sync`, `import`, `reimport`, `judilibre-full`, `reindex`, `search-sync`) ; attente jusqu'à
+  2 h puis sortie 75 ; `judilibre-full` rend le verrou entre deux tranches si un `sync` l'attend.
+- **Règles d'écriture** ([§5](JUDILIBRE-importer.md)) : upsert sans régression (condition sur
+  `update_datetime`), pas de résurrection (`judilibre.tombstone`), suppression = `DELETE` + pierre tombale dans
+  la même transaction.
+- **Import complet `judilibre-full [cc|ca|tj|tcom|cph]…`** ([§9](JUDILIBRE-importer.md)) : tranches
+  juridiction × année (× mois au-delà de 50 000 décisions, via `keys=month`), plus les tranches de bord
+  « avant 1950 » et « à partir de demain » ; scan sans filtre de date si `/stats` révèle des décisions sans
+  date ; curseur `next_batch` enregistré avec chaque lot ; archives NDJSON.gz ; contrôle `/stats` final
+  enregistré dans `judilibre.stats_snapshot` ; mark-and-sweep limité aux décisions récupérées avant le début
+  du run ; reconstruction ES seulement si `LEGI_JUDILIBRE_INDEX=true`.
+- **Rejeu `reimport judilibre`** ([§5](JUDILIBRE-importer.md)) : dernier import complet puis deltas, mêmes règles
+  d'écriture, tombstones appliquées à la fin ; rétention des archives (remplacement au full suivant, deltas
+  90 jours, réécriture hebdomadaire des fichiers contenant un id supprimé, liste `purge.txt`).
+- **Synchro `sync judilibre`** ([§9](JUDILIBRE-importer.md)) : `/transactionalhistory`, `/decision` par id,
+  suppressions avec pierre tombale ; **repli** par `/scan date_type=update` si le dernier delta réussi date de
+  plus de 7 jours ou si l'API refuse la date ; intégrée à `sync` quand les identifiants sont présents ; code de
+  sortie de `sync` = 0 si seul JUDILIBRE est en pause, 1 si un jeu échoue.
+- **Contrôle du dimanche** (dans `sync`) : rafraîchissement de `judilibre.taxonomy`, puis `/stats` par
+  juridiction × année enregistré dans `judilibre.stats_snapshot` : égalité stricte pour les années passées,
+  tolérance = opérations `created`/`deleted` non encore synchronisées pour l'année en cours ; écart hors
+  tolérance → re-scan de la tranche.
+- **Pas d'index** : réglage `LEGI_JUDILIBRE_INDEX` (défaut `false`, `application.yml` + `docker-compose.yml`) ;
+  à `false`, `SearchIndexer` ignore le type JUDILIBRE et rien n'est mis dans l'outbox (kind `judilibre`).
+- **Statut** : route `GET /judilibre-copie/status` ([§11](JUDILIBRE-importer.md)), qui lit Postgres et l'alias
+  ES seulement ; **ajoutée à `legi.auth.protect`** (`/mcp,/judilibre-copie` ; le REST est public par défaut) ;
+  champs `ok` et `alertes` (synchro > 36 h, écart non résolu, tranche `FAILED` > 24 h, pause > 24 h, index
+  désynchronisé) ; indicateur `judilibreCopie` dans `/healthz` (hors groupe `liveness`). En-tête
+  `X-Judilibre-Backend: live` sur les réponses du proxy `/judilibre/**`.
+- **Déploiement** : `deploy/systemd` : `SuccessExitStatus=75` sur `legi-sync.service` ;
+  `legi-judilibre-resume.timer` (horaire, relance `judilibre-full` tant que l'import complet n'est pas `DONE`).
+
+**Tests :**
+
+- Migration : `public` contient les mêmes tables qu'avant V4 (hors contrainte `search_outbox`) ; `SHOW
+  search_path` vaut toujours `"$user", public` ; les tests LEGI / CASS / CAPP existants passent sans
+  modification ; aucune table JUDILIBRE non qualifiée dans le nouveau code.
+- Fixtures dans `src/test/resources/judilibre/` : **réelles** (lot `/scan` avec `next_batch`,
+  `/transactionalhistory` paginé, `/decision`, `/stats`, `/taxonomy`, avec leurs en-têtes) ; **construites à
+  la main** pour les refus (429 avec `Retry-After` court, long, absent ; 403 et 503 « quota » ; 502 / timeout ;
+  `x-rate-limit` à trois fenêtres ; reste journalier sous la réserve ; seconde épuisée ; dates aberrantes).
+- Contre le faux PISTE de `JudilibreUpstreamTest`, avec `TestClock` (pas de vraie attente) :
+  - reprise après coupure au milieu d'une tranche, au bon curseur, sans lot perdu ni doublon ;
+  - pause quota de l'import complet : `full_paused_until` écrit, sortie 75 ; relance avant l'heure → **aucun**
+    appel HTTP ; relance après → reprise au bon curseur ; **pendant cette pause, le delta s'exécute normalement**
+    (budget épuisé, réserve atteinte) ; un 429 à fenêtre commune est respecté par les deux ;
+  - budgets : un import complet simulé de 37 Go et 2 500 appels ne déclenche **aucune** pause avec les défauts ;
+  - verrou : `judilibre-full` et `sync` lancés en même temps → jamais d'exécution simultanée ; `judilibre-full`
+    rend le verrou entre deux tranches quand un `sync` attend ;
+  - règles d'écriture : un lot plus ancien n'écrase pas une version plus récente écrite par le delta ; un lot
+    contenant une décision supprimée après sa récupération ne la réinsère pas ; une republication plus récente
+    que la pierre tombale la réinsère ;
+  - mark-and-sweep : une décision créée par le delta pendant l'import n'est pas supprimée à la fin ;
+  - tranches : années mensualisées au-delà de 50 000, tranches de bord, scan sans date quand `/stats` dépasse
+    la somme des tranches ;
+  - rejeu : `reimport judilibre` après des suppressions → aucune décision supprimée ne réapparaît ; la passe de
+    purge retire les ids de `purge.txt` des archives ;
+  - delta : repli par `/scan date_type=update` quand `last_delta_ok_at` > 7 jours ou date refusée ;
+  - contrôle : année passée en écart → re-scan ; année en cours dans la tolérance → pas d'écart ;
+  - code de sortie de `sync` : 0 avec JUDILIBRE en pause et les autres jeux réussis, 1 si un jeu échoue ;
+  - route de statut : 401 sans jeton ; `ok` / `alertes` pour chaque condition ;
+  - débit jamais au-dessus de `LEGI_JUDILIBRE_IMPORT_RPS` (sur 1000 appels) ;
+  - delta : création, mise à jour, suppression, 404 traité comme suppression, `history_date` n'avance qu'après commit ;
+  - un `sync` avec `LEGI_JUDILIBRE_INDEX=false` ne crée aucun index `<prefix>_judilibre*` ;
+  - la route de statut ne fait aucun appel HTTP sortant ; réponse correcte avec et sans pause, avec et sans
+    écart de contrôle, index absent.
+
+**Fini (code) quand** : CI verte, PR fusionnée, image déployée sur poney (`deploy/install.sh`).
+
+### Lancer l'aspiration (sur poney)
+
+1. Hors de la fenêtre du `sync` nocturne (23:45 – 00:15) :
+   `docker compose run --rm importer judilibre-full`.
+2. Suivre l'avancement par `GET /judilibre-copie/status` (tranches, quota du jour, pause éventuelle).
+3. Pendant l'aspiration, une fois, l'arrêter (`docker stop` du conteneur) puis la relancer : elle doit
+   reprendre sans lot perdu.
+4. À la fin : `import_complet.status = DONE`, aucun écart dans `controle.ecarts`, `ok = true`.
+   **Fixer la règle de comptage des décisions `to_be_deleted`** : comparer `/stats` aux comptes locaux avec et
+   sans elles sur les années passées, retenir la règle qui donne l'égalité, l'écrire au §9 de la conception et
+   dans le code du contrôle.
+5. **Mesurer les tailles réelles** et les reporter au [§7](JUDILIBRE-importer.md) à la place des estimations :
+   taille du schéma `judilibre` (requête du §5), `du -sh $LEGI_DATA_DIR/judilibre`, `df -h /`, durée et appels
+   de l'aspiration (`judilibre.run`, `judilibre.quota_usage`).
+
+**Fini (étape A) quand** : aspiration `DONE` et comptes locaux = `/stats` pour chaque juridiction × année ;
+reprise après arrêt vérifiée ; 7 nuits consécutives de synchro sans écart (contrôle du dimanche inclus) ;
+consommation de quota < 5 % du quota journalier ; aucun index ES JUDILIBRE sur poney ; §7 mis à jour avec les
+mesures réelles. **L'agent s'arrête ici** ; la copie se tient à jour seule chaque nuit.
+
+---
+
+# Étape B — Service local, `shadow`, bascule
+
+Démarre sur décision humaine. Les phases B1 à B3 laissent l'API en `live`.
+
+## Phase B1 — Fiabiliser `SearchIndexer` (sert aussi LEGI)
+
+- Correctifs du [§10](JUDILIBRE-importer.md) : reconstruction par morceaux avec `search_rebuild`, ménage des
+  index orphelins, `clock_timestamp()` pour l'outbox (migration). Le verrou existe depuis la phase A : vérifier
+  qu'il couvre bien `reindex` et `search-sync` pendant toute la reconstruction.
+- Tests (Testcontainers) : arrêt simulé au milieu d'un rebuild puis reprise → mêmes documents qu'un rebuild
+  d'une traite ; modification d'un document déjà indexé pendant le rebuild → présente après la bascule ;
+  index orphelin supprimé au démarrage ; deux commandes concurrentes → la seconde attend.
+- **Fini quand** : `reindex` est lancé sur poney pendant un `sync` sans perte ni orphelin, et `DEPLOY.md` dit
+  qu'on peut réindexer à tout moment.
+
+## Phase B2 — Index ES JUDILIBRE
+
+- Mémoire d'ES : mesurer `free -g` (colonne `available`) sur poney à trois moments de la journée ; retenir le
+  minimum `M`. Heap ES = 3 Go si `M` ≥ 12 Go, 2 Go si `M` ≥ 8 Go, sinon rester à 1 Go et alléger l'index
+  (retirer `.exact` des zones, [§7](JUDILIBRE-importer.md)) ; `ES_HEAP` et `mem_limit` dans
+  `docker-compose.prod.yml` ; valeur reportée au §7.
+- `elasticsearch/judilibre.json` ([§6](JUDILIBRE-importer.md)), indexeur Postgres → ES (rebuild par morceaux
+  de B1 + outbox), découpage par zones.
+- Activation sur poney : `LEGI_JUDILIBRE_INDEX=true` dans `/opt/legi/.env` ; `reindex` hors de la fenêtre
+  nocturne (ou le `sync` suivant) construit l'index depuis Postgres ; ensuite, une suppression signalée
+  disparaît aussi d'ES dans le même passage.
+- **Fini quand** : `reindex` et `search-sync` gèrent l'index ; un rebuild interrompu reprend dans le même
+  index ; `/judilibre-copie/status` montre `index.present = true` et le même nombre de documents que
+  Postgres ; taille réelle de l'index reportée au §7.
+
+## Phase B3 — Service local et mode `shadow` léger
+
+- `JudilibreSource`, `LocalJudilibreSource`, traduction `/search` ([§6](JUDILIBRE-importer.md)), `/decision`,
+  `/taxonomy`, `/stats`, `/healthcheck` ; modes `live|shadow|local` ([§11](JUDILIBRE-importer.md)) ;
+  `LEGI_JUDILIBRE_MAX_STALENESS` (48h), `LEGI_JUDILIBRE_SHADOW_QUEUE` (1000), `LEGI_JUDILIBRE_SHADOW_THREADS`
+  (2), déclarés dans `application.yml` et `docker-compose.yml` ; démarrage refusé en `shadow`/`local` si
+  `LEGI_JUDILIBRE_INDEX=false`.
+- **Mode `shadow`** ([§11](JUDILIBRE-importer.md)), sur **100 % du trafic**, comparaison **par ids
+  seulement** :
+  - `/search` : requête ES traduite avec `_source: false`, sans surlignage ni Postgres, `size` = page live,
+    `track_total_hits: true` → recouvrement des ids, même premier id, même `total` ;
+  - `/decision` : lecture par clé primaire → présente ou non ;
+  - autres points d'entrée : non comparés ;
+  - comparaison **après** l'envoi de la réponse live, pool dédié et file bornée (pleine → `dropped`) ; ids
+    live lus dans la réponse déjà reçue (aucun appel PISTE en plus) ; agrégats en mémoire, upsert par minute
+    dans `judilibre.shadow_daily`, clé `(day, translation_version, category)` ; écriture aussi à l'arrêt de
+    l'API (hook d'arrêt) ; pires écarts dans `judilibre.shadow_miss` (≤ 1000 lignes, purge > 30 jours) ;
+  - migration `V5__judilibre_shadow.sql` ; bloc `shadow` de la route de statut avec le verdict des critères du §11.
+- Visibilité du mode : en-tête `X-Judilibre-Backend` (source réellement servie : `live` en `shadow` et en cas
+  de repli), ligne « Source : … » dans le résultat des outils MCP, champ `backend` du statut.
+- Tests de contrat : chaque réponse locale valide contre `openapi/judilibre.json` (schémas `searchPage`,
+  `decisionFull`, `taxonResult`, `stats`).
+- Tests du mode `shadow` :
+  - la réponse servie est **identique octet pour octet** à celle de `live` ;
+  - comparateur bloqué (latence ES simulée de 10 s) → la requête utilisateur répond quand même dans le temps
+    du live ; file pleine → `dropped` incrémenté, aucune erreur ;
+  - aucun appel PISTE en plus (compteur du faux PISTE inchangé par rapport à `live`) ;
+  - agrégats exacts sur un jeu de requêtes connu (recouvrement, premier id, total, catégories) ;
+  - erreur ES → `local_errors`, réponse inchangée ;
+  - **issues exclues** ([§11](JUDILIBRE-importer.md)) : live en 5xx / timeout / 429 avec un local qui répond
+    → `live_error` et `live_error_local_ok` incrémentés, `compared` inchangé, recouvrement et verdict
+    **identiques** à ce qu'ils étaient avant ces requêtes ; idem pour `live_rejected` (400), `local_stale` (synchro trop ancienne), `pending_sync`
+    (`/decision` publiée après la dernière synchro) ;
+  - `/search` dont certains ids live sont absents de la base locale → `not_synced` incrémenté, recouvrement
+    calculé sur les seuls ids présents ;
+  - propriété générale (test paramétré) : pour toute séquence de requêtes, ajouter des requêtes à issue exclue
+    ne change aucun taux ni le verdict ;
+  - verdict `shadow.valide` : vrai / faux / « non mesuré » selon les seuils et échantillons minimaux du §11,
+    calculé sur la seule `translation_version` courante (des mesures d'une version précédente ne comptent pas) ;
+  - arrêt de l'API → les agrégats de la minute en cours sont en base.
+- Test de charge léger : 1000 requêtes `/search` en `shadow` sur la stack de test → latence p95 servie à
+  moins de 5 % de celle de `live`, `dropped` = 0 à 10 requêtes/s.
+- **Fini quand** : CI verte ; `McpFormatTest` et `McpServerTest` passent en mode `local` sur un jeu de fixtures.
+
+## Phase B4 — `shadow` en production, puis bascule
+
+- Passer la production en `LEGI_JUDILIBRE_BACKEND=shadow` (`/opt/legi/.env`, `docker compose up -d api`).
+- Chaque semaine : lire le bloc `shadow` du statut et `judilibre.shadow_miss` ; corriger la traduction
+  `/search` (§6) sur les catégories sous leur seuil, par PR ; **chaque correction incrémente
+  `translation_version`** : la mesure repart de zéro sur 14 jours pour la nouvelle version.
+- Surveiller le coût : `dropped` ≤ 1 %, `local_errors` ≤ 0,1 %, pas de hausse de latence du proxy dans les
+  journaux ; sinon augmenter `LEGI_JUDILIBRE_SHADOW_THREADS` ou corriger avant de continuer.
+- **Fini quand** : `shadow.valide = true` sur 14 jours glissants. L'agent **s'arrête et le signale** : le
+  passage en `local` est décidé par un humain.
+
+### Après la décision de passer en `local`
+
+- `LEGI_JUDILIBRE_BACKEND=local`, `docker compose up -d api` ; vérifier l'en-tête `X-Judilibre-Backend: local`
+  et le repli (`live`) en coupant ES quelques secondes sur la stack de test, pas en production.
+- Mettre à jour `docs/DATAMODEL.md`, `docs/MCP.md` (le quota PISTE n'est plus consommé par les recherches),
+  `DEPLOY.md` (disque, heap ES, réglages de quota de l'importeur, modes).
+- Revenir en `shadow` (ou `live`) suffit à annuler : la copie et la synchro ne dépendent pas du mode.
