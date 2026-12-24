@@ -533,7 +533,7 @@ de cache disque à ES ; à valider avec les autres services de l'hôte avant la 
 | Croissance | faible (modifications de textes) | ≈ +600 k décisions/an (tj, ca, tcom ; cph démarre) |
 | Postgres | **≈ 10,5 Go mesurés** (`article` 4,9 Go, `lien` 3,8 Go, `structure_item` 0,8 Go…) | **19 Go mesurés** (`decision`, dont 15 Go de TOAST) |
 | Elasticsearch | **2,5 Go mesurés** (`legi_articles` 2,4 Go, `legi_textes` 59 Mo) | ≈ 25–30 Go |
-| Reconstruction ES | < 2 min 30 | 30 – 60 min |
+| Reconstruction ES | < 2 min 30 avant B1 ; ≈ 7 min 30 pour les trois index après B1 (par morceaux, avec reprise) | 30 – 60 min (à mesurer en B2) |
 | Import complet | depuis le dump sur disque | **≈ 1 h 37 mesurées** de téléchargement (API, 2 628 appels) |
 | Mise à jour | appliquer les deltas dans l'ordre (`public.import_run`) | `/transactionalhistory` (curseur, page valable 1 min) + `/decision` par id |
 | Contrôle d'exhaustivité | implicite (dump complet) | **explicite** : `/stats` par juridiction × année vs comptes locaux |
