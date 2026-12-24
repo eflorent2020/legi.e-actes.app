@@ -37,8 +37,8 @@ l'API respecte les réglages ci-dessus.
 | **A** | aspiration complète + synchro + contrôles + statut (verrou, règles d'écriture, alertes inclus) | `live` | 3 – 4 j | **fait** (2026-12-24, v0.3.0) ; les nuits de synchro sont surveillées en parallèle de B |
 | **B1** | fiabiliser `SearchIndexer` | `live` | ≈ 1 j | **fait** (2026-12-24, testé sur poney) |
 | **B2** | index ES JUDILIBRE | `live` | 1 – 1,5 j | **fait** (2026-12-24, v0.4.0, index construit sur poney) |
-| **B3** | service local + mode `shadow` léger | `live` | 3 – 4 j | code fait (2026-12-24) ; à déployer |
-| **B4** | `shadow` en production dès la livraison de B3 | `shadow` | ≈ 1 h | puis ouvert : on laisse tourner |
+| **B3** | service local + mode `shadow` léger | `live` | 3 – 4 j | **fait** (2026-12-24, v0.5.0) |
+| **B4** | `shadow` en production dès la livraison de B3 | `shadow` | ≈ 1 h | **actif depuis le 2026-12-24** ; on laisse tourner |
 | *décision humaine, plus tard : passer en `local` quand `shadow.valide = true` (échantillons atteints)* | | `local` | | dépend du trafic |
 
 Les durées de travail sont des estimations ; la relecture des PR s'y ajoute.
@@ -307,6 +307,22 @@ Démarre dès la fin de l'étape A. Les phases B1 à B3 laissent l'API en `live`
   que nos propres requêtes.
 - **Fini (B4) quand** : `shadow` actif en production, `dropped` ≤ 1 %, `local_errors` ≤ 0,1 %, pas de hausse de
   latence du proxy dans les journaux. **L'agent s'arrête ici et le signale.**
+
+*Fait le 2026-12-24* (release v0.5.0) :
+
+- `legi_judilibre` reconstruit pour le champ `number_digits` (mapping changé, `/root/legi-b2-build.sh`) :
+  2 294 087 documents en 40 min, **31,9 Go** (contre 40,7 Go pour la première construction, mesurée avant
+  compactage) ; disque à 26 %.
+- `LEGI_JUDILIBRE_BACKEND=shadow` dans `/opt/legi/.env`. Piège rencontré : l'autodeploy ne met à jour que les
+  images, pas `docker-compose.yml` ; l'ancien fichier ne transmettait pas la variable à l'API, restée en `live`.
+  Il a fallu relancer `deploy/install.sh` (qui récupère les fichiers compose de `main`). À refaire à chaque
+  release qui change `docker-compose.yml`.
+- Contrôle de la mécanique par six appels via le proxy public : réponses `X-Judilibre-Backend: live`, temps de
+  réponse normaux, les cinq catégories enregistrées, 0 abandon, 0 erreur locale, pires écarts dans
+  `shadow_miss`. Premiers signaux, sans valeur statistique (une à deux requêtes par catégorie), à surveiller
+  quand le trafic réel arrivera : `numero` et `decision` concordent ; `texte` trouve le même `total` mais un
+  classement différent (recouvrement 0,2 sur la première page) ; `filtres` (cour d'appel de Paris, décembre
+  2026) : le live ne renvoie rien là où la copie trouve des décisions ; `visa` : recouvrement nul.
 
 ### Suivi tant que le trafic est faible
 
