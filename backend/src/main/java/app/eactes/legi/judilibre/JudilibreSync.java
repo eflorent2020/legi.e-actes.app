@@ -133,7 +133,7 @@ public class JudilibreSync {
             log.info("JUDILIBRE : import complet {} terminé, {} décisions", run.id(), store.decisions());
             retain(run.id());
             try {
-                check(Scope.FULL);
+                check(Scope.FULL, juris); // seulement les juridictions importées
             } catch (QuotaPauseException e) {
                 paused(e, -1); // l'import reste DONE : seul le contrôle attendra
             }
@@ -464,9 +464,14 @@ public class JudilibreSync {
      * synchronisées). Les années hors tolérance sont refaites par tranche (mark-and-sweep limité à la tranche).
      */
     public Outcome check(Scope scope) throws InterruptedException {
+        return check(scope, JURISDICTIONS);
+    }
+
+    /** Le contrôle limité à des juridictions (fin d'un import complet partiel). */
+    public Outcome check(Scope scope, List<String> juris) throws InterruptedException {
         long runId = store.createRun("CHECK");
         try {
-            return check(scope, runId);
+            return check(scope, juris, runId);
         } catch (QuotaPauseException e) {
             store.setRunStatus(runId, "PAUSED", e.getMessage());
             throw e;
@@ -476,13 +481,13 @@ public class JudilibreSync {
         }
     }
 
-    private Outcome check(Scope scope, long runId) throws InterruptedException {
+    private Outcome check(Scope scope, List<String> juris, long runId) throws InterruptedException {
         refreshTaxonomy(scope);
         Instant at = clock.instant();
         int tolerance = pendingRemoteOps(scope);
         int year = LocalDate.ofInstant(at, ZoneOffset.UTC).getYear();
         List<Slice> redo = new ArrayList<>();
-        for (String j : JURISDICTIONS) {
+        for (String j : juris) {
             Map<Integer, Integer> remote = remoteYears(scope, j);
             Map<Integer, Integer> local = store.localCounts(j, settings.countToBeDeleted());
             Set<Integer> years = new TreeSet<>(remote.keySet());
@@ -560,7 +565,13 @@ public class JudilibreSync {
             contexts.addAll(JURISDICTIONS);
             for (String ctx : contexts) {
                 String q = "/taxonomy?id=" + enc(id) + (ctx.isEmpty() ? "" : "&context_value=" + ctx);
-                var res = client.get(scope, q);
+                java.util.Optional<JsonNode> res;
+                try {
+                    res = client.get(scope, q);
+                } catch (IllegalStateException e) { // id refusé dans ce contexte : on passe
+                    log.debug("JUDILIBRE : taxonomie {} : {}", q, e.getMessage());
+                    continue;
+                }
                 if (res.isEmpty()) {
                     continue;
                 }
