@@ -25,7 +25,10 @@ public record DecisionRow(String id, String jurisdiction, String location, Strin
         LocalDate decisionDate, LocalDate updateDate, Instant version, boolean particularInterest,
         boolean partial, boolean toBeDeleted, List<String> fileTypes, String summary, String text, String doc) {
 
-    public static DecisionRow of(JsonNode d) {
+    public static DecisionRow of(JsonNode raw) {
+        // Postgres refuse le caractère NUL dans text comme dans jsonb : on le retire partout (observé en
+        // production dans des textes de la Cour de cassation)
+        JsonNode d = withoutNul(raw);
         String id = str(d, "id");
         if (id == null) {
             throw new IllegalArgumentException("décision sans id");
@@ -51,6 +54,37 @@ public record DecisionRow(String id, String jurisdiction, String location, Strin
                 date(str(d, "decision_date")), updateDate, version, d.path("particularInterest").asBoolean(false),
                 d.path("partial").asBoolean(false), d.path("to_be_deleted").asBoolean(false), fileTypes,
                 str(d, "summary"), str(d, "text"), doc.toString());
+    }
+
+    static final String NUL = "\u0000";
+
+    /** Une copie sans caractère NUL, ni dans les valeurs ni dans les noms de champs ; l'original s'il n'en a pas. */
+    static JsonNode withoutNul(JsonNode n) {
+        if (!n.toString().contains("\\u0000")) {
+            return n;
+        }
+        return clean(n);
+    }
+
+    private static JsonNode clean(JsonNode n) {
+        if (n.isString()) {
+            return tools.jackson.databind.node.StringNode.valueOf(n.asString("").replace(NUL, ""));
+        }
+        if (n.isObject()) {
+            ObjectNode out = tools.jackson.databind.node.JsonNodeFactory.instance.objectNode();
+            for (var e : n.properties()) {
+                out.set(e.getKey().replace(NUL, ""), clean(e.getValue()));
+            }
+            return out;
+        }
+        if (n.isArray()) {
+            var out = tools.jackson.databind.node.JsonNodeFactory.instance.arrayNode();
+            for (JsonNode v : n) {
+                out.add(clean(v));
+            }
+            return out;
+        }
+        return n;
     }
 
     private static String str(JsonNode n, String field) {
