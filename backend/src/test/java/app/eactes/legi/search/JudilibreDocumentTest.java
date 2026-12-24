@@ -81,7 +81,8 @@ class JudilibreDocumentTest {
                 .containsKeys("introduction", "expose", "moyens").doesNotContainKeys("motivations", "dispositif");
         @SuppressWarnings("unchecked")
         List<String> visa = (List<String>) doc.get("visa");
-        assertThat(visa).isNotEmpty().allSatisfy(v -> assertThat(v).doesNotContain("<a", "href"));
+        // kept raw, as JUDILIBRE indexes it (its ranking depends on the link tokens)
+        assertThat(visa).isNotEmpty().anySatisfy(v -> assertThat(v).contains("<a href=\"https://www.legifrance"));
         @SuppressWarnings("unchecked")
         List<String> titles = (List<String>) doc.get("titlesAndSummaries");
         assertThat(titles.getFirst()).startsWith("SECURITE SOCIALE, ACCIDENT DU TRAVAIL");

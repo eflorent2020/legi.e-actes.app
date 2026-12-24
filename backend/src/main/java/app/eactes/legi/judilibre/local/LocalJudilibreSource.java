@@ -128,6 +128,9 @@ public class LocalJudilibreSource implements JudilibreSource, ShadowComparator.L
     @Override
     public Ids searchIds(Map<String, ?> query) throws IOException {
         SearchTranslation.Translation t = SearchTranslation.of(params(query));
+        if (t.empty()) {
+            return new Ids(List.of(), 0, t.category());
+        }
         t.body().remove("highlight");
         SearchResponse<Void> res = run(t.body());
         return new Ids(res.hits().hits().stream().map(Hit::id).toList(),
@@ -136,10 +139,10 @@ public class LocalJudilibreSource implements JudilibreSource, ShadowComparator.L
 
     JsonNode search(Map<String, List<String>> params) throws IOException {
         SearchTranslation.Translation t = SearchTranslation.of(params);
-        SearchResponse<Void> res = run(t.body());
-        long total = res.hits().total() == null ? 0 : res.hits().total().value();
-        double max = res.hits().maxScore() == null ? 0 : res.hits().maxScore();
-        List<Hit<Void>> hits = res.hits().hits();
+        SearchResponse<Void> res = t.empty() ? null : run(t.body());   // no text: nothing, like JUDILIBRE
+        long total = res == null || res.hits().total() == null ? 0 : res.hits().total().value();
+        double max = res == null || res.hits().maxScore() == null ? 0 : res.hits().maxScore();
+        List<Hit<Void>> hits = res == null ? List.of() : res.hits().hits();
         Map<String, JsonNode> docs = docs(hits.stream().map(Hit::id).toList());
         boolean resolve = "true".equalsIgnoreCase(SearchTranslation.first(params, "resolve_references"));
 
@@ -151,7 +154,7 @@ public class LocalJudilibreSource implements JudilibreSource, ShadowComparator.L
         page.put("previous_page", t.page() > 0 ? pageLink(params, t.page() - 1) : null);
         long next = (long) (t.page() + 1) * t.pageSize();
         page.put("next_page", next < total && next < SearchTranslation.MAX_WINDOW ? pageLink(params, t.page() + 1) : null);
-        page.put("took", res.took());
+        page.put("took", res == null ? 0 : res.took());
         page.put("max_score", max);
         page.put("relaxed", total == 0 && t.hasQuery());
         ArrayNode results = page.putArray("results");

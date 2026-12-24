@@ -451,6 +451,26 @@ variantes). Elle remplace le tableau prévu ci-dessous là où ils diffèrent :
 | surlignage | `text` (ou les champs demandés, sauf `themes`) | zones regroupées sous `text`, ou par champ |
 | `relaxed` | vrai quand une requête texte ne trouve rien | idem |
 
+**Version 2 (2026-12-24)**, mesurée hors trafic : 22 requêtes envoyées une fois au live (réponses gardées sur
+poney, `/root/parity/live`), rejouées sur une API temporaire en mode `local` branchée sur l'index réel, recouvrement
+de la première page parmi les ids live présents dans la copie :
+
+| Catégorie | v1 | v2 | Correction |
+|---|---:|---:|---|
+| texte | 0,26 | **0,73** | le texte entier noté comme un seul champ (`combined_fields`, BM25F sur les zones) au lieu d'un `simple_query_string` champ par champ ; les totaux étaient déjà égaux (mêmes décisions, autre ordre) |
+| filtres | 0,00 | **1,00** | sans `query`, JUDILIBRE ne renvoie rien (total 0), quels que soient les filtres : reproduit |
+| numero | 1,00 | 1,00 | — |
+| visa | 0,37 | à mesurer | JUDILIBRE indexe le visa **avec son HTML** (liens Légifrance) : le jeton d'URL `tab_selection` y trouve 66 548 décisions ; les URL allongent le champ et font baisser le score des visas récents. Le document indexe désormais le visa brut (`document_version` 2) |
+
+Autres règles du live relevées et reproduites : `sort=date` n'est appliqué que si `order` est fourni (sinon
+tri par score) ; `operator=exact` est une phrase sur les `.exact` pour `text` et les zones (sans poids), mais un
+simple AND pondéré pour `visa`, `summary` et `themes`. Restent : la phrase exacte sur le texte entier (0,3 :
+JUDILIBRE la note sur un seul champ, nous sur sept) et l'ordre des ex æquo d'un tri par date (ordre interne
+de l'index, non reproductible).
+
+`mappings._meta.document_version` : changer la façon de construire les documents sans changer les champs
+fait aussi reconstruire l'index par le `sync` suivant (`SearchIndexer.mappingOutdated`).
+
 Les champs `decisionShort` des résultats sont lus dans `judilibre.decision.doc` par clé primaire (≤ 50 ids) :
 exactement ce que JUDILIBRE a envoyé. Écarts du live à son propre schéma, reproduits : `solution` absente (cph),
 `nac`, `portalis`… à `null`, `titlesAndSummaries` en tableau, `query` de `/stats` en tableaux.
@@ -483,7 +503,8 @@ Réalisation (phase B2, `elasticsearch/judilibre.json`, `search/JudilibreDocumen
 - Le document est construit depuis la ligne `judilibre.decision` : métadonnées depuis les colonnes (clés,
   pas libellés), zones découpées dans `text` selon `doc.zones` (décalages rognés au texte, segments multiples
   joints, chevauchements comptés une fois pour `hors_zone`), `visa` et `titlesAndSummaries` depuis `doc`
-  (HTML des liens Légifrance retiré), `pub_rank` depuis la colonne `publication` (b 4, r 3, l 2, c 1, sinon 0).
+  (HTML des liens Légifrance retiré des titrages ; gardé dans `visa` depuis la version 2 des documents, comme
+  JUDILIBRE), `pub_rank` depuis la colonne `publication` (b 4, r 3, l 2, c 1, sinon 0).
 - **`theme` (keyword) n'est pas indexé, et n'en a pas besoin** (tranché en B3) : JUDILIBRE ne s'en sert pas
   comme filtre ; il ajoute les valeurs de `theme` à la requête et cherche dans `themes^10` (voir ci-dessous).
 - `number_digits` (ajouté en B3) : les chiffres des numéros, pour la recherche par numéro de pourvoi

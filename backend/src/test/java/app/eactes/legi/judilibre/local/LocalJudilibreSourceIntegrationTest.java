@@ -133,17 +133,22 @@ class LocalJudilibreSourceIntegrationTest {
 
     @Test
     void filtresTriParDatePaginationEtLibelles() {
-        JsonNode ca = local.get("/search", q("jurisdiction", List.of("ca"), "sort", "date", "order", "desc"));
+        JsonNode onlyFilters = local.get("/search", q("jurisdiction", List.of("ca"), "sort", "date", "order", "desc"));
+        assertThat(onlyFilters.path("total").asLong()).as("no text: nothing, like JUDILIBRE").isZero();
+        assertThat(onlyFilters.path("relaxed").asBoolean()).isFalse();
+        assertThat(CONTRACT.check(onlyFilters, "searchPage")).isEmpty();
+
+        JsonNode ca = local.get("/search", q("query", "appel", "jurisdiction", List.of("ca"), "sort", "date", "order", "desc"));
         assertThat(CONTRACT.check(ca, "searchPage")).isEmpty();
         assertThat(ids(ca)).containsExactly("6b2104296c2e177812175abd", "6b2104236c2e177812175a3e",
                 "6b21042d6c2e177812175afb", "6b1ba4716c2e177812e61188");   // 14, 13 (douai), 12 (lyon), 10 Dec.
 
-        JsonNode p0 = local.get("/search", q("jurisdiction", List.of("cph"), "page_size", 2));
+        JsonNode p0 = local.get("/search", q("query", "conseil", "jurisdiction", List.of("cph"), "page_size", 2));
         assertThat(p0.path("total").asLong()).isEqualTo(4);
-        assertThat(p0.path("next_page").asString()).isEqualTo("jurisdiction=cph&page_size=2&page=1");
-        JsonNode p1 = local.get("/search", q("jurisdiction", List.of("cph"), "page_size", 2, "page", 1));
+        assertThat(p0.path("next_page").asString()).isEqualTo("query=conseil&jurisdiction=cph&page_size=2&page=1");
+        JsonNode p1 = local.get("/search", q("query", "conseil", "jurisdiction", List.of("cph"), "page_size", 2, "page", 1));
         assertThat(p1.path("next_page").isNull()).isTrue();
-        assertThat(p1.path("previous_page").asString()).isEqualTo("jurisdiction=cph&page_size=2&page=0");
+        assertThat(p1.path("previous_page").asString()).isEqualTo("query=conseil&jurisdiction=cph&page_size=2&page=0");
         assertThat(CONTRACT.check(p1, "searchPage")).isEmpty();
         assertThat(p1.path("results").get(0).path("publication").isArray()).isTrue();
 

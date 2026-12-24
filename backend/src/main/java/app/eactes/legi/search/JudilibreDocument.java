@@ -147,7 +147,10 @@ final class JudilibreDocument {
     private static void putTexts(Map<String, Object> out, String name, JsonNode list, String field) {
         List<String> texts = new ArrayList<>();
         for (JsonNode n : list) {
-            String t = Jsoup.parse(n.path(field).asString("")).text();
+            // as JUDILIBRE indexes it: the raw title, Légifrance links included (their URL tokens lengthen the
+            // field and lower its score, which the live ranking shows; checked 2026-12-24: « tab_selection »
+            // matches 66 548 visas live)
+            String t = n.path(field).asString("");
             if (!t.isBlank()) {
                 texts.add(t);
             }
