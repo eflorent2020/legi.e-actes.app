@@ -36,7 +36,7 @@ l'API respecte les réglages ci-dessus.
 | **0** | cache du proxy `JudilibreUpstream` : 7 jours → 1 jour | `live` | ≈ 1 h | |
 | **A** | aspiration complète + synchro + contrôles + statut (verrou, règles d'écriture, alertes inclus) | `live` | 3 – 4 j | **fait** (2026-12-24, v0.3.0) ; les nuits de synchro sont surveillées en parallèle de B |
 | **B1** | fiabiliser `SearchIndexer` | `live` | ≈ 1 j | **fait** (2026-12-24, testé sur poney) |
-| **B2** | index ES JUDILIBRE | `live` | 1 – 1,5 j | code fait (2026-12-24) ; reste la mesure mémoire sur 24 h et la construction sur poney |
+| **B2** | index ES JUDILIBRE | `live` | 1 – 1,5 j | **fait** (2026-12-24, v0.4.0, index construit sur poney) |
 | **B3** | service local + mode `shadow` léger | `live` | 3 – 4 j | |
 | **B4** | `shadow` en production dès la livraison de B3 | `shadow` | ≈ 1 h | puis ouvert : on laisse tourner |
 | *décision humaine, plus tard : passer en `local` quand `shadow.valide = true` (échantillons atteints)* | | `local` | | dépend du trafic |
@@ -224,6 +224,13 @@ Démarre dès la fin de l'étape A. Les phases B1 à B3 laissent l'API en `live`
   (2026-12-24 13:41) : 15,7 Go disponibles ; relevé toutes les 30 min pendant 24 h dans
   `/root/legi-b2-mem.log` sur poney. Si le minimum reste ≥ 12 Go : garder 3 Go de heap et porter
   `ES_MEM_LIMIT` à 8 Go (cache disque pour un index de ≈ 30 Go).
+- *Construit sur poney le 2026-12-24* (release v0.4.0, `LEGI_JUDILIBRE_INDEX=true` dans `/opt/legi/.env`,
+  script `/root/legi-b2-build.sh`) : 2 294 087 documents, autant que `judilibre.decision`, en 41 min ;
+  outbox vide, `search_rebuild` à `DONE` ; **40,7 Go** juste après la construction ; disque à 28 %
+  (115 Go utilisés, 300 Go libres). `ES_MEM_LIMIT` porté à 8 Go après la construction (heap 3 Go inchangé ;
+  16,2 Go encore disponibles sur l'hôte). Décidé sur 3 relevés de mémoire (≥ 15,5 Go disponibles) au lieu
+  des 24 h prévues ; le relevé continue jusqu'au 2026-12-25 pour confirmer. Le `sync` nocturne (image `main`)
+  tient désormais l'index à jour après le delta.
 
 ## Phase B3 — Service local et mode `shadow` léger
 
