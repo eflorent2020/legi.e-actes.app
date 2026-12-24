@@ -21,8 +21,10 @@ JUDILIBRE en direct (`JudilibreProxyController`, `JudilibreUpstream` et son cach
 
 Démarche directe (cf. le plan) : **étape A**, on code l'aspiration, on la lance, et l'API reste en proxy
 (`live`) — la copie Postgres est complète, synchronisée chaque nuit et contrôlée chaque semaine. **Étape B**,
-quand on le décide : index ES, service local et mode `shadow` sur **100 % du trafic** (comparaison légère, par
-ids) ; on passe en `local` quand l'écart mesuré est validé (§11).
+enchaînée sans attendre : index ES, service local et mode `shadow` sur **100 % du trafic** (comparaison
+légère, par ids), mis en production dès qu'ils sont livrés. On passe en `local` plus tard, quand le trafic réel
+a fourni assez de comparaisons pour valider l'écart (§11) : le site n'a pas encore d'utilisateurs, donc aucune
+durée fixe d'observation n'est prévue.
 
 Même architecture que LEGI (cf. `docs/DATAMODEL.md`) : source → Postgres → Elasticsearch, jamais source → ES.
 
@@ -454,6 +456,23 @@ statistiques de requêtes de l'API ne sont pas reproductibles (renvoyer vide). `
 Le classement exact de JUDILIBRE n'est pas reproductible (pondérations internes inconnues) : on vise une
 parité **mesurée** (mode `shadow`, §11), pas une identité.
 
+Réalisation (phase B2, `elasticsearch/judilibre.json`, `search/JudilibreDocument.java`) :
+
+- Le document est construit depuis la ligne `judilibre.decision` : métadonnées depuis les colonnes (clés,
+  pas libellés), zones découpées dans `text` selon `doc.zones` (décalages rognés au texte, segments multiples
+  joints, chevauchements comptés une fois pour `hors_zone`), `visa` et `titlesAndSummaries` depuis `doc`
+  (HTML des liens Légifrance retiré), `pub_rank` depuis la colonne `publication` (b 4, r 3, l 2, c 1, sinon 0).
+- **`theme` (keyword) n'est pas indexé** : ni les colonnes ni `doc` ne portent la clé de matière du filtre
+  `theme` de l'API ; à trancher en B3 (taxonomie), au prix d'une reconstruction de l'index.
+- Mesuré en local sur 4 695 vraies décisions (cc, ca, tj, tcom, cph) : mapping strict accepté pour toutes,
+  **98,8 Mo d'index, soit ≈ 1,3 × le texte brut** (75,7 Mo) ; projeté sur poney (≈ 25 Go de texte) :
+  **≈ 30 – 35 Go**, à confirmer par la construction réelle.
+- Morceaux de 1000 décisions (au lieu de 5000) : ≈ 16 Mo de texte en mémoire par morceau dans l'importeur.
+- Le `sync` nocturne met à jour les index **après** le delta JUDILIBRE (avant B2, il les mettait à jour avant) :
+  une décision modifiée ou supprimée dans la nuit l'est aussi dans ES au même passage. `judilibre-full` réussi
+  et `reimport judilibre` mettent aussi l'index à jour (reconstruction complète après un rejeu) ; le rejeu
+  met en file les suppressions des pierres tombales.
+
 ## 7. Volumes de stockage
 
 ### État de poney avant JUDILIBRE (mesuré le 2026-12-23)
@@ -465,7 +484,7 @@ parité **mesurée** (mode `shadow`, §11), pas une identité.
 | `/opt/legi/data/elasticsearch` | 4,4 Go |
 | `/opt/legi/data/dila` (archives) | 2,0 Go |
 | Images Docker | 17,9 Go (+ 2,1 Go de cache de build récupérable) |
-| Mémoire | 31 Go, **15 Go disponibles** (partagés avec PianoML et l'OCR) ; ES : 1 Go de heap |
+| Mémoire | 31 Go, **15 Go disponibles** (partagés avec PianoML et l'OCR) ; ES : `ES_HEAP=3g`, `ES_MEM_LIMIT=6g` dans `/opt/legi/.env` (relevé le 2026-12-24 : la valeur de 1 Go notée ici le 2026-12-23 était celle du défaut de `docker-compose.yml`) |
 
 ### Étalon : les décisions CASS + CAPP déjà importées
 
@@ -531,7 +550,7 @@ de cache disque à ES ; à valider avec les autres services de l'hôte avant la 
 | Croissance | faible (modifications de textes) | ≈ +600 k décisions/an (tj, ca, tcom ; cph démarre) |
 | Postgres | **≈ 10,5 Go mesurés** (`article` 4,9 Go, `lien` 3,8 Go, `structure_item` 0,8 Go…) | **19 Go mesurés** (`decision`, dont 15 Go de TOAST) |
 | Elasticsearch | **2,5 Go mesurés** (`legi_articles` 2,4 Go, `legi_textes` 59 Mo) | ≈ 25–30 Go |
-| Reconstruction ES | < 2 min 30 | 30 – 60 min |
+| Reconstruction ES | < 2 min 30 avant B1 ; ≈ 7 min 30 pour les trois index après B1 (par morceaux, avec reprise) | 30 – 60 min (à mesurer en B2) |
 | Import complet | depuis le dump sur disque | **≈ 1 h 37 mesurées** de téléchargement (API, 2 628 appels) |
 | Mise à jour | appliquer les deltas dans l'ordre (`public.import_run`) | `/transactionalhistory` (curseur, page valable 1 min) + `/decision` par id |
 | Contrôle d'exhaustivité | implicite (dump complet) | **explicite** : `/stats` par juridiction × année vs comptes locaux |
@@ -614,7 +633,7 @@ relance la même commande** ; elle repart de son dernier point de reprise enregi
 | Delta (`sync judilibre`) | `judilibre.sync_state.history_date`, avancé **après** commit | relit l'historique depuis cette date ; `judilibre.history` idempotent, application rejouable | quelques secondes |
 | Pause quota (par commande : import complet ou delta) | `judilibre.sync_state.full_paused_until` / `delta_paused_until` + curseurs ci-dessus | sortie immédiate (code 75) avant `paused_until`, reprise des curseurs après (§4) | la requête refusée |
 | File d'attente ES (`search-sync`) | `search_outbox` : ligne supprimée **après** l'acquittement ES, par `(doc_id, enqueued_at)` | rejoue le lot en cours | 1 lot (1000 documents) |
-| Reconstruction ES (`reindex`) | `search_rebuild.last_key` (à créer, voir ci-dessous) | continue dans le même index depuis `last_key` | 1 morceau (5000 documents) |
+| Reconstruction ES (`reindex`) | `search_rebuild.last_key` (migration `V5__search_rebuild.sql`, phase B1) | continue dans le même index depuis `last_key` ; `sync` et `search-sync` reprennent aussi un rebuild interrompu **avant** de vider l'outbox | 1 morceau (5000 documents) |
 
 Angle mort du téléchargement : `searchAfter` est sans instantané (pas de *point in time*), donc les décisions
 déjà parcourues qui changent pendant l'import ne sont pas revues. Elles sont rattrapées parce que le delta
@@ -622,9 +641,10 @@ démarre à la **date de début** de l'import complet, pas à sa fin.
 
 `next_page` de `/transactionalhistory` n'est valable qu'une minute : il n'est **jamais** un point de reprise.
 
-### Défauts actuels de `SearchIndexer` (à corriger avant JUDILIBRE, utile aussi à LEGI)
+### Défauts de `SearchIndexer` (corrigés en phase B1, utile aussi à LEGI)
 
-État du code (`backend/src/main/java/app/eactes/legi/search/SearchIndexer.java`) :
+*Corrigés le 2026-12-24 (phase B1), testés sur Postgres et Elasticsearch réels
+(`SearchIndexerIntegrationTest`).* État du code avant B1 (`backend/src/main/java/app/eactes/legi/search/SearchIndexer.java`) :
 
 - `drainOutbox` (l. 182–222) **est déjà sûr** : suppression après acquittement, clé `(doc_id, enqueued_at)`,
   indexation idempotente par `_id`.
@@ -642,6 +662,24 @@ Pourquoi la reprise par morceaux reste correcte : toute décision modifiée apr�
 `started`, donc sa ligne d'outbox est postérieure à `started` et n'est pas purgée ; elle est réindexée par le
 drain qui suit la bascule. Les suppressions suivent le même chemin.
 
+Précisions de la réalisation (B1) :
+
+- `started` est l'heure de **Postgres** (`clock_timestamp()`), comparée à `enqueued_at` : pas d'écart d'horloge
+  entre l'importeur et la base.
+- Ce qui garantit l'absence de perte, c'est le **verrou** : aucune transaction d'import ne peut être en cours
+  pendant un rebuild, puisque toutes les commandes qui écrivent l'outbox le tiennent. `clock_timestamp()`
+  n'est qu'une protection de plus (avec `now()`, une transaction ouverte avant `started` et validée après
+  aurait des lignes « plus vieilles » que le rebuild).
+- Le rebuild vide l'outbox **dans le même passage**, juste après la bascule : un rebuild repris après un arrêt
+  applique ainsi les écritures faites entre l'arrêt et la reprise.
+- Clés de morceau : `id` pour les articles et les textes (index partiels `… WHERE courant`), `(id, fond,
+  texte_dir)` pour les décisions DILA (clé primaire) ; `last_key` est un tableau JSON.
+- Erreurs : un document refusé par ES marque le rebuild `FAILED` et supprime l'index (une reprise échouerait
+  encore) ; une erreur de transport le laisse `RUNNING`, pour la reprise.
+- Index orphelins : supprimés au début de chaque `reindex`, `sync` ou `search-sync` (index `<alias>_*` ni
+  derrière l'alias ni rebuild `RUNNING`). Suffixe horodaté à la milliseconde (deux rebuilds dans la même
+  seconde ne se télescopent plus).
+
 ### Réindexer à n'importe quel moment
 
 Une fois ces correctifs en place, `reindex` peut être lancé **à tout moment**, y compris pendant le `sync` : il
@@ -653,8 +691,8 @@ Conditions restantes :
 - **Disque** : ancien + nouvel index coexistent (≈ +30 Go pour JUDILIBRE ; poney a 341 Go libres après l'import).
 - **Charge** : ES et Postgres sont chargés pendant 30–60 min ; recherches plus lentes → de préférence la nuit
   ou le week-end.
-- **Avant les correctifs** : lancer `reindex` hors de la fenêtre 23:45–00:15, ou
-  `systemctl stop legi-sync.timer` puis `start` une fois terminé.
+- *(Avant les correctifs de B1, il fallait lancer `reindex` hors de la fenêtre 23:45–00:15 ; ce n'est plus
+  nécessaire.)*
 
 Repartir de plus loin (reconstruire Postgres) :
 
@@ -797,8 +835,8 @@ seule l'issue `compared` entre dans les recouvrements et les taux :
 | live et local corrects | `compared` | oui |
 
 Ainsi une panne ou une lenteur de JUDILIBRE fait **baisser le nombre de comparaisons**, jamais le score du
-local ; le seul effet visible est un échantillon plus long à réunir (les 14 jours glissants peuvent alors ne
-pas atteindre l'échantillon minimal, et la catégorie reste « non mesurée »).
+local ; le seul effet visible est un échantillon plus long à réunir (la catégorie reste « non mesurée » plus
+longtemps).
 
 Inversement, `live_error_local_ok` ne **compte pas en faveur** du local dans les critères : c'est un
 indicateur de disponibilité affiché à côté, pas un succès de parité. En `shadow`, une erreur live reste une
@@ -849,9 +887,11 @@ matériau pour corriger la traduction `/search` (§6).
 Les agrégats en mémoire sont aussi écrits à l'**arrêt** de l'API (hook d'arrêt Spring), pour ne pas perdre la
 dernière minute à chaque déploiement.
 
-**Écart validé : critères de passage en `local`**, calculés sur les **14 derniers jours de la version de
-traduction courante** (`translation_version` la plus récente ; les mesures d'une version précédente ne comptent
-pas) et affichés par la route de statut (`shadow.valide`) :
+**Écart validé : critères de passage en `local`**, calculés sur **toutes les mesures de la version de
+traduction courante** (`translation_version` la plus récente, depuis sa mise en production ; les mesures d'une
+version précédente ne comptent pas), sans durée minimale ni fenêtre glissante : le trafic est faible, et c'est
+le nombre de comparaisons, pas le temps passé, qui rend la mesure significative. Affichés par la route de
+statut (`shadow.valide`) :
 
 | Catégorie | Critère | Échantillon minimal |
 |---|---|---|
@@ -869,7 +909,10 @@ route de statut affiche toutefois les compteurs d'exclusion (`live_errors`, `loc
 pourquoi un échantillon tarde à se constituer.
 
 Une catégorie sous son échantillon minimal est « non mesurée » : elle ne bloque pas la validation si elle
-n'est pas utilisée en pratique, mais la route de statut le signale. Le passage en `local` reste un **réglage
+n'est pas utilisée en pratique, mais la route de statut le signale. Exception : **`decision` et `texte` doivent
+être mesurées** (échantillon minimal atteint) pour que `shadow.valide` soit vrai ; sans cela, l'absence de
+trafic suffirait à « valider » le local. Tant que ce n'est pas le cas, le statut affiche `shadow.valide = null`
+(non mesuré) et le nombre de comparaisons manquantes. Le passage en `local` reste un **réglage
 de configuration** décidé par un humain quand `shadow.valide = true`.
 
 ### Tant que poney est le seul serveur
