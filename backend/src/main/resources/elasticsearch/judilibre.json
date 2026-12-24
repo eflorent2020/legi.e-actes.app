@@ -1,0 +1,264 @@
+{
+ "settings": {
+  "number_of_shards": 2,
+  "number_of_replicas": 0,
+  "refresh_interval": "-1",
+  "codec": "best_compression",
+  "highlight": {
+   "max_analyzed_offset": 10000000
+  },
+  "analysis": {
+   "filter": {
+    "fr_elision": {
+     "type": "elision",
+     "articles_case": true,
+     "articles": [
+      "l",
+      "m",
+      "t",
+      "qu",
+      "n",
+      "s",
+      "j",
+      "d",
+      "c",
+      "jusqu",
+      "quoiqu",
+      "lorsqu",
+      "puisqu"
+     ]
+    },
+    "fr_stop": {
+     "type": "stop",
+     "stopwords": "_french_"
+    },
+    "fr_stem": {
+     "type": "stemmer",
+     "language": "light_french"
+    }
+   },
+   "analyzer": {
+    "fr": {
+     "tokenizer": "standard",
+     "filter": [
+      "fr_elision",
+      "lowercase",
+      "asciifolding",
+      "fr_stop",
+      "fr_stem"
+     ]
+    },
+    "fr_exact": {
+     "tokenizer": "standard",
+     "filter": [
+      "fr_elision",
+      "lowercase",
+      "asciifolding"
+     ]
+    }
+   },
+   "normalizer": {
+    "folded": {
+     "type": "custom",
+     "filter": [
+      "lowercase",
+      "asciifolding"
+     ]
+    }
+   }
+  }
+ },
+ "mappings": {
+  "dynamic": "strict",
+  "properties": {
+   "id": {
+    "type": "keyword"
+   },
+   "jurisdiction": {
+    "type": "keyword"
+   },
+   "location": {
+    "type": "keyword"
+   },
+   "chamber": {
+    "type": "keyword"
+   },
+   "formation": {
+    "type": "keyword"
+   },
+   "type": {
+    "type": "keyword"
+   },
+   "solution": {
+    "type": "keyword"
+   },
+   "solution_alt": {
+    "type": "keyword"
+   },
+   "publication": {
+    "type": "keyword"
+   },
+   "source": {
+    "type": "keyword"
+   },
+   "nac": {
+    "type": "keyword"
+   },
+   "ecli": {
+    "type": "keyword"
+   },
+   "portalis": {
+    "type": "keyword"
+   },
+   "file_types": {
+    "type": "keyword"
+   },
+   "number": {
+    "type": "keyword",
+    "normalizer": "folded"
+   },
+   "numbers": {
+    "type": "keyword",
+    "normalizer": "folded"
+   },
+   "decision_date": {
+    "type": "date",
+    "format": "strict_date_optional_time||yyyy-MM-dd"
+   },
+   "update_date": {
+    "type": "date",
+    "format": "strict_date_optional_time||yyyy-MM-dd"
+   },
+   "particular_interest": {
+    "type": "boolean"
+   },
+   "partial": {
+    "type": "boolean"
+   },
+   "to_be_deleted": {
+    "type": "boolean"
+   },
+   "pub_rank": {
+    "type": "byte"
+   },
+   "themes": {
+    "type": "text",
+    "analyzer": "fr",
+    "fields": {
+     "exact": {
+      "type": "text",
+      "analyzer": "fr_exact"
+     }
+    }
+   },
+   "summary": {
+    "type": "text",
+    "analyzer": "fr",
+    "fields": {
+     "exact": {
+      "type": "text",
+      "analyzer": "fr_exact"
+     }
+    }
+   },
+   "visa": {
+    "type": "text",
+    "analyzer": "fr",
+    "fields": {
+     "exact": {
+      "type": "text",
+      "analyzer": "fr_exact"
+     }
+    }
+   },
+   "introduction": {
+    "type": "text",
+    "analyzer": "fr",
+    "fields": {
+     "exact": {
+      "type": "text",
+      "analyzer": "fr_exact",
+      "index_options": "offsets"
+     }
+    },
+    "index_options": "offsets"
+   },
+   "expose": {
+    "type": "text",
+    "analyzer": "fr",
+    "fields": {
+     "exact": {
+      "type": "text",
+      "analyzer": "fr_exact",
+      "index_options": "offsets"
+     }
+    },
+    "index_options": "offsets"
+   },
+   "moyens": {
+    "type": "text",
+    "analyzer": "fr",
+    "fields": {
+     "exact": {
+      "type": "text",
+      "analyzer": "fr_exact",
+      "index_options": "offsets"
+     }
+    },
+    "index_options": "offsets"
+   },
+   "motivations": {
+    "type": "text",
+    "analyzer": "fr",
+    "fields": {
+     "exact": {
+      "type": "text",
+      "analyzer": "fr_exact",
+      "index_options": "offsets"
+     }
+    },
+    "index_options": "offsets"
+   },
+   "dispositif": {
+    "type": "text",
+    "analyzer": "fr",
+    "fields": {
+     "exact": {
+      "type": "text",
+      "analyzer": "fr_exact",
+      "index_options": "offsets"
+     }
+    },
+    "index_options": "offsets"
+   },
+   "annexes": {
+    "type": "text",
+    "analyzer": "fr",
+    "fields": {
+     "exact": {
+      "type": "text",
+      "analyzer": "fr_exact",
+      "index_options": "offsets"
+     }
+    },
+    "index_options": "offsets"
+   },
+   "hors_zone": {
+    "type": "text",
+    "analyzer": "fr",
+    "fields": {
+     "exact": {
+      "type": "text",
+      "analyzer": "fr_exact",
+      "index_options": "offsets"
+     }
+    },
+    "index_options": "offsets"
+   },
+   "titlesAndSummaries": {
+    "type": "text",
+    "analyzer": "fr"
+   }
+  }
+ }
+}

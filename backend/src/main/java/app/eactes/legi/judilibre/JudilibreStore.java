@@ -335,8 +335,10 @@ public class JudilibreStore {
 
     /** Applique les pierres tombales : supprime toute décision récupérée avant sa suppression (après un rejeu). */
     public int applyTombstones() {
-        return jdbc.update("DELETE FROM " + DECISION + " d USING " + TOMBSTONE
-                + " t WHERE t.id = d.id AND t.deleted_at >= d.fetched_at");
+        List<String> ids = jdbc.queryForList("DELETE FROM " + DECISION + " d USING " + TOMBSTONE
+                + " t WHERE t.id = d.id AND t.deleted_at >= d.fetched_at RETURNING d.id", String.class);
+        enqueue(ids);
+        return ids.size();
     }
 
     public long tombstones() {

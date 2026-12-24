@@ -36,7 +36,7 @@ l'API respecte les réglages ci-dessus.
 | **0** | cache du proxy `JudilibreUpstream` : 7 jours → 1 jour | `live` | ≈ 1 h | |
 | **A** | aspiration complète + synchro + contrôles + statut (verrou, règles d'écriture, alertes inclus) | `live` | 3 – 4 j | **fait** (2026-12-24, v0.3.0) ; les nuits de synchro sont surveillées en parallèle de B |
 | **B1** | fiabiliser `SearchIndexer` | `live` | ≈ 1 j | **fait** (2026-12-24, testé sur poney) |
-| **B2** | index ES JUDILIBRE | `live` | 1 – 1,5 j | + 30 – 60 min de construction |
+| **B2** | index ES JUDILIBRE | `live` | 1 – 1,5 j | code fait (2026-12-24) ; reste la mesure mémoire sur 24 h et la construction sur poney |
 | **B3** | service local + mode `shadow` léger | `live` | 3 – 4 j | |
 | **B4** | `shadow` en production dès la livraison de B3 | `shadow` | ≈ 1 h | puis ouvert : on laisse tourner |
 | *décision humaine, plus tard : passer en `local` quand `shadow.valide = true` (échantillons atteints)* | | `local` | | dépend du trafic |
@@ -214,6 +214,16 @@ Démarre dès la fin de l'étape A. Les phases B1 à B3 laissent l'API en `live`
 - **Fini quand** : `reindex` et `search-sync` gèrent l'index ; un rebuild interrompu reprend dans le même
   index ; `/judilibre-copie/status` montre `index.present = true` et le même nombre de documents que
   Postgres ; taille réelle de l'index reportée au §7.
+- *Fait (code, 2026-12-24)* : `elasticsearch/judilibre.json` (2 shards, `best_compression`, zones avec
+  `offsets`), `JudilibreDocument` (découpage par zone), type `JUDILIBRE` de `SearchIndexer` derrière
+  `LEGI_JUDILIBRE_INDEX` (reprise de B1, morceaux de 1000), `sync` qui indexe après le delta, rejeu qui
+  reconstruit l'index ; tests `JudilibreDocumentTest` et `SearchIndexerIntegrationTest` (index absent sans le
+  réglage, construit avec, recherche par zone, numéro, rang de publication, suppression propagée). Essai local
+  sur 4 695 vraies décisions : 98,8 Mo, ≈ 1,3 × le texte (§6).
+- Mémoire : `ES_HEAP` vaut **déjà 3 Go** sur poney (`/opt/legi/.env`, `ES_MEM_LIMIT=6g`). Premier relevé
+  (2026-12-24 13:41) : 15,7 Go disponibles ; relevé toutes les 30 min pendant 24 h dans
+  `/root/legi-b2-mem.log` sur poney. Si le minimum reste ≥ 12 Go : garder 3 Go de heap et porter
+  `ES_MEM_LIMIT` à 8 Go (cache disque pour un index de ≈ 30 Go).
 
 ## Phase B3 — Service local et mode `shadow` léger
 

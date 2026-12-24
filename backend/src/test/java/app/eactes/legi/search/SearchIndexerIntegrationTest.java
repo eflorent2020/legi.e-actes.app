@@ -79,7 +79,7 @@ class SearchIndexerIntegrationTest {
     @BeforeEach
     void freshIndexer() {
         prefix = "t" + (++run);   // every test its own aliases and indices
-        indexer = new SearchIndexer(es, jdbc, JsonMapper.builder().build(), prefix);
+        indexer = new SearchIndexer(es, jdbc, JsonMapper.builder().build(), prefix, false);
         indexer.chunk = 5;
         jdbc.update("DELETE FROM search_rebuild");
         jdbc.update("DELETE FROM search_outbox");
@@ -200,6 +200,43 @@ class SearchIndexerIntegrationTest {
         assertThat(ids(SearchIndexer.Kind.DECISION)).isEqualTo(expectedIds());
         assertThat(jdbc.queryForObject("SELECT docs FROM search_rebuild WHERE kind = 'decision'", Long.class))
                 .isEqualTo(DECISIONS);
+    }
+
+    @Test
+    void indexJudilibreConstruitSeulementSurReglageEtCherchableParZone() throws Exception {
+        tools.jackson.databind.node.ObjectNode api = (tools.jackson.databind.node.ObjectNode) JsonMapper.builder().build()
+                .readTree(java.nio.file.Files.readString(java.nio.file.Path.of("src/test/resources/judilibre/judilibre-decision.json")));
+        String text = api.remove("text").asString();
+        for (int i = 0; i < 7; i++) {
+            jdbc.update("""
+                    INSERT INTO judilibre.decision (id, jurisdiction, chamber, number, numbers, publication, decision_date,
+                        update_date, update_datetime, text, doc)
+                    VALUES (?, 'cc', 'civ2', '18-19.080', '{18-19.080}', ?::text[], '2020-01-23', '2024-02-28', now(), ?, ?::jsonb)
+                    ON CONFLICT (id) DO NOTHING""", "5fca5db8be79ae407b0af0a" + i, i == 0 ? "{b}" : "{}", text, api.toString());
+        }
+        String alias = prefix + "_judilibre";
+        indexer.rebuild();
+        assertThat(es.indices().existsAlias(a -> a.name(alias)).value()).as("LEGI_JUDILIBRE_INDEX=false").isFalse();
+
+        SearchIndexer on = new SearchIndexer(es, jdbc, JsonMapper.builder().build(), prefix, true);
+        on.chunk = 3;
+        on.sync();   // alias missing: built
+
+        assertThat(es.count(c -> c.index(alias)).count()).isEqualTo(7);
+        var motifs = es.search(q -> q.index(alias).query(m -> m.match(t -> t.field("moyens").query("griefs"))),
+                Void.class);
+        assertThat(motifs.hits().total().value()).isEqualTo(7);
+        var bulletin = es.search(q -> q.index(alias).query(m -> m.term(t -> t.field("pub_rank").value(4))), Void.class);
+        assertThat(bulletin.hits().total().value()).isEqualTo(1);
+        var numero = es.search(q -> q.index(alias).query(m -> m.term(t -> t.field("numbers").value("18-19.080"))), Void.class);
+        assertThat(numero.hits().total().value()).isEqualTo(7);
+
+        // a deletion queued by the store reaches the index at the next sync
+        jdbc.update("DELETE FROM judilibre.decision WHERE id = '5fca5db8be79ae407b0af0a6'");
+        jdbc.update("INSERT INTO search_outbox (doc_id, kind) VALUES ('5fca5db8be79ae407b0af0a6', 'judilibre')");
+        on.sync();
+        es.indices().refresh(r -> r.index(alias));
+        assertThat(es.count(c -> c.index(alias)).count()).isEqualTo(6);
     }
 
     @Test
