@@ -19,11 +19,14 @@ import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.ApplicationArguments;
 import org.springframework.boot.ApplicationRunner;
+import org.springframework.boot.ExitCodeGenerator;
 import org.springframework.context.annotation.Profile;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Component;
 
 import app.eactes.legi.importer.DilaArchive.Dataset;
+import app.eactes.legi.judilibre.JudilibreFactory;
+import app.eactes.legi.judilibre.JudilibreSync;
 import app.eactes.legi.search.SearchIndexer;
 import tools.jackson.databind.ObjectMapper;
 
@@ -41,11 +44,24 @@ import tools.jackson.databind.ObjectMapper;
  *     chronology is reset first), then Elasticsearch is rebuilt.</li>
  * <li>{@code reindex}: rebuild the Elasticsearch indices from Postgres.
  * <li>{@code search-sync}: apply the queued changes to Elasticsearch.
+ * <li>{@code judilibre-full [cc|ca|tj|tcom|cph]… [--resume-only]}: the JUDILIBRE full import (resumes the
+ *     unfinished one; {@code --resume-only} never starts a new one — the hourly resume timer).</li>
+ * <li>{@code judilibre-check}: the JUDILIBRE /stats check, now.</li>
  * </ul>
+ * {@code sync} also runs the JUDILIBRE delta ("judilibre" dataset, default when the PISTE credentials are set),
+ * and {@code reimport judilibre} replays its archives (docs/JUDILIBRE-importer.md).
+ *
+ * Every command holds the importer lock (one command at a time, {@link ImporterLock}). Exit code 75
+ * (EX_TEMPFAIL): a JUDILIBRE quota pause or an incomplete pass, resumed by a later run.
  */
 @Component
 @Profile("importer")
-class ImportCommand implements ApplicationRunner {
+class ImportCommand implements ApplicationRunner, ExitCodeGenerator {
+
+    static final String JUDILIBRE = "judilibre";
+    static final int TEMPFAIL = 75;
+    /** How long a command waits for the importer lock before giving up (exit 75). */
+    static final java.time.Duration LOCK_WAIT = java.time.Duration.ofHours(2);
 
     private static final Logger log = LoggerFactory.getLogger(ImportCommand.class);
 
@@ -54,11 +70,17 @@ class ImportCommand implements ApplicationRunner {
     private final SearchIndexer search;
     private final JdbcTemplate jdbc;
     private final Path dir;
+    private final DataSource dataSource;
+    private final JudilibreFactory judilibre;
+    private int exitCode;
 
     ImportCommand(DataSource dataSource, ObjectMapper json, SearchIndexer search, JdbcTemplate jdbc,
+            JudilibreFactory judilibre,
             @Value("${legi.dila.url}") String dilaUrl, @Value("${legi.capp.url}") String cappUrl,
             @Value("${legi.cass.url}") String cassUrl, @Value("${legi.dila.dir}") String dir,
             @Value("${legi.import.threads}") int threads) {
+        this.dataSource = dataSource;
+        this.judilibre = judilibre;
         this.importer = new ArchiveImporter(dataSource, json, threads);
         this.clients = Map.of(Dataset.LEGI, new DilaClient(dilaUrl), Dataset.CAPP, new DilaClient(cappUrl),
                 Dataset.CASS, new DilaClient(cassUrl));
@@ -68,10 +90,43 @@ class ImportCommand implements ApplicationRunner {
     }
 
     @Override
+    public int getExitCode() {
+        return exitCode;
+    }
+
+    @Override
     public void run(ApplicationArguments args) throws Exception {
+        if (judilibre.settings().index()) {
+            throw new IllegalStateException("LEGI_JUDILIBRE_INDEX=true : l'index ES JUDILIBRE arrive en phase B2 "
+                    + "(docs/JUDILIBRE-importer-plan.md) ; laisser false en phase A");
+        }
+        try (ImporterLock lock = new ImporterLock(dataSource)) {
+            if (!lock.acquire(LOCK_WAIT)) {
+                log.warn("another importer command still holds the lock after {}: giving up (exit {})", LOCK_WAIT,
+                        TEMPFAIL);
+                exitCode = TEMPFAIL;
+                return;
+            }
+            run(args, lock);
+        }
+    }
+
+    private void run(ApplicationArguments args, ImporterLock lock) throws Exception {
         List<String> a = args.getNonOptionArgs();
         switch (a.getFirst()) {
-            case "sync" -> sync(datasets(a.subList(1, a.size())));
+            case "sync" -> {
+                List<String> names = a.subList(1, a.size());
+                boolean withJudilibre = names.isEmpty() ? judilibre.configured() : names.contains(JUDILIBRE);
+                sync(datasets(names.stream().filter(n -> !JUDILIBRE.equals(n)).toList(), names.isEmpty()),
+                        withJudilibre, lock);
+            }
+            case "judilibre-full" -> {
+                List<String> juris = a.subList(1, a.size());
+                JudilibreSync.Outcome o = judilibre.sync(lock::waiters).full(juris, args.containsOption("resume-only"));
+                exitCode = o.exitCode();
+            }
+            case "judilibre-check" -> exitCode = judilibre.sync(() -> false)
+                    .check(app.eactes.legi.judilibre.Scope.DELTA).exitCode();
             case "import" -> {
                 Set<Dataset> fulls = EnumSet.noneOf(Dataset.class);
                 for (String f : a.subList(1, a.size())) {
@@ -85,16 +140,27 @@ class ImportCommand implements ApplicationRunner {
                 }
                 search.update(fulls);
             }
-            case "reimport" -> reimport(datasets(a.subList(1, a.size())));
+            case "reimport" -> {
+                List<String> names = a.subList(1, a.size());
+                if (names.contains(JUDILIBRE)) {
+                    exitCode = judilibre.sync(() -> false).replay().exitCode();
+                }
+                Set<Dataset> dila = datasets(names.stream().filter(n -> !JUDILIBRE.equals(n)).toList(),
+                        names.isEmpty());
+                if (!dila.isEmpty()) {
+                    reimport(dila);
+                }
+            }
             case "reindex" -> search.rebuild();
             case "search-sync" -> search.sync();
             default -> throw new IllegalArgumentException("unknown command " + a.getFirst());
         }
     }
 
-    private static Set<Dataset> datasets(List<String> names) {
+    /** The DILA datasets named; none named: all of them when {@code allWhenEmpty}, else none. */
+    private static Set<Dataset> datasets(List<String> names, boolean allWhenEmpty) {
         if (names.isEmpty()) {
-            return EnumSet.allOf(Dataset.class);
+            return allWhenEmpty ? EnumSet.allOf(Dataset.class) : EnumSet.noneOf(Dataset.class);
         }
         Set<Dataset> out = EnumSet.noneOf(Dataset.class);
         for (String n : names) {
@@ -103,7 +169,7 @@ class ImportCommand implements ApplicationRunner {
         return out;
     }
 
-    private void sync(Set<Dataset> wanted) throws Exception {
+    private void sync(Set<Dataset> wanted, boolean withJudilibre, ImporterLock lock) throws Exception {
         List<Exception> failures = new ArrayList<>();
         Set<Dataset> fulls = EnumSet.noneOf(Dataset.class);
         for (Dataset ds : wanted) {
@@ -120,6 +186,19 @@ class ImportCommand implements ApplicationRunner {
             search.update(fulls);
         } catch (Exception e) {
             failures.add(e);
+        }
+        if (withJudilibre) {
+            try {
+                JudilibreSync.Outcome o = judilibre.sync(() -> false).delta();
+                if (o == JudilibreSync.Outcome.PAUSED) {
+                    log.warn("JUDILIBRE delta paused (quota): the other datasets are done, exit 0");
+                } else if (o == JudilibreSync.Outcome.INCOMPLETE) {
+                    failures.add(new IllegalStateException("JUDILIBRE delta incomplete (see judilibre.slice)"));
+                }
+            } catch (Exception e) {
+                log.error("JUDILIBRE delta failed", e);
+                failures.add(e);
+            }
         }
         if (!failures.isEmpty()) {
             Exception first = failures.getFirst();

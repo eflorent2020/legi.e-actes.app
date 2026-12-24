@@ -37,11 +37,18 @@ public class FakePiste implements AutoCloseable {
         }
     }
 
-    /** One canned answer (always served as application/json). */
-    public record Response(int status, String body) {
+    /** One canned answer (always served as application/json), with optional extra headers. */
+    public record Response(int status, String body, Map<String, String> headers) {
 
         public static Response json(int status, String body) {
-            return new Response(status, body);
+            return new Response(status, body, Map.of());
+        }
+
+        /** The same answer with one more header (x-rate-limit, Retry-After…). */
+        public Response withHeader(String name, String value) {
+            Map<String, String> h = new java.util.LinkedHashMap<>(headers);
+            h.put(name, value);
+            return new Response(status, body, Map.copyOf(h));
         }
     }
 
@@ -137,7 +144,11 @@ public class FakePiste implements AutoCloseable {
         requests.add(request);
         Response res = answer.apply(request);
         byte[] body = res.body().getBytes(StandardCharsets.UTF_8);
+        if (body.length == 0) {
+            body = " ".getBytes(StandardCharsets.UTF_8); // sendResponseHeaders(…, 0) would mean chunked
+        }
         exchange.getResponseHeaders().set("Content-Type", "application/json");
+        res.headers().forEach((k, v) -> exchange.getResponseHeaders().set(k, v));
         exchange.sendResponseHeaders(res.status(), body.length);
         exchange.getResponseBody().write(body);
         exchange.close();

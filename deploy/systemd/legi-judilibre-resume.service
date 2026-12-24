@@ -1,0 +1,19 @@
+# Resumes an unfinished JUDILIBRE full import (docs/JUDILIBRE-importer.md §4): never starts one (--resume-only),
+# exits at once when there is nothing to resume, when a quota pause is active, or after waiting for the lock.
+# Installed by deploy/install.sh; started by legi-judilibre-resume.timer.
+#   systemctl start legi-judilibre-resume.service      # run now
+#   journalctl -u legi-judilibre-resume.service -f     # follow
+[Unit]
+Description=mcp.e-actes.app: resume the JUDILIBRE full import
+Requires=docker.service
+After=docker.service network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+WorkingDirectory=/opt/legi
+ExecStart=/usr/bin/docker compose run --rm importer judilibre-full --resume-only
+# 75 (EX_TEMPFAIL): paused (quota), incomplete (failed slices, retried next hour) or yielded to the nightly sync.
+SuccessExitStatus=75
+TimeoutStartSec=6h
+Nice=10

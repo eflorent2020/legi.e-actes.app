@@ -13,7 +13,8 @@ import org.springframework.boot.autoconfigure.SpringBootApplication;
 @SpringBootApplication
 public class LegiApiApplication {
 
-    static final Set<String> COMMANDS = Set.of("sync", "import", "reindex", "search-sync");
+    static final Set<String> COMMANDS = Set.of("sync", "import", "reimport", "reindex", "search-sync",
+            "judilibre-full", "judilibre-check");
 
     public static void main(String[] args) {
         SpringApplication app = new SpringApplication(LegiApiApplication.class);
