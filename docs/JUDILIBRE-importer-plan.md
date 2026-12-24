@@ -159,6 +159,8 @@ Avant tout le reste, une PR minuscule et indépendante.
 5. **Mesurer les tailles réelles** et les reporter au [§7](JUDILIBRE-importer.md) à la place des estimations :
    taille du schéma `judilibre` (requête du §5), `du -sh $LEGI_DATA_DIR/judilibre`, `df -h /`, durée et appels
    de l'aspiration (`judilibre.run`, `judilibre.quota_usage`).
+   *Fait le 2026-12-24* : 19 Go de schéma, 6,2 Go d'archives, 74 Go utilisés sur `/` (18 %), 2 628 appels,
+   30,3 Go, ≈ 1 h 37 ; reprise après arrêt vérifiée en production (étape 3).
 
 **Fini (étape A) quand** : aspiration `DONE` et comptes locaux = `/stats` pour chaque juridiction × année ;
 reprise après arrêt vérifiée ; 7 nuits consécutives de synchro sans écart (contrôle du dimanche inclus) ;

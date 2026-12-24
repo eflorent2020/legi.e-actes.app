@@ -4,6 +4,8 @@
 > exécuter par un agent phase par phase, sont dans [JUDILIBRE-importer-plan.md](JUDILIBRE-importer-plan.md).
 > Mesures réelles prises le 2026-12-23 sur l'API de production (PISTE, application du projet), et sur
 > poney.pianoml.org (disque, tailles Postgres / Elasticsearch, débit de l'API depuis le serveur).
+> Mesures de l'import complet réel (phase A, nuit du 2026-12-23 au 24, sur poney) reportées aux §4, §5, §7,
+> §8 et §10 : 2 294 087 décisions, 2 628 appels, 30,3 Go téléchargés, ≈ 1 h 37, schéma `judilibre` 19 Go.
 
 ## 1. Objectif
 
@@ -50,6 +52,9 @@ Même architecture que LEGI (cf. `docs/DATAMODEL.md`) : source → Postgres → 
   échouer, prévoir une tranche « avant 1950 ».
 - `update_date` bouge beaucoup (ré-pseudonymisations, enrichissements) : une décision ancienne peut être mise à jour.
 - `to_be_deleted` existe dans `decisionFull` : exclure de la recherche.
+- Des textes contiennent le caractère NUL (`\u0000`, vu dans une décision de la Cour de cassation de 2025),
+  que Postgres refuse dans `text` et `jsonb` : le retirer de tous les champs avant écriture (constaté pendant
+  l'import réel : la tranche échouait).
 - `cc` : `source` = `dila` (404 849, l'historique déjà présent dans notre jeu CASS) + `jurinet` (167 587).
 
 ## 3. Volumes (mesurés le 2026-12-23)
@@ -63,7 +68,7 @@ Même architecture que LEGI (cf. `docs/DATAMODEL.md`) : source → Postgres → 
 | `cph` Prud'hommes | 2 248 | 2026-10 | en montée (probablement > 100 000 / an) | ? |
 | **Total** | **≈ 2,29 M** | | **≈ +600 000 / an** et en hausse | **≈ 16 Ko** |
 
-- JSON brut total ≈ **37 Go** (dont le texte intégral ≈ 31 Go). Compressé (gzip/zlib) : ratio mesuré 0,20–0,22 → **≈ 8 Go**.
+- JSON brut total ≈ **37 Go** (dont le texte intégral ≈ 31 Go). Compressé (gzip/zlib) : ratio mesuré 0,20–0,22 → **≈ 8 Go**. *Mesuré à l'import (2026-12-24) : 30,3 Go de JSON téléchargés, 6,2 Go en NDJSON.gz.*
 - Pièces jointes (`files` : rapports, avis…) : quelques milliers de décisions seulement (`/stats?keys=filetype`) ;
   on garde les **liens**, on ne télécharge pas les PDF (v1).
 
@@ -114,7 +119,7 @@ Besoins :
 
 | Opération | Appels | Durée estimée |
 |---|---:|---|
-| Import complet (`/scan`, 1000/lot) | ≈ 2 300 + ~150 tranches | ≈ 1 h 15 en séquentiel, ≈ 50 min à 2–3 en parallèle (mesuré depuis poney) |
+| Import complet (`/scan`, 1000/lot) | ≈ 2 300 + ~150 tranches (**mesuré : 2 628 appels**, dont ≈ 2 430 `/scan`, le reste `/stats` et taxonomie ; 236 tranches) | estimé ≈ 50 min – 1 h 15 ; **mesuré : ≈ 1 h 37** à 2 en parallèle, 4 appels/s |
 | Synchro quotidienne (historique + `/decision` par id) | ≈ 5 + 2 400 | ≈ 10 min à 4 appels/s |
 | Contrôle hebdomadaire (`/stats` × juridiction × clé) | ≈ 20 | négligeable |
 
@@ -122,14 +127,15 @@ Durée totale d'un import complet sur poney :
 
 | Étape | Durée |
 |---|---|
-| Téléchargement + écriture Postgres (en flux, ≈ 37 Go à 8,6–12 Mo/s) | 50 min – 1 h 15 |
-| Contrôles `/stats`, taxonomie | quelques minutes |
+| Téléchargement + écriture Postgres (en flux, ≈ 37 Go à 8,6–12 Mo/s) | 50 min – 1 h 15 ; **mesuré : 30,3 Go en ≈ 1 h 37, soit ≈ 5,2 Mo/s** (≈ 8 min, arrêt pour un correctif, puis 1 h 28 de reprise depuis les curseurs) |
+| Contrôles `/stats`, taxonomie | quelques minutes ; **mesuré : contrôle de fin d'import en 26 s, aucun écart** |
 | Construction de l'index ES depuis Postgres (étalon : `legi_articles`, 1,84 M docs / 2,4 Go en < 2 min 30, soit ≈ 1 Go/min ; JUDILIBRE ≈ 30 Go, textes longs, offsets) | 30 – 60 min |
-| **Total** | **≈ 1 h 30 – 2 h 30**, 3 h si l'API ralentit (un seul échantillon de débit, pris le soir) |
+| **Total** | **≈ 1 h 30 – 2 h 30**, 3 h si l'API ralentit ; **mesuré sans ES : ≈ 1 h 37** (débit réel ≈ moitié de l'échantillon du soir, la nuit, depuis poney) |
 
 Concurrence utile : 2 (au-delà, le gain est faible car le goulot est côté JUDILIBRE).
 
-Avec ces quotas, un import complet consomme ≈ 2 500 appels (0,25 % du quota journalier) et le delta ≈ 2 400
+Avec ces quotas, un import complet consomme ≈ 2 500 appels (mesuré : 2 628, soit 0,26 % du quota journalier ;
+aucune pause, aucun refus ; `remaining` du jour encore à 994 654 en fin d'import) et le delta ≈ 2 400
 par jour : **ni l'un ni l'autre ne devrait jamais toucher le quota**. La pause quota ci-dessous est un filet de
 sécurité (quota non annoncé, trafic MCP exceptionnel, changement de politique PISTE), pas le régime normal.
 
@@ -142,7 +148,7 @@ sécurité (quota non annoncé, trafic MCP exceptionnel, changement de politique
 3. **Budgets journaliers propres, séparés** pour l'import complet et pour le delta, afin qu'une pause de l'un
    ne bloque jamais l'autre :
    - import complet : `LEGI_JUDILIBRE_DAILY_CALLS` = **50 000** (5 % du quota journalier, 20 fois le besoin d'un
-     import complet) et `LEGI_JUDILIBRE_DAILY_BYTES` = **50 Go** (un import complet, ≈ 37 Go, tient dans une
+     import complet) et `LEGI_JUDILIBRE_DAILY_BYTES` = **50 Go** (un import complet, 30,3 Go mesurés, tient dans une
      journée ; la borne protège la bande passante si un quota en volume existe sans être annoncé) ;
    - delta et contrôles : `LEGI_JUDILIBRE_DELTA_DAILY_CALLS` = **10 000** (≈ 4 fois le besoin quotidien), sans
      borne en volume (≈ 40 Mo par jour).
@@ -373,7 +379,7 @@ ligne d'outbox aussi (l'indexeur supprime le document ES absent de Postgres). `i
   (+ outbox si `LEGI_JUDILIBRE_INDEX=true`).
 
 **Archive de rejeu** (comme les tar.gz DILA) : chaque lot reçu est aussi écrit tel quel en NDJSON gzip dans
-`$LEGI_DATA_DIR/judilibre/<run>/<juridiction>/<tranche>-<n>.ndjson.gz` (≈ 8 Go au total). Un `reimport
+`$LEGI_DATA_DIR/judilibre/<run>/<juridiction>/<tranche>-<n>.ndjson.gz` (estimé ≈ 8 Go ; **mesuré : 6,2 Go**, ≈ 2,7 Ko / décision). Un `reimport
 judilibre` reconstruit Postgres sans appeler l'API : il rejoue l'archive du dernier import complet **puis**
 celles des deltas suivants, avec les mêmes règles d'écriture, et applique `judilibre.tombstone` à la fin
 (aucune décision supprimée ne réapparaît). `purge.txt` ne sert au rejeu que si la table des pierres tombales
@@ -385,9 +391,9 @@ est vide (schéma recréé) : sinon il supprimerait à tort une décision suppri
 - à chaque suppression, l'id est ajouté à `$LEGI_DATA_DIR/judilibre/purge.txt` ; une passe hebdomadaire
   réécrit les fichiers d'archive qui contiennent un id de cette liste, sans les lignes concernées.
 
-**Sauvegarde** : poney n'a pas de sauvegarde de ses données (`DEPLOY.md`). Le schéma `judilibre` (≈ 18 Go) n'en
+**Sauvegarde** : poney n'a pas de sauvegarde de ses données (`DEPLOY.md`). Le schéma `judilibre` (19 Go mesurés) n'en
 demande pas de propre : il se reconstruit depuis les archives (`reimport judilibre`) ou par un nouvel import
-complet (≈ 1 h 15). Si une sauvegarde Postgres est mise en place, l'exclure (`pg_dump -N judilibre`).
+complet (≈ 1 h 37 mesurées). Si une sauvegarde Postgres est mise en place, l'exclure (`pg_dump -N judilibre`).
 
 **Lien avec les jeux DILA CASS / CAPP déjà importés** : ne pas fusionner en v1. Les identifiants diffèrent
 (JURITEXT vs ObjectId) ; jointure possible par `ecli` et `numbers`. Décision à prendre après la bascule en `local` (phase B4 du plan) :
@@ -450,7 +456,7 @@ parité **mesurée** (mode `shadow`, §11), pas une identité.
 
 ## 7. Volumes de stockage
 
-### État de poney (mesuré le 2026-12-23)
+### État de poney avant JUDILIBRE (mesuré le 2026-12-23)
 
 | | Taille |
 |---|---|
@@ -466,24 +472,33 @@ parité **mesurée** (mode `shadow`, §11), pas une identité.
 220 k décisions : **Postgres 1,4 Go (≈ 6 Ko / décision), ES 1,8 Go (≈ 8 Ko / décision)**. Une décision
 JUDILIBRE est ≈ 1,3 fois plus lourde (16 Ko de JSON contre ≈ 12 Ko).
 
-### Estimation JUDILIBRE (2,29 M décisions ; remplacée par la mesure réelle juste après l'aspiration, phase A du plan)
+### JUDILIBRE : mesuré après l'import complet (2026-12-24), ES encore estimé
 
-| Poste | Aujourd'hui | Croissance / an (≈ +600 k) |
-|---|---:|---:|
-| Archives NDJSON.gz de rejeu | ≈ 8 Go | ≈ +2 Go |
-| Postgres, schéma `judilibre` (texte lz4, `doc` jsonb, index) | **≈ 18 Go** | ≈ +5 Go |
-| Elasticsearch (zones fr + `.exact` + offsets, `_source` best_compression, keywords) | **≈ 25–30 Go** | ≈ +8–10 Go |
-| **Total permanent** | **≈ 56 Go** | **≈ +15 Go** (≈ 24 Ko / décision tous postes) |
-| Pic pendant une reconstruction ES (ancien + nouvel index) | ≈ +30 Go temporaires | |
+2 294 087 décisions importées, soit exactement le total de `/stats` pour chaque juridiction (cc 572 436,
+ca 666 635, tj 821 645, tcom 231 123, cph 2 248) ; contrôle de fin d'import sans écart.
+
+| Poste | Estimé | **Mesuré** | Croissance / an (≈ +600 k) |
+|---|---:|---:|---:|
+| JSON téléchargé (sans gzip côté API) | ≈ 37 Go | **30,3 Go** (≈ 13 Ko / décision) | — |
+| Archives NDJSON.gz de rejeu | ≈ 8 Go | **6,2 Go** (≈ 2,7 Ko / décision) | ≈ +1,6 Go |
+| Postgres, schéma `judilibre` | ≈ 18 Go | **19 Go** (≈ 8,6 Ko / décision) : table 3,7 Go, TOAST (texte lz4, `doc` jsonb) 15 Go, index 0,45 Go ; autres tables < 2 Mo | ≈ +5 Go |
+| Elasticsearch (zones fr + `.exact` + offsets, `_source` best_compression, keywords) | **≈ 25–30 Go** | non construit (phase B2) | ≈ +8–10 Go |
+| **Total permanent** | ≈ 56 Go | **25 Go hors ES**, ≈ 50–55 Go avec ES | **≈ +15 Go** |
+| Pic pendant une reconstruction ES (ancien + nouvel index) | ≈ +30 Go temporaires | — | |
+
+Sur le disque de poney : `/` est passé de 47 à **74 Go utilisés (18 %, 341 Go libres)** ;
+`/opt/legi/data/postgres` de 19 à 39 Go (base `legi` 12 → 30 Go, le reste WAL) ; `/opt/legi/data/judilibre`
+6,2 Go. La TOAST domine : c'est le texte intégral, qu'on ne peut pas réduire sans perdre la source de l'index.
 
 ### Taux d'occupation et horizon
 
 | | Go utilisés | `df` | Vu par ES |
 |---|---:|---:|---:|
-| Aujourd'hui | 47 | 12 % | 16 % |
-| Après l'import complet | ≈ 103 | **≈ 25 %** | ≈ 29 % |
-| Pic pendant une reconstruction ES | ≈ 133 | ≈ 32 % | ≈ 35 % |
-| Fin 2027 | ≈ 118 | ≈ 28 % | ≈ 32 % |
+| Avant JUDILIBRE (2026-12-23) | 47 | 12 % | 16 % |
+| **Après l'import complet, sans ES (mesuré 2026-12-24)** | **74** | **18 %** | ≈ 22 % |
+| Avec l'index ES (phase B2, estimé) | ≈ 102 | ≈ 25 % | ≈ 28 % |
+| Pic pendant une reconstruction ES | ≈ 132 | ≈ 32 % | ≈ 35 % |
+| Fin 2027 | ≈ 117 | ≈ 28 % | ≈ 32 % |
 
 Seuil pratique : le **filigrane bas d'ES (85 %)** — au-delà, ES n'alloue plus de shards ; à 95 %, index en
 lecture seule. Il faut que données + une copie de l'index ES tiennent sous 85 % de 437 Go ≈ **371 Go**.
@@ -512,18 +527,18 @@ de cache disque à ES ; à valider avec les autres services de l'hôte avant la 
 | Unité | article / section / texte, versionnés (chronologie, `versions`) | décision, une seule version, mais **mises à jour** (ré-pseudonymisation) et **suppressions** |
 | Volume | 1,85 M articles, 250 k sections, 155 k textes | 2,29 M décisions |
 | Taille moyenne | ~1–2 Ko de HTML par article | ~16 Ko de JSON par décision (×10) |
-| Source brute | 1,26 Go tar.gz (≈ 10 Go de XML) | ≈ 37 Go de JSON (≈ 8 Go gzip), pas d'archive officielle |
+| Source brute | 1,26 Go tar.gz (≈ 10 Go de XML) | **30,3 Go de JSON mesurés (6,2 Go en NDJSON.gz)**, pas d'archive officielle |
 | Croissance | faible (modifications de textes) | ≈ +600 k décisions/an (tj, ca, tcom ; cph démarre) |
-| Postgres | **≈ 10,5 Go mesurés** (`article` 4,9 Go, `lien` 3,8 Go, `structure_item` 0,8 Go…) | ≈ 18 Go |
+| Postgres | **≈ 10,5 Go mesurés** (`article` 4,9 Go, `lien` 3,8 Go, `structure_item` 0,8 Go…) | **19 Go mesurés** (`decision`, dont 15 Go de TOAST) |
 | Elasticsearch | **2,5 Go mesurés** (`legi_articles` 2,4 Go, `legi_textes` 59 Mo) | ≈ 25–30 Go |
 | Reconstruction ES | < 2 min 30 | 30 – 60 min |
-| Import complet | depuis le dump sur disque | ≈ 1 h – 1 h 15 de téléchargement (API) |
+| Import complet | depuis le dump sur disque | **≈ 1 h 37 mesurées** de téléchargement (API, 2 628 appels) |
 | Mise à jour | appliquer les deltas dans l'ordre (`public.import_run`) | `/transactionalhistory` (curseur, page valable 1 min) + `/decision` par id |
 | Contrôle d'exhaustivité | implicite (dump complet) | **explicite** : `/stats` par juridiction × année vs comptes locaux |
 | Rejeu | archives DILA conservées | archives NDJSON.gz produites par nous |
 | Contrainte légale | Licence Ouverte | Licence Ouverte + art. L. 111-13 COJ : interdiction de réidentifier et de profiler les magistrats et greffiers → pas d'agrégation par nom, suppressions appliquées sous 24 h |
 
-Conséquence : JUDILIBRE pèsera **≈ 3,5 fois** LEGI sur disque (≈ 46 Go contre 13 Go, hors archives) et
+Conséquence : JUDILIBRE pèsera **≈ 3,5 fois** LEGI sur disque (19 Go mesurés + ≈ 25–30 Go d'ES, contre 13 Go, hors archives) et
 grossit vite ; c'est le dimensionnement de l'hôte (la mémoire d'abord), pas le quota PISTE, qui décide.
 
 ## 9. Synchronisation
@@ -635,7 +650,7 @@ jusqu'à la bascule atomique, l'ancien n'est supprimé qu'après.
 
 Conditions restantes :
 
-- **Disque** : ancien + nouvel index coexistent (≈ +30 Go pour JUDILIBRE ; poney a 368 Go libres).
+- **Disque** : ancien + nouvel index coexistent (≈ +30 Go pour JUDILIBRE ; poney a 341 Go libres après l'import).
 - **Charge** : ES et Postgres sont chargés pendant 30–60 min ; recherches plus lentes → de préférence la nuit
   ou le week-end.
 - **Avant les correctifs** : lancer `reindex` hors de la fenêtre 23:45–00:15, ou
@@ -646,8 +661,8 @@ Repartir de plus loin (reconstruire Postgres) :
 | Source | Commande | Appelle l'API ? | Durée |
 |---|---|---|---|
 | LEGI, CASS, CAPP | `reimport [legi\|capp\|cass]` depuis les archives DILA conservées | non | non mesurée |
-| JUDILIBRE, depuis les archives NDJSON.gz | `reimport judilibre` | non | à mesurer (phase A) |
-| JUDILIBRE, depuis l'API | `judilibre-full` | ≈ 2 450 appels | ≈ 1 h – 1 h 15 + reconstruction ES |
+| JUDILIBRE, depuis les archives NDJSON.gz | `reimport judilibre` | non | non mesurée (pas encore exécuté sur poney ; 6,2 Go à relire) |
+| JUDILIBRE, depuis l'API | `judilibre-full` | 2 628 appels mesurés | ≈ 1 h 37 mesurées + reconstruction ES |
 
 Après un `reimport`, l'index du jeu concerné est reconstruit automatiquement (`update` de `SearchIndexer`).
 
@@ -863,7 +878,7 @@ API, Postgres, ES, importeur, PianoML et l'OCR partagent la même machine, et la
 principale (§7). D'où l'ordre suivant :
 
 1. **En mode `live`** : la copie Postgres, la synchro quotidienne, les contrôles `/stats`, la route de statut
-   (≈ 18 Go de disque, presque pas de mémoire). La copie est complète et suivie, mais pas encore servie.
+   (19 Go de disque mesurés + 6,2 Go d'archives, presque pas de mémoire). La copie est complète et suivie, mais pas encore servie.
 2. **Pas d'index ES JUDILIBRE** tant qu'on ne passe pas en `shadow` : 25–30 Go et de la mémoire pour un index
    que personne n'interroge. Attention : `SearchIndexer.update()` reconstruit **automatiquement** tout index
    dont l'alias manque ; il faut donc un réglage explicite, `LEGI_JUDILIBRE_INDEX` (défaut `false`) : à `false`,
@@ -879,8 +894,8 @@ Aucune n'est un préalable aux phases du plan : chacune a une valeur par défaut
 1. **Application PISTE dédiée** à l'import, pour séparer son quota de celui des utilisateurs MCP. Par défaut :
    identifiants du proxy, avec le débit, le budget et la réserve du §4.
 2. **Mémoire** d'ES sur poney, à arbitrer avec PianoML et l'OCR. Par défaut : la règle de la phase B2 du plan
-   (heap fixé d'après la mémoire disponible mesurée). Le disque, lui, est réglé : 368 Go libres, ≈ 25 %
-   d'occupation après import, seuil ES atteint dans 6 à 10 ans.
+   (heap fixé d'après la mémoire disponible mesurée). Le disque, lui, est réglé : 341 Go libres et 18 %
+   d'occupation mesurés après l'import (≈ 25 % avec l'index ES), seuil ES atteint dans 6 à 10 ans.
 3. Garder ou retirer les jeux DILA **CASS / CAPP** une fois JUDILIBRE en place.
 4. Reproduire localement `/export`, `/scan`, `/transactionalhistory` (utile seulement si des tiers consomment
    notre API comme source de synchronisation) — non prévu en v1.
