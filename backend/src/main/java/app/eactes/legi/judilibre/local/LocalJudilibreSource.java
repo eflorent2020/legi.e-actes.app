@@ -32,7 +32,7 @@ import tools.jackson.databind.node.ObjectNode;
  * and {@code /taxonomy} from Postgres, {@code /stats} from Elasticsearch aggregations, {@code /healthcheck}.
  * Any other path is {@link NotLocal}: the caller asks the live API.
  */
-public class LocalJudilibreSource implements JudilibreSource {
+public class LocalJudilibreSource implements JudilibreSource, ShadowComparator.Local {
 
     /** Paths this source answers. */
     public static final Set<String> PATHS = Set.of("/search", "/decision", "/taxonomy", "/stats", "/healthcheck");
@@ -125,6 +125,7 @@ public class LocalJudilibreSource implements JudilibreSource {
     }
 
     /** Only the ids and the total of a /search (shadow mode: no _source, no highlight, no Postgres). */
+    @Override
     public Ids searchIds(Map<String, ?> query) throws IOException {
         SearchTranslation.Translation t = SearchTranslation.of(params(query));
         t.body().remove("highlight");
@@ -247,7 +248,19 @@ public class LocalJudilibreSource implements JudilibreSource {
         return d;
     }
 
+    /** The ids, among these, the copy holds (primary key reads). */
+    @Override
+    public Set<String> present(List<String> ids) {
+        if (ids.isEmpty()) {
+            return Set.of();
+        }
+        return new java.util.HashSet<>(jdbc.query("SELECT id FROM " + JudilibreTables.DECISION + " WHERE id = ANY (?)",
+                ps -> ps.setArray(1, ps.getConnection().createArrayOf("text", ids.toArray())),
+                (rs, i) -> rs.getString(1)));
+    }
+
     /** Update date of a decision in the copy, or null when absent (shadow: /decision comparisons). */
+    @Override
     public String updateDate(String id) {
         List<String> d = jdbc.queryForList("SELECT update_date::text FROM " + JudilibreTables.DECISION + " WHERE id = ?",
                 String.class, id);

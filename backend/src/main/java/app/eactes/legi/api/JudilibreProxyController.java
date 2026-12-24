@@ -20,6 +20,9 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+import app.eactes.legi.judilibre.local.JudilibreBackend;
+import app.eactes.legi.judilibre.local.JudilibreModeConfig;
+import app.eactes.legi.judilibre.local.LocalJudilibreSource;
 import app.eactes.legi.piste.PisteAuth;
 import jakarta.servlet.http.HttpServletRequest;
 import tools.jackson.databind.ObjectMapper;
@@ -32,6 +35,11 @@ import tools.jackson.databind.node.ObjectNode;
  * with a fresh token) in place of any client credential, and the upstream answer (status, headers, body) is
  * returned unchanged. Our side has no authentication; without PISTE credentials, or when the token request
  * or the upstream fails, the answer is the proxy's 502.
+ *
+ * <p>By mode (LEGI_JUDILIBRE_BACKEND, docs/JUDILIBRE-importer.md §11): {@code local} answers the GETs of
+ * /search, /decision, /taxonomy, /stats and /healthcheck from the copy (live when the copy is stale or fails,
+ * or lacks the decision); {@code shadow} forwards, then hands the live answer to the background comparison.
+ * {@code X-Judilibre-Backend} says who computed the answer served: live or local.
  */
 @RestController
 public class JudilibreProxyController {
@@ -59,12 +67,15 @@ public class JudilibreProxyController {
     private final HttpClient http = HttpClient.newBuilder()
             .connectTimeout(Duration.ofSeconds(10))
             .build();
+    private final org.springframework.beans.factory.ObjectProvider<JudilibreModeConfig.Routing> routing;
 
     public JudilibreProxyController(ObjectMapper mapper,
             @Value("${legi.judilibre.url:https://api.piste.gouv.fr/cassation/judilibre/v1.0}") String upstream,
             @Value("${legi.piste.oauth-url:https://oauth.piste.gouv.fr/api/oauth/token}") String oauthUrl,
             @Value("${legi.judilibre.client-id:}") String clientId,
-            @Value("${legi.judilibre.client-secret:}") String clientSecret) {
+            @Value("${legi.judilibre.client-secret:}") String clientSecret,
+            org.springframework.beans.factory.ObjectProvider<JudilibreModeConfig.Routing> routing) {
+        this.routing = routing;
         this.mapper = mapper;
         this.upstream = upstream.endsWith("/") ? upstream.substring(0, upstream.length() - 1) : upstream;
         this.auth = new PisteAuth(oauthUrl, clientId, clientSecret, http, mapper);
@@ -72,6 +83,49 @@ public class JudilibreProxyController {
 
     @RequestMapping(PREFIX + "/**")
     ResponseEntity<byte[]> proxy(HttpServletRequest request) {
+        JudilibreModeConfig.Routing r = routing.getIfAvailable();
+        String path = request.getRequestURI().substring(PREFIX.length());
+        boolean get = "GET".equals(request.getMethod());
+        if (r != null && get && r.backend() == JudilibreBackend.LOCAL && LocalJudilibreSource.PATHS.contains(path)
+                && !r.freshness().stale()) {
+            ResponseEntity<byte[]> local = local(r, path, request);
+            if (local != null) {
+                return local;
+            }
+        }
+        ResponseEntity<byte[]> live = forward(request);
+        if (r != null && get && r.backend() == JudilibreBackend.SHADOW) {
+            int status = live.getHeaders().containsHeader(PROXY_ERROR) ? 0 : live.getStatusCode().value();
+            byte[] body = live.getBody();
+            r.shadow().submit(path, params(request), status, () -> mapper.readTree(body));
+        }
+        return live;
+    }
+
+    /** The copy's answer, or null to ask the live API (path not served, decision missing, local failure). */
+    private ResponseEntity<byte[]> local(JudilibreModeConfig.Routing r, String path, HttpServletRequest request) {
+        try {
+            return ResponseEntity.ok().header(BACKEND_HEADER, "local").contentType(MediaType.APPLICATION_JSON)
+                    .body(mapper.writeValueAsBytes(r.local().get(path, params(request))));
+        } catch (LocalJudilibreSource.LocalError e) {
+            if (e.status() == 404 && path.equals("/decision")) {
+                return null;   // published since the last sync
+            }
+            return answer(e.status(), e.status() == 404 ? "NOT_FOUND" : "BAD_REQUEST", request, e.getMessage(), "local");
+        } catch (RuntimeException e) {
+            log.warn("JUDILIBRE local {} failed, live fallback: {}", path, e.toString());
+            return null;
+        }
+    }
+
+    /** The request's parameters, each as the list of its values. */
+    static java.util.Map<String, java.util.List<String>> params(HttpServletRequest request) {
+        java.util.Map<String, java.util.List<String>> out = new java.util.LinkedHashMap<>();
+        request.getParameterMap().forEach((k, v) -> out.put(k, java.util.List.of(v)));
+        return out;
+    }
+
+    private ResponseEntity<byte[]> forward(HttpServletRequest request) {
         URI uri;
         byte[] body;
         try {
@@ -79,9 +133,9 @@ public class JudilibreProxyController {
                     + (request.getQueryString() == null ? "" : "?" + request.getQueryString()));
             body = request.getInputStream().readAllBytes();
         } catch (IllegalArgumentException e) {
-            return answer(400, "BAD_REQUEST", request, "unproxyable request URI (" + e.getMessage() + ")");
+            return answer(400, "BAD_REQUEST", request, "unproxyable request URI (" + e.getMessage() + ")", "live");
         } catch (IOException e) {
-            return answer(400, "BAD_REQUEST", request, "unreadable request body");
+            return answer(400, "BAD_REQUEST", request, "unreadable request body", "live");
         }
         try {
             HttpResponse<byte[]> res = forward(request, uri, body, auth.token());
@@ -100,10 +154,11 @@ public class JudilibreProxyController {
             return new ResponseEntity<>(res.body(), headers, HttpStatusCode.valueOf(res.statusCode()));
         } catch (IOException e) {
             log.warn("JUDILIBRE proxy: {} {} failed: {}", request.getMethod(), uri, e.toString());
-            return answer(502, "BAD_GATEWAY", request, "the JUDILIBRE upstream did not answer (" + e.getMessage() + ")");
+            return answer(502, "BAD_GATEWAY", request, "the JUDILIBRE upstream did not answer (" + e.getMessage() + ")",
+                    "live");
         } catch (InterruptedException e) {
             Thread.currentThread().interrupt();
-            return answer(502, "BAD_GATEWAY", request, "interrupted while calling the JUDILIBRE upstream");
+            return answer(502, "BAD_GATEWAY", request, "interrupted while calling the JUDILIBRE upstream", "live");
         }
     }
 
@@ -126,13 +181,20 @@ public class JudilibreProxyController {
     }
 
     /** The proxy's own answers, shaped like the contract's 501 ({@link ApiExceptionHandler}). */
-    private ResponseEntity<byte[]> answer(int status, String error, HttpServletRequest request, String message) {
+    /** Marks the proxy's own error answers (no upstream answer: a live error for the shadow comparison). */
+    static final String PROXY_ERROR = "X-Judilibre-Proxy-Error";
+
+    private ResponseEntity<byte[]> answer(int status, String error, HttpServletRequest request, String message,
+            String backend) {
         ObjectNode doc = mapper.createObjectNode();
         doc.put("error", error);
         doc.put("operation", request.getMethod() + " " + request.getRequestURI());
         doc.put("message", message);
-        return ResponseEntity.status(status)
-                .header(BACKEND_HEADER, "live")
+        ResponseEntity.BodyBuilder b = ResponseEntity.status(status).header(BACKEND_HEADER, backend);
+        if (status == 502) {
+            b.header(PROXY_ERROR, "true");
+        }
+        return b
                 .contentType(MediaType.APPLICATION_JSON)
                 .body(mapper.writeValueAsBytes(doc));
     }

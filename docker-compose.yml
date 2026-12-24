@@ -90,6 +90,12 @@ services:
       # The /judilibre proxy: PISTE app credentials of the JUDILIBRE subscription (.env; empty -> 502).
       LEGI_JUDILIBRE_CLIENT_ID: ${LEGI_JUDILIBRE_CLIENT_ID:-}
       LEGI_JUDILIBRE_CLIENT_SECRET: ${LEGI_JUDILIBRE_CLIENT_SECRET:-}
+      # Who answers /judilibre/** and the MCP tools: live | shadow | local (docs/JUDILIBRE-importer.md §11).
+      LEGI_JUDILIBRE_BACKEND: ${LEGI_JUDILIBRE_BACKEND:-live}
+      LEGI_JUDILIBRE_INDEX: ${LEGI_JUDILIBRE_INDEX:-false}
+      LEGI_JUDILIBRE_MAX_STALENESS: ${LEGI_JUDILIBRE_MAX_STALENESS:-48h}
+      LEGI_JUDILIBRE_SHADOW_QUEUE: ${LEGI_JUDILIBRE_SHADOW_QUEUE:-1000}
+      LEGI_JUDILIBRE_SHADOW_THREADS: ${LEGI_JUDILIBRE_SHADOW_THREADS:-2}
     # Local dev: fetch the JWKS of an e-actes API published on the host
     # (LEGI_AUTH_JWKS_URL=http://host.docker.internal:8085/api/.well-known/jwks.json).
     extra_hosts:

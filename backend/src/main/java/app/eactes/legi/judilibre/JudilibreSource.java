@@ -16,4 +16,9 @@ public interface JudilibreSource {
      * List — repeated parameters; empty values ignored).
      */
     JsonNode get(String path, Map<String, ?> query);
+
+    /** Where the last answer on this thread came from (« Source : … » of the MCP tools), or null if unknown. */
+    default String lastSource() {
+        return null;
+    }
 }

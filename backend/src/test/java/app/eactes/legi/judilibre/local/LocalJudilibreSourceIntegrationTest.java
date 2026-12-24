@@ -62,6 +62,7 @@ class LocalJudilibreSourceIntegrationTest {
             "forward", "formation", "contested", "summary", "location", "chamber", "type", "titlesAndSummaries"));
     static final JsonMapper M = JsonMapper.builder().build();
     static LocalJudilibreSource local;
+    static JdbcTemplate db;
 
     @BeforeAll
     static void setUp() throws Exception {
@@ -71,6 +72,7 @@ class LocalJudilibreSourceIntegrationTest {
         ds.setPassword(PG.getPassword());
         Flyway.configure().dataSource(ds).load().migrate();
         JdbcTemplate jdbc = new JdbcTemplate(ds);
+        db = jdbc;
         for (String line : Files.readAllLines(Path.of("src/test/resources/judilibre/decisions-sample.ndjson"))) {
             jdbc.update("INSERT INTO judilibre.decision (" + COLS + ") SELECT " + COLS
                     + " FROM jsonb_populate_record(NULL::judilibre.decision, ?::jsonb)", line);
@@ -192,6 +194,54 @@ class LocalJudilibreSourceIntegrationTest {
                 .isEqualTo("arret");
         assertThatThrownBy(() -> local.get("/taxonomy", q("id", "nope")))
                 .isInstanceOf(LocalJudilibreSource.LocalError.class);
+    }
+
+    @Test
+    void outilsMcpSurLaCopieLocale() throws Exception {
+        app.eactes.legi.mcp.JudilibreTools tools = new app.eactes.legi.mcp.JudilibreTools(M, local);
+        Map<String, app.eactes.legi.mcp.Tool> byName = new LinkedHashMap<>();
+        tools.tools().forEach(t -> byName.put(t.name(), t));
+
+        String found = byName.get("judilibre_rechercher").run(M.readTree("{\"recherche\":\"vie privée\"}"));
+        assertThat(found).contains("6ab4d73bc27382d0992e9286").contains("25-15.512");
+        String number = byName.get("judilibre_rechercher").run(M.readTree("{\"recherche\":\"25-15.512\"}"));
+        assertThat(number).contains("6ab4d73bc27382d0992e9286");
+        String question = byName.get("jurisprudence_question").run(M.readTree("{\"question\":\"vie privée\"}"));
+        assertThat(question).contains("6ab4d73bc27382d0992e9286");
+        String decision = byName.get("judilibre_decision").run(M.readTree("{\"id\":\"6ab4d73bc27382d0992e9286\"}"));
+        assertThat(decision).contains("Cour de cassation").contains("25-15.512");
+        String taxonomy = byName.get("judilibre_taxonomie").run(M.readTree("{\"id\":\"chamber\"}"));
+        assertThat(taxonomy).contains("civ1 : Première chambre civile");
+        assertThat(byName.get("judilibre_citant_article").run(M.readTree("{\"article\":\"4\",\"code\":\"code de procedure civile\"}")))
+                .contains("6ad099957a102021375f4906");
+    }
+
+    @Test
+    void shadowEcritSesAgregatsALArretEtLeStatutLesLit() throws Exception {
+        db.update("UPDATE judilibre.sync_state SET last_delta_ok_at = now()");
+        db.update("DELETE FROM judilibre.shadow_daily");
+        CopyFreshness fresh = new CopyFreshness(db, java.time.Duration.ofHours(48), Clock.systemUTC());
+        ShadowComparator shadow = new ShadowComparator(local, fresh, db, M, Clock.systemUTC(), 2, 100);
+        Map<String, Object> query = q("query", "vie privée");
+        JsonNode live = local.get("/search", query);   // the live answer stands in for JUDILIBRE: same ids
+        shadow.submit("/search", query, 200, () -> live);
+        shadow.submit("/decision", q("id", "6ab4d73bc27382d0992e9286"), 200, () -> local.get("/decision",
+                q("id", "6ab4d73bc27382d0992e9286")));
+        shadow.close();   // the API stopping: the current minute is written
+
+        assertThat(db.queryForObject("SELECT compared FROM judilibre.shadow_daily WHERE category = 'texte'", Long.class))
+                .isEqualTo(1);
+        assertThat(db.queryForObject("SELECT overlap_sum FROM judilibre.shadow_daily WHERE category = 'texte'", Double.class))
+                .isEqualTo(1.0);
+        assertThat(db.queryForObject("SELECT found FROM judilibre.shadow_daily WHERE category = 'decision'", Long.class))
+                .isEqualTo(1);
+        Map<String, Object> report = ShadowReport.of(db, "shadow");
+        assertThat(report.get("valide")).as("one comparison is far from the samples").isNull();
+        assertThat(report.get("jours")).isEqualTo(1);
+        @SuppressWarnings("unchecked")
+        Map<String, Map<String, Object>> cats = (Map<String, Map<String, Object>>) report.get("categories");
+        assertThat(cats.get("texte").get("compared")).isEqualTo(1L);
+        assertThat(cats.get("texte").get("valeur")).isEqualTo(1.0);
     }
 
     @Test

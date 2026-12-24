@@ -37,7 +37,7 @@ l'API respecte les réglages ci-dessus.
 | **A** | aspiration complète + synchro + contrôles + statut (verrou, règles d'écriture, alertes inclus) | `live` | 3 – 4 j | **fait** (2026-12-24, v0.3.0) ; les nuits de synchro sont surveillées en parallèle de B |
 | **B1** | fiabiliser `SearchIndexer` | `live` | ≈ 1 j | **fait** (2026-12-24, testé sur poney) |
 | **B2** | index ES JUDILIBRE | `live` | 1 – 1,5 j | **fait** (2026-12-24, v0.4.0, index construit sur poney) |
-| **B3** | service local + mode `shadow` léger | `live` | 3 – 4 j | |
+| **B3** | service local + mode `shadow` léger | `live` | 3 – 4 j | code fait (2026-12-24) ; à déployer |
 | **B4** | `shadow` en production dès la livraison de B3 | `shadow` | ≈ 1 h | puis ouvert : on laisse tourner |
 | *décision humaine, plus tard : passer en `local` quand `shadow.valide = true` (échantillons atteints)* | | `local` | | dépend du trafic |
 
@@ -277,6 +277,22 @@ Démarre dès la fin de l'étape A. Les phases B1 à B3 laissent l'API en `live`
 - Test de charge léger : 1000 requêtes `/search` en `shadow` sur la stack de test → latence p95 servie à
   moins de 5 % de celle de `live`, `dropped` = 0 à 10 requêtes/s.
 - **Fini quand** : CI verte ; `McpFormatTest` et `McpServerTest` passent en mode `local` sur un jeu de fixtures.
+- *Fait (code, 2026-12-24)* :
+  - `SearchTranslation` (version 1) calquée sur le `searchQuery` des réponses live (§6) ; `LocalJudilibreSource`
+    (`/search`, `/decision`, `/taxonomy`, `/stats`, `/healthcheck`, `resolve_references`) ; champ
+    `number_digits` et reconstruction automatique d'un index au mapping périmé ;
+  - modes `live|shadow|local` (`JudilibreBackend`, refus de démarrer sans index), `JudilibreRouter` pour les
+    outils MCP (ligne « Source : … »), proxy REST (`X-Judilibre-Backend: local` quand la copie répond) ;
+  - `ShadowComparator` (pool dédié, file bornée, ids seulement, agrégats écrits chaque minute et à l'arrêt),
+    `ShadowReport` (bloc `shadow` du statut, verdict `null` tant que `decision` et `texte` ne sont pas mesurées),
+    migration `V6__judilibre_shadow.sql` ;
+  - tests : contrat `openapi/judilibre.json` sur 24 vraies décisions des cinq juridictions, les cinq outils MCP
+    sur la copie locale (au lieu de rejouer `McpFormatTest` / `McpServerTest`, qui testent la mise en forme sur
+    des réponses figées), issues exclues sans effet sur les taux (dont une propriété sur des séquences
+    aléatoires), file pleine et comparateur bloqué sans ralentir la requête, réponse `shadow` identique octet
+    pour octet au live sans appel PISTE en plus, écriture à l'arrêt ; charge : 100 requêtes à 10/s, aucune
+    abandonnée, p95 du temps ajouté à la requête < 5 ms (au lieu de 1000 requêtes `/search` sur la stack de
+    test : le seul coût sur le chemin de la requête est la mise en file).
 
 ## Phase B4 — `shadow` en production, puis on laisse tourner
 
