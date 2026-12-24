@@ -456,6 +456,23 @@ statistiques de requêtes de l'API ne sont pas reproductibles (renvoyer vide). `
 Le classement exact de JUDILIBRE n'est pas reproductible (pondérations internes inconnues) : on vise une
 parité **mesurée** (mode `shadow`, §11), pas une identité.
 
+Réalisation (phase B2, `elasticsearch/judilibre.json`, `search/JudilibreDocument.java`) :
+
+- Le document est construit depuis la ligne `judilibre.decision` : métadonnées depuis les colonnes (clés,
+  pas libellés), zones découpées dans `text` selon `doc.zones` (décalages rognés au texte, segments multiples
+  joints, chevauchements comptés une fois pour `hors_zone`), `visa` et `titlesAndSummaries` depuis `doc`
+  (HTML des liens Légifrance retiré), `pub_rank` depuis la colonne `publication` (b 4, r 3, l 2, c 1, sinon 0).
+- **`theme` (keyword) n'est pas indexé** : ni les colonnes ni `doc` ne portent la clé de matière du filtre
+  `theme` de l'API ; à trancher en B3 (taxonomie), au prix d'une reconstruction de l'index.
+- Mesuré en local sur 4 695 vraies décisions (cc, ca, tj, tcom, cph) : mapping strict accepté pour toutes,
+  **98,8 Mo d'index, soit ≈ 1,3 × le texte brut** (75,7 Mo) ; projeté sur poney (≈ 25 Go de texte) :
+  **≈ 30 – 35 Go**, à confirmer par la construction réelle.
+- Morceaux de 1000 décisions (au lieu de 5000) : ≈ 16 Mo de texte en mémoire par morceau dans l'importeur.
+- Le `sync` nocturne met à jour les index **après** le delta JUDILIBRE (avant B2, il les mettait à jour avant) :
+  une décision modifiée ou supprimée dans la nuit l'est aussi dans ES au même passage. `judilibre-full` réussi
+  et `reimport judilibre` mettent aussi l'index à jour (reconstruction complète après un rejeu) ; le rejeu
+  met en file les suppressions des pierres tombales.
+
 ## 7. Volumes de stockage
 
 ### État de poney avant JUDILIBRE (mesuré le 2026-12-23)
@@ -467,7 +484,7 @@ parité **mesurée** (mode `shadow`, §11), pas une identité.
 | `/opt/legi/data/elasticsearch` | 4,4 Go |
 | `/opt/legi/data/dila` (archives) | 2,0 Go |
 | Images Docker | 17,9 Go (+ 2,1 Go de cache de build récupérable) |
-| Mémoire | 31 Go, **15 Go disponibles** (partagés avec PianoML et l'OCR) ; ES : 1 Go de heap |
+| Mémoire | 31 Go, **15 Go disponibles** (partagés avec PianoML et l'OCR) ; ES : `ES_HEAP=3g`, `ES_MEM_LIMIT=6g` dans `/opt/legi/.env` (relevé le 2026-12-24 : la valeur de 1 Go notée ici le 2026-12-23 était celle du défaut de `docker-compose.yml`) |
 
 ### Étalon : les décisions CASS + CAPP déjà importées
 

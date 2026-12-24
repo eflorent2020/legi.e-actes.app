@@ -96,10 +96,6 @@ class ImportCommand implements ApplicationRunner, ExitCodeGenerator {
 
     @Override
     public void run(ApplicationArguments args) throws Exception {
-        if (judilibre.settings().index()) {
-            throw new IllegalStateException("LEGI_JUDILIBRE_INDEX=true : l'index ES JUDILIBRE arrive en phase B2 "
-                    + "(docs/JUDILIBRE-importer-plan.md) ; laisser false en phase A");
-        }
         try (ImporterLock lock = new ImporterLock(dataSource)) {
             if (!lock.acquire(LOCK_WAIT)) {
                 log.warn("another importer command still holds the lock after {}: giving up (exit {})", LOCK_WAIT,
@@ -124,6 +120,9 @@ class ImportCommand implements ApplicationRunner, ExitCodeGenerator {
                 List<String> juris = a.subList(1, a.size());
                 JudilibreSync.Outcome o = judilibre.sync(lock::waiters).full(juris, args.containsOption("resume-only"));
                 exitCode = o.exitCode();
+                if (o == JudilibreSync.Outcome.DONE) {
+                    search.update(Set.of());   // LEGI_JUDILIBRE_INDEX: builds the index, or applies the changes
+                }
             }
             case "judilibre-check" -> exitCode = judilibre.sync(() -> false)
                     .check(app.eactes.legi.judilibre.Scope.DELTA).exitCode();
@@ -143,7 +142,11 @@ class ImportCommand implements ApplicationRunner, ExitCodeGenerator {
             case "reimport" -> {
                 List<String> names = a.subList(1, a.size());
                 if (names.contains(JUDILIBRE)) {
-                    exitCode = judilibre.sync(() -> false).replay().exitCode();
+                    JudilibreSync.Outcome o = judilibre.sync(() -> false).replay();
+                    exitCode = o.exitCode();
+                    if (o == JudilibreSync.Outcome.DONE) {
+                        search.update(Set.of(), true);   // LEGI_JUDILIBRE_INDEX: rebuilt from the replayed copy
+                    }
                 }
                 Set<Dataset> dila = datasets(names.stream().filter(n -> !JUDILIBRE.equals(n)).toList(),
                         names.isEmpty());
@@ -182,11 +185,6 @@ class ImportCommand implements ApplicationRunner, ExitCodeGenerator {
                 failures.add(e);
             }
         }
-        try {
-            search.update(fulls);
-        } catch (Exception e) {
-            failures.add(e);
-        }
         if (withJudilibre) {
             try {
                 JudilibreSync.Outcome o = judilibre.sync(() -> false).delta();
@@ -199,6 +197,12 @@ class ImportCommand implements ApplicationRunner, ExitCodeGenerator {
                 log.error("JUDILIBRE delta failed", e);
                 failures.add(e);
             }
+        }
+        // after every import, JUDILIBRE delta included: its changes reach the index the same night
+        try {
+            search.update(fulls);
+        } catch (Exception e) {
+            failures.add(e);
         }
         if (!failures.isEmpty()) {
             Exception first = failures.getFirst();

@@ -60,6 +60,8 @@ public class SearchIndexer {
     static final String KEY_COLUMN = "rk_";
     /** Documents read from Postgres, sent and acknowledged before the rebuild's progress is recorded. */
     static final int CHUNK = 5000;
+    /** JUDILIBRE decisions are ~16 KB each (full text): smaller chunks keep the importer's heap low. */
+    static final int JUDILIBRE_CHUNK = 1000;
 
     /**
      * An indexed collection: alias name, index definition, outbox kind, datasets, document key, keyset and
@@ -81,7 +83,13 @@ public class SearchIndexer {
                 "fond || ':' || texte_dir || ':' || id", List.of("id", "fond", "texte_dir"), """
                 SELECT id, fond, ancien_id, nature, titre, date_dec, juridiction, solution, numero,
                        numeros_affaires, formation, siege_appel, publi_bull, bloc_textuel, sommaire
-                FROM decision""");
+                FROM decision"""),
+        /** JUDILIBRE decisions (docs/JUDILIBRE-importer.md §6), only with LEGI_JUDILIBRE_INDEX=true. */
+        JUDILIBRE("judilibre", "elasticsearch/judilibre.json", "judilibre", Set.of(), "id", List.of("id"), """
+                SELECT id, jurisdiction, location, chamber, formation, type, solution, solution_alt, publication,
+                       themes, number, numbers, ecli, portalis, nac, source, decision_date, update_date,
+                       particular_interest, partial, to_be_deleted, file_types, summary, text, doc
+                FROM judilibre.decision""");
 
         final String name;
         final String definition;
@@ -141,18 +149,32 @@ public class SearchIndexer {
     private final JdbcTemplate jdbc;
     private final ObjectMapper json;
     private final String prefix;
+    private final boolean judilibre;
     int chunk = CHUNK;
     /** Called with the running count after each chunk is recorded (tests stop a rebuild there). */
     LongConsumer afterChunk = n -> {
     };
 
-    /** prefix: index/alias names are prefix_articles, prefix_textes ("legi" in production). */
+    /**
+     * prefix: index/alias names are prefix_articles, prefix_textes ("legi" in production); judilibre: build and
+     * maintain prefix_judilibre (LEGI_JUDILIBRE_INDEX), otherwise that kind is ignored.
+     */
     public SearchIndexer(ElasticsearchClient es, JdbcTemplate jdbc, ObjectMapper json,
-            @Value("${legi.search.prefix}") String prefix) {
+            @Value("${legi.search.prefix}") String prefix, @Value("${legi.judilibre.index:false}") boolean judilibre) {
         this.es = es;
         this.jdbc = jdbc;
         this.json = json;
         this.prefix = prefix;
+        this.judilibre = judilibre;
+    }
+
+    private int chunkSize(Kind kind) {
+        return kind == Kind.JUDILIBRE ? Math.min(chunk, JUDILIBRE_CHUNK) : chunk;
+    }
+
+    /** The kinds this indexer maintains. */
+    List<Kind> kinds() {
+        return java.util.Arrays.stream(Kind.values()).filter(k -> k != Kind.JUDILIBRE || judilibre).toList();
     }
 
     String alias(Kind kind) {
@@ -161,7 +183,7 @@ public class SearchIndexer {
 
     /** Rebuilds every index (an interrupted rebuild carries on), then empties the outbox entries they cover. */
     public void rebuild() throws IOException {
-        for (Kind kind : Kind.values()) {
+        for (Kind kind : kinds()) {
             rebuild(kind);
         }
     }
@@ -173,10 +195,16 @@ public class SearchIndexer {
 
     /** Rebuilds the indices of the given datasets (and the interrupted ones), applies the queued changes to the others. */
     public void update(Set<Dataset> rebuildDatasets) throws IOException {
-        for (Kind kind : Kind.values()) {
+        update(rebuildDatasets, false);
+    }
+
+    /** {@link #update(Set)}, also rebuilding the JUDILIBRE index when {@code rebuildJudilibre} (after a replay). */
+    public void update(Set<Dataset> rebuildDatasets, boolean rebuildJudilibre) throws IOException {
+        for (Kind kind : kinds()) {
             // an interrupted rebuild comes first: draining into the old index would lose the changes to the
             // documents the rebuild has already passed
             if (running(kind) != null || !Collections.disjoint(rebuildDatasets, kind.datasets)
+                    || (rebuildJudilibre && kind == Kind.JUDILIBRE)
                     || !es.indices().existsAlias(a -> a.name(alias(kind))).value()) {
                 rebuild(kind);
                 continue;
@@ -248,7 +276,7 @@ public class SearchIndexer {
                 log.info("{}: {} documents", index, count);
             }
             afterChunk.accept(count);
-            if (c.size() < chunk) {
+            if (c.size() < chunkSize(kind)) {
                 break;
             }
         }
@@ -298,7 +326,7 @@ public class SearchIndexer {
                 for (String v : after) {
                     ps.setString(i++, v);
                 }
-                ps.setInt(i, chunk);
+                ps.setInt(i, chunkSize(kind));
             }, rs -> {
                 Map<String, Object> doc = document(kind, rs);
                 String key = (String) doc.remove("es_key");
@@ -367,6 +395,9 @@ public class SearchIndexer {
     }
 
     private Map<String, Object> document(Kind kind, java.sql.ResultSet rs) throws java.sql.SQLException {
+        if (kind == Kind.JUDILIBRE) {
+            return judilibreDocument(rs);
+        }
         Map<String, Object> doc = new HashMap<>();
         var md = rs.getMetaData();
         for (int i = 1; i <= md.getColumnCount(); i++) {
@@ -385,6 +416,36 @@ public class SearchIndexer {
             }
         }
         return doc;
+    }
+
+    /** A judilibre.decision row as its ES document; es_key and the keyset columns are kept for the caller. */
+    private Map<String, Object> judilibreDocument(java.sql.ResultSet rs) throws java.sql.SQLException {
+        Map<String, Object> columns = new HashMap<>();
+        String text = null;
+        JsonNode stored = null;
+        var md = rs.getMetaData();
+        for (int i = 1; i <= md.getColumnCount(); i++) {
+            String col = md.getColumnLabel(i);
+            Object v = rs.getObject(i);
+            switch (col) {
+                case "text" -> text = (String) v;
+                case "doc" -> stored = json.readTree(v.toString());
+                default -> columns.put(col, column(v));
+            }
+        }
+        return JudilibreDocument.of(columns, text, stored);
+    }
+
+    /** A JDBC value as an ES value: arrays as lists (empty: left out), dates as ISO strings, booleans as is. */
+    private static Object column(Object v) throws java.sql.SQLException {
+        if (v instanceof java.sql.Array a) {
+            List<String> l = List.of((String[]) a.getArray());
+            return l.isEmpty() ? null : l;
+        }
+        if (v instanceof java.sql.Date d) {
+            return d.toLocalDate().toString();
+        }
+        return v instanceof Boolean ? v : v == null ? null : v.toString();
     }
 
     /** The headnotes of a decision (SCT + ANA entries) as one searchable text. */

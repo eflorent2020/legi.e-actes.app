@@ -90,7 +90,12 @@ keeps a full copy in the `judilibre` schema, with its replay archives in `$LEGI_
 - then `sync` applies the JUDILIBRE delta nightly, and the /stats check on Sundays;
 - status (needs an e-actes token): `GET /judilibre-copie/status`; same alerts as the `judilibreCopie` health
   indicator (`WARNING`, served 200). In SQL: `SELECT jurisdiction, status, received, expected FROM judilibre.slice`;
-- replay without the API: `docker compose run --rm importer reimport judilibre`.
+- replay without the API: `docker compose run --rm importer reimport judilibre` (rebuilds the ES index too
+  when it is enabled);
+- ES index `legi_judilibre` (phase B2, off by default): `LEGI_JUDILIBRE_INDEX=true` in `/opt/legi/.env`; the
+  next importer command (`sync`, `search-sync`, `reindex`) builds it from Postgres (resumable, ≈ 30–35 GB
+  estimated), then each `sync` applies the JUDILIBRE changes after the delta. The API keeps proxying (`live`):
+  the index is only read once the `shadow` mode exists (phase B3).
 
 Pipeline and data model: [docs/DATAMODEL.md](docs/DATAMODEL.md). On the host:
 
