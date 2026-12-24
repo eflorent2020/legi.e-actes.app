@@ -39,9 +39,18 @@ public class JudilibreStatus {
     private final String backend;
     /** Documents de l'index ES JUDILIBRE, ou null s'il n'existe pas (phase A : jamais). */
     private final Supplier<Long> indexDocuments;
+    /** Bloc shadow : mesures de la version de traduction courante et verdict (ShadowReport). */
+    private final Supplier<Map<String, Object>> shadow;
 
     public JudilibreStatus(JdbcTemplate jdbc, JudilibreStore store, ObjectMapper mapper, Clock clock, String backend,
             Supplier<Long> indexDocuments) {
+        this(jdbc, store, mapper, clock, backend, indexDocuments,
+                () -> Map.of("actif", false, "valide", "non mesuré", "categories", Map.of()));
+    }
+
+    public JudilibreStatus(JdbcTemplate jdbc, JudilibreStore store, ObjectMapper mapper, Clock clock, String backend,
+            Supplier<Long> indexDocuments, Supplier<Map<String, Object>> shadow) {
+        this.shadow = shadow;
         this.jdbc = jdbc;
         this.store = store;
         this.mapper = mapper;
@@ -109,7 +118,7 @@ public class JudilibreStatus {
         out.put("quota_jour", quota());
         out.put("import_complet", full);
         out.put("index", index);
-        out.put("shadow", Map.of("depuis", "", "jours", 0, "valide", false, "categories", Map.of()));
+        out.put("shadow", shadow.get());
         return out;
     }
 

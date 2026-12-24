@@ -43,13 +43,24 @@ public class JudilibreTools {
     private static final Pattern ARTICLE_PREFIX = Pattern.compile("(?i)^(LO|[LRDA])\\.?\\s*(?=\\d)");
 
     private final ObjectMapper mapper;
-    private final JudilibreUpstream upstream;
+    private final app.eactes.legi.judilibre.JudilibreSource upstream;
     private final List<Tool> tools;
 
-    JudilibreTools(ObjectMapper mapper, JudilibreUpstream upstream) {
+    /** @param upstream the API, or, in the application, the router of the configured mode (live, shadow, local) */
+    public JudilibreTools(ObjectMapper mapper, app.eactes.legi.judilibre.JudilibreSource upstream) {
         this.mapper = mapper;
         this.upstream = upstream;
-        this.tools = List.of(rechercherTool(), citantArticleTool(), questionTool(), decisionTool(), taxonomieTool());
+        this.tools = List.of(rechercherTool(), citantArticleTool(), questionTool(), decisionTool(), taxonomieTool())
+                .stream().map(this::withSource).toList();
+    }
+
+    /** The tool's text, followed by « Source : … » when the source is known (JUDILIBRE-importer.md §11). */
+    private Tool withSource(Tool t) {
+        return new Tool(t.name(), t.title(), t.description(), t.params(), args -> {
+            String text = t.fn().run(args);
+            String source = upstream == null ? null : upstream.lastSource();
+            return source == null ? text : text + "\n\nSource : " + source + ".";
+        });
     }
 
     public List<Tool> tools() {

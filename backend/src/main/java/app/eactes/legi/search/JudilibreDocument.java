@@ -41,6 +41,10 @@ final class JudilibreDocument {
             }
         });
         out.put("pub_rank", columns.get("publication") instanceof List<?> l ? pubRank(l) : 0);
+        List<String> digits = numberDigits(columns.get("number"), columns.get("numbers"));
+        if (!digits.isEmpty()) {
+            out.put("number_digits", digits);   // a pourvoi number searched by its digits (« *2114567 »)
+        }
         putTexts(out, "visa", doc.path("visa"), "title");
         putTitlesAndSummaries(out, doc.path("titlesAndSummaries"));
         if (text != null && !text.isEmpty()) {
@@ -92,6 +96,25 @@ final class JudilibreDocument {
             });
         }
         return rank;
+    }
+
+    /** The digits of the decision's numbers (number and numbers), distinct, non-empty. */
+    static List<String> numberDigits(Object number, Object numbers) {
+        java.util.Set<String> out = new java.util.LinkedHashSet<>();
+        List<Object> all = new ArrayList<>();
+        if (number != null) {
+            all.add(number);
+        }
+        if (numbers instanceof List<?> l) {
+            all.addAll(l);
+        }
+        for (Object n : all) {
+            String d = String.valueOf(n).replaceAll("\\D", "");
+            if (!d.isEmpty()) {
+                out.add(d);
+            }
+        }
+        return List.copyOf(out);
     }
 
     private static int clip(int offset, int length) {

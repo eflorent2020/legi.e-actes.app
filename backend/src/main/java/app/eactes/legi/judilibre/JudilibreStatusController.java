@@ -50,9 +50,11 @@ public class JudilibreStatusController {
 
         @Bean
         JudilibreStatus judilibreStatus(JdbcTemplate jdbc, JudilibreStore store, ObjectMapper mapper,
-                ElasticsearchClient es, @Value("${legi.search.prefix:legi}") String prefix) {
+                ElasticsearchClient es, @Value("${legi.search.prefix:legi}") String prefix,
+                app.eactes.legi.judilibre.local.JudilibreModeConfig.Routing routing) {
             String alias = prefix + "_judilibre";
-            return new JudilibreStatus(jdbc, store, mapper, Clock.systemUTC(), "live", () -> {
+            String backend = routing.backend().header();
+            return new JudilibreStatus(jdbc, store, mapper, Clock.systemUTC(), backend, () -> {
                 try {
                     if (!es.indices().existsAlias(a -> a.name(alias)).value()) {
                         return null;
@@ -61,7 +63,7 @@ public class JudilibreStatusController {
                 } catch (Exception e) {
                     return null;
                 }
-            });
+            }, () -> app.eactes.legi.judilibre.local.ShadowReport.of(jdbc, backend));
         }
 
         @Bean("judilibreCopie")

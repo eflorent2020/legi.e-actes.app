@@ -1,0 +1,301 @@
+package app.eactes.legi.judilibre.local;
+
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+import java.util.regex.Pattern;
+
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.json.JsonMapper;
+import tools.jackson.databind.node.ArrayNode;
+import tools.jackson.databind.node.ObjectNode;
+
+/**
+ * Translation of a JUDILIBRE {@code /search} request into an Elasticsearch query on {@code <prefix>_judilibre}
+ * (docs/JUDILIBRE-importer.md §6), modelled on the query JUDILIBRE itself runs — the live answer shows it in
+ * {@code searchQuery}: {@code simple_query_string} on the text (OR by default, AND, or an exact phrase on the
+ * {@code .exact} sub-fields), field weights, {@code cc} when no jurisdiction is given, a pourvoi number as a
+ * suffix filter on its digits, a {@code theme} appended to the query and searched in the titles, a
+ * {@code function_score} favouring published decisions and the Cour de cassation, and the same sorts.
+ *
+ * <p>{@link #VERSION} is part of every shadow measurement: any change to this translation increments it, and
+ * the comparisons start again from zero for the new version (§11).
+ */
+public final class SearchTranslation {
+
+    /** Version of this translation (shadow measurements are kept per version). */
+    public static final int VERSION = 1;
+
+    static final int MAX_PAGE_SIZE = 50;
+    static final int MAX_WINDOW = 10_000;
+    static final int DEFAULT_PAGE_SIZE = 10;
+
+    /** Zones and other searchable fields: ES field(s), weight in the query (JUDILIBRE's). */
+    private static final Map<String, Integer> FIELD_WEIGHTS = new LinkedHashMap<>();
+    static {
+        FIELD_WEIGHTS.put("summary", 10);
+        FIELD_WEIGHTS.put("themes", 10);
+        FIELD_WEIGHTS.put("visa", 10);
+        FIELD_WEIGHTS.put("introduction", 2);
+        FIELD_WEIGHTS.put("expose", 3);
+        FIELD_WEIGHTS.put("moyens", 3);
+        FIELD_WEIGHTS.put("motivations", 6);
+        FIELD_WEIGHTS.put("dispositif", 6);
+        FIELD_WEIGHTS.put("annexes", 2);
+    }
+    /** The whole text: every zone plus what lies outside them (indexed once, §6). */
+    static final List<String> TEXT_FIELDS = List.of("introduction", "expose", "moyens", "motivations", "dispositif",
+            "annexes", "hors_zone");
+    /** Array filters of the contract and their keyword field. */
+    private static final Map<String, String> TERMS = new LinkedHashMap<>();
+    static {
+        TERMS.put("type", "type");
+        TERMS.put("jurisdiction", "jurisdiction");
+        TERMS.put("chamber", "chamber");
+        TERMS.put("formation", "formation");
+        TERMS.put("location", "location");
+        TERMS.put("publication", "publication");
+        TERMS.put("solution", "solution");
+        TERMS.put("withFileOfType", "file_types");
+    }
+    /** Array parameters echoed in the answer's {@code query} (always present, empty when not given). */
+    static final List<String> ECHO_ARRAYS = List.of("field", "type", "theme", "chamber", "formation", "jurisdiction",
+            "location", "publication", "solution");
+    /** A pourvoi number (« 21-14.567 », « 2114567 ») or a docket number (« 21/01234 »). */
+    private static final Pattern NUMBER = Pattern.compile("\\d{2}[-. ]?\\d{2}[-. ]?\\d{3}|\\d{2}/\\d{3,6}");
+
+    private static final ObjectMapper M = JsonMapper.builder().build();
+
+    /**
+     * @param body       the ES search body (query, sort, from/size, highlight, track_total_hits)
+     * @param highlights ES field → key of the {@code highlights} object in the answer
+     * @param category   shadow category: numero, visa, filtres or texte
+     */
+    public record Translation(ObjectNode body, int page, int pageSize, boolean hasQuery, boolean number,
+            Map<String, String> highlights, String category, ObjectNode echo) {
+    }
+
+    /** A request JUDILIBRE would refuse: status 400 or 416, message. */
+    public static final class Rejected extends RuntimeException {
+
+        final int status;
+
+        Rejected(int status, String message) {
+            super(message);
+            this.status = status;
+        }
+
+        public int status() {
+            return status;
+        }
+    }
+
+    private SearchTranslation() {
+    }
+
+    /** @param params the request parameters, each a list of values (empty values already dropped) */
+    public static Translation of(Map<String, List<String>> params) {
+        int pageSize = intParam(params, "page_size", DEFAULT_PAGE_SIZE);
+        int page = intParam(params, "page", 0);
+        if (pageSize < 1 || pageSize > MAX_PAGE_SIZE || page < 0) {
+            throw new Rejected(400, "page_size doit être entre 1 et " + MAX_PAGE_SIZE + ", page positive");
+        }
+        if ((long) (page + 1) * pageSize > MAX_WINDOW) {
+            throw new Rejected(416, "au-delà des " + MAX_WINDOW + " premiers résultats");
+        }
+        String query = first(params, "query").strip();
+        List<String> themes = params.getOrDefault("theme", List.of());
+        List<String> fields = params.getOrDefault("field", List.of());
+        String operator = first(params, "operator").toLowerCase(Locale.ROOT);
+        boolean number = !query.isEmpty() && NUMBER.matcher(query).matches();
+        String text = String.join(" ", concat(query.isEmpty() ? List.of() : List.of(query), themes)).strip();
+        boolean hasQuery = !text.isEmpty();
+
+        ObjectNode bool = M.createObjectNode();
+        ArrayNode filter = bool.putArray("filter");
+        Map<String, String> highlights = new LinkedHashMap<>();
+        if (number) {
+            filter.addObject().putObject("wildcard").putObject("number_digits")
+                    .put("value", "*" + query.replaceAll("\\D", ""));
+        } else if (hasQuery) {
+            bool.set("must", textQuery(text, operator, themes.isEmpty() ? fields : List.of("themes"), highlights));
+        }
+        for (Map.Entry<String, String> t : TERMS.entrySet()) {
+            List<String> values = t.getKey().equals("jurisdiction") && params.getOrDefault("jurisdiction", List.of()).isEmpty()
+                    ? List.of("cc")
+                    : params.getOrDefault(t.getKey(), List.of());
+            if (!values.isEmpty()) {
+                ArrayNode arr = filter.addObject().putObject("terms").putArray(t.getValue());
+                values.forEach(arr::add);
+            }
+        }
+        String particular = first(params, "particularInterest");
+        if (particular.equalsIgnoreCase("true")) {
+            filter.addObject().putObject("term").put("particular_interest", true);
+        }
+        dateRange(params, filter);
+
+        ObjectNode body = M.createObjectNode();
+        body.set("query", functionScore(bool, hasQuery || number));
+        body.put("from", page * pageSize);
+        body.put("size", pageSize);
+        body.put("track_total_hits", true);
+        body.put("track_scores", true);
+        body.set("_source", M.getNodeFactory().booleanNode(false));
+        body.set("sort", sort(first(params, "sort"), first(params, "order")));
+        if (!highlights.isEmpty()) {
+            ArrayNode hf = body.putObject("highlight").putArray("fields");   // the Java client's form: [{field: {}}]
+            highlights.keySet().forEach(f -> hf.addObject().putObject(f));
+        }
+        return new Translation(body, page, pageSize, hasQuery, number, highlights,
+                category(query, fields, number), echo(params));
+    }
+
+    /** Shadow category of a request (§11). */
+    static String category(String query, List<String> fields, boolean number) {
+        if (number) {
+            return "numero";
+        }
+        if (fields.contains("visa")) {
+            return "visa";
+        }
+        return query.isBlank() ? "filtres" : "texte";
+    }
+
+    private static ObjectNode textQuery(String text, String operator, List<String> fields,
+            Map<String, String> highlights) {
+        boolean exact = operator.equals("exact");
+        ArrayNode esFields = M.createArrayNode();
+        List<String> wanted = fields.isEmpty() ? List.of("text") : fields;
+        for (String f : wanted) {
+            if (f.equals("text")) {
+                for (String t : TEXT_FIELDS) {
+                    String es = exact ? t + ".exact" : t;
+                    esFields.add(es);
+                    highlights.put(es, "text");
+                }
+            } else if (FIELD_WEIGHTS.containsKey(f)) {
+                String es = exact ? f + ".exact" : f;
+                esFields.add(es + "^" + FIELD_WEIGHTS.get(f));
+                if (!f.equals("themes")) {
+                    highlights.put(es, f);
+                }
+            }
+        }
+        ObjectNode sqs = M.createObjectNode();
+        ObjectNode q = sqs.putObject("simple_query_string");
+        q.put("query", exact ? "\"" + text.replace("\"", "") + "\"" : text);
+        q.set("fields", esFields);
+        q.put("default_operator", exact || operator.equals("and") ? "AND" : "OR");
+        q.put("auto_generate_synonyms_phrase_query", !exact);
+        q.put("fuzzy_max_expansions", exact ? 0 : 50);
+        q.put("fuzzy_transpositions", !exact);
+        return sqs;
+    }
+
+    /** JUDILIBRE's ranking: ×50 Bulletin, ×10 Rapport, ×5 communiqué, ×2 Lettre, ×0.1 others; ×0.1 outside cc. */
+    private static ObjectNode functionScore(ObjectNode bool, boolean weighted) {
+        ObjectNode fs = M.createObjectNode().putObject("function_score");
+        fs.putObject("query").set("bool", bool);
+        fs.put("boost", 5);
+        if (weighted) {
+            ArrayNode functions = fs.putArray("functions");
+            weight(functions, "publication", "b", 50);
+            weight(functions, "publication", "r", 10);
+            weight(functions, "publication", "c", 5);
+            weight(functions, "publication", "l", 2);
+            weight(functions, "publication", "n", 0.1);
+            for (String j : List.of("ca", "tj", "tcom", "cph")) {
+                weight(functions, "jurisdiction", j, 0.1);
+            }
+        }
+        fs.put("score_mode", "max");
+        fs.put("boost_mode", "multiply");
+        return (ObjectNode) M.createObjectNode().set("function_score", fs);
+    }
+
+    private static void weight(ArrayNode functions, String field, String value, double weight) {
+        ObjectNode f = functions.addObject();
+        f.putObject("filter").putObject("term").put(field, value);
+        f.put("weight", weight);
+    }
+
+    private static ArrayNode sort(String sort, String order) {
+        ArrayNode s = M.createArrayNode();
+        String dir = order.equalsIgnoreCase("asc") ? "asc" : "desc";
+        if (sort.equalsIgnoreCase("date")) {
+            s.addObject().putObject("decision_date").put("order", dir);
+        } else {
+            s.addObject().putObject("_score").put("order", "desc");
+            s.addObject().putObject("decision_date").put("order", "desc");
+        }
+        return s;
+    }
+
+    private static void dateRange(Map<String, List<String>> params, ArrayNode filter) {
+        String start = first(params, "date_start");
+        String end = first(params, "date_end");
+        if (start.isEmpty() && end.isEmpty()) {
+            return;
+        }
+        ObjectNode range = filter.addObject().putObject("range").putObject("decision_date");
+        if (!start.isEmpty()) {
+            range.put("gte", start);
+        }
+        if (!end.isEmpty()) {
+            range.put("lte", end);
+        }
+    }
+
+    /** The {@code query} object of the answer: the parameters given, every array parameter present. */
+    static ObjectNode echo(Map<String, List<String>> params) {
+        ObjectNode echo = M.createObjectNode();
+        params.forEach((k, v) -> {
+            if (ECHO_ARRAYS.contains(k) || v.size() > 1) {
+                ArrayNode a = echo.putArray(k);
+                v.forEach(a::add);
+            } else if (k.equals("page") || k.equals("page_size")) {
+                echo.put(k, intParam(params, k, 0));
+            } else {
+                echo.put(k, v.getFirst());
+            }
+        });
+        for (String a : ECHO_ARRAYS) {
+            if (!echo.has(a)) {
+                echo.putArray(a);
+            }
+        }
+        return echo;
+    }
+
+    static String first(Map<String, List<String>> params, String name) {
+        List<String> v = params.get(name);
+        return v == null || v.isEmpty() ? "" : v.getFirst();
+    }
+
+    private static int intParam(Map<String, List<String>> params, String name, int dflt) {
+        String v = first(params, name);
+        if (v.isEmpty()) {
+            return dflt;
+        }
+        try {
+            return Integer.parseInt(v.strip());
+        } catch (NumberFormatException e) {
+            throw new Rejected(400, name + " doit être un entier");
+        }
+    }
+
+    private static List<String> concat(List<String> a, List<String> b) {
+        List<String> out = new ArrayList<>(a);
+        out.addAll(b);
+        return out;
+    }
+
+    /** The ES body as JSON (for the client's withJson). */
+    public static String json(JsonNode body) {
+        return body.toString();
+    }
+}

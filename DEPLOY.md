@@ -94,8 +94,13 @@ keeps a full copy in the `judilibre` schema, with its replay archives in `$LEGI_
   when it is enabled);
 - ES index `legi_judilibre` (phase B2, off by default): `LEGI_JUDILIBRE_INDEX=true` in `/opt/legi/.env`; the
   next importer command (`sync`, `search-sync`, `reindex`) builds it from Postgres (resumable, ≈ 30–35 GB
-  estimated), then each `sync` applies the JUDILIBRE changes after the delta. The API keeps proxying (`live`):
-  the index is only read once the `shadow` mode exists (phase B3).
+  estimated), then each `sync` applies the JUDILIBRE changes after the delta; a mapping change (new release)
+  makes the next `sync` rebuild it;
+- service mode `LEGI_JUDILIBRE_BACKEND` in `/opt/legi/.env`, then `docker compose up -d api` (read at startup):
+  `live` (default, the API as is), `shadow` (the API, compared in the background with the copy — ids only, no
+  extra PISTE call; results in the `shadow` block of the status route, verdict `valide`), `local` (the copy,
+  live fallback when it is older than `LEGI_JUDILIBRE_MAX_STALENESS`, 48h, or fails). `shadow` and `local`
+  need `LEGI_JUDILIBRE_INDEX=true`. The answer header `X-Judilibre-Backend` says who answered (live or local).
 
 Pipeline and data model: [docs/DATAMODEL.md](docs/DATAMODEL.md). On the host:
 
