@@ -35,7 +35,7 @@ l'API respecte les réglages ci-dessus.
 |---|---|---|---|---|
 | **0** | cache du proxy `JudilibreUpstream` : 7 jours → 1 jour | `live` | ≈ 1 h | |
 | **A** | aspiration complète + synchro + contrôles + statut (verrou, règles d'écriture, alertes inclus) | `live` | 3 – 4 j | **fait** (2026-12-24, v0.3.0) ; les nuits de synchro sont surveillées en parallèle de B |
-| **B1** | fiabiliser `SearchIndexer` | `live` | ≈ 1 j | + 1 nuit (test pendant un `sync`) |
+| **B1** | fiabiliser `SearchIndexer` | `live` | ≈ 1 j | code fait (2026-12-24) ; reste le test sur poney pendant un `sync` |
 | **B2** | index ES JUDILIBRE | `live` | 1 – 1,5 j | + 30 – 60 min de construction |
 | **B3** | service local + mode `shadow` léger | `live` | 3 – 4 j | |
 | **B4** | `shadow` en production dès la livraison de B3 | `shadow` | ≈ 1 h | puis ouvert : on laisse tourner |
@@ -188,6 +188,10 @@ Démarre dès la fin de l'étape A. Les phases B1 à B3 laissent l'API en `live`
   index orphelin supprimé au démarrage ; deux commandes concurrentes → la seconde attend.
 - **Fini quand** : `reindex` est lancé sur poney pendant un `sync` sans perte ni orphelin, et `DEPLOY.md` dit
   qu'on peut réindexer à tout moment.
+- *Fait (code, 2026-12-24)* : migration `V5__search_rebuild.sql`, `SearchIndexer` par morceaux avec reprise,
+  ménage des orphelins, drain juste après la bascule, `DEPLOY.md` à jour ; `SearchIndexerIntegrationTest`
+  (6 tests, Postgres + ES 9.5.8). Le verrou couvre déjà `reindex` et `search-sync` (`ImportCommand.run`,
+  `ImporterLockTest`). Reste : le test sur poney après déploiement.
 
 ## Phase B2 — Index ES JUDILIBRE
 
@@ -221,7 +225,7 @@ Démarre dès la fin de l'étape A. Les phases B1 à B3 laissent l'API en `live`
     live lus dans la réponse déjà reçue (aucun appel PISTE en plus) ; agrégats en mémoire, upsert par minute
     dans `judilibre.shadow_daily`, clé `(day, translation_version, category)` ; écriture aussi à l'arrêt de
     l'API (hook d'arrêt) ; pires écarts dans `judilibre.shadow_miss` (≤ 1000 lignes, purge > 30 jours) ;
-  - migration `V5__judilibre_shadow.sql` ; bloc `shadow` de la route de statut avec le verdict des critères du §11.
+  - migration `V6__judilibre_shadow.sql` (V5 = `search_rebuild`, phase B1) ; bloc `shadow` de la route de statut avec le verdict des critères du §11.
 - Visibilité du mode : en-tête `X-Judilibre-Backend` (source réellement servie : `live` en `shadow` et en cas
   de repli), ligne « Source : … » dans le résultat des outils MCP, champ `backend` du statut.
 - Tests de contrat : chaque réponse locale valide contre `openapi/judilibre.json` (schémas `searchPage`,

@@ -336,7 +336,7 @@ public class ArchiveImporter {
             exec(c, """
                     INSERT INTO search_outbox (doc_id, kind)
                     SELECT fond || ':' || texte_dir || ':' || id, 'decision' FROM stg_decision
-                    ON CONFLICT (doc_id) DO UPDATE SET enqueued_at = now()""");
+                    ON CONFLICT (doc_id) DO UPDATE SET enqueued_at = clock_timestamp()""");
             return;
         }
         exec(c, """
@@ -362,7 +362,7 @@ public class ArchiveImporter {
         exec(c, """
                 INSERT INTO search_outbox (doc_id, kind)
                 SELECT id, 'article' FROM stg_article UNION SELECT id, 'texte' FROM stg_texte_version
-                ON CONFLICT (doc_id) DO UPDATE SET enqueued_at = now()""");
+                ON CONFLICT (doc_id) DO UPDATE SET enqueued_at = clock_timestamp()""");
     }
 
     /**
@@ -443,7 +443,7 @@ public class ArchiveImporter {
                        CASE kind WHEN 'ARTICLE' THEN 'article' WHEN 'DECISION' THEN 'decision'
                                  ELSE 'texte' END FROM stg_deletion
                 WHERE kind IN ('ARTICLE', 'TEXTE_VERSION', 'DECISION')
-                ON CONFLICT (doc_id) DO UPDATE SET enqueued_at = now()""");
+                ON CONFLICT (doc_id) DO UPDATE SET enqueued_at = clock_timestamp()""");
         return deleted;
     }
 

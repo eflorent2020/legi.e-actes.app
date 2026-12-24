@@ -102,6 +102,11 @@ Pipeline and data model: [docs/DATAMODEL.md](docs/DATAMODEL.md). On the host:
 - History: `docker compose exec db psql -U legi legi -c 'select dataset, archive, kind, status from import_run order by id'`.
 - Replay one archive: `docker compose run --rm importer import LEGI_20261216-221227.tar.gz`
   (a `DONE` archive is skipped). Rebuild the search indices: `docker compose run --rm importer reindex`.
+  It can run **at any time**, even during the nightly `sync`: importer commands take turns (Postgres advisory
+  lock, waiting up to 2 h), the API keeps reading the previous index behind the alias until the atomic swap,
+  and a rebuild that stops half-way (crash, `docker stop`, deploy) carries on in the same index at the next
+  `reindex`, `sync` or `search-sync` (progress in `search_rebuild`). Indices left behind by a crash are deleted
+  at the next run. Only cost: the old and new index coexist on disk, and the load slows searches a little.
 - Re-import from scratch (after an importer fix that changes the stored data):
   `docker compose run --rm importer reimport [legi|capp|cass]…` (default: every dataset) — resets the dataset's
   `import_run` chronology, re-applies the latest full dump in `data/dila/` plus every newer delta, and
