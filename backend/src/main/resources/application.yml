@@ -72,6 +72,14 @@ legi:
       reserve: ${LEGI_JUDILIBRE_RESERVE:200000}
       dir: ${LEGI_JUDILIBRE_DIR:./data/judilibre}
     index: ${LEGI_JUDILIBRE_INDEX:false}
+    # Who answers /judilibre/** and the MCP tools (docs/JUDILIBRE-importer.md §11): live (the API), shadow
+    # (the API, compared in the background with the copy), local (the copy, live fallback). Read at startup;
+    # shadow and local need the index.
+    backend: ${LEGI_JUDILIBRE_BACKEND:live}
+    max-staleness: ${LEGI_JUDILIBRE_MAX_STALENESS:48h}
+    shadow:
+      queue: ${LEGI_JUDILIBRE_SHADOW_QUEUE:1000}
+      threads: ${LEGI_JUDILIBRE_SHADOW_THREADS:2}
     check:
       # Count the to_be_deleted decisions in the /stats comparison (rule fixed after the first full import).
       count-to-be-deleted: ${LEGI_JUDILIBRE_COUNT_TO_BE_DELETED:true}

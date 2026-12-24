@@ -433,7 +433,29 @@ Choix structurants :
   `highlight.max_analyzed_offset` = 1 M de caractères).
 - `refresh_interval: -1` pendant la construction, `1s` ensuite.
 
-Traduction du contrat `/search` :
+**Traduction réalisée (B3, `SearchTranslation`, version 1)**, calquée sur la requête que JUDILIBRE exécute
+lui-même : chaque réponse live de `/search` la montre dans `searchQuery` (relevé le 2026-12-24 sur huit
+variantes). Elle remplace le tableau prévu ci-dessous là où ils diffèrent :
+
+| Paramètre | JUDILIBRE (relevé) | Copie locale |
+|---|---|---|
+| `query` | `simple_query_string` sur `text`, OR par défaut, AND si `operator=and` | idem sur les zones + `hors_zone` (le texte indexé une fois) |
+| `operator=exact` | `"<query>"` sur `text.exact`, AND, sans flou | idem sur les `.exact` |
+| `field` | `summary^10`, `themes^10`, `visa^10`, `zoneMotivations^6`, `zoneDispositif^6`, `zoneExpose^3`, `zoneMoyens^3`, `zoneIntroduction^2`, `zoneAnnexes^2`, `text` | mêmes poids sur nos champs |
+| `theme` | valeurs ajoutées à la requête, champ `themes^10` seul | idem |
+| numéro de pourvoi | filtre `wildcard number *<chiffres>`, pas de requête texte | `wildcard number_digits` |
+| `jurisdiction` absente | `cc` | `cc` |
+| classement | `function_score` (×5) : b ×50, r ×10, c ×5, l ×2, n ×0,1, juridictions autres que cc ×0,1 ; `score_mode max`, `boost_mode multiply` ; sans requête texte, pas de pondération | idem (sans `lowInterest`, absent de nos données) |
+| tri | `_score` puis `decision_date` desc ; `sort=date` : `decision_date` selon `order` | idem |
+| score servi | rapporté au meilleur (le premier vaut 1) | idem |
+| surlignage | `text` (ou les champs demandés, sauf `themes`) | zones regroupées sous `text`, ou par champ |
+| `relaxed` | vrai quand une requête texte ne trouve rien | idem |
+
+Les champs `decisionShort` des résultats sont lus dans `judilibre.decision.doc` par clé primaire (≤ 50 ids) :
+exactement ce que JUDILIBRE a envoyé. Écarts du live à son propre schéma, reproduits : `solution` absente (cph),
+`nac`, `portalis`… à `null`, `titlesAndSummaries` en tableau, `query` de `/stats` en tableaux.
+
+Traduction prévue avant la réalisation :
 
 | Paramètre | Requête ES |
 |---|---|
@@ -462,8 +484,12 @@ Réalisation (phase B2, `elasticsearch/judilibre.json`, `search/JudilibreDocumen
   pas libellés), zones découpées dans `text` selon `doc.zones` (décalages rognés au texte, segments multiples
   joints, chevauchements comptés une fois pour `hors_zone`), `visa` et `titlesAndSummaries` depuis `doc`
   (HTML des liens Légifrance retiré), `pub_rank` depuis la colonne `publication` (b 4, r 3, l 2, c 1, sinon 0).
-- **`theme` (keyword) n'est pas indexé** : ni les colonnes ni `doc` ne portent la clé de matière du filtre
-  `theme` de l'API ; à trancher en B3 (taxonomie), au prix d'une reconstruction de l'index.
+- **`theme` (keyword) n'est pas indexé, et n'en a pas besoin** (tranché en B3) : JUDILIBRE ne s'en sert pas
+  comme filtre ; il ajoute les valeurs de `theme` à la requête et cherche dans `themes^10` (voir ci-dessous).
+- `number_digits` (ajouté en B3) : les chiffres des numéros, pour la recherche par numéro de pourvoi
+  (`wildcard *chiffres`, comme JUDILIBRE). `SearchIndexer` reconstruit tout index dont le mapping diffère de
+  sa définition (sinon `dynamic: strict` ferait échouer le `sync`) : le premier `sync` après le déploiement de B3
+  reconstruit `legi_judilibre` (≈ 41 min).
 - Mesuré en local sur 4 695 vraies décisions (cc, ca, tj, tcom, cph) : mapping strict accepté pour toutes,
   **98,8 Mo d'index, soit ≈ 1,3 × le texte brut** (75,7 Mo) ; projeté sur poney (≈ 25 Go de texte) :
   **≈ 30 – 35 Go**. *Construction réelle sur poney (2026-12-24, v0.4.0) : 2 294 087 documents en 41 min,
@@ -849,7 +875,7 @@ erreur pour l'utilisateur : on ne sert jamais le local dans ce mode.
 un numéro de pourvoi / RG), `visa` (`field=visa`, outil `judilibre_citant_article`), `filtres` (sans `query`),
 `texte` (le reste), `decision`.
 
-**Stockage** (migration `V5__judilibre_shadow.sql`, étape B) :
+**Stockage** (migration `V6__judilibre_shadow.sql`, phase B3 ; V5 est `search_rebuild`) :
 
 ```sql
 CREATE TABLE judilibre.shadow_daily (              -- agrégats, upsert chaque minute
@@ -910,6 +936,10 @@ Tous les taux ont pour dénominateur les requêtes `compared` (ou les ids qu'ell
 requêtes vues : les issues exclues ne peuvent ni dégrader ni améliorer un critère. Le bloc `shadow` de la
 route de statut affiche toutefois les compteurs d'exclusion (`live_errors`, `local_stale`…), pour voir
 pourquoi un échantillon tarde à se constituer.
+
+Réalisation (B3) : `même total` s'entend à 0,1 % près (la copie a jusqu'à un jour de retard) ; une recherche
+dont aucun id live n'est encore dans la copie ne compte que pour la complétude (`not_synced`), pas comme
+comparaison ; `shadow_miss` garde aussi la version de traduction.
 
 Une catégorie sous son échantillon minimal est « non mesurée » : elle ne bloque pas la validation si elle
 n'est pas utilisée en pratique, mais la route de statut le signale. Exception : **`decision` et `texte` doivent

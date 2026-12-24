@@ -109,7 +109,7 @@ class JudilibreSyncIntegrationTest {
         assertThat(jdbc.queryForObject("SHOW search_path", String.class)).isEqualTo("\"$user\", public");
         assertThat(jdbc.queryForList("SELECT tablename FROM pg_tables WHERE schemaname = 'judilibre' ORDER BY 1",
                 String.class)).containsExactlyInAnyOrder("run", "decision", "tombstone", "taxonomy", "slice",
-                        "history", "sync_state", "stats_snapshot", "quota_usage");
+                        "history", "sync_state", "stats_snapshot", "quota_usage", "shadow_daily", "shadow_miss");   // V6
     }
 
     @Test

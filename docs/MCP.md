@@ -108,6 +108,9 @@ Without credentials the server answers `401` and the challenge above; `GET /mcp`
   `Tool` to `LegifranceTools` / `JudilibreTools`, whose parameters are declared once (`Params`: JSON
   schema for the assistant *and* validation of what comes back), and whose answers are formatted in
   French by pure functions (tests).
+- **Source**: the tools read JUDILIBRE through the mode's router (`LEGI_JUDILIBRE_BACKEND`, live by default,
+  see DEPLOY.md); each answer ends with a « Source : JUDILIBRE en direct » or « Source : copie locale du … »
+  line.
 - **Quota**: `JudilibreUpstream` caches the upstream answers 1 day (LRU, 5000 entries, in-process) —
   each cache hit saves a PISTE call shared with the web clients. The plugin's SQLite file cache became
   this in-process cache; a persistent one would only survive restarts.

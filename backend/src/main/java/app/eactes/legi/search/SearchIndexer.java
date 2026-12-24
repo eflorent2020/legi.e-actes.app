@@ -205,13 +205,36 @@ public class SearchIndexer {
             // documents the rebuild has already passed
             if (running(kind) != null || !Collections.disjoint(rebuildDatasets, kind.datasets)
                     || (rebuildJudilibre && kind == Kind.JUDILIBRE)
-                    || !es.indices().existsAlias(a -> a.name(alias(kind))).value()) {
+                    || !es.indices().existsAlias(a -> a.name(alias(kind))).value()
+                    || mappingOutdated(kind)) {
                 rebuild(kind);
                 continue;
             }
             dropOrphans(kind, null);
             drainOutbox(kind);
         }
+    }
+
+    /**
+     * True when the index behind the alias does not have exactly the fields of the definition (a field added
+     * or removed by a new version): with dynamic: strict, draining new documents into it would fail, so it is
+     * rebuilt instead.
+     */
+    boolean mappingOutdated(Kind kind) throws IOException {
+        Set<String> wanted;
+        try (InputStream def = new ClassPathResource(kind.definition).getInputStream()) {
+            wanted = new java.util.TreeSet<>();
+            json.readTree(def).path("mappings").path("properties").propertyNames().forEach(wanted::add);
+        }
+        var mappings = es.indices().getMapping(g -> g.index(alias(kind))).mappings();
+        for (var m : mappings.values()) {
+            Set<String> live = new java.util.TreeSet<>(m.mappings().properties().keySet());
+            if (!live.equals(wanted)) {
+                log.info("{}: mapping changed ({} -> {}): rebuilding", alias(kind), live, wanted);
+                return true;
+            }
+        }
+        return false;
     }
 
     /** The RUNNING rebuild of this kind, or null. */

@@ -121,6 +121,9 @@
     "type": "keyword",
     "normalizer": "folded"
    },
+   "number_digits": {
+    "type": "keyword"
+   },
    "decision_date": {
     "type": "date",
     "format": "strict_date_optional_time||yyyy-MM-dd"

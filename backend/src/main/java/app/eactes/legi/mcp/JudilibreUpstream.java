@@ -35,7 +35,7 @@ import tools.jackson.databind.ObjectMapper;
  * identifiants absents. Une 401 de l'amont invalide le jeton et n'entraîne qu'un seul renouvellement.
  */
 @Component
-public class JudilibreUpstream {
+public class JudilibreUpstream implements app.eactes.legi.judilibre.JudilibreSource {
 
     /**
      * Durée de vie du cache : 1 jour. Une décision publiée peut encore changer — JUDILIBRE publie environ
@@ -48,8 +48,20 @@ public class JudilibreUpstream {
     /** Erreur amont rendue à l'assistant (message français, sans secret). */
     public static class UpstreamException extends RuntimeException {
 
+        private final int status;
+
         public UpstreamException(String message) {
+            this(message, 0);
+        }
+
+        /** @param status the upstream HTTP status, 0 when there was none (network, credentials) */
+        public UpstreamException(String message, int status) {
             super(message);
+            this.status = status;
+        }
+
+        public int status() {
+            return status;
         }
     }
 
@@ -93,6 +105,7 @@ public class JudilibreUpstream {
      * GET {@code path} (commence par « / ») avec {@code query} (valeurs : String, Number, Boolean ou
      * List — tableaux répétés, valeurs vides omises). La réponse JSON, du cache quand elle y est.
      */
+    @Override
     public JsonNode get(String path, Map<String, ?> query) {
         String url = buildUrl(base, path, query);
         Cached hit = cache.get(url);
@@ -113,7 +126,7 @@ public class JudilibreUpstream {
         String body = new String(res.body(), StandardCharsets.UTF_8);
         if (res.statusCode() >= 300) {
             throw new UpstreamException(errorMessage(res.statusCode(),
-                    res.headers().firstValue("retry-after").orElse(null), body));
+                    res.headers().firstValue("retry-after").orElse(null), body), res.statusCode());
         }
         try {
             return mapper.readTree(body);
@@ -153,7 +166,7 @@ public class JudilibreUpstream {
     }
 
     /** Message d'erreur pour une réponse amont en échec. (fonction pure, testée) */
-    static String errorMessage(int status, String retryAfter, String body) {
+    public static String errorMessage(int status, String retryAfter, String body) {
         String detail = body == null || body.isBlank() ? "" : " Réponse : " + trim(body.strip());
         return switch (status) {
             case 400 -> "Judilibre : requête refusée (400), paramètres invalides." + detail;
