@@ -1,11 +1,13 @@
 # JUDILIBRE : copie locale exhaustive (plan de réalisation)
 
 > Plan direct, à exécuter par un agent phase par phase. **Étape A** : on code l'aspiration, on la lance, l'API
-> reste en proxy (`live`). **Étape B**, quand on le décide : index, service local, mode `shadow` sur 100 % du
-> trafic, puis bascule en `local` quand l'écart est validé. À l'intérieur d'une étape, pas d'intervention
-> humaine : chaque choix a une valeur par défaut fixée dans la conception, et chaque phase se termine par des
-> critères que l'agent vérifie lui-même. Deux décisions restent humaines : démarrer l'étape B, et passer en
-> `local`. Les références « § » renvoient à la conception : [JUDILIBRE-importer.md](JUDILIBRE-importer.md).
+> reste en proxy (`live`). **Étape B**, enchaînée sans attendre : index, service local, mode `shadow` sur 100 %
+> du trafic, livrés et mis en production d'affilée. La bascule en `local` vient **plus tard**, quand le trafic
+> réel aura produit assez de comparaisons pour valider l'écart : le site n'a pas encore d'utilisateurs, donc
+> attendre une durée fixe ne mesurerait rien. Pas d'intervention humaine à l'intérieur des phases : chaque
+> choix a une valeur par défaut fixée dans la conception, et chaque phase se termine par des critères que
+> l'agent vérifie lui-même. Une seule décision reste humaine : passer en `local`. Les références « § »
+> renvoient à la conception : [JUDILIBRE-importer.md](JUDILIBRE-importer.md).
 
 Conventions du dépôt : Java 25 / Spring Boot, migrations Flyway, tests JUnit + Testcontainers ; règle `cccc`
 (AGENT.md) : toute fonction de complexité cognitive > 5 a des tests ; messages et docs en français ou anglais
@@ -20,7 +22,7 @@ Quotas à appliquer partout ([§4](JUDILIBRE-importer.md)), d'après l'en-tête 
 | `LEGI_JUDILIBRE_IMPORT_RPS` | 4 | débit maximal de l'importeur (16/s restent au proxy) |
 | `LEGI_JUDILIBRE_IMPORT_CONCURRENCY` | 2 | requêtes `/scan` simultanées |
 | `LEGI_JUDILIBRE_DAILY_CALLS` | 50 000 | budget propre de l'import complet, en appels par jour UTC |
-| `LEGI_JUDILIBRE_DAILY_BYTES` | 50 Go | budget propre de l'import complet, en volume par jour UTC (un import ≈ 37 Go tient dans la journée) |
+| `LEGI_JUDILIBRE_DAILY_BYTES` | 50 Go | budget propre de l'import complet, en volume par jour UTC (un import, 30,3 Go mesurés, tient dans la journée) |
 | `LEGI_JUDILIBRE_DELTA_DAILY_CALLS` | 10 000 | budget propre du delta et des contrôles (séparé : une pause de l'import ne bloque jamais le delta) |
 | `LEGI_JUDILIBRE_RESERVE` | 200 000 | sous ce reste journalier annoncé par PISTE, l'**import complet** se met en pause (pas le delta) |
 
@@ -32,13 +34,12 @@ l'API respecte les réglages ci-dessus.
 | Phase | Contenu | Mode de l'API | Travail (agent) | Durée calendaire |
 |---|---|---|---|---|
 | **0** | cache du proxy `JudilibreUpstream` : 7 jours → 1 jour | `live` | ≈ 1 h | |
-| **A** | aspiration complète + synchro + contrôles + statut (verrou, règles d'écriture, alertes inclus) | `live` | 3 – 4 j | + ≈ 1 h 15 d'aspiration, puis 7 nuits d'observation |
-| *décision humaine : démarrer l'étape B* | | | | |
+| **A** | aspiration complète + synchro + contrôles + statut (verrou, règles d'écriture, alertes inclus) | `live` | 3 – 4 j | **fait** (2026-12-24, v0.3.0) ; les nuits de synchro sont surveillées en parallèle de B |
 | **B1** | fiabiliser `SearchIndexer` | `live` | ≈ 1 j | + 1 nuit (test pendant un `sync`) |
 | **B2** | index ES JUDILIBRE | `live` | 1 – 1,5 j | + 30 – 60 min de construction |
 | **B3** | service local + mode `shadow` léger | `live` | 3 – 4 j | |
-| **B4** | `shadow` en production, ajustements | `shadow` | selon les écarts | ≥ 14 jours |
-| *décision humaine : passer en `local` quand `shadow.valide = true`* | | `local` | | |
+| **B4** | `shadow` en production dès la livraison de B3 | `shadow` | ≈ 1 h | puis ouvert : on laisse tourner |
+| *décision humaine, plus tard : passer en `local` quand `shadow.valide = true` (échantillons atteints)* | | `local` | | dépend du trafic |
 
 Les durées de travail sont des estimations ; la relecture des PR s'y ajoute.
 
@@ -163,15 +164,19 @@ Avant tout le reste, une PR minuscule et indépendante.
    30,3 Go, ≈ 1 h 37 ; reprise après arrêt vérifiée en production (étape 3).
 
 **Fini (étape A) quand** : aspiration `DONE` et comptes locaux = `/stats` pour chaque juridiction × année ;
-reprise après arrêt vérifiée ; 7 nuits consécutives de synchro sans écart (contrôle du dimanche inclus) ;
-consommation de quota < 5 % du quota journalier ; aucun index ES JUDILIBRE sur poney ; §7 mis à jour avec les
-mesures réelles. **L'agent s'arrête ici** ; la copie se tient à jour seule chaque nuit.
+reprise après arrêt vérifiée ; §7 mis à jour avec les mesures réelles. *Atteint le 2026-12-24.* L'agent
+enchaîne sur B1 sans attendre.
+
+**Surveillance continue (en parallèle de l'étape B, ne bloque aucune phase)** : chaque matin, la route de statut
+montre la synchro de la nuit `ok` (pas d'alerte, contrôle du dimanche sans écart), une consommation de quota
+< 5 % du quota journalier, et aucun index ES JUDILIBRE avant B2. Une alerte se corrige par une PR à part ; elle
+doit être résolue avant la décision de passer en `local`, pas avant les phases B.
 
 ---
 
 # Étape B — Service local, `shadow`, bascule
 
-Démarre sur décision humaine. Les phases B1 à B3 laissent l'API en `live`.
+Démarre dès la fin de l'étape A. Les phases B1 à B3 laissent l'API en `live` ; B4 passe en `shadow`.
 
 ## Phase B1 — Fiabiliser `SearchIndexer` (sert aussi LEGI)
 
@@ -238,21 +243,36 @@ Démarre sur décision humaine. Les phases B1 à B3 laissent l'API en `live`.
     ne change aucun taux ni le verdict ;
   - verdict `shadow.valide` : vrai / faux / « non mesuré » selon les seuils et échantillons minimaux du §11,
     calculé sur la seule `translation_version` courante (des mesures d'une version précédente ne comptent pas) ;
+    **sans aucune comparaison, ou avec `decision` ou `texte` sous leur échantillon minimal, le verdict est
+    « non mesuré » (`null`), jamais vrai** ;
   - arrêt de l'API → les agrégats de la minute en cours sont en base.
 - Test de charge léger : 1000 requêtes `/search` en `shadow` sur la stack de test → latence p95 servie à
   moins de 5 % de celle de `live`, `dropped` = 0 à 10 requêtes/s.
 - **Fini quand** : CI verte ; `McpFormatTest` et `McpServerTest` passent en mode `local` sur un jeu de fixtures.
 
-## Phase B4 — `shadow` en production, puis bascule
+## Phase B4 — `shadow` en production, puis on laisse tourner
 
-- Passer la production en `LEGI_JUDILIBRE_BACKEND=shadow` (`/opt/legi/.env`, `docker compose up -d api`).
-- Chaque semaine : lire le bloc `shadow` du statut et `judilibre.shadow_miss` ; corriger la traduction
-  `/search` (§6) sur les catégories sous leur seuil, par PR ; **chaque correction incrémente
-  `translation_version`** : la mesure repart de zéro sur 14 jours pour la nouvelle version.
-- Surveiller le coût : `dropped` ≤ 1 %, `local_errors` ≤ 0,1 %, pas de hausse de latence du proxy dans les
-  journaux ; sinon augmenter `LEGI_JUDILIBRE_SHADOW_THREADS` ou corriger avant de continuer.
-- **Fini quand** : `shadow.valide = true` sur 14 jours glissants. L'agent **s'arrête et le signale** : le
-  passage en `local` est décidé par un humain.
+- Dès la livraison de B3 : passer la production en `LEGI_JUDILIBRE_BACKEND=shadow` (`/opt/legi/.env`,
+  `docker compose up -d api`). Le mode `shadow` reste en place **sans échéance** : il ne coûte presque rien
+  (comparaison par ids, aucun appel PISTE en plus) et il accumule les comparaisons au rythme du trafic réel.
+- Vérifier une fois après le passage : en-tête `X-Judilibre-Backend: live`, bloc `shadow` présent dans le
+  statut, quelques appels de contrôle (outils MCP et `/judilibre/search`) comptés en `compared`. Ces appels
+  de contrôle servent à vérifier la mécanique, **pas** à remplir les échantillons : ils seraient fabriqués par
+  nous et ne diraient rien des vraies recherches.
+- Pas de trafic synthétique pour atteindre les échantillons : il consommerait le quota PISTE et ne mesurerait
+  que nos propres requêtes.
+- **Fini (B4) quand** : `shadow` actif en production, `dropped` ≤ 1 %, `local_errors` ≤ 0,1 %, pas de hausse de
+  latence du proxy dans les journaux. **L'agent s'arrête ici et le signale.**
+
+### Suivi tant que le trafic est faible
+
+- Lire de temps en temps le bloc `shadow` du statut et `judilibre.shadow_miss` : tant qu'une catégorie est
+  « non mesurée », il n'y a rien à corriger.
+- Dès qu'une catégorie mesurée est sous son seuil : corriger la traduction `/search` (§6) par PR ; **chaque
+  correction incrémente `translation_version`**, et la mesure de la nouvelle version repart de zéro.
+- `shadow.valide` ne passe à `true` que lorsque les échantillons minimaux des catégories `decision` et
+  `texte` sont atteints sur la version courante (§11) ; il n'y a pas de durée minimale. Ce jour-là, le statut
+  le signale, et la bascule en `local` est décidée par un humain.
 
 ### Après la décision de passer en `local`
 
