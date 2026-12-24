@@ -231,6 +231,14 @@ class SearchIndexerIntegrationTest {
         var numero = es.search(q -> q.index(alias).query(m -> m.term(t -> t.field("numbers").value("18-19.080"))), Void.class);
         assertThat(numero.hits().total().value()).isEqualTo(7);
 
+        // documents built by an older version (mappings._meta.document_version): the next sync rebuilds them
+        String before = aliasTargets(SearchIndexer.Kind.JUDILIBRE).iterator().next();
+        es.indices().putMapping(m -> m.index(alias).meta("document_version", co.elastic.clients.json.JsonData.of(1)));
+        assertThat(on.mappingOutdated(SearchIndexer.Kind.JUDILIBRE)).isTrue();
+        on.sync();
+        assertThat(aliasTargets(SearchIndexer.Kind.JUDILIBRE)).doesNotContain(before).hasSize(1);
+        assertThat(on.mappingOutdated(SearchIndexer.Kind.JUDILIBRE)).isFalse();
+
         // a deletion queued by the store reaches the index at the next sync
         jdbc.update("DELETE FROM judilibre.decision WHERE id = '5fca5db8be79ae407b0af0a6'");
         jdbc.update("INSERT INTO search_outbox (doc_id, kind) VALUES ('5fca5db8be79ae407b0af0a6', 'judilibre')");
