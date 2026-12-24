@@ -466,7 +466,10 @@ Réalisation (phase B2, `elasticsearch/judilibre.json`, `search/JudilibreDocumen
   `theme` de l'API ; à trancher en B3 (taxonomie), au prix d'une reconstruction de l'index.
 - Mesuré en local sur 4 695 vraies décisions (cc, ca, tj, tcom, cph) : mapping strict accepté pour toutes,
   **98,8 Mo d'index, soit ≈ 1,3 × le texte brut** (75,7 Mo) ; projeté sur poney (≈ 25 Go de texte) :
-  **≈ 30 – 35 Go**, à confirmer par la construction réelle.
+  **≈ 30 – 35 Go**. *Construction réelle sur poney (2026-12-24, v0.4.0) : 2 294 087 documents en 41 min,
+  **40,7 Go** juste après la construction.* L'index des articles était passé de 2,4 à 3,4 Go après sa
+  reconstruction en B1, puis revenu à 2,4 Go une fois compacté par ES : la taille JUDILIBRE devrait baisser
+  de même, à remesurer dans quelques jours.
 - Morceaux de 1000 décisions (au lieu de 5000) : ≈ 16 Mo de texte en mémoire par morceau dans l'importeur.
 - Le `sync` nocturne met à jour les index **après** le delta JUDILIBRE (avant B2, il les mettait à jour avant) :
   une décision modifiée ou supprimée dans la nuit l'est aussi dans ES au même passage. `judilibre-full` réussi
@@ -501,7 +504,7 @@ ca 666 635, tj 821 645, tcom 231 123, cph 2 248) ; contrôle de fin d'import san
 | JSON téléchargé (sans gzip côté API) | ≈ 37 Go | **30,3 Go** (≈ 13 Ko / décision) | — |
 | Archives NDJSON.gz de rejeu | ≈ 8 Go | **6,2 Go** (≈ 2,7 Ko / décision) | ≈ +1,6 Go |
 | Postgres, schéma `judilibre` | ≈ 18 Go | **19 Go** (≈ 8,6 Ko / décision) : table 3,7 Go, TOAST (texte lz4, `doc` jsonb) 15 Go, index 0,45 Go ; autres tables < 2 Mo | ≈ +5 Go |
-| Elasticsearch (zones fr + `.exact` + offsets, `_source` best_compression, keywords) | **≈ 25–30 Go** | non construit (phase B2) | ≈ +8–10 Go |
+| Elasticsearch (zones fr + `.exact` + offsets, `_source` best_compression, keywords) | **≈ 25–30 Go** | **40,7 Go** (≈ 18 Ko / décision), juste après la construction du 2026-12-24 (41 min), avant tout compactage | ≈ +11 Go |
 | **Total permanent** | ≈ 56 Go | **25 Go hors ES**, ≈ 50–55 Go avec ES | **≈ +15 Go** |
 | Pic pendant une reconstruction ES (ancien + nouvel index) | ≈ +30 Go temporaires | — | |
 
