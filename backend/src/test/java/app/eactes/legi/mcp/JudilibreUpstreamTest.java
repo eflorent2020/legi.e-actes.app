@@ -4,8 +4,14 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import java.time.Clock;
+import java.time.Duration;
+import java.time.Instant;
+import java.time.ZoneId;
+import java.time.ZoneOffset;
 import java.util.List;
 import java.util.Map;
+import java.util.concurrent.atomic.AtomicReference;
 
 import org.junit.jupiter.api.Test;
 
@@ -65,6 +71,24 @@ class JudilibreUpstreamTest {
     }
 
     @Test
+    void cacheExpireApresUnJour() {
+        assertEquals(Duration.ofDays(1), JudilibreUpstream.CACHE_TTL);
+        try (FakePiste piste = new FakePiste()) {
+            piste.route("/judilibre/search", FakePiste.Response.json(200, "{\"total\":0,\"results\":[]}"));
+            MovableClock clock = new MovableClock();
+            JudilibreUpstream up = new JudilibreUpstream(M, piste.url() + "/judilibre", piste.oauthUrl(), "id",
+                    "secret", clock);
+            up.get("/search", Map.of("query", "bail"));
+            clock.advance(Duration.ofHours(23));
+            up.get("/search", Map.of("query", "bail"));
+            assertEquals(1, searchCalls(piste), "moins d'un jour : servie par le cache");
+            clock.advance(Duration.ofHours(1));
+            up.get("/search", Map.of("query", "bail"));
+            assertEquals(2, searchCalls(piste), "un jour écoulé : redemandée à l'amont");
+        }
+    }
+
+    @Test
     void queryRepeteeEncodeeEtVideOmise() {
         try (FakePiste piste = new FakePiste()) {
             piste.route("/judilibre/search", FakePiste.Response.json(200, "{}"));
@@ -97,6 +121,31 @@ class JudilibreUpstreamTest {
             JudilibreUpstream.UpstreamException e = assertThrows(JudilibreUpstream.UpstreamException.class,
                     () -> up.get("/search", Map.of("query", "x")));
             assertTrue(e.getMessage().startsWith("Judilibre : l'API en amont n'a pas répondu"), e.getMessage());
+        }
+    }
+
+    /** Horloge que le test avance : l'expiration du cache se vérifie sans attendre. */
+    private static final class MovableClock extends Clock {
+
+        private final AtomicReference<Instant> now = new AtomicReference<>(Instant.parse("2026-12-24T10:00:00Z"));
+
+        @Override
+        public Instant instant() {
+            return now.get();
+        }
+
+        @Override
+        public ZoneId getZone() {
+            return ZoneOffset.UTC;
+        }
+
+        @Override
+        public Clock withZone(ZoneId zone) {
+            return this;
+        }
+
+        void advance(Duration d) {
+            now.updateAndGet(i -> i.plus(d));
         }
     }
 

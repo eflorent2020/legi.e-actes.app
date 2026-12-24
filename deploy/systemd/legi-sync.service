@@ -12,6 +12,8 @@ Wants=network-online.target
 Type=oneshot
 WorkingDirectory=/opt/legi
 ExecStart=/usr/bin/docker compose run --rm importer sync
+# 75 (EX_TEMPFAIL): another importer command held the lock too long, or a JUDILIBRE pause; resumed next run.
+SuccessExitStatus=75
 # The first run imports the full dump (2.9M files): allow hours.
 TimeoutStartSec=6h
 Nice=10

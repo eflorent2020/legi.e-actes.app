@@ -60,6 +60,7 @@ tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT
 for file in docker-compose.yml docker-compose.prod.yml deploy/caddy/mcp.caddy \
         deploy/systemd/legi-sync.service deploy/systemd/legi-sync.timer \
+        deploy/systemd/legi-judilibre-resume.service deploy/systemd/legi-judilibre-resume.timer \
         deploy/autodeploy.sh deploy/systemd/legi-autodeploy.service deploy/systemd/legi-autodeploy.timer; do
     curl -fsSL "$RAW/$file" -o "$tmp/$(basename "$file")" || die "cannot fetch $RAW/$file"
 done
@@ -67,6 +68,7 @@ install -m 0644 "$tmp/docker-compose.yml" "$tmp/docker-compose.prod.yml" "$DIR/"
 install -m 0644 "$tmp/mcp.caddy" "$DIR/deploy/caddy/mcp.caddy"
 install -d -m 0755 "$DIR/deploy/systemd"
 install -m 0644 "$tmp/legi-sync.service" "$tmp/legi-sync.timer" "$DIR/deploy/systemd/"
+install -m 0644 "$tmp/legi-judilibre-resume.service" "$tmp/legi-judilibre-resume.timer" "$DIR/deploy/systemd/"
 install -m 0755 "$tmp/autodeploy.sh" "$DIR/deploy/autodeploy.sh"
 install -m 0644 "$tmp/legi-autodeploy.service" "$tmp/legi-autodeploy.timer" "$DIR/deploy/systemd/"
 cd "$DIR"
@@ -115,6 +117,7 @@ install -d -m 0700 -o 70 -g 70 "$DATA_DIR/postgres"      # postgres (alpine) run
 install -d -m 0770 -o 1000 -g 0 "$DATA_DIR/elasticsearch"  # elasticsearch runs as uid 1000, gid 0
 install -d -m 0755 -o 10001 -g 10001 "$DATA_DIR/dila"      # importer (legi-api image user) keeps the DILA archives
 chown -R 10001:10001 "$DATA_DIR/dila"
+install -d -m 0755 -o 10001 -g 10001 "$DATA_DIR/judilibre" # importer keeps the JUDILIBRE replay archives
 
 # </dev/null on every docker call: when this script is piped in (`ssh ... 'bash -s' < install.sh`),
 # stdin IS the script, and a docker command would swallow the rest of it.
@@ -139,6 +142,13 @@ if ! cmp -s deploy/systemd/legi-sync.service /etc/systemd/system/legi-sync.servi
     systemctl daemon-reload
 fi
 systemctl enable --now legi-sync.timer
+for unit in legi-judilibre-resume.service legi-judilibre-resume.timer; do
+    if ! cmp -s "deploy/systemd/$unit" "/etc/systemd/system/$unit"; then
+        install -m 0644 "deploy/systemd/$unit" /etc/systemd/system/
+        systemctl daemon-reload
+    fi
+done
+systemctl enable --now legi-judilibre-resume.timer
 # `|| true`: head closing the pipe early gives systemctl a SIGPIPE, and `set -o pipefail` would
 # abort the whole deploy on that cosmetic line (observed twice: exit 141 after step 4).
 systemctl list-timers legi-sync.timer --no-pager | head -2 || true

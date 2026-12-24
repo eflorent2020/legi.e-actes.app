@@ -108,7 +108,7 @@ Without credentials the server answers `401` and the challenge above; `GET /mcp`
   `Tool` to `LegifranceTools` / `JudilibreTools`, whose parameters are declared once (`Params`: JSON
   schema for the assistant *and* validation of what comes back), and whose answers are formatted in
   French by pure functions (tests).
-- **Quota**: `JudilibreUpstream` caches the upstream answers 7 days (LRU, 5000 entries, in-process) —
+- **Quota**: `JudilibreUpstream` caches the upstream answers 1 day (LRU, 5000 entries, in-process) —
   each cache hit saves a PISTE call shared with the web clients. The plugin's SQLite file cache became
   this in-process cache; a persistent one would only survive restarts.
 - **Privacy**: answers are official-public data; the tools ask assistants to send no party names (the

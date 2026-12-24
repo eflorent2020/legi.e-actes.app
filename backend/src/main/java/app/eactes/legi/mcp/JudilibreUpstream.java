@@ -7,6 +7,7 @@ import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 import java.nio.charset.StandardCharsets;
+import java.time.Clock;
 import java.time.Duration;
 import java.time.Instant;
 import java.util.Collections;
@@ -15,6 +16,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 
@@ -26,7 +28,7 @@ import tools.jackson.databind.ObjectMapper;
  * Appels sortants du serveur MCP vers l'API JUDILIBRE en production sur PISTE : mêmes URL et jeton OAuth
  * que le proxy web ({@link PisteAuth}, propriétés legi.judilibre.*), mais en interne au processus — le
  * serveur MCP ne se rappelle pas lui-même. Les réponses (des GET, seules opérations du contrat) sont
- * cachées 7 jours, au plus 5000 : chaque réponse servie par le cache évite un appel au quota PISTE de
+ * cachées 1 jour, au plus 5000 : chaque réponse servie par le cache évite un appel au quota PISTE de
  * l'application, partagé avec les clients de l'API.
  *
  * Erreurs en français, lisibles par l'assistant : 429 avec délai lisible, 502 amont injoignable ou
@@ -35,8 +37,12 @@ import tools.jackson.databind.ObjectMapper;
 @Component
 public class JudilibreUpstream {
 
-    /** Durée de vie du cache : une décision publiée ne change plus. */
-    static final Duration CACHE_TTL = Duration.ofDays(7);
+    /**
+     * Durée de vie du cache : 1 jour. Une décision publiée peut encore changer — JUDILIBRE publie environ
+     * 2 400 opérations par jour, dont des mises à jour (ré-pseudonymisation) et des suppressions (erreur
+     * d'occultation) : au-delà d'un jour, le cache servirait une décision retirée ou périmée.
+     */
+    static final Duration CACHE_TTL = Duration.ofDays(1);
     static final int CACHE_MAX = 5000;
 
     /** Erreur amont rendue à l'assistant (message français, sans secret). */
@@ -51,6 +57,7 @@ public class JudilibreUpstream {
     private final PisteAuth auth;
     private final ObjectMapper mapper;
     private final HttpClient http = HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(10)).build();
+    private final Clock clock;
 
     /** Cache LRU (la lecture rafraîchit l'entrée) borné à {@link #CACHE_MAX} entrées, TTL à la lecture. */
     private final Map<String, Cached> cache = Collections.synchronizedMap(
@@ -64,11 +71,19 @@ public class JudilibreUpstream {
     private record Cached(JsonNode value, Instant expiry) {
     }
 
+    @Autowired
     public JudilibreUpstream(ObjectMapper mapper,
             @Value("${legi.judilibre.url:https://api.piste.gouv.fr/cassation/judilibre/v1.0}") String upstream,
             @Value("${legi.piste.oauth-url:https://oauth.piste.gouv.fr/api/oauth/token}") String oauthUrl,
             @Value("${legi.judilibre.client-id:}") String clientId,
             @Value("${legi.judilibre.client-secret:}") String clientSecret) {
+        this(mapper, upstream, oauthUrl, clientId, clientSecret, Clock.systemUTC());
+    }
+
+    /** Pour les tests : l'horloge qui fait expirer le cache. */
+    JudilibreUpstream(ObjectMapper mapper, String upstream, String oauthUrl, String clientId, String clientSecret,
+            Clock clock) {
+        this.clock = clock;
         this.mapper = mapper;
         this.base = upstream.endsWith("/") ? upstream.substring(0, upstream.length() - 1) : upstream;
         this.auth = new PisteAuth(oauthUrl, clientId, clientSecret, http, mapper);
@@ -81,11 +96,11 @@ public class JudilibreUpstream {
     public JsonNode get(String path, Map<String, ?> query) {
         String url = buildUrl(base, path, query);
         Cached hit = cache.get(url);
-        if (hit != null && Instant.now().isBefore(hit.expiry())) {
+        if (hit != null && clock.instant().isBefore(hit.expiry())) {
             return hit.value();
         }
         JsonNode value = fetch(url);
-        cache.put(url, new Cached(value, Instant.now().plus(CACHE_TTL)));
+        cache.put(url, new Cached(value, clock.instant().plus(CACHE_TTL)));
         return value;
     }
 

@@ -56,7 +56,7 @@ class McpAuthWebTest {
     @DynamicPropertySource
     static void issuer(DynamicPropertyRegistry registry) {
         registry.add("legi.auth.jwks-url", JWKS::url);
-        registry.add("legi.auth.protect", () -> "/mcp");
+        registry.add("legi.auth.protect", () -> "/mcp,/judilibre-copie/*");
         registry.add("legi.cors-origins", () -> "https://mcp.e-actes.app");
     }
 
@@ -103,6 +103,17 @@ class McpAuthWebTest {
     private MockHttpServletRequestBuilder authorized(MockHttpServletRequestBuilder request) throws Exception {
         String token = EACTES.token();
         return request.with(external()).header("Authorization", "DPoP " + token).header("DPoP", EACTES.proof(token));
+    }
+
+    @Test
+    void judilibreCopyStatusNeedsATokenEvenOnGet() throws Exception {
+        mvc.perform(get("/judilibre-copie/status").with(external()))
+                .andExpect(status().isUnauthorized())
+                .andExpect(jsonPath("$.error").value("invalid_token"));
+        // le prévol CORS reste libre
+        mvc.perform(options("/judilibre-copie/status").header("Origin", "https://mcp.e-actes.app")
+                        .header("Access-Control-Request-Method", "GET"))
+                .andExpect(status().is(org.hamcrest.Matchers.not(401)));
     }
 
     @Test
