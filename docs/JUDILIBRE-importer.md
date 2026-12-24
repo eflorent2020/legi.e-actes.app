@@ -616,7 +616,7 @@ relance la même commande** ; elle repart de son dernier point de reprise enregi
 | Delta (`sync judilibre`) | `judilibre.sync_state.history_date`, avancé **après** commit | relit l'historique depuis cette date ; `judilibre.history` idempotent, application rejouable | quelques secondes |
 | Pause quota (par commande : import complet ou delta) | `judilibre.sync_state.full_paused_until` / `delta_paused_until` + curseurs ci-dessus | sortie immédiate (code 75) avant `paused_until`, reprise des curseurs après (§4) | la requête refusée |
 | File d'attente ES (`search-sync`) | `search_outbox` : ligne supprimée **après** l'acquittement ES, par `(doc_id, enqueued_at)` | rejoue le lot en cours | 1 lot (1000 documents) |
-| Reconstruction ES (`reindex`) | `search_rebuild.last_key` (à créer, voir ci-dessous) | continue dans le même index depuis `last_key` | 1 morceau (5000 documents) |
+| Reconstruction ES (`reindex`) | `search_rebuild.last_key` (migration `V5__search_rebuild.sql`, phase B1) | continue dans le même index depuis `last_key` ; `sync` et `search-sync` reprennent aussi un rebuild interrompu **avant** de vider l'outbox | 1 morceau (5000 documents) |
 
 Angle mort du téléchargement : `searchAfter` est sans instantané (pas de *point in time*), donc les décisions
 déjà parcourues qui changent pendant l'import ne sont pas revues. Elles sont rattrapées parce que le delta
@@ -624,9 +624,10 @@ démarre à la **date de début** de l'import complet, pas à sa fin.
 
 `next_page` de `/transactionalhistory` n'est valable qu'une minute : il n'est **jamais** un point de reprise.
 
-### Défauts actuels de `SearchIndexer` (à corriger avant JUDILIBRE, utile aussi à LEGI)
+### Défauts de `SearchIndexer` (corrigés en phase B1, utile aussi à LEGI)
 
-État du code (`backend/src/main/java/app/eactes/legi/search/SearchIndexer.java`) :
+*Corrigés le 2026-12-24 (phase B1), testés sur Postgres et Elasticsearch réels
+(`SearchIndexerIntegrationTest`).* État du code avant B1 (`backend/src/main/java/app/eactes/legi/search/SearchIndexer.java`) :
 
 - `drainOutbox` (l. 182–222) **est déjà sûr** : suppression après acquittement, clé `(doc_id, enqueued_at)`,
   indexation idempotente par `_id`.
@@ -644,6 +645,24 @@ Pourquoi la reprise par morceaux reste correcte : toute décision modifiée apr�
 `started`, donc sa ligne d'outbox est postérieure à `started` et n'est pas purgée ; elle est réindexée par le
 drain qui suit la bascule. Les suppressions suivent le même chemin.
 
+Précisions de la réalisation (B1) :
+
+- `started` est l'heure de **Postgres** (`clock_timestamp()`), comparée à `enqueued_at` : pas d'écart d'horloge
+  entre l'importeur et la base.
+- Ce qui garantit l'absence de perte, c'est le **verrou** : aucune transaction d'import ne peut être en cours
+  pendant un rebuild, puisque toutes les commandes qui écrivent l'outbox le tiennent. `clock_timestamp()`
+  n'est qu'une protection de plus (avec `now()`, une transaction ouverte avant `started` et validée après
+  aurait des lignes « plus vieilles » que le rebuild).
+- Le rebuild vide l'outbox **dans le même passage**, juste après la bascule : un rebuild repris après un arrêt
+  applique ainsi les écritures faites entre l'arrêt et la reprise.
+- Clés de morceau : `id` pour les articles et les textes (index partiels `… WHERE courant`), `(id, fond,
+  texte_dir)` pour les décisions DILA (clé primaire) ; `last_key` est un tableau JSON.
+- Erreurs : un document refusé par ES marque le rebuild `FAILED` et supprime l'index (une reprise échouerait
+  encore) ; une erreur de transport le laisse `RUNNING`, pour la reprise.
+- Index orphelins : supprimés au début de chaque `reindex`, `sync` ou `search-sync` (index `<alias>_*` ni
+  derrière l'alias ni rebuild `RUNNING`). Suffixe horodaté à la milliseconde (deux rebuilds dans la même
+  seconde ne se télescopent plus).
+
 ### Réindexer à n'importe quel moment
 
 Une fois ces correctifs en place, `reindex` peut être lancé **à tout moment**, y compris pendant le `sync` : il
@@ -655,8 +674,8 @@ Conditions restantes :
 - **Disque** : ancien + nouvel index coexistent (≈ +30 Go pour JUDILIBRE ; poney a 341 Go libres après l'import).
 - **Charge** : ES et Postgres sont chargés pendant 30–60 min ; recherches plus lentes → de préférence la nuit
   ou le week-end.
-- **Avant les correctifs** : lancer `reindex` hors de la fenêtre 23:45–00:15, ou
-  `systemctl stop legi-sync.timer` puis `start` une fois terminé.
+- *(Avant les correctifs de B1, il fallait lancer `reindex` hors de la fenêtre 23:45–00:15 ; ce n'est plus
+  nécessaire.)*
 
 Repartir de plus loin (reconstruire Postgres) :
 

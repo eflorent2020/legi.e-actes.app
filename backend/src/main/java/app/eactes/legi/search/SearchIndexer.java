@@ -2,22 +2,28 @@ package app.eactes.legi.search;
 
 import java.io.IOException;
 import java.io.InputStream;
+import java.sql.Timestamp;
+import java.time.Duration;
 import java.time.Instant;
 import java.time.ZoneOffset;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicLong;
+import java.util.concurrent.atomic.AtomicReference;
+import java.util.function.LongConsumer;
 
 import app.eactes.legi.importer.DilaArchive.Dataset;
 
 import org.jsoup.Jsoup;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.core.io.ClassPathResource;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Service;
@@ -36,30 +42,43 @@ import tools.jackson.databind.ObjectMapper;
  * Feeds Elasticsearch from Postgres (never from the XML): a full rebuild into a fresh index swapped in behind
  * an alias, or an incremental sync of the documents queued in search_outbox by the delta imports.
  * Postgres views article_courant / texte_courant give the one copy of each document to index.
+ *
+ * <p>A rebuild reads Postgres in keyset chunks and records in search_rebuild the key of the last chunk
+ * Elasticsearch acknowledged. Stopped half-way, it carries on in the same index at the next reindex, sync or
+ * search-sync, which resume it before draining the outbox (docs/JUDILIBRE-importer.md §10). Indices left
+ * behind by a crash (neither behind the alias nor the running rebuild) are deleted at the start of each run.
+ * Callers hold the importer lock: no import transaction commits while a rebuild runs, so purging the outbox
+ * lines enqueued before the rebuild started loses nothing.
  */
 @Service
 public class SearchIndexer {
 
     private static final Logger log = LoggerFactory.getLogger(SearchIndexer.class);
-    private static final DateTimeFormatter SUFFIX = DateTimeFormatter.ofPattern("yyyyMMddHHmmss").withZone(ZoneOffset.UTC);
+    private static final DateTimeFormatter SUFFIX = DateTimeFormatter.ofPattern("yyyyMMddHHmmssSSS").withZone(ZoneOffset.UTC);
+
+    /** Prefix of the keyset columns added to a rebuild chunk (removed from the indexed document). */
+    static final String KEY_COLUMN = "rk_";
+    /** Documents read from Postgres, sent and acknowledged before the rebuild's progress is recorded. */
+    static final int CHUNK = 5000;
 
     /**
-     * An indexed collection: alias name, index definition, outbox kind, datasets, document key and
+     * An indexed collection: alias name, index definition, outbox kind, datasets, document key, keyset and
      * source view. The key is the ES _id and the outbox doc_id: plain ids for the LEGI documents,
      * fond:texte_dir:id for the decisions — DILA ships a few JURITEXT ids twice (the same decision
      * under cass/global and its chamber branch, as two different editions), and each copy is its own
-     * document.
+     * document. The keyset is a unique column list served by an index (article_courant_id_idx,
+     * texte_version_courant_id_idx, the decision primary key).
      */
     enum Kind {
-        ARTICLE("articles", "elasticsearch/articles.json", "article", Set.of(Dataset.LEGI), "id", """
+        ARTICLE("articles", "elasticsearch/articles.json", "article", Set.of(Dataset.LEGI), "id", List.of("id"), """
                 SELECT id, fond, num, etat, type, date_debut, date_fin, texte_cid, contexte, bloc_textuel, nota
                 FROM article_courant"""),
-        TEXTE("textes", "elasticsearch/textes.json", "texte", Set.of(Dataset.LEGI), "id", """
+        TEXTE("textes", "elasticsearch/textes.json", "texte", Set.of(Dataset.LEGI), "id", List.of("id"), """
                 SELECT id, cid, fond, nature, num, nor, etat, date_publi, date_texte, date_debut, date_fin,
                        titre, titrefull, nota
                 FROM texte_courant"""),
         DECISION("decisions", "elasticsearch/decisions.json", "decision", Set.of(Dataset.CAPP, Dataset.CASS),
-                "fond || ':' || texte_dir || ':' || id", """
+                "fond || ':' || texte_dir || ':' || id", List.of("id", "fond", "texte_dir"), """
                 SELECT id, fond, ancien_id, nature, titre, date_dec, juridiction, solution, numero,
                        numeros_affaires, formation, siege_appel, publi_bull, bloc_textuel, sommaire
                 FROM decision""");
@@ -69,15 +88,17 @@ public class SearchIndexer {
         final String outboxKind;
         final Set<Dataset> datasets;
         final String keyExpr;
+        final List<String> keyCols;
         final String select;
 
         Kind(String name, String definition, String outboxKind, Set<Dataset> datasets, String keyExpr,
-                String select) {
+                List<String> keyCols, String select) {
             this.name = name;
             this.definition = definition;
             this.outboxKind = outboxKind;
             this.datasets = datasets;
             this.keyExpr = keyExpr;
+            this.keyCols = keyCols;
             this.select = select;
         }
 
@@ -85,84 +106,171 @@ public class SearchIndexer {
         String keyedSelect() {
             return select.replaceFirst("SELECT ", "SELECT " + keyExpr + " AS es_key, ");
         }
+
+        /**
+         * One chunk of a rebuild: the keyed select plus the keyset columns (rk_0…), after a given key when
+         * {@code after}, in key order, LIMIT ?.
+         */
+        String chunkSelect(boolean after) {
+            StringBuilder extra = new StringBuilder();
+            for (int i = 0; i < keyCols.size(); i++) {
+                extra.append(keyCols.get(i)).append(" AS ").append(KEY_COLUMN).append(i).append(", ");
+            }
+            String cols = String.join(", ", keyCols);
+            String sql = keyedSelect().replaceFirst("SELECT ", "SELECT " + extra);
+            if (after) {
+                sql += " WHERE (" + cols + ") > (" + String.join(", ", Collections.nCopies(keyCols.size(), "?")) + ")";
+            }
+            return sql + " ORDER BY " + cols + " LIMIT ?";
+        }
+    }
+
+    /** Where a rebuild stands: its index, start (database time), last acknowledged key (JSON) and count. */
+    record Progress(String index, Timestamp started, String lastKey, long docs) {
+    }
+
+    /** A chunk sent to Elasticsearch and acknowledged: its size and the key of its last document (JSON). */
+    record Chunk(int size, String lastKey) {
+    }
+
+    /** The first bulk error: a document Elasticsearch rejected, or a transport failure. */
+    record Failure(String message, boolean rejected) {
     }
 
     private final ElasticsearchClient es;
     private final JdbcTemplate jdbc;
     private final ObjectMapper json;
     private final String prefix;
+    int chunk = CHUNK;
+    /** Called with the running count after each chunk is recorded (tests stop a rebuild there). */
+    LongConsumer afterChunk = n -> {
+    };
 
     /** prefix: index/alias names are prefix_articles, prefix_textes ("legi" in production). */
     public SearchIndexer(ElasticsearchClient es, JdbcTemplate jdbc, ObjectMapper json,
-            @org.springframework.beans.factory.annotation.Value("${legi.search.prefix}") String prefix) {
+            @Value("${legi.search.prefix}") String prefix) {
         this.es = es;
         this.jdbc = jdbc;
         this.json = json;
         this.prefix = prefix;
     }
 
-    private String alias(Kind kind) {
+    String alias(Kind kind) {
         return prefix + "_" + kind.name;
     }
 
-    /** Rebuilds every index from scratch, then empties the outbox entries they already cover. */
+    /** Rebuilds every index (an interrupted rebuild carries on), then empties the outbox entries they cover. */
     public void rebuild() throws IOException {
         for (Kind kind : Kind.values()) {
             rebuild(kind);
         }
     }
 
-    /** Applies the queued changes; rebuilds an index whose alias does not exist yet. */
+    /** Resumes an interrupted rebuild, applies the queued changes; builds an index whose alias does not exist yet. */
     public void sync() throws IOException {
-        update(java.util.Set.of());
+        update(Set.of());
     }
 
-    /** Rebuilds the indices of the given datasets, applies the queued changes to the others. */
-    public void update(java.util.Set<Dataset> rebuildDatasets) throws IOException {
+    /** Rebuilds the indices of the given datasets (and the interrupted ones), applies the queued changes to the others. */
+    public void update(Set<Dataset> rebuildDatasets) throws IOException {
         for (Kind kind : Kind.values()) {
-            if (!java.util.Collections.disjoint(rebuildDatasets, kind.datasets)
+            // an interrupted rebuild comes first: draining into the old index would lose the changes to the
+            // documents the rebuild has already passed
+            if (running(kind) != null || !Collections.disjoint(rebuildDatasets, kind.datasets)
                     || !es.indices().existsAlias(a -> a.name(alias(kind))).value()) {
                 rebuild(kind);
                 continue;
             }
+            dropOrphans(kind, null);
             drainOutbox(kind);
         }
     }
 
-    private void rebuild(Kind kind) throws IOException {
-        Instant started = Instant.now();
-        String index = alias(kind) + "_" + SUFFIX.format(started);
+    /** The RUNNING rebuild of this kind, or null. */
+    Progress running(Kind kind) {
+        List<Progress> p = jdbc.query(
+                "SELECT index_name, started_at, last_key, docs FROM search_rebuild WHERE kind = ? AND status = 'RUNNING'",
+                (rs, i) -> new Progress(rs.getString(1), rs.getTimestamp(2), rs.getString(3), rs.getLong(4)),
+                kind.outboxKind);
+        return p.isEmpty() ? null : p.get(0);
+    }
+
+    /** Deletes this kind's indices that are neither behind its alias nor {@code keep} (the running rebuild). */
+    private void dropOrphans(Kind kind, String keep) throws IOException {
+        var indices = es.indices().get(g -> g.index(alias(kind) + "_*").allowNoIndices(true)).indices();
+        for (var e : indices.entrySet()) {
+            boolean live = e.getValue().aliases() != null && e.getValue().aliases().containsKey(alias(kind));
+            if (!live && !e.getKey().equals(keep)) {
+                log.warn("{}: deleting orphan index {} (left by an interrupted rebuild)", alias(kind), e.getKey());
+                es.indices().delete(d -> d.index(e.getKey()));
+            }
+        }
+    }
+
+    /** The interrupted rebuild if its index still exists, else a new one (index created, progress recorded). */
+    private Progress start(Kind kind) throws IOException {
+        Progress p = running(kind);
+        if (p != null && es.indices().exists(e -> e.index(p.index())).value()) {
+            log.info("resuming the rebuild of {} into {} after {} documents", alias(kind), p.index(), p.docs());
+            return p;
+        }
+        Timestamp started = jdbc.queryForObject("SELECT clock_timestamp()", Timestamp.class);
+        String index = alias(kind) + "_" + SUFFIX.format(started.toInstant());
         try (InputStream def = new ClassPathResource(kind.definition).getInputStream()) {
             es.indices().create(c -> c.index(index).withJson(def));
         }
+        jdbc.update("""
+                INSERT INTO search_rebuild (kind, index_name, started_at, last_key, docs, status, error, updated_at)
+                VALUES (?, ?, ?, NULL, 0, 'RUNNING', NULL, clock_timestamp())
+                ON CONFLICT (kind) DO UPDATE SET index_name = EXCLUDED.index_name, started_at = EXCLUDED.started_at,
+                    last_key = NULL, docs = 0, status = 'RUNNING', error = NULL, updated_at = clock_timestamp()""",
+                kind.outboxKind, index, started);
         log.info("rebuilding {} into {}", alias(kind), index);
-        AtomicLong count = new AtomicLong();
-        java.util.concurrent.atomic.AtomicReference<String> failure = new java.util.concurrent.atomic.AtomicReference<>();
-        try (BulkIngester<Void> ingester = ingester(failure)) {
-            jdbc.query(con -> {
-                con.setAutoCommit(false);   // a server-side cursor needs a transaction
-                var ps = con.prepareStatement(kind.keyedSelect());
-                ps.setFetchSize(2000);
-                return ps;
-            }, rs -> {
-                Map<String, Object> doc = document(kind, rs);
-                String key = (String) doc.remove("es_key");
-                ingester.add(op -> op.index(i -> i.index(index).id(key).document(doc)));
-                long n = count.incrementAndGet();
-                if (n % 100_000 == 0) {
-                    log.info("{}: {} documents", index, n);
-                }
-            });
+        return new Progress(index, started, null, 0);
+    }
+
+    private void rebuild(Kind kind) throws IOException {
+        Progress p = start(kind);
+        dropOrphans(kind, p.index());
+        String index = p.index();
+        String lastKey = p.lastKey();
+        long count = p.docs();
+        while (true) {
+            Chunk c = indexChunk(kind, index, lastKey);
+            if (c.size() == 0) {
+                break;
+            }
+            lastKey = c.lastKey();
+            count += c.size();
+            jdbc.update("UPDATE search_rebuild SET last_key = ?, docs = ?, updated_at = clock_timestamp() WHERE kind = ?",
+                    lastKey, count, kind.outboxKind);
+            if (count / 100_000 != (count - c.size()) / 100_000) {
+                log.info("{}: {} documents", index, count);
+            }
+            afterChunk.accept(count);
+            if (c.size() < chunk) {
+                break;
+            }
         }
-        if (failure.get() != null) {
-            es.indices().delete(d -> d.index(index));
-            throw new IOException("rebuild of " + alias(kind) + " failed: " + failure.get());
-        }
+        swap(kind, index);
+        // Changes queued before the rebuild started are in the new index; later ones are drained next.
+        jdbc.update("DELETE FROM search_outbox WHERE kind = ? AND enqueued_at < ?", kind.outboxKind, p.started());
+        jdbc.update("UPDATE search_rebuild SET status = 'DONE', updated_at = clock_timestamp() WHERE kind = ?",
+                kind.outboxKind);
+        log.info("{} -> {}: {} documents, {} s since the rebuild started", alias(kind), index, count,
+                Duration.between(p.started().toInstant(), Instant.now()).toSeconds());
+        // what changed since it started (a resumed rebuild: the writes made between the crash and now)
+        drainOutbox(kind);
+    }
+
+    /** Opens the new index to searches and moves the alias to it in one step; the previous index goes. */
+    private void swap(Kind kind, String index) throws IOException {
         es.indices().putSettings(s -> s.index(index).settings(x -> x.refreshInterval(t -> t.time("1s"))));
         es.indices().refresh(r -> r.index(index));
-        Set<String> previous = es.indices().existsAlias(a -> a.name(alias(kind))).value()
+        Set<String> previous = new java.util.HashSet<>(es.indices().existsAlias(a -> a.name(alias(kind))).value()
                 ? es.indices().getAlias(a -> a.name(alias(kind))).aliases().keySet()
-                : Set.of();
+                : Set.of());
+        previous.remove(index);
         es.indices().updateAliases(u -> {
             for (String old : previous) {
                 u.actions(a -> a.remove(r -> r.index(old).alias(alias(kind))));
@@ -172,11 +280,48 @@ public class SearchIndexer {
         for (String old : previous) {
             es.indices().delete(d -> d.index(old));
         }
-        // Changes queued before the rebuild started are in the new index.
-        jdbc.update("DELETE FROM search_outbox WHERE kind = ? AND enqueued_at < ?",
-                kind.outboxKind, java.sql.Timestamp.from(started));
-        log.info("{} -> {}: {} documents in {} s", alias(kind), index, count.get(),
-                java.time.Duration.between(started, Instant.now()).toSeconds());
+    }
+
+    /**
+     * Reads the chunk after {@code lastKey}, indexes it and waits until Elasticsearch has acknowledged it. A
+     * rejected document fails the rebuild (FAILED, index deleted: resuming would fail again); a transport
+     * error leaves it RUNNING, resumed from the last recorded chunk.
+     */
+    private Chunk indexChunk(Kind kind, String index, String lastKey) throws IOException {
+        List<String> after = lastKey == null ? List.of() : List.of(json.readValue(lastKey, String[].class));
+        List<String> last = new ArrayList<>();
+        AtomicLong n = new AtomicLong();
+        AtomicReference<Failure> failure = new AtomicReference<>();
+        try (BulkIngester<Void> ingester = ingester(failure)) {   // close() waits for every bulk response
+            jdbc.query(kind.chunkSelect(!after.isEmpty()), ps -> {
+                int i = 1;
+                for (String v : after) {
+                    ps.setString(i++, v);
+                }
+                ps.setInt(i, chunk);
+            }, rs -> {
+                Map<String, Object> doc = document(kind, rs);
+                String key = (String) doc.remove("es_key");
+                last.clear();
+                for (int i = 0; i < kind.keyCols.size(); i++) {
+                    last.add(rs.getString(KEY_COLUMN + i));
+                    doc.remove(KEY_COLUMN + i);
+                }
+                ingester.add(op -> op.index(x -> x.index(index).id(key).document(doc)));
+                n.incrementAndGet();
+            });
+        }
+        Failure f = failure.get();
+        if (f != null && f.rejected()) {
+            es.indices().delete(d -> d.index(index));
+            jdbc.update("UPDATE search_rebuild SET status = 'FAILED', error = ?, updated_at = clock_timestamp() WHERE kind = ?",
+                    f.message(), kind.outboxKind);
+            throw new IOException("rebuild of " + alias(kind) + " failed: " + f.message());
+        }
+        if (f != null) {
+            throw new IOException("rebuild of " + alias(kind) + " interrupted (the next run resumes it): " + f.message());
+        }
+        return new Chunk(n.intValue(), n.get() == 0 ? lastKey : json.writeValueAsString(last));
     }
 
     private void drainOutbox(Kind kind) throws IOException {
@@ -283,7 +428,7 @@ public class SearchIndexer {
     }
 
     /** Bulk loader; the first error (listeners run on the ingester's threads) is kept in failure. */
-    private BulkIngester<Void> ingester(java.util.concurrent.atomic.AtomicReference<String> failure) {
+    private BulkIngester<Void> ingester(AtomicReference<Failure> failure) {
         return BulkIngester.of(b -> b.client(es)
                 .maxOperations(2000)
                 .maxSize(8 * 1024 * 1024)
@@ -298,13 +443,13 @@ public class SearchIndexer {
                     public void afterBulk(long id, BulkRequest req, List<Void> ctx, BulkResponse res) {
                         if (res.errors()) {
                             res.items().stream().filter(i -> i.error() != null).findFirst().ifPresent(i ->
-                                    failure.compareAndSet(null, i.id() + ": " + i.error().reason()));
+                                    failure.compareAndSet(null, new Failure(i.id() + ": " + i.error().reason(), true)));
                         }
                     }
 
                     @Override
                     public void afterBulk(long id, BulkRequest req, List<Void> ctx, Throwable error) {
-                        failure.compareAndSet(null, String.valueOf(error));
+                        failure.compareAndSet(null, new Failure(String.valueOf(error), false));
                     }
                 }));
     }

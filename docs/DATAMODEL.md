@@ -83,3 +83,6 @@ every named dataset — by default all of them — full dump if none was importe
 its last imported archive, then Elasticsearch; a failing dataset does not stop the others but fails the
 command), `import <archive>…`, `reimport [legi|capp]…` (fresh full re-import from the archives on disk, see
 DEPLOY.md), `reindex`, `search-sync`. Archives are kept in `$LEGI_DATA_DIR/dila/` to replay.
+A rebuild reads Postgres in keyset chunks of 5000 and records each acknowledged chunk in `search_rebuild`
+(`kind`, `index_name`, `started_at`, `last_key`, `docs`, `status`): an interrupted rebuild resumes in the same
+index. `search_outbox.enqueued_at` defaults to `clock_timestamp()` (time of the write, not of its transaction).
