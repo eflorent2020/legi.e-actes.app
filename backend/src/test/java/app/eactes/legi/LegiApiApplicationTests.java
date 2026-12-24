@@ -87,6 +87,9 @@ class LegiApiApplicationTests {
     JudilibreUpstream mcpUpstream;
 
     @MockitoBean
+    app.eactes.legi.judilibre.JudilibreStatus judilibreStatus;
+
+    @MockitoBean
     SectionIndex mcpSectionIndex;
 
     @MockitoBean

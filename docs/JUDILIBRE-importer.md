@@ -376,7 +376,8 @@ ligne d'outbox aussi (l'indexeur supprime le document ES absent de Postgres). `i
 `$LEGI_DATA_DIR/judilibre/<run>/<juridiction>/<tranche>-<n>.ndjson.gz` (≈ 8 Go au total). Un `reimport
 judilibre` reconstruit Postgres sans appeler l'API : il rejoue l'archive du dernier import complet **puis**
 celles des deltas suivants, avec les mêmes règles d'écriture, et applique `judilibre.tombstone` à la fin
-(aucune décision supprimée ne réapparaît). Rétention, pour ne pas garder indéfiniment des décisions retirées
+(aucune décision supprimée ne réapparaît). `purge.txt` ne sert au rejeu que si la table des pierres tombales
+est vide (schéma recréé) : sinon il supprimerait à tort une décision supprimée puis republiée. Rétention, pour ne pas garder indéfiniment des décisions retirées
 (par exemple pour une erreur d'occultation) :
 
 - archives d'un import complet : **remplacées** par celles de l'import complet suivant ;
@@ -531,8 +532,8 @@ grossit vite ; c'est le dimensionnement de l'hôte (la mémoire d'abord), pas le
 
 1. Créer une ligne `judilibre.run` (FULL) ; rafraîchir `judilibre.taxonomy`.
 2. Construire les tranches : pour chaque juridiction, `/stats?jurisdiction=<j>&keys=year` → une tranche par
-   année ; pour toute année au-delà de 50 000 décisions, `/stats?jurisdiction=<j>&keys=month&date_start=<a>-01-01&date_end=<a>-12-31`
-   → une tranche par mois. Plus deux tranches de bord : `0001-01-01 … 1949-12-31` (dates anciennes ou
+   année ; pour toute année au-delà de 50 000 décisions, une tranche par mois (les douze mois, sans appel
+   `/stats` supplémentaire : la somme est contrôlée au point 4). Plus deux tranches de bord : `0001-01-01 … 1949-12-31` (dates anciennes ou
    aberrantes) et `<demain> … 9999-12-31` (dates futures, fautes de saisie).
 3. Pour chaque tranche `PENDING`/`FAILED` (2 en parallèle) :
    `/scan?jurisdiction=<j>&date_type=creation&order=asc&date_start=…&date_end=…&batch_size=1000`, puis suivre
@@ -541,8 +542,9 @@ grossit vite ; c'est le dimensionnement de l'hôte (la mémoire d'abord), pas le
    même quand la ligne n'est pas réécrite parce que plus récente) → mise à jour de
    `judilibre.slice.next_batch/received` dans la même transaction. Le verrou (§4, règle 10) est rendu entre deux
    tranches si un `sync` l'attend.
-4. Contrôle : `received` = `expected` par tranche ; somme des tranches = `total_decisions` de `/stats` ;
-   écart sur une tranche → elle repasse en `FAILED` (relancée au prochain passage). Si toutes les tranches sont
+4. Contrôle : en fin de tranche, `received` < `expected` → la tranche repasse en `FAILED` et sera refaite en
+   entier (des résultats ont manqué) ; `received` ≥ `expected` → `DONE` (des décisions publiées pendant le
+   scan) ; l'égalité fine est vérifiée par le contrôle `/stats`, avec sa tolérance. Si toutes les tranches sont
    justes mais que `total_decisions` dépasse leur somme (décisions **sans date**, invisibles pour les filtres
    de date) : un scan **sans filtre de date** de la juridiction concernée (≈ 600 appels au pire, une fois),
    qui n'insère que les ids absents.

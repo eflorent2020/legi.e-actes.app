@@ -104,6 +104,7 @@ services:
   #   docker compose run --rm importer sync              # new DILA archives -> Postgres -> Elasticsearch
   #   docker compose run --rm importer import <file>     # one archive from $LEGI_DATA_DIR/dila
   #   docker compose run --rm importer reindex           # rebuild the Elasticsearch indices from Postgres
+  #   docker compose run --rm importer judilibre-full    # JUDILIBRE full import (resumes an unfinished one)
   # On the server a systemd timer runs `sync` nightly (deploy/systemd).
   importer:
     image: ${LEGI_API_IMAGE:-ghcr.io/eflorent2020/legi-api:main}
@@ -118,9 +119,22 @@ services:
       LEGI_ES_PASSWORD: ${ELASTIC_PASSWORD}
       LEGI_DILA_DIR: /data/dila
       LEGI_IMPORT_THREADS: ${LEGI_IMPORT_THREADS:-4}
+      # JUDILIBRE copy (docs/JUDILIBRE-importer.md): same PISTE app as the proxy, the importer's own budgets.
+      LEGI_JUDILIBRE_CLIENT_ID: ${LEGI_JUDILIBRE_CLIENT_ID:-}
+      LEGI_JUDILIBRE_CLIENT_SECRET: ${LEGI_JUDILIBRE_CLIENT_SECRET:-}
+      LEGI_JUDILIBRE_DIR: /data/judilibre
+      LEGI_JUDILIBRE_IMPORT_RPS: ${LEGI_JUDILIBRE_IMPORT_RPS:-4}
+      LEGI_JUDILIBRE_IMPORT_CONCURRENCY: ${LEGI_JUDILIBRE_IMPORT_CONCURRENCY:-2}
+      LEGI_JUDILIBRE_DAILY_CALLS: ${LEGI_JUDILIBRE_DAILY_CALLS:-50000}
+      LEGI_JUDILIBRE_DAILY_BYTES: ${LEGI_JUDILIBRE_DAILY_BYTES:-50000000000}
+      LEGI_JUDILIBRE_DELTA_DAILY_CALLS: ${LEGI_JUDILIBRE_DELTA_DAILY_CALLS:-10000}
+      LEGI_JUDILIBRE_RESERVE: ${LEGI_JUDILIBRE_RESERVE:-200000}
+      LEGI_JUDILIBRE_INDEX: ${LEGI_JUDILIBRE_INDEX:-false}
     volumes:
       # DILA archives (kept: the source of truth to replay). Owned by the image's user (uid 10001).
       - ${LEGI_DATA_DIR:-./data}/dila:/data/dila
+      # JUDILIBRE replay archives (NDJSON.gz, ~8 GB), same owner.
+      - ${LEGI_DATA_DIR:-./data}/judilibre:/data/judilibre
     depends_on:
       db: { condition: service_healthy }
       es: { condition: service_healthy }

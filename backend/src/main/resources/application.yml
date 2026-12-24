@@ -61,6 +61,20 @@ legi:
     url: ${LEGI_JUDILIBRE_URL:https://api.piste.gouv.fr/cassation/judilibre/v1.0}
     client-id: ${LEGI_JUDILIBRE_CLIENT_ID:}
     client-secret: ${LEGI_JUDILIBRE_CLIENT_SECRET:}
+    # The local copy (docs/JUDILIBRE-importer.md): importer budgets against the PISTE quota shared with the proxy
+    # (1 M calls/day, 20/s, as announced by x-rate-limit), replay archives, ES index (phase B2: keep false).
+    import:
+      rps: ${LEGI_JUDILIBRE_IMPORT_RPS:4}
+      concurrency: ${LEGI_JUDILIBRE_IMPORT_CONCURRENCY:2}
+      daily-calls: ${LEGI_JUDILIBRE_DAILY_CALLS:50000}
+      daily-bytes: ${LEGI_JUDILIBRE_DAILY_BYTES:50000000000}
+      delta-daily-calls: ${LEGI_JUDILIBRE_DELTA_DAILY_CALLS:10000}
+      reserve: ${LEGI_JUDILIBRE_RESERVE:200000}
+      dir: ${LEGI_JUDILIBRE_DIR:./data/judilibre}
+    index: ${LEGI_JUDILIBRE_INDEX:false}
+    check:
+      # Count the to_be_deleted decisions in the /stats comparison (rule fixed after the first full import).
+      count-to-be-deleted: ${LEGI_JUDILIBRE_COUNT_TO_BE_DELETED:true}
   public-host: ${LEGI_PUBLIC_HOST:api.legi.e-actes.app}
   # Browser origins allowed to call the API (the Angular frontend, https://mcp.e-actes.app in production —
   # the api host itself stays api.legi.e-actes.app, so the site is a cross-origin caller).
@@ -81,8 +95,9 @@ legi:
     # Vide : DPoP seulement.
     bearer-client-ids: ${LEGI_AUTH_BEARER_CLIENT_IDS:eactes-assistant}
     roles: ${LEGI_AUTH_ROLES:CUSTOMER,FREEBIE}
-    # Servlet paths requiring a token + proof on POST. GET /mcp (the card) and OPTIONS (CORS preflight) stay open.
-    protect: ${LEGI_AUTH_PROTECT:/mcp}
+    # Servlet paths requiring a token + proof: POST on /mcp (GET /mcp, the card, stays open), every method on the
+    # others (the JUDILIBRE copy status). OPTIONS (CORS preflight) stays open everywhere.
+    protect: ${LEGI_AUTH_PROTECT:/mcp,/judilibre-copie/*}
 
 # Only the health endpoints are exposed, at /healthz (aggregate, without details),
 # /healthz/liveness (the process) and /healthz/readiness (process + Postgres + Elasticsearch).
@@ -103,6 +118,11 @@ management:
       probes:
         enabled: true
         add-additional-paths: false
+      # judilibreCopie answers WARNING when the JUDILIBRE copy needs attention: served 200, never DOWN.
+      status:
+        order: DOWN,OUT_OF_SERVICE,WARNING,UP,UNKNOWN
+        http-mapping:
+          WARNING: 200
       group:
         readiness:
           include: readinessState,db,elasticsearch

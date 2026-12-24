@@ -80,6 +80,18 @@ To make it public again: set `SITE_AUTH=/dev/null` in `.env` (or remove the line
 
 ## Data import (DILA LEGI)
 
+**JUDILIBRE copy** ([docs/JUDILIBRE-importer.md](docs/JUDILIBRE-importer.md), plan:
+[docs/JUDILIBRE-importer-plan.md](docs/JUDILIBRE-importer-plan.md)). The API stays a proxy (`live`); the importer
+keeps a full copy in the `judilibre` schema, with its replay archives in `$LEGI_DATA_DIR/judilibre`:
+
+- first full import (once, outside 23:45–00:15): `docker compose run --rm importer judilibre-full`
+  (~1 h 15 of download); `legi-judilibre-resume.timer` resumes it hourly if it stopped (exit 75 = paused,
+  incomplete or yielded: resumed later);
+- then `sync` applies the JUDILIBRE delta nightly, and the /stats check on Sundays;
+- status (needs an e-actes token): `GET /judilibre-copie/status`; same alerts as the `judilibreCopie` health
+  indicator (`WARNING`, served 200). In SQL: `SELECT jurisdiction, status, received, expected FROM judilibre.slice`;
+- replay without the API: `docker compose run --rm importer reimport judilibre`.
+
 Pipeline and data model: [docs/DATAMODEL.md](docs/DATAMODEL.md). On the host:
 
 - `legi-sync.timer` (installed by `install.sh`) runs `legi-sync.service` every night at 23:45 Paris time:

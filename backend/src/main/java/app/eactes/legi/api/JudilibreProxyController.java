@@ -39,6 +39,8 @@ public class JudilibreProxyController {
     private static final Logger log = LoggerFactory.getLogger(JudilibreProxyController.class);
 
     private static final String PREFIX = "/judilibre";
+    /** Où la réponse a été calculée : live (JUDILIBRE en direct) ; plus tard shadow/local (JUDILIBRE-importer.md §11). */
+    static final String BACKEND_HEADER = "X-Judilibre-Backend";
     private static final Duration TIMEOUT = Duration.ofSeconds(120);
 
     /**
@@ -94,6 +96,7 @@ public class JudilibreProxyController {
                     values.forEach(value -> headers.add(name, value));
                 }
             });
+            headers.set(BACKEND_HEADER, "live");
             return new ResponseEntity<>(res.body(), headers, HttpStatusCode.valueOf(res.statusCode()));
         } catch (IOException e) {
             log.warn("JUDILIBRE proxy: {} {} failed: {}", request.getMethod(), uri, e.toString());
@@ -129,6 +132,7 @@ public class JudilibreProxyController {
         doc.put("operation", request.getMethod() + " " + request.getRequestURI());
         doc.put("message", message);
         return ResponseEntity.status(status)
+                .header(BACKEND_HEADER, "live")
                 .contentType(MediaType.APPLICATION_JSON)
                 .body(mapper.writeValueAsBytes(doc));
     }

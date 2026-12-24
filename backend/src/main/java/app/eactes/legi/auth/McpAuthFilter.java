@@ -20,6 +20,7 @@ import org.springframework.web.filter.OncePerRequestFilter;
  * aucune indication du contrôle qui a échoué —, {@code 403} avec {@code error="insufficient_scope"} quand le
  * jeton est valable mais n'autorise pas ce service. {@code GET /mcp} (la carte de visite) et {@code OPTIONS}
  * (le prévol CORS) restent publics : un navigateur ne met jamais d'en-tête d'authentification dans un prévol.
+ * Les autres routes déclarées (ex. {@code /judilibre-copie/*}) sont barrées pour toute méthode sauf OPTIONS.
  *
  * Le principal accepté est posé en attribut de requête ({@link AuthPrincipal}) : les journaux et les quotas y
  * lisent {@code sub} et {@code sid}, jamais le jeton ni la preuve.
@@ -48,7 +49,9 @@ public final class McpAuthFilter extends OncePerRequestFilter {
     @Override
     protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response, FilterChain chain)
             throws IOException, ServletException {
-        if (!"POST".equals(request.getMethod())) {
+        String method = request.getMethod();
+        boolean mcp = request.getRequestURI().substring(request.getContextPath().length()).startsWith("/mcp");
+        if ("OPTIONS".equals(method) || (mcp && !"POST".equals(method))) {
             chain.doFilter(request, response);
             return;
         }
