@@ -32,10 +32,11 @@ class SearchTranslationTest {
     @Test
     void texteSurToutLeTexteOuParDefautEtCourDeCassationParDefaut() {
         SearchTranslation.Translation t = SearchTranslation.of(p("query", "bail commercial", "page_size", "3"));
-        JsonNode sqs = bool(t).path("must").path("simple_query_string");
-        assertThat(sqs.path("query").asString()).isEqualTo("bail commercial");
-        assertThat(sqs.path("default_operator").asString()).isEqualTo("OR");
-        assertThat(sqs.path("fields")).hasSize(7);   // the zones + hors_zone: the whole text, indexed once
+        // v2: the whole text scored as one field (BM25F over the zones), like JUDILIBRE's single text field
+        JsonNode cf = bool(t).path("must").path("combined_fields");
+        assertThat(cf.path("query").asString()).isEqualTo("bail commercial");
+        assertThat(cf.path("operator").asString()).isEqualTo("or");
+        assertThat(cf.path("fields")).hasSize(7);   // the zones + hors_zone: the whole text, indexed once
         assertThat(bool(t).path("filter").toString()).contains("{\"terms\":{\"jurisdiction\":[\"cc\"]}}");
         assertThat(t.body().path("query").path("function_score").path("functions")).hasSize(9);
         assertThat(t.body().path("sort").toString()).isEqualTo("[{\"_score\":{\"order\":\"desc\"}},{\"decision_date\":{\"order\":\"desc\"}}]");
@@ -55,7 +56,7 @@ class SearchTranslationTest {
         assertThat(exact.path("fields").get(0).asString()).endsWith(".exact");
         assertThat(exact.path("fuzzy_max_expansions").asInt()).isZero();
         assertThat(bool(SearchTranslation.of(p("query", "x", "operator", "and"))).path("must")
-                .path("simple_query_string").path("default_operator").asString()).isEqualTo("AND");
+                .path("combined_fields").path("operator").asString()).isEqualTo("and");
     }
 
     @Test
@@ -100,6 +101,43 @@ class SearchTranslationTest {
                         "{\"term\":{\"particular_interest\":true}}", "{\"terms\":{\"file_types\":[\"prep_rapp\"]}}");
         assertThat(t.category()).isEqualTo("filtres");
         assertThat(t.highlights()).isEmpty();
+    }
+
+    @Test
+    void exactSelonLeChamp() {
+        // zones and text: a phrase on .exact, no weights; visa, summary, themes: a plain AND, weighted (live)
+        JsonNode zone = bool(SearchTranslation.of(p("query", "bail commercial", "field", "motivations", "operator", "exact")))
+                .path("must").path("simple_query_string");
+        assertThat(zone.path("query").asString()).isEqualTo("\"bail commercial\"");
+        assertThat(zone.path("fields").toString()).isEqualTo("[\"motivations.exact\"]");
+        JsonNode visa = bool(SearchTranslation.of(p("query", "article L. 452-1", "field", "visa", "operator", "exact")))
+                .path("must").path("simple_query_string");
+        assertThat(visa.path("query").asString()).isEqualTo("article L. 452-1");
+        assertThat(visa.path("fields").toString()).isEqualTo("[\"visa^10\"]");
+        assertThat(visa.path("default_operator").asString()).isEqualTo("AND");
+        assertThat(visa.path("fuzzy_max_expansions").asInt()).isZero();
+    }
+
+    @Test
+    void syntaxeEtChampsMelanges() {
+        assertThat(bool(SearchTranslation.of(p("query", "bail -commercial"))).path("must").has("simple_query_string"))
+                .as("simple_query_string operators keep simple_query_string").isTrue();
+        assertThat(bool(SearchTranslation.of(p("query", "sous-traitant"))).path("must").has("combined_fields"))
+                .as("a hyphenated word is not an operator").isTrue();
+        JsonNode mixed = bool(SearchTranslation.of(p("query", "bail", "field", "summary", "field", "text"))).path("must");
+        assertThat(mixed.path("dis_max").path("queries")).hasSize(2);
+    }
+
+    @Test
+    void triParDateSeulementAvecUnOrdreEtRienSansTexte() {
+        assertThat(SearchTranslation.of(p("query", "x", "sort", "date")).body().path("sort").toString())
+                .as("JUDILIBRE: sort=date without order sorts by score").contains("_score");
+        assertThat(SearchTranslation.of(p("query", "x", "sort", "date", "order", "desc")).body().path("sort").toString())
+                .isEqualTo("[{\"decision_date\":{\"order\":\"desc\"}}]");
+        assertThat(SearchTranslation.of(p("jurisdiction", "tcom")).empty()).isTrue();
+        assertThat(SearchTranslation.of(p("query", "21-14.567")).empty()).isFalse();
+        assertThat(SearchTranslation.of(p("theme", "x")).empty()).isFalse();
+        assertThat(SearchTranslation.VERSION).isEqualTo(2);
     }
 
     @Test

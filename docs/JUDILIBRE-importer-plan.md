@@ -324,6 +324,10 @@ Démarre dès la fin de l'étape A. Les phases B1 à B3 laissent l'API en `live`
   classement différent (recouvrement 0,2 sur la première page) ; `filtres` (cour d'appel de Paris, décembre
   2026) : le live ne renvoie rien là où la copie trouve des décisions ; `visa` : recouvrement nul.
 
+*Traduction version 2 (2026-12-24)*, mesurée sans attendre le trafic contre des réponses live gardées en cache
+(détail au §6 de la conception) : texte 0,26 → 0,73, filtres 0 → 1, visa à mesurer après la reconstruction de
+l'index (visa brut). Chaque nouvelle version remet à zéro la mesure `shadow` (par `translation_version`).
+
 ### Suivi tant que le trafic est faible
 
 - Lire de temps en temps le bloc `shadow` du statut et `judilibre.shadow_miss` : tant qu'une catégorie est

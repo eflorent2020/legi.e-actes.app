@@ -21,13 +21,19 @@ import tools.jackson.databind.node.ObjectNode;
  * suffix filter on its digits, a {@code theme} appended to the query and searched in the titles, a
  * {@code function_score} favouring published decisions and the Cour de cassation, and the same sorts.
  *
+ * <p>Version 2 (2026-12-24, measured against cached live answers on poney's full index): the whole text is
+ * scored as one field ({@code combined_fields}, BM25F over the zones, like JUDILIBRE's single {@code text}
+ * field — first-page overlap 0.13 → 0.62); no query, no result (JUDILIBRE answers nothing without a text);
+ * {@code sort=date} only with {@code order}; {@code exact} is a phrase on the {@code .exact} fields for the
+ * text and the zones (no weights), a plain AND on visa, summary and themes.
+ *
  * <p>{@link #VERSION} is part of every shadow measurement: any change to this translation increments it, and
  * the comparisons start again from zero for the new version (§11).
  */
 public final class SearchTranslation {
 
     /** Version of this translation (shadow measurements are kept per version). */
-    public static final int VERSION = 1;
+    public static final int VERSION = 2;
 
     static final int MAX_PAGE_SIZE = 50;
     static final int MAX_WINDOW = 10_000;
@@ -46,6 +52,10 @@ public final class SearchTranslation {
         FIELD_WEIGHTS.put("dispositif", 6);
         FIELD_WEIGHTS.put("annexes", 2);
     }
+    /** The zones: a field each, like JUDILIBRE's zone fields. */
+    static final List<String> ZONES = List.of("introduction", "expose", "moyens", "motivations", "dispositif", "annexes");
+    /** simple_query_string operators in a query: then the whole text keeps simple_query_string. */
+    private static final Pattern SYNTAX = Pattern.compile("[\"|*()~]|(^|\\s)[-+]");   // « sous-traitant » is a word
     /** The whole text: every zone plus what lies outside them (indexed once, §6). */
     static final List<String> TEXT_FIELDS = List.of("introduction", "expose", "moyens", "motivations", "dispositif",
             "annexes", "hors_zone");
@@ -76,6 +86,11 @@ public final class SearchTranslation {
      */
     public record Translation(ObjectNode body, int page, int pageSize, boolean hasQuery, boolean number,
             Map<String, String> highlights, String category, ObjectNode echo) {
+
+        /** No text and no number: JUDILIBRE answers nothing (total 0), whatever the filters. */
+        public boolean empty() {
+            return !hasQuery && !number;
+        }
     }
 
     /** A request JUDILIBRE would refuse: status 400 or 416, message. */
@@ -145,7 +160,8 @@ public final class SearchTranslation {
         body.put("track_total_hits", true);
         body.put("track_scores", true);
         body.set("_source", M.getNodeFactory().booleanNode(false));
-        body.set("sort", sort(first(params, "sort"), first(params, "order")));
+        // JUDILIBRE sorts by date only when an order is given; otherwise by score
+        body.set("sort", sort(first(params, "order").isEmpty() ? "" : first(params, "sort"), first(params, "order")));
         if (!highlights.isEmpty()) {
             ArrayNode hf = body.putObject("highlight").putArray("fields");   // the Java client's form: [{field: {}}]
             highlights.keySet().forEach(f -> hf.addObject().putObject(f));
@@ -168,32 +184,60 @@ public final class SearchTranslation {
     private static ObjectNode textQuery(String text, String operator, List<String> fields,
             Map<String, String> highlights) {
         boolean exact = operator.equals("exact");
-        ArrayNode esFields = M.createArrayNode();
+        boolean and = exact || operator.equals("and");
         List<String> wanted = fields.isEmpty() ? List.of("text") : fields;
+        boolean textual = wanted.stream().anyMatch(f -> f.equals("text") || ZONES.contains(f));
+        boolean wholeText = wanted.contains("text");
+        boolean combined = wholeText && !exact && !SYNTAX.matcher(text).find();
+        ArrayNode esFields = M.createArrayNode();
         for (String f : wanted) {
             if (f.equals("text")) {
                 for (String t : TEXT_FIELDS) {
                     String es = exact ? t + ".exact" : t;
-                    esFields.add(es);
+                    if (!combined) {
+                        esFields.add(es);
+                    }
                     highlights.put(es, "text");
                 }
+            } else if (ZONES.contains(f)) {
+                String es = exact ? f + ".exact" : f + "^" + FIELD_WEIGHTS.get(f);
+                esFields.add(es);
+                highlights.put(exact ? f + ".exact" : f, f);
             } else if (FIELD_WEIGHTS.containsKey(f)) {
-                String es = exact ? f + ".exact" : f;
-                esFields.add(es + "^" + FIELD_WEIGHTS.get(f));
+                esFields.add(f + "^" + FIELD_WEIGHTS.get(f));   // visa, summary, themes: never .exact
                 if (!f.equals("themes")) {
-                    highlights.put(es, f);
+                    highlights.put(f, f);
                 }
             }
         }
-        ObjectNode sqs = M.createObjectNode();
-        ObjectNode q = sqs.putObject("simple_query_string");
-        q.put("query", exact ? "\"" + text.replace("\"", "") + "\"" : text);
-        q.set("fields", esFields);
-        q.put("default_operator", exact || operator.equals("and") ? "AND" : "OR");
-        q.put("auto_generate_synonyms_phrase_query", !exact);
-        q.put("fuzzy_max_expansions", exact ? 0 : 50);
-        q.put("fuzzy_transpositions", !exact);
-        return sqs;
+        List<ObjectNode> clauses = new ArrayList<>();
+        if (!esFields.isEmpty()) {
+            ObjectNode sqs = M.createObjectNode();
+            ObjectNode q = sqs.putObject("simple_query_string");
+            q.put("query", exact && textual ? "\"" + text.replace("\"", "") + "\"" : text);
+            q.set("fields", esFields);
+            q.put("default_operator", and ? "AND" : "OR");
+            q.put("auto_generate_synonyms_phrase_query", !exact);
+            q.put("fuzzy_max_expansions", exact ? 0 : 50);
+            q.put("fuzzy_transpositions", !exact);
+            clauses.add(sqs);
+        }
+        if (combined) {
+            ObjectNode cf = M.createObjectNode();
+            ObjectNode q = cf.putObject("combined_fields");
+            q.put("query", text);
+            ArrayNode f = q.putArray("fields");
+            TEXT_FIELDS.forEach(f::add);
+            q.put("operator", and ? "and" : "or");
+            clauses.add(cf);
+        }
+        if (clauses.size() == 1) {
+            return clauses.getFirst();
+        }
+        ObjectNode dm = M.createObjectNode();
+        ArrayNode queries = dm.putObject("dis_max").putArray("queries");   // per document, the best field set
+        clauses.forEach(queries::add);
+        return dm;
     }
 
     /** JUDILIBRE's ranking: ×50 Bulletin, ×10 Rapport, ×5 communiqué, ×2 Lettre, ×0.1 others; ×0.1 outside cc. */

@@ -222,15 +222,26 @@ public class SearchIndexer {
      */
     boolean mappingOutdated(Kind kind) throws IOException {
         Set<String> wanted;
+        String wantedVersion;
         try (InputStream def = new ClassPathResource(kind.definition).getInputStream()) {
+            JsonNode d = json.readTree(def).path("mappings");
             wanted = new java.util.TreeSet<>();
-            json.readTree(def).path("mappings").path("properties").propertyNames().forEach(wanted::add);
+            d.path("properties").propertyNames().forEach(wanted::add);
+            wantedVersion = d.path("_meta").path("document_version").asString("");
         }
         var mappings = es.indices().getMapping(g -> g.index(alias(kind))).mappings();
         for (var m : mappings.values()) {
             Set<String> live = new java.util.TreeSet<>(m.mappings().properties().keySet());
+            var meta = m.mappings().meta();
+            String liveVersion = meta == null || !meta.containsKey("document_version") ? ""
+                    : meta.get("document_version").toJson().toString();
             if (!live.equals(wanted)) {
                 log.info("{}: mapping changed ({} -> {}): rebuilding", alias(kind), live, wanted);
+                return true;
+            }
+            if (!liveVersion.equals(wantedVersion)) {
+                // same fields, documents built differently (mappings._meta.document_version)
+                log.info("{}: document version {} -> {}: rebuilding", alias(kind), liveVersion, wantedVersion);
                 return true;
             }
         }
