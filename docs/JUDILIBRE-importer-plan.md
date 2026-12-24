@@ -35,7 +35,7 @@ l'API respecte les réglages ci-dessus.
 |---|---|---|---|---|
 | **0** | cache du proxy `JudilibreUpstream` : 7 jours → 1 jour | `live` | ≈ 1 h | |
 | **A** | aspiration complète + synchro + contrôles + statut (verrou, règles d'écriture, alertes inclus) | `live` | 3 – 4 j | **fait** (2026-12-24, v0.3.0) ; les nuits de synchro sont surveillées en parallèle de B |
-| **B1** | fiabiliser `SearchIndexer` | `live` | ≈ 1 j | code fait (2026-12-24) ; reste le test sur poney pendant un `sync` |
+| **B1** | fiabiliser `SearchIndexer` | `live` | ≈ 1 j | **fait** (2026-12-24, testé sur poney) |
 | **B2** | index ES JUDILIBRE | `live` | 1 – 1,5 j | + 30 – 60 min de construction |
 | **B3** | service local + mode `shadow` léger | `live` | 3 – 4 j | |
 | **B4** | `shadow` en production dès la livraison de B3 | `shadow` | ≈ 1 h | puis ouvert : on laisse tourner |
@@ -191,7 +191,14 @@ Démarre dès la fin de l'étape A. Les phases B1 à B3 laissent l'API en `live`
 - *Fait (code, 2026-12-24)* : migration `V5__search_rebuild.sql`, `SearchIndexer` par morceaux avec reprise,
   ménage des orphelins, drain juste après la bascule, `DEPLOY.md` à jour ; `SearchIndexerIntegrationTest`
   (6 tests, Postgres + ES 9.5.8). Le verrou couvre déjà `reindex` et `search-sync` (`ImportCommand.run`,
-  `ImporterLockTest`). Reste : le test sur poney après déploiement.
+  `ImporterLockTest`).
+- *Testé sur poney le 2026-12-24* (image `:develop`, migration V5 appliquée à la base de production) :
+  `reindex` arrêté par `docker stop` à 1 065 000 articles sur 1 841 801 ; le `sync` suivant a repris dans le
+  même index puis basculé l'alias ; un `reindex` lancé pendant ce `sync` a attendu le verrou puis reconstruit
+  les trois index. Fin : comptes ES = Postgres (articles 1 841 801, textes 155 818, décisions 219 804), aucun
+  index orphelin, outbox vide, `search_rebuild` à `DONE`. Durées : articles ≈ 4 min 30 (contre < 2 min 30
+  avant B1, lecture par morceaux), textes 5 s, décisions 2 min. Index articles à 3,4 Go juste après la
+  reconstruction (2,4 Go avant), probablement en attente de compactage par ES ; non vérifié.
 
 ## Phase B2 — Index ES JUDILIBRE
 
