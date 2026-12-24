@@ -21,8 +21,10 @@ JUDILIBRE en direct (`JudilibreProxyController`, `JudilibreUpstream` et son cach
 
 Démarche directe (cf. le plan) : **étape A**, on code l'aspiration, on la lance, et l'API reste en proxy
 (`live`) — la copie Postgres est complète, synchronisée chaque nuit et contrôlée chaque semaine. **Étape B**,
-quand on le décide : index ES, service local et mode `shadow` sur **100 % du trafic** (comparaison légère, par
-ids) ; on passe en `local` quand l'écart mesuré est validé (§11).
+enchaînée sans attendre : index ES, service local et mode `shadow` sur **100 % du trafic** (comparaison
+légère, par ids), mis en production dès qu'ils sont livrés. On passe en `local` plus tard, quand le trafic réel
+a fourni assez de comparaisons pour valider l'écart (§11) : le site n'a pas encore d'utilisateurs, donc aucune
+durée fixe d'observation n'est prévue.
 
 Même architecture que LEGI (cf. `docs/DATAMODEL.md`) : source → Postgres → Elasticsearch, jamais source → ES.
 
@@ -797,8 +799,8 @@ seule l'issue `compared` entre dans les recouvrements et les taux :
 | live et local corrects | `compared` | oui |
 
 Ainsi une panne ou une lenteur de JUDILIBRE fait **baisser le nombre de comparaisons**, jamais le score du
-local ; le seul effet visible est un échantillon plus long à réunir (les 14 jours glissants peuvent alors ne
-pas atteindre l'échantillon minimal, et la catégorie reste « non mesurée »).
+local ; le seul effet visible est un échantillon plus long à réunir (la catégorie reste « non mesurée » plus
+longtemps).
 
 Inversement, `live_error_local_ok` ne **compte pas en faveur** du local dans les critères : c'est un
 indicateur de disponibilité affiché à côté, pas un succès de parité. En `shadow`, une erreur live reste une
@@ -849,9 +851,11 @@ matériau pour corriger la traduction `/search` (§6).
 Les agrégats en mémoire sont aussi écrits à l'**arrêt** de l'API (hook d'arrêt Spring), pour ne pas perdre la
 dernière minute à chaque déploiement.
 
-**Écart validé : critères de passage en `local`**, calculés sur les **14 derniers jours de la version de
-traduction courante** (`translation_version` la plus récente ; les mesures d'une version précédente ne comptent
-pas) et affichés par la route de statut (`shadow.valide`) :
+**Écart validé : critères de passage en `local`**, calculés sur **toutes les mesures de la version de
+traduction courante** (`translation_version` la plus récente, depuis sa mise en production ; les mesures d'une
+version précédente ne comptent pas), sans durée minimale ni fenêtre glissante : le trafic est faible, et c'est
+le nombre de comparaisons, pas le temps passé, qui rend la mesure significative. Affichés par la route de
+statut (`shadow.valide`) :
 
 | Catégorie | Critère | Échantillon minimal |
 |---|---|---|
@@ -869,7 +873,10 @@ route de statut affiche toutefois les compteurs d'exclusion (`live_errors`, `loc
 pourquoi un échantillon tarde à se constituer.
 
 Une catégorie sous son échantillon minimal est « non mesurée » : elle ne bloque pas la validation si elle
-n'est pas utilisée en pratique, mais la route de statut le signale. Le passage en `local` reste un **réglage
+n'est pas utilisée en pratique, mais la route de statut le signale. Exception : **`decision` et `texte` doivent
+être mesurées** (échantillon minimal atteint) pour que `shadow.valide` soit vrai ; sans cela, l'absence de
+trafic suffirait à « valider » le local. Tant que ce n'est pas le cas, le statut affiche `shadow.valide = null`
+(non mesuré) et le nombre de comparaisons manquantes. Le passage en `local` reste un **réglage
 de configuration** décidé par un humain quand `shadow.valide = true`.
 
 ### Tant que poney est le seul serveur
