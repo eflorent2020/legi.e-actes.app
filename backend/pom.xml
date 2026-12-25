@@ -10,7 +10,7 @@
 	</parent>
 	<groupId>fr.alex_app</groupId>
 	<artifactId>mcp_application</artifactId>
-	<version>0.8.0</version>
+	<version>0.9.0</version>
 	<name>mcp_application</name>
 	<description>Legifrance-compatible API over the DILA LEGI dataset</description>
 	<url/>
