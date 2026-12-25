@@ -63,7 +63,7 @@ export const routeMeta: RouteMeta = {
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [RouterLink, LegiIcon, PageHero, SectionHead, FaqList, PlanCard],
   template: `
-    <legi-page-hero
+    <alex-mcp-page-hero
       crumb="Tarifs"
       eyebrow="Tarifs"
       title="Trois mois pour essayer, puis un prix simple"
@@ -95,9 +95,9 @@ export const routeMeta: RouteMeta = {
       </div>
       <a class="btn btn--secondary" [href]="volumeHref">
         Parler d’un volume particulier
-        <legi-icon name="arrow-right" [size]="16" />
+        <alex-mcp-icon name="arrow-right" [size]="16" />
       </a>
-    </legi-page-hero>
+    </alex-mcp-page-hero>
 
     <!-- Offres ---------------------------------------------------------------- -->
     <section class="section" [attr.data-period]="period()" aria-label="Offres">
@@ -105,7 +105,7 @@ export const routeMeta: RouteMeta = {
         <div class="plans">
           @for (plan of plans; track plan.id) {
             <div [id]="plan.id" class="stack--sm" style="scroll-margin-top:calc(var(--header-h) + 1.5rem)">
-              <legi-plan-card [plan]="plan" [period]="period()" />
+              <alex-mcp-plan-card [plan]="plan" [period]="period()" />
             </div>
           }
         </div>
@@ -126,33 +126,33 @@ export const routeMeta: RouteMeta = {
       <div class="wrap">
         <div class="grid grid--sidebar">
           <div class="sticky-side">
-            <legi-section-head
+            <alex-mcp-section-head
               headingId="facturation"
               eyebrow="Facturation"
               title="Les questions qu’on pose avant de signer"
             />
             <ul class="rule-list">
               <li>
-                <legi-icon name="file" [size]="18" />
+                <alex-mcp-icon name="file" [size]="18" />
                 <span>Facture avec numéro de commande, SIRET et mentions de TVA.</span>
               </li>
               <li>
-                <legi-icon name="target" [size]="18" />
+                <alex-mcp-icon name="target" [size]="18" />
                 <span>Gratuité maintenue pour les étudiants et l’enseignement.</span>
               </li>
               <li>
-                <legi-icon name="shield" [size]="18" />
+                <alex-mcp-icon name="shield" [size]="18" />
                 <span>Aucune donnée n’est revendue : nous servons des données publiques, et nous ne gardons pas vos questions.</span>
               </li>
             </ul>
             <p style="margin-top:1.5rem">
               <a class="textlink" [href]="'mailto:' + links.mail.contact">
                 Demander une offre écrite pour un marché public
-                <legi-icon name="arrow-up-right" [size]="15" />
+                <alex-mcp-icon name="arrow-up-right" [size]="15" />
               </a>
             </p>
           </div>
-          <legi-faq [items]="faq" />
+          <alex-mcp-faq [items]="faq" />
         </div>
       </div>
     </section>

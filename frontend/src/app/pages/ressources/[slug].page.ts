@@ -162,7 +162,7 @@ export const routeMeta: RouteMeta = {
               </p>
               <a class="btn btn--secondary btn--sm" [href]="questionHref">
                 Poser une question
-                <legi-icon name="arrow-right" [size]="15" />
+                <alex-mcp-icon name="arrow-right" [size]="15" />
               </a>
             </div>
 
@@ -185,7 +185,7 @@ export const routeMeta: RouteMeta = {
           </p>
           <div class="cluster">
             <a class="btn btn--primary" [routerLink]="ROUTES.ressources">
-              <legi-icon name="arrow-left" [size]="16" />
+              <alex-mcp-icon name="arrow-left" [size]="16" />
               Toutes les ressources
             </a>
             <a class="btn btn--secondary" [href]="brokenHref">Signaler le lien</a>

@@ -10,7 +10,7 @@ import { ROUTES } from '../content/routes';
  * Collant au défilement, menu déroulant sous 1040px, fermetre sur la navigation.
  */
 @Component({
-  selector: 'legi-site-header',
+  selector: 'alex-mcp-site-header',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [RouterLink, RouterLinkActive, LegiIcon],
   template: `
@@ -49,7 +49,7 @@ import { ROUTES } from '../content/routes';
             aria-controls="menu-mobile"
             aria-label="Ouvrir le menu"
           >
-            <legi-icon [name]="open() ? 'close' : 'menu'" [size]="20" />
+            <alex-mcp-icon [name]="open() ? 'close' : 'menu'" [size]="20" />
           </button>
         </div>
 
@@ -63,7 +63,7 @@ import { ROUTES } from '../content/routes';
                 (click)="open.set(false)"
               >
                 {{ item.label }}
-                <legi-icon name="arrow-right" [size]="16" />
+                <alex-mcp-icon name="arrow-right" [size]="16" />
               </a>
             }
           </nav>

@@ -4,7 +4,7 @@ import { LegiIcon } from './icon';
 
 /** Titre de section : sur-titre, titre, chapeau, éventuellement centré. */
 @Component({
-  selector: 'legi-section-head',
+  selector: 'alex-mcp-section-head',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [],
   template: `
@@ -44,20 +44,20 @@ export interface MiniFeature {
 }
 
 @Component({
-  selector: 'legi-mini-card',
+  selector: 'alex-mcp-mini-card',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [RouterLink, LegiIcon],
   template: `
     <article class="card card--link" [class.card--flat]="flat()">
       <span class="card__icon" [class.card__icon--accent]="accent()">
-        <legi-icon [name]="feature().icon" [size]="21" />
+        <alex-mcp-icon [name]="feature().icon" [size]="21" />
       </span>
       <h3>{{ feature().title }}</h3>
       <p>{{ feature().text }}</p>
       @if (feature().to) {
         <a class="textlink" style="margin-top:0.9rem" [routerLink]="route()" [fragment]="fragment()">
           {{ feature().toLabel ?? 'En savoir plus' }}
-          <legi-icon name="arrow-right" [size]="15" />
+          <alex-mcp-icon name="arrow-right" [size]="15" />
         </a>
       }
     </article>

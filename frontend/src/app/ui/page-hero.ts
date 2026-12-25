@@ -4,7 +4,7 @@ import { LegiIcon } from './icon';
 
 /** L'entête de page intérieure : fil d'Ariane, sur-titre, titre, chapeau, actions. */
 @Component({
-  selector: 'legi-page-hero',
+  selector: 'alex-mcp-page-hero',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [RouterLink, LegiIcon],
   template: `

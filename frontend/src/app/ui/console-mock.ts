@@ -83,7 +83,7 @@ const RESULTS: Record<Tab, { query: string; meta: string; results: Result[]; foo
  * usages. Contenu d'exemple, posé sur le vrai contrat.
  */
 @Component({
-  selector: 'legi-console',
+  selector: 'alex-mcp-console',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [LegiIcon],
   template: `

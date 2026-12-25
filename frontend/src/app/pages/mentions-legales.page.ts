@@ -17,7 +17,7 @@ export const routeMeta: RouteMeta = {
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [RouterLink, LegiIcon, LegalShell],
   template: `
-    <legi-legal-shell
+    <alex-mcp-legal-shell
       crumb="Mentions légales"
       eyebrow="Informations légales"
       title="Mentions légales"
@@ -152,7 +152,7 @@ export const routeMeta: RouteMeta = {
           réception sous 72 heures ouvrées.
         </p>
       </section>
-    </legi-legal-shell>
+    </alex-mcp-legal-shell>
   `,
 })
 export default class MentionsLegalesPage {
