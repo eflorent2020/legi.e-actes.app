@@ -10,7 +10,7 @@ Wants=network-online.target
 
 [Service]
 Type=oneshot
-WorkingDirectory=/opt/legi
+WorkingDirectory=/opt/alex/alex_mcp
 ExecStart=/usr/bin/docker compose run --rm importer sync
 # 75 (EX_TEMPFAIL): another importer command held the lock too long, or a JUDILIBRE pause; resumed next run.
 SuccessExitStatus=75

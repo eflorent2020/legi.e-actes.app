@@ -55,9 +55,9 @@ class McpAuthWebTest {
 
     @DynamicPropertySource
     static void issuer(DynamicPropertyRegistry registry) {
-        registry.add("legi.auth.jwks-url", JWKS::url);
-        registry.add("legi.auth.protect", () -> "/mcp,/judilibre-copie/*");
-        registry.add("legi.cors-origins", () -> "https://mcp.e-actes.app");
+        registry.add("alex.alex_mcp.auth.jwks-url", JWKS::url);
+        registry.add("alex.alex_mcp.auth.protect", () -> "/mcp,/judilibre-copie/*");
+        registry.add("alex.alex_mcp.cors-origins", () -> "https://mcp.e-actes.app");
     }
 
     /** La requête vue de l'extérieur (l'edge Caddy) : c'est l'URL que les preuves DPoP nomment en {@code htu}. */
@@ -172,7 +172,7 @@ class McpAuthWebTest {
 
     @Test
     void routesOutsideTheProtectedPathsAreUntouched() throws Exception {
-        // hors de legi.auth.protect : pas de 401 (404 ici, la tranche ne charge pas les contrôleurs REST)
+        // hors de alex.alex_mcp.auth.protect : pas de 401 (404 ici, la tranche ne charge pas les contrôleurs REST)
         mvc.perform(post("/legifrance/consult/getArticle").contentType(MediaType.APPLICATION_JSON).content("{}"))
                 .andExpect(status().isNotFound());
     }

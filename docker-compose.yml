@@ -5,20 +5,20 @@
 # which removes every published port, joins the edge network and caps resources (see DEPLOY.md).
 #
 # Images: GHCR builds (.github/workflows/build.yaml); `docker compose up --build` builds them locally instead.
-# State lives on the host disk under ${LEGI_DATA_DIR} (bind mounts, not Docker volumes): back it up.
+# State lives on the host disk under ${ALEX_MCP_DATA_DIR} (bind mounts, not Docker volumes): back it up.
 
-name: legi
+name: alex_mcp
 
 # Postgres and Elasticsearch, as api and importer reach them. Database legi, user legi; the schemas
 # (alex_mcp_legi, alex_mcp_judilibre, alex_mcp) are chosen by the application itself (docs/DATAMODEL.md),
-# so LEGI_DB_URL names the database only.
+# so ALEX_MCP_DB_URL names the database only.
 x-backend-env: &backend-env
-  LEGI_DB_URL: jdbc:postgresql://db:5432/legi
-  LEGI_DB_USER: legi
-  LEGI_DB_PASSWORD: ${POSTGRES_PASSWORD}
-  LEGI_ES_URL: http://es:9200
-  LEGI_ES_USER: elastic
-  LEGI_ES_PASSWORD: ${ELASTIC_PASSWORD}
+  ALEX_MCP_DB_URL: jdbc:postgresql://db:5432/legi
+  ALEX_MCP_DB_USER: legi
+  ALEX_MCP_DB_PASSWORD: ${POSTGRES_PASSWORD}
+  ALEX_MCP_ES_URL: http://es:9200
+  ALEX_MCP_ES_USER: elastic
+  ALEX_MCP_ES_PASSWORD: ${ELASTIC_PASSWORD}
 
 services:
   db:
@@ -31,7 +31,7 @@ services:
     volumes:
       # Postgres 18+ keeps its data in /var/lib/postgresql/<major>/docker: mount the parent, so a major
       # upgrade (pg_upgrade --link) finds both versions on the same mount.
-      - ${LEGI_DATA_DIR:-./data}/postgres:/var/lib/postgresql
+      - ${ALEX_MCP_DATA_DIR:-./data}/postgres:/var/lib/postgresql
     # Sized for the bulk LEGI import (large WAL, big maintenance memory). Keep in line with mem_limit.
     command: >
       postgres
@@ -71,7 +71,7 @@ services:
       nofile: { soft: 65536, hard: 65536 }
     volumes:
       # Must belong to uid 1000 (the elasticsearch user): deploy/install.sh creates it so.
-      - ${LEGI_DATA_DIR:-./data}/elasticsearch:/usr/share/elasticsearch/data
+      - ${ALEX_MCP_DATA_DIR:-./data}/elasticsearch:/usr/share/elasticsearch/data
     healthcheck:
       test: ["CMD-SHELL", "curl -fsS -u elastic:$$ELASTIC_PASSWORD 'http://127.0.0.1:9200/_cluster/health?wait_for_status=yellow&timeout=4s' >/dev/null"]
       interval: 10s
@@ -83,78 +83,78 @@ services:
 
   api:
     build: ./backend
-    image: ${LEGI_API_IMAGE:-ghcr.io/eflorent2020/mcp-api:main}
+    image: ${ALEX_MCP_API_IMAGE:-ghcr.io/eflorent2020/mcp-api:main}
     restart: unless-stopped
     environment:
       <<: *backend-env
-      LEGI_CORS_ORIGINS: ${LEGI_CORS_ORIGINS:-http://localhost:4200,http://localhost:8081}
+      ALEX_MCP_CORS_ORIGINS: ${ALEX_MCP_CORS_ORIGINS:-http://localhost:4200,http://localhost:8081}
       # MCP authorization: e-actes.app issues the DPoP-bound access tokens (e-actes.app/DESIGN.md §2).
       # Default = production; local dev against a local e-actes stack: see .env.example (the issuer is the
       # tokens' `iss`, localhost; the JWKS is fetched through host.docker.internal).
-      LEGI_AUTH_ISSUER: ${LEGI_AUTH_ISSUER:-https://api.e-actes.app}
-      LEGI_AUTH_JWKS_URL: ${LEGI_AUTH_JWKS_URL:-${LEGI_AUTH_ISSUER:-https://api.e-actes.app}/.well-known/jwks.json}
+      ALEX_MCP_AUTH_ISSUER: ${ALEX_MCP_AUTH_ISSUER:-https://api.e-actes.app}
+      ALEX_MCP_AUTH_JWKS_URL: ${ALEX_MCP_AUTH_JWKS_URL:-${ALEX_MCP_AUTH_ISSUER:-https://api.e-actes.app}/.well-known/jwks.json}
       # The /judilibre proxy: PISTE app credentials of the JUDILIBRE subscription (.env; empty -> 502).
-      LEGI_JUDILIBRE_CLIENT_ID: ${LEGI_JUDILIBRE_CLIENT_ID:-}
-      LEGI_JUDILIBRE_CLIENT_SECRET: ${LEGI_JUDILIBRE_CLIENT_SECRET:-}
+      ALEX_MCP_JUDILIBRE_CLIENT_ID: ${ALEX_MCP_JUDILIBRE_CLIENT_ID:-}
+      ALEX_MCP_JUDILIBRE_CLIENT_SECRET: ${ALEX_MCP_JUDILIBRE_CLIENT_SECRET:-}
       # Who answers /judilibre/** and the MCP tools: live | shadow | local (docs/JUDILIBRE-importer.md §11).
-      LEGI_JUDILIBRE_BACKEND: ${LEGI_JUDILIBRE_BACKEND:-live}
-      LEGI_JUDILIBRE_INDEX: ${LEGI_JUDILIBRE_INDEX:-false}
-      LEGI_JUDILIBRE_MAX_STALENESS: ${LEGI_JUDILIBRE_MAX_STALENESS:-48h}
-      LEGI_JUDILIBRE_SHADOW_QUEUE: ${LEGI_JUDILIBRE_SHADOW_QUEUE:-1000}
-      LEGI_JUDILIBRE_SHADOW_THREADS: ${LEGI_JUDILIBRE_SHADOW_THREADS:-2}
+      ALEX_MCP_JUDILIBRE_BACKEND: ${ALEX_MCP_JUDILIBRE_BACKEND:-live}
+      ALEX_MCP_JUDILIBRE_INDEX: ${ALEX_MCP_JUDILIBRE_INDEX:-false}
+      ALEX_MCP_JUDILIBRE_MAX_STALENESS: ${ALEX_MCP_JUDILIBRE_MAX_STALENESS:-48h}
+      ALEX_MCP_JUDILIBRE_SHADOW_QUEUE: ${ALEX_MCP_JUDILIBRE_SHADOW_QUEUE:-1000}
+      ALEX_MCP_JUDILIBRE_SHADOW_THREADS: ${ALEX_MCP_JUDILIBRE_SHADOW_THREADS:-2}
     # Local dev: fetch the JWKS of an e-actes API published on the host
-    # (LEGI_AUTH_JWKS_URL=http://host.docker.internal:8085/api/.well-known/jwks.json).
+    # (ALEX_MCP_AUTH_JWKS_URL=http://host.docker.internal:8085/api/.well-known/jwks.json).
     extra_hosts:
       - "host.docker.internal:host-gateway"
     depends_on:
       db: { condition: service_healthy }
       es: { condition: service_healthy }
     ports:
-      - "127.0.0.1:${LEGI_API_PORT:-8090}:8080"
+      - "127.0.0.1:${ALEX_MCP_API_PORT:-8090}:8080"
 
   # One-shot importer (same image as api, a command instead of the web server). Never started by `up`:
   #   docker compose run --rm importer sync              # new DILA archives -> Postgres -> Elasticsearch
-  #   docker compose run --rm importer import <file>     # one archive from $LEGI_DATA_DIR/dila
+  #   docker compose run --rm importer import <file>     # one archive from $ALEX_MCP_DATA_DIR/dila
   #   docker compose run --rm importer reindex           # rebuild the Elasticsearch indices from Postgres
   #   docker compose run --rm importer judilibre-full    # JUDILIBRE full import (resumes an unfinished one)
   # On the server a systemd timer runs `sync` nightly (deploy/systemd).
   importer:
-    image: ${LEGI_API_IMAGE:-ghcr.io/eflorent2020/mcp-api:main}
+    image: ${ALEX_MCP_API_IMAGE:-ghcr.io/eflorent2020/mcp-api:main}
     profiles: ["tools"]
     command: ["sync"]
     environment:
       <<: *backend-env
-      LEGI_DILA_DIR: /data/dila
-      LEGI_IMPORT_THREADS: ${LEGI_IMPORT_THREADS:-4}
+      ALEX_MCP_DILA_DIR: /data/dila
+      ALEX_MCP_IMPORT_THREADS: ${ALEX_MCP_IMPORT_THREADS:-4}
       # JUDILIBRE copy (docs/JUDILIBRE-importer.md): same PISTE app as the proxy, the importer's own budgets.
-      LEGI_JUDILIBRE_CLIENT_ID: ${LEGI_JUDILIBRE_CLIENT_ID:-}
-      LEGI_JUDILIBRE_CLIENT_SECRET: ${LEGI_JUDILIBRE_CLIENT_SECRET:-}
-      LEGI_JUDILIBRE_DIR: /data/judilibre
-      LEGI_JUDILIBRE_IMPORT_RPS: ${LEGI_JUDILIBRE_IMPORT_RPS:-4}
-      LEGI_JUDILIBRE_IMPORT_CONCURRENCY: ${LEGI_JUDILIBRE_IMPORT_CONCURRENCY:-2}
-      LEGI_JUDILIBRE_DAILY_CALLS: ${LEGI_JUDILIBRE_DAILY_CALLS:-50000}
-      LEGI_JUDILIBRE_DAILY_BYTES: ${LEGI_JUDILIBRE_DAILY_BYTES:-50000000000}
-      LEGI_JUDILIBRE_DELTA_DAILY_CALLS: ${LEGI_JUDILIBRE_DELTA_DAILY_CALLS:-10000}
-      LEGI_JUDILIBRE_RESERVE: ${LEGI_JUDILIBRE_RESERVE:-200000}
-      LEGI_JUDILIBRE_INDEX: ${LEGI_JUDILIBRE_INDEX:-false}
+      ALEX_MCP_JUDILIBRE_CLIENT_ID: ${ALEX_MCP_JUDILIBRE_CLIENT_ID:-}
+      ALEX_MCP_JUDILIBRE_CLIENT_SECRET: ${ALEX_MCP_JUDILIBRE_CLIENT_SECRET:-}
+      ALEX_MCP_JUDILIBRE_DIR: /data/judilibre
+      ALEX_MCP_JUDILIBRE_IMPORT_RPS: ${ALEX_MCP_JUDILIBRE_IMPORT_RPS:-4}
+      ALEX_MCP_JUDILIBRE_IMPORT_CONCURRENCY: ${ALEX_MCP_JUDILIBRE_IMPORT_CONCURRENCY:-2}
+      ALEX_MCP_JUDILIBRE_DAILY_CALLS: ${ALEX_MCP_JUDILIBRE_DAILY_CALLS:-50000}
+      ALEX_MCP_JUDILIBRE_DAILY_BYTES: ${ALEX_MCP_JUDILIBRE_DAILY_BYTES:-50000000000}
+      ALEX_MCP_JUDILIBRE_DELTA_DAILY_CALLS: ${ALEX_MCP_JUDILIBRE_DELTA_DAILY_CALLS:-10000}
+      ALEX_MCP_JUDILIBRE_RESERVE: ${ALEX_MCP_JUDILIBRE_RESERVE:-200000}
+      ALEX_MCP_JUDILIBRE_INDEX: ${ALEX_MCP_JUDILIBRE_INDEX:-false}
     volumes:
       # DILA archives (kept: the source of truth to replay). Owned by the image's user (uid 10001).
-      - ${LEGI_DATA_DIR:-./data}/dila:/data/dila
+      - ${ALEX_MCP_DATA_DIR:-./data}/dila:/data/dila
       # JUDILIBRE replay archives (NDJSON.gz, ~8 GB), same owner.
-      - ${LEGI_DATA_DIR:-./data}/judilibre:/data/judilibre
+      - ${ALEX_MCP_DATA_DIR:-./data}/judilibre:/data/judilibre
     depends_on:
       db: { condition: service_healthy }
       es: { condition: service_healthy }
 
   web:
     build: ./frontend
-    image: ${LEGI_WEB_IMAGE:-ghcr.io/eflorent2020/mcp-web:main}
+    image: ${ALEX_MCP_WEB_IMAGE:-ghcr.io/eflorent2020/mcp-web:main}
     restart: unless-stopped
     environment:
       # The API base URL the browser calls (served as /config.json).
-      API_URL: ${LEGI_API_URL:-http://localhost:8090}
+      API_URL: ${ALEX_MCP_API_URL:-http://localhost:8090}
       # Temporary password gate on the site: SITE_AUTH=/etc/caddy/auth.caddy (frontend/auth.caddy,
       # baked into the image) makes every page private; /dev/null (default) keeps it public.
       SITE_AUTH: ${SITE_AUTH:-/dev/null}
     ports:
-      - "127.0.0.1:${LEGI_WEB_PORT:-8081}:8080"
+      - "127.0.0.1:${ALEX_MCP_WEB_PORT:-8081}:8080"

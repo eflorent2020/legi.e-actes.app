@@ -12,7 +12,7 @@ class RootController {
 
     private final String version;
 
-    RootController(@Value("${legi.version:dev}") String version) {
+    RootController(@Value("${alex.alex_mcp.version:dev}") String version) {
         this.version = version;
     }
 

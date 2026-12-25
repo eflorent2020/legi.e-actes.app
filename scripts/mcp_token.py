@@ -6,7 +6,7 @@ This script plays both sides against the built image, with real signatures (cryp
 
   mcp_token.py jwks --port 18095 --state state.json
       Generate an issuer key and a device (DPoP) key, write them to the state file, and serve the issuer's
-      public JWKS at /.well-known/jwks.json until killed. Point the API at it with LEGI_AUTH_JWKS_URL.
+      public JWKS at /.well-known/jwks.json until killed. Point the API at it with ALEX_MCP_AUTH_JWKS_URL.
 
   mcp_token.py call --state state.json --issuer http://127.0.0.1:18090 --htu http://127.0.0.1:18090/mcp
       Print two lines: a fresh access token (aud https://mcp.e-actes.app, scope mcp:tools, roles

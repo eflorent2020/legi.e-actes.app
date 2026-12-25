@@ -73,7 +73,7 @@ public class SearchService {
     private final String prefix;
 
     public SearchService(Rest5Client es, JdbcTemplate jdbc, Contexte contexte, ObjectMapper json,
-            @Value("${legi.search.prefix}") String prefix) {
+            @Value("${alex.alex_mcp.search.prefix}") String prefix) {
         this.es = es;
         this.jdbc = jdbc;
         this.contexte = contexte;

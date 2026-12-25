@@ -41,7 +41,7 @@ references (`tools/piste`); the others answer `501 Not Implemented` until implem
 It also mirrors the JUDILIBRE contract (Cour de cassation, vendored in the same
 [`openapi/`](backend/src/main/resources/openapi/README.md) directory) under `/judilibre`
 (`GET /judilibre/search`, …): a generic proxy forwards every request to the live JUDILIBRE API on PISTE
-(cached OAuth Bearer; no authentication on our side, `502` without the `LEGI_JUDILIBRE_CLIENT_ID/SECRET`
+(cached OAuth Bearer; no authentication on our side, `502` without the `ALEX_MCP_JUDILIBRE_CLIENT_ID/SECRET`
 credentials) and returns its answer as is. The Swagger UI spec selector offers the two contracts
 ("legifrance", "judilibre").
 The data comes from the DILA LEGI archives through the importer (same image,
@@ -56,7 +56,7 @@ the REST API. Calls are authorized by **e-actes.app account tokens**: DPoP-bound
 `e-actes.app/DESIGN.md` §2, the implementation `fr.alex_app.mcp.auth`, the details [docs/MCP.md](docs/MCP.md).
 Only the `GET /mcp` card is public.
 
-State is on the host disk (bind mounts): `$LEGI_DATA_DIR/postgres`, `$LEGI_DATA_DIR/elasticsearch`.
+State is on the host disk (bind mounts): `$ALEX_MCP_DATA_DIR/postgres`, `$ALEX_MCP_DATA_DIR/elasticsearch`.
 
 ## Local
 
@@ -70,7 +70,7 @@ curl -s localhost:8090/mcp | head         # mcp: the 405 card (POST /mcp needs a
 ```
 
 Without Docker: `cd backend && ./mvnw spring-boot:run` (needs db + es: `docker compose up -d db es`),
-`cd frontend && npm start` (http://localhost:4200; set `LEGI_API_URL` for the container only).
+`cd frontend && npm start` (http://localhost:4200; set `ALEX_MCP_API_URL` for the container only).
 
 ## Branches, CI/CD
 

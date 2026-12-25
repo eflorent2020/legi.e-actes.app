@@ -1,6 +1,6 @@
 # mcp.e-actes.app: check for new images every 3 minutes (deploy/systemd/legi-autodeploy.service).
 # Enabled by deploy/install.sh. To stop deploying automatically: systemctl disable --now legi-autodeploy.timer,
-# or keep the timer and write ENABLED=0 in /opt/legi/autodeploy.env.
+# or keep the timer and write ENABLED=0 in /opt/alex/alex_mcp/autodeploy.env.
 [Unit]
 Description=mcp.e-actes.app: check for new images every 3min
 

@@ -109,7 +109,7 @@ provoque aucun refus pour en voir la forme) :
 | Partage | **une seule application PISTE**, commune à l'import, au proxy live et aux outils MCP | compteurs décrémentés par toutes les méthodes |
 
 **Risque connu, hors de ce plan** : le proxy REST `/judilibre/**` est **public** (l'authentification,
-`legi.auth.protect`, ne protège que `/mcp` par défaut). N'importe qui peut donc consommer le quota PISTE
+`alex.alex_mcp.auth.protect`, ne protège que `/mcp` par défaut). N'importe qui peut donc consommer le quota PISTE
 partagé à travers lui. La réserve protège l'importeur et les outils MCP d'un épuisement partiel, pas d'un abus
 massif ; à traiter séparément (authentification ou limitation du proxy).
 
@@ -143,16 +143,16 @@ sécurité (quota non annoncé, trafic MCP exceptionnel, changement de politique
 
 ### Règles d'implémentation (`JudilibreRateLimiter`, partagé par tout le processus importeur)
 
-1. **Identifiants** : ceux du proxy (`LEGI_JUDILIBRE_CLIENT_ID/SECRET`, déjà dans `.env`). Le quota étant
+1. **Identifiants** : ceux du proxy (`ALEX_MCP_JUDILIBRE_CLIENT_ID/SECRET`, déjà dans `.env`). Le quota étant
    partagé avec les utilisateurs MCP, l'importeur se limite lui-même (règles 2, 3 et 5).
-2. **Débit propre** : seau à jetons à **4 appels/s** (`LEGI_JUDILIBRE_IMPORT_RPS`, soit 20 % de la limite de
-   20/s : il en reste 16 pour le proxy), concurrence **2** pour `/scan` (`LEGI_JUDILIBRE_IMPORT_CONCURRENCY`).
+2. **Débit propre** : seau à jetons à **4 appels/s** (`ALEX_MCP_JUDILIBRE_IMPORT_RPS`, soit 20 % de la limite de
+   20/s : il en reste 16 pour le proxy), concurrence **2** pour `/scan` (`ALEX_MCP_JUDILIBRE_IMPORT_CONCURRENCY`).
 3. **Budgets journaliers propres, séparés** pour l'import complet et pour le delta, afin qu'une pause de l'un
    ne bloque jamais l'autre :
-   - import complet : `LEGI_JUDILIBRE_DAILY_CALLS` = **50 000** (5 % du quota journalier, 20 fois le besoin d'un
-     import complet) et `LEGI_JUDILIBRE_DAILY_BYTES` = **50 Go** (un import complet, 30,3 Go mesurés, tient dans une
+   - import complet : `ALEX_MCP_JUDILIBRE_DAILY_CALLS` = **50 000** (5 % du quota journalier, 20 fois le besoin d'un
+     import complet) et `ALEX_MCP_JUDILIBRE_DAILY_BYTES` = **50 Go** (un import complet, 30,3 Go mesurés, tient dans une
      journée ; la borne protège la bande passante si un quota en volume existe sans être annoncé) ;
-   - delta et contrôles : `LEGI_JUDILIBRE_DELTA_DAILY_CALLS` = **10 000** (≈ 4 fois le besoin quotidien), sans
+   - delta et contrôles : `ALEX_MCP_JUDILIBRE_DELTA_DAILY_CALLS` = **10 000** (≈ 4 fois le besoin quotidien), sans
      borne en volume (≈ 40 Mo par jour).
    Consommation comptée dans `alex_mcp_judilibre.quota_usage (day, scope, calls, bytes)`, jour UTC, `scope` = `full` ou `delta`.
 4. **Lecture de `x-rate-limit` à chaque réponse**, pour **toutes** les fenêtres annoncées (pas seulement deux) :
@@ -160,7 +160,7 @@ sécurité (quota non annoncé, trafic MCP exceptionnel, changement de politique
 5. **Avant chaque appel**, pour chaque fenêtre connue :
    - fenêtre courte (`window` ≤ 120 s) et `remaining` ≤ 5 → attendre la fin de la fenêtre (+ 1 s), pour laisser
      de la marge au proxy dans la même seconde ;
-   - fenêtre longue et `remaining` sous la **réserve** (`LEGI_JUDILIBRE_RESERVE` = **200 000**, soit 20 % du quota
+   - fenêtre longue et `remaining` sous la **réserve** (`ALEX_MCP_JUDILIBRE_RESERVE` = **200 000**, soit 20 % du quota
      journalier gardés pour le proxy et les outils MCP) → **pause quota de l'import complet** (ci-dessous) ;
      le delta, lui, continue tant que la fenêtre n'est pas épuisée : ses ≈ 2 400 appels passent avant tout ;
    - budget propre de la commande (règle 3) épuisé → **pause quota de cette commande seulement**.
@@ -376,10 +376,10 @@ ligne d'outbox aussi (l'indexeur supprime le document ES absent de Postgres). `i
   l'heure de récupération du lot n'est **pas** insérée. Si JUDILIBRE la republie ensuite (opération `created`
   ou `updated` plus récente que `deleted_at`), le delta retire la pierre tombale et l'insère.
 - **Suppression** : `DELETE` de `alex_mcp_judilibre.decision` + ligne dans `alex_mcp_judilibre.tombstone` dans la même transaction
-  (+ outbox si `LEGI_JUDILIBRE_INDEX=true`).
+  (+ outbox si `ALEX_MCP_JUDILIBRE_INDEX=true`).
 
 **Archive de rejeu** (comme les tar.gz DILA) : chaque lot reçu est aussi écrit tel quel en NDJSON gzip dans
-`$LEGI_DATA_DIR/judilibre/<run>/<juridiction>/<tranche>-<n>.ndjson.gz` (estimé ≈ 8 Go ; **mesuré : 6,2 Go**, ≈ 2,7 Ko / décision). Un `reimport
+`$ALEX_MCP_DATA_DIR/judilibre/<run>/<juridiction>/<tranche>-<n>.ndjson.gz` (estimé ≈ 8 Go ; **mesuré : 6,2 Go**, ≈ 2,7 Ko / décision). Un `reimport
 judilibre` reconstruit Postgres sans appeler l'API : il rejoue l'archive du dernier import complet **puis**
 celles des deltas suivants, avec les mêmes règles d'écriture, et applique `alex_mcp_judilibre.tombstone` à la fin
 (aucune décision supprimée ne réapparaît). `purge.txt` ne sert au rejeu que si la table des pierres tombales
@@ -388,7 +388,7 @@ est vide (schéma recréé) : sinon il supprimerait à tort une décision suppri
 
 - archives d'un import complet : **remplacées** par celles de l'import complet suivant ;
 - archives de deltas : purgées après 90 jours ;
-- à chaque suppression, l'id est ajouté à `$LEGI_DATA_DIR/judilibre/purge.txt` ; une passe hebdomadaire
+- à chaque suppression, l'id est ajouté à `$ALEX_MCP_DATA_DIR/judilibre/purge.txt` ; une passe hebdomadaire
   réécrit les fichiers d'archive qui contiennent un id de cette liste, sans les lignes concernées.
 
 **Sauvegarde** : poney n'a pas de sauvegarde de ses données (`DEPLOY.md`). Le schéma `alex_mcp_judilibre` (19 Go mesurés) n'en
@@ -557,11 +557,11 @@ Réalisation (phase B2, `elasticsearch/judilibre.json`, `search/JudilibreDocumen
 | | Taille |
 |---|---|
 | `/` (RAID `md1`, ext4) | 437 Go : **47 Go utilisés, 368 Go libres** (`df` : 12 % ; vu par ES, qui compte les 22 Go réservés à root : 69 Go, 16 %) |
-| `/opt/legi/data/postgres` | 19 Go (base 12 Go, le reste ≈ WAL, `max_wal_size=8GB`) |
-| `/opt/legi/data/elasticsearch` | 4,4 Go |
-| `/opt/legi/data/dila` (archives) | 2,0 Go |
+| `/opt/alex/alex_mcp/data/postgres` | 19 Go (base 12 Go, le reste ≈ WAL, `max_wal_size=8GB`) |
+| `/opt/alex/alex_mcp/data/elasticsearch` | 4,4 Go |
+| `/opt/alex/alex_mcp/data/dila` (archives) | 2,0 Go |
 | Images Docker | 17,9 Go (+ 2,1 Go de cache de build récupérable) |
-| Mémoire | 31 Go, **15 Go disponibles** (partagés avec PianoML et l'OCR) ; ES : `ES_HEAP=3g`, `ES_MEM_LIMIT=6g` dans `/opt/legi/.env` (relevé le 2026-12-24 : la valeur de 1 Go notée ici le 2026-12-23 était celle du défaut de `docker-compose.yml`) |
+| Mémoire | 31 Go, **15 Go disponibles** (partagés avec PianoML et l'OCR) ; ES : `ES_HEAP=3g`, `ES_MEM_LIMIT=6g` dans `/opt/alex/alex_mcp/.env` (relevé le 2026-12-24 : la valeur de 1 Go notée ici le 2026-12-23 était celle du défaut de `docker-compose.yml`) |
 
 ### Étalon : les décisions CASS + CAPP déjà importées
 
@@ -583,7 +583,7 @@ ca 666 635, tj 821 645, tcom 231 123, cph 2 248) ; contrôle de fin d'import san
 | Pic pendant une reconstruction ES (ancien + nouvel index) | ≈ +30 Go temporaires | — | |
 
 Sur le disque de poney : `/` est passé de 47 à **74 Go utilisés (18 %, 341 Go libres)** ;
-`/opt/legi/data/postgres` de 19 à 39 Go (base `legi` 12 → 30 Go, le reste WAL) ; `/opt/legi/data/judilibre`
+`/opt/alex/alex_mcp/data/postgres` de 19 à 39 Go (base `legi` 12 → 30 Go, le reste WAL) ; `/opt/alex/alex_mcp/data/judilibre`
 6,2 Go. La TOAST domine : c'est le texte intégral, qu'on ne peut pas réduire sans perdre la source de l'index.
 
 ### Taux d'occupation et horizon
@@ -661,7 +661,7 @@ grossit vite ; c'est le dimensionnement de l'hôte (la mémoire d'abord), pas le
    qui n'insère que les ids absents.
 5. Si tout est `DONE` et cohérent : **mark-and-sweep** — supprimer les décisions non vues par ce run **et**
    récupérées avant son démarrage (`seen_run_id IS DISTINCT FROM run AND fetched_at < run.started_at`) ; celles
-   que le delta a créées pendant l'import sont ainsi conservées. Puis, si `LEGI_JUDILIBRE_INDEX=true`,
+   que le delta a créées pendant l'import sont ainsi conservées. Puis, si `ALEX_MCP_JUDILIBRE_INDEX=true`,
    reconstruire l'index ES (nouvel index + bascule d'alias). Au **premier** import complet, initialiser
    `history_date` à la date de début du run.
 
@@ -694,7 +694,7 @@ grossit vite ; c'est le dimensionnement de l'hôte (la mémoire d'abord), pas le
    Le même contrôle, enregistré de la même façon, clôt chaque import complet.
 
 Ces appels à `/stats` sont faits par **l'importeur**, avec son propre client et son budget (§4), quel que soit
-le mode de l'API (`LEGI_JUDILIBRE_BACKEND`, §11) : en mode `live`, l'import, le delta et les contrôles
+le mode de l'API (`ALEX_MCP_JUDILIBRE_BACKEND`, §11) : en mode `live`, l'import, le delta et les contrôles
 fonctionnent normalement. L'état de la copie se lit ensuite dans `alex_mcp_judilibre.stats_snapshot`, sans rappeler PISTE.
 
 ## 10. Reprise après arrêt et réindexation
@@ -795,27 +795,27 @@ public interface JudilibreSource { JsonNode get(String path, Map<String, ?> quer
   renvoie le **même JSON** que l'API ; tout autre chemin → délégué au live.
 - Le proxy REST utilise la même interface quand le backend n'est pas `live` (requêtes GET seulement).
 
-### Le mode : `LEGI_JUDILIBRE_BACKEND`
+### Le mode : `ALEX_MCP_JUDILIBRE_BACKEND`
 
 | Valeur | Servi aux clients | En plus |
 |---|---|---|
 | `live` (défaut) | réponse de l'API JUDILIBRE, comme aujourd'hui | rien |
 | `shadow` | toujours la réponse live | sur **100 % des requêtes**, comparaison **légère** en arrière-plan avec la copie locale : **ids seulement** (voir « Mode `shadow` » ci-dessous) |
-| `local` | réponse locale (Postgres + ES) | repli sur le live si la dernière synchro date de plus de `LEGI_JUDILIBRE_MAX_STALENESS`, ou en cas d'erreur |
+| `local` | réponse locale (Postgres + ES) | repli sur le live si la dernière synchro date de plus de `ALEX_MCP_JUDILIBRE_MAX_STALENESS`, ou en cas d'erreur |
 
 Réglages associés :
 
 | Variable | Défaut | Rôle |
 |---|---|---|
-| `LEGI_JUDILIBRE_SHADOW_QUEUE` | 1000 | file des comparaisons en attente ; pleine → comparaison abandonnée et comptée, jamais d'attente côté utilisateur |
-| `LEGI_JUDILIBRE_SHADOW_THREADS` | 2 | fils dédiés aux comparaisons |
-| `LEGI_JUDILIBRE_MAX_STALENESS` | 48h | au-delà, `local` se replie sur le live |
-| `LEGI_JUDILIBRE_INDEX` | false | construire et tenir à jour l'index ES JUDILIBRE (requis pour `shadow` et `local`) |
+| `ALEX_MCP_JUDILIBRE_SHADOW_QUEUE` | 1000 | file des comparaisons en attente ; pleine → comparaison abandonnée et comptée, jamais d'attente côté utilisateur |
+| `ALEX_MCP_JUDILIBRE_SHADOW_THREADS` | 2 | fils dédiés aux comparaisons |
+| `ALEX_MCP_JUDILIBRE_MAX_STALENESS` | 48h | au-delà, `local` se replie sur le live |
+| `ALEX_MCP_JUDILIBRE_INDEX` | false | construire et tenir à jour l'index ES JUDILIBRE (requis pour `shadow` et `local`) |
 
-Le mode est un **réglage de configuration** (`/opt/legi/.env`, puis `docker compose up -d api`), lu au
+Le mode est un **réglage de configuration** (`/opt/alex/alex_mcp/.env`, puis `docker compose up -d api`), lu au
 démarrage. Il n'est **pas modifiable par l'API** : ce serait un rôle administrateur, un état partagé et une
 traçabilité à construire pour un réglage changé deux ou trois fois, sur un seul serveur. Il faut le déclarer
-dans `application.yml` (`legi.judilibre.backend: ${LEGI_JUDILIBRE_BACKEND:live}`, idem pour les autres réglages)
+dans `application.yml` (`alex.alex_mcp.judilibre.backend: ${ALEX_MCP_JUDILIBRE_BACKEND:live}`, idem pour les autres réglages)
 et dans l'`environment` du service `api` de `docker-compose.yml`, qui liste les variables une à une.
 
 En revanche, le mode est **visible** :
@@ -831,7 +831,7 @@ En revanche, le mode est **visible** :
 `/judilibre/stats` reste **le contrat JUDILIBRE** : en `live`, il renvoie les chiffres de JUDILIBRE, et on n'y
 mélange pas l'état de notre copie. Cet état est exposé par une route **hors contrat**, qui lit **uniquement
 Postgres** (aucun appel à PISTE) et fonctionne dans tous les modes. Le REST de l'API est public (seul `/mcp`
-est protégé par défaut) : la route est **ajoutée explicitement** à `legi.auth.protect` (`/mcp,/judilibre-copie`)
+est protégé par défaut) : la route est **ajoutée explicitement** à `alex.alex_mcp.auth.protect` (`/mcp,/judilibre-copie`)
 et exige donc un jeton e-actes valide.
 
 ```json
@@ -885,8 +885,8 @@ décisions** que JUDILIBRE, sans jamais ralentir ni modifier la réponse servie.
 
 **Pourquoi c'est léger :**
 
-- la comparaison part **après** l'envoi de la réponse live, sur un pool dédié (`LEGI_JUDILIBRE_SHADOW_THREADS`)
-  avec une file bornée (`LEGI_JUDILIBRE_SHADOW_QUEUE`) : file pleine → comparaison abandonnée et comptée
+- la comparaison part **après** l'envoi de la réponse live, sur un pool dédié (`ALEX_MCP_JUDILIBRE_SHADOW_THREADS`)
+  avec une file bornée (`ALEX_MCP_JUDILIBRE_SHADOW_QUEUE`) : file pleine → comparaison abandonnée et comptée
   (`dropped`), jamais d'attente ni d'erreur côté utilisateur ;
 - côté ES, une requête sans `_source` ni surlignage ne lit que l'index inversé : quelques millisecondes ;
   côté Postgres, une lecture par clé primaire ;
@@ -904,7 +904,7 @@ seule l'issue `compared` entre dans les recouvrements et les taux :
 |---|---|---|
 | live en erreur : 5xx, timeout, réseau, 429 / quota, réponse illisible | `live_error` ; et si le local a répondu : `live_error_local_ok` (information de disponibilité) | **non** : aucun ids live à comparer ; ni écart, ni succès |
 | live refuse la requête (400, paramètre invalide) | `live_rejected` | non |
-| copie locale en retard : dernière synchro > `LEGI_JUDILIBRE_MAX_STALENESS` | `local_stale` | non : on mesurerait la synchro, pas la recherche (l'alerte vient de la route de statut) |
+| copie locale en retard : dernière synchro > `ALEX_MCP_JUDILIBRE_MAX_STALENESS` | `local_stale` | non : on mesurerait la synchro, pas la recherche (l'alerte vient de la route de statut) |
 | `/decision` absente en local, mais `update_date` live postérieure à la dernière synchro | `pending_sync` | non : publiée depuis la dernière nuit, elle arrivera au prochain passage |
 | `/search` : ids live absents de la base locale | `not_synced` (compté par id) | exclus du recouvrement ; suivis par leur propre critère (complétude, voir ci-dessous) |
 | erreur locale (ES, traduction) avec live correct | `local_error` | **oui**, contre le local : c'est un vrai défaut |
@@ -1005,10 +1005,10 @@ principale (§7). D'où l'ordre suivant :
    (19 Go de disque mesurés + 6,2 Go d'archives, presque pas de mémoire). La copie est complète et suivie, mais pas encore servie.
 2. **Pas d'index ES JUDILIBRE** tant qu'on ne passe pas en `shadow` : 25–30 Go et de la mémoire pour un index
    que personne n'interroge. Attention : `SearchIndexer.update()` reconstruit **automatiquement** tout index
-   dont l'alias manque ; il faut donc un réglage explicite, `LEGI_JUDILIBRE_INDEX` (défaut `false`) : à `false`,
+   dont l'alias manque ; il faut donc un réglage explicite, `ALEX_MCP_JUDILIBRE_INDEX` (défaut `false`) : à `false`,
    `SearchIndexer` ignore le type JUDILIBRE et la synchro n'alimente pas l'outbox (kind `judilibre`) ; passé à
    `true`, le `sync` suivant (ou `reindex`) construit l'index depuis Postgres en 30–60 min, puis l'outbox prend
-   le relais. L'API refuse de démarrer en `shadow` ou `local` si `LEGI_JUDILIBRE_INDEX=false`.
+   le relais. L'API refuse de démarrer en `shadow` ou `local` si `ALEX_MCP_JUDILIBRE_INDEX=false`.
 3. **`shadow` sur 100 % du trafic**, comparaison légère (ids), puis **`local`** quand `shadow.valide = true`.
 
 ## 12. Décisions ouvertes

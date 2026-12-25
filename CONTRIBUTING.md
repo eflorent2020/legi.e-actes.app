@@ -42,7 +42,7 @@ After the merge, `build.yaml` publishes `:develop` images.
    the merged pull requests, by label: `.github/release.yml`), dispatches `build.yaml` on the tag
    (`:X.Y.Z`, `:X.Y`, `:latest`; a `X.Y.Z-beta.N` is a pre-release and only gets its own tag), deletes the branch
    and opens the back-merge pull request `main` → `develop` (CI dispatched on `main` for its checks): merge it.
-4. Deploy (DEPLOY.md): `ssh root@poney.pianoml.org 'LEGI_IMAGE_TAG=X.Y.Z bash -s' < deploy/install.sh`.
+4. Deploy (DEPLOY.md): `ssh root@poney.pianoml.org 'ALEX_MCP_IMAGE_TAG=X.Y.Z bash -s' < deploy/install.sh`.
 
 Versions must agree in every file: CI checks it (`scripts/version.py check`, Workflow lint job).
 

@@ -14,13 +14,13 @@ import org.springframework.context.annotation.Configuration;
 /**
  * Le branchement de l'autorisation des services e-actes (e-actes.app/DESIGN.md §2) : les clés de l'émetteur, la
  * vérification jeton + preuve DPoP, et le filtre posé sur les routes qui l'exigent — le serveur MCP ici
- * ({@code legi.auth.protect}, {@code /mcp} par défaut).
+ * ({@code alex.alex_mcp.auth.protect}, {@code /mcp} par défaut).
  *
- * Tout vient de la configuration ({@code legi.auth.*}, variables {@code LEGI_AUTH_*}) ; les valeurs par défaut
+ * Tout vient de la configuration ({@code alex.alex_mcp.auth.*}, variables {@code ALEX_MCP_AUTH_*}) ; les valeurs par défaut
  * d'application.yml sont celles de la production : émetteur {@code https://api.e-actes.app}, ressource
  * {@code https://mcp.e-actes.app} (l'audience du jeton), scope {@code mcp:tools}, client
  * {@code eactes-desktop}, rôles {@code CUSTOMER} et {@code FREEBIE} ; en Bearer, le client {@code eactes-assistant}
- * ({@code legi.auth.bearer-client-ids}, vide = DPoP seulement).
+ * ({@code alex.alex_mcp.auth.bearer-client-ids}, vide = DPoP seulement).
  */
 @Configuration
 class McpAuthConfig {
@@ -29,13 +29,13 @@ class McpAuthConfig {
 
     @Bean
     DpopAuthorizer eactesAuthorizer(
-            @Value("${legi.auth.jwks-url}") String jwksUrl,
-            @Value("${legi.auth.issuer}") String issuer,
-            @Value("${legi.auth.resource}") String resource,
-            @Value("${legi.auth.client-id}") String clientId,
-            @Value("${legi.auth.bearer-client-ids:}") String[] bearerClientIds,
-            @Value("${legi.auth.scope}") String scope,
-            @Value("${legi.auth.roles}") String[] roles) {
+            @Value("${alex.alex_mcp.auth.jwks-url}") String jwksUrl,
+            @Value("${alex.alex_mcp.auth.issuer}") String issuer,
+            @Value("${alex.alex_mcp.auth.resource}") String resource,
+            @Value("${alex.alex_mcp.auth.client-id}") String clientId,
+            @Value("${alex.alex_mcp.auth.bearer-client-ids:}") String[] bearerClientIds,
+            @Value("${alex.alex_mcp.auth.scope}") String scope,
+            @Value("${alex.alex_mcp.auth.roles}") String[] roles) {
         Clock clock = Clock.systemUTC();
         HttpClient http = HttpClient.newBuilder().connectTimeout(CONNECT_TIMEOUT).build();
         JwkKeys keys = new JwkKeys(URI.create(jwksUrl), http, clock);
@@ -46,7 +46,7 @@ class McpAuthConfig {
 
     @Bean
     FilterRegistrationBean<McpAuthFilter> mcpAuthFilter(DpopAuthorizer authorizer,
-            @Value("${legi.auth.protect:/mcp}") String[] paths) {
+            @Value("${alex.alex_mcp.auth.protect:/mcp}") String[] paths) {
         FilterRegistrationBean<McpAuthFilter> registration =
                 new FilterRegistrationBean<>(new McpAuthFilter(authorizer));
         registration.setUrlPatterns(List.of(paths));
