@@ -33,7 +33,7 @@
 		<commons-compress.version>1.28.0</commons-compress.version>
 		<jsoup.version>1.24.1</jsoup.version>
 		<!-- the version Spring Security 7.2.1 is built against (same as the alex-app.fr API) -->
-		<nimbus-jose-jwt.version>10.9.1</nimbus-jose-jwt.version>
+		<nimbus-jose-jwt.version>10.11.1</nimbus-jose-jwt.version>
 	</properties>
 	<dependencies>
 		<dependency>
