@@ -15,7 +15,7 @@ import tools.jackson.databind.ObjectMapper;
 
 /**
  * Fonctions pures du serveur MCP : texte (stripHtml, chunk, dates), paramètres (schéma + contrôle),
- * mise en forme Légifrance et Judilibre — port des tests du plugin Obsidian e-actes (test/mcp.test.ts),
+ * mise en forme Légifrance et Judilibre — port des tests du plugin Obsidian Alex (test/mcp.test.ts),
  * avec les réponses RÉELLES de Judilibre enregistrées dans src/test/resources/judilibre/.
  */
 class McpFormatTest {

@@ -22,7 +22,7 @@ import com.nimbusds.jwt.JWTClaimsSet;
 import com.nimbusds.jwt.SignedJWT;
 
 /**
- * Ce que vérifie un service sur chaque requête (e-actes.app/DESIGN.md §2), dans l'ordre des sept contrôles :
+ * Ce que vérifie un service sur chaque requête (alex-app.fr DESIGN.md §2), dans l'ordre des sept contrôles :
  *
  * <ol>
  * <li>un jeton présenté comme {@code Authorization: DPoP <jwt>} ; en {@code Bearer} seulement pour un client sans clé

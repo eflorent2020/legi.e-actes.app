@@ -6,7 +6,7 @@
 --       < deploy/oneshot/2026-12-reorg-schemas.sql
 --
 -- Une seule transaction : tout ou rien. Ne change que des métadonnées (instantané quel que soit le volume) ;
--- index, séquences d'identité et droits suivent leur table. Le schéma eactes (API d'e-actes.app) n'est pas
+-- index, séquences d'identité et droits suivent leur table. Le schéma de l’API d'alex-app.fr) n'est pas
 -- touché ; public reste, vide. Retour arrière : 2026-12-reorg-schemas-rollback.sql.
 \set ON_ERROR_STOP on
 BEGIN;

@@ -15,7 +15,7 @@ the OCR API (`/opt/ocr`) and PianoML.
 
 ## Install / update
 
-Images come from GHCR (`ghcr.io/eflorent2020/mcp-api`, `ghcr.io/eflorent2020/mcp-web`, public; `legi-api` / `legi-web` until v0.7), built by
+Images come from GHCR (`ghcr.io/eflorent2020/alex-mcp-api`, `ghcr.io/eflorent2020/alex-mcp-web`, public), built by
 `.github/workflows/build.yaml`. One idempotent script, run as root on the host; it fetches the compose files
 and the Caddy site from GitHub, so the host needs no source checkout:
 
@@ -41,18 +41,17 @@ forward: roll back across one only with a database backup.
 | Variable | Default | What it is |
 |---|---|---|
 | `ALEX_MCP_WEB_DOMAIN` | `mcp.alex-app.fr` | the public site, and the MCP URL `https://mcp.alex-app.fr/mcp` |
-| `ALEX_MCP_API_DOMAIN` | `api.mcp.alex-app.fr` | the API host (`api.legi.e-actes.app` until v0.10.0, moved without redirect), every API path is there |
+| `ALEX_MCP_API_DOMAIN` | `api.mcp.alex-app.fr` | the API host, every API path is there |
 | `ALEX_MCP_CORS_ORIGINS` | `https://$ALEX_MCP_WEB_DOMAIN` (written by `install.sh`) | browser origins allowed to call the API; `application.yml` defaults to `http://localhost:4200` |
 
-Since v0.8.0 the GHCR images and the edge aliases are `mcp-api` / `mcp-web` (Java package `fr.alex_app.mcp`,
+The GHCR images are `alex-mcp-api` / `alex-mcp-web` and the edge aliases `mcp-api` / `mcp-web` (Java package `fr.alex_app.mcp`,
 artifact `mcp_application`). Since v0.9.0 the compose project is `alex_mcp` (containers `alex_mcp-api-1`…),
 the stack lives in `/opt/alex/alex_mcp`, the variables are `ALEX_MCP_*` (`.env`, `install.sh`:
-`ALEX_MCP_IMAGE_TAG`, `ALEX_MCP_REF`…) and the Spring properties `alex.alex_mcp.*`. Kept for the e-actes.app
+`ALEX_MCP_IMAGE_TAG`, `ALEX_MCP_REF`…) and the Spring properties `alex.alex_mcp.*`. Kept for the alex-app.fr
 API, which shares the Postgres instance: the private network `legi_default` and the alias `legi-db-1`
 (docker-compose.prod.yml). The systemd units are `alex-mcp-sync.*`, `alex-mcp-autodeploy.*` and
 `alex-mcp-judilibre-resume.*`; the repository keeps its name.
-The site moved to `mcp.alex-app.fr` in v0.10.0, without redirect, and the API to `api.mcp.alex-app.fr` in v0.10.1: `mcp.e-actes.app`, `legi.e-actes.app` and `api.legi.e-actes.app`
-are no longer served (the MCP token audience is now `https://mcp.alex-app.fr`, `ALEX_MCP_AUTH_RESOURCE`).
+The MCP token audience is `https://mcp.alex-app.fr` (`ALEX_MCP_AUTH_RESOURCE`).
 
 ### Temporary private site (password gate)
 
@@ -84,7 +83,7 @@ To make it public again: set `SITE_AUTH=/dev/null` in `.env` (or remove the line
 
 ## Database
 
-Postgres database `legi`, user `legi` (the e-actes.app API shares the instance with its own `eactes` schema
+Postgres database `legi`, user `legi` (the alex-app.fr API shares the instance with its own `alex` schema
 and user: never touched from here). Schemas: `alex_mcp_legi` (Légifrance from the DILA archives),
 `alex_mcp_judilibre` (the JUDILIBRE copy), `alex_mcp` (Flyway history and technical tables); `public` is
 kept empty. The application sets its own search_path, so `ALEX_MCP_DB_URL` names the database only
@@ -103,7 +102,7 @@ keeps a full copy in the `alex_mcp_judilibre` schema, with its replay archives i
   (~1 h 15 of download); `alex-mcp-judilibre-resume.timer` resumes it hourly if it stopped (exit 75 = paused,
   incomplete or yielded: resumed later);
 - then `sync` applies the JUDILIBRE delta nightly, and the /stats check on Sundays;
-- status (needs an e-actes token): `GET /judilibre-copie/status`; same alerts as the `judilibreCopie` health
+- status (needs an Alex token): `GET /judilibre-copie/status`; same alerts as the `judilibreCopie` health
   indicator (`WARNING`, served 200). In SQL: `SELECT jurisdiction, status, received, expected FROM alex_mcp_judilibre.slice`;
 - replay without the API: `docker compose run --rm importer reimport judilibre` (rebuilds the ES index too
   when it is enabled);
@@ -186,10 +185,10 @@ Health: `https://api.mcp.alex-app.fr/healthz/readiness` (api + Postgres + Elasti
 MCP server: `https://mcp.alex-app.fr/mcp` (also
 `https://api.mcp.alex-app.fr/mcp`) — it lives in the api container (`fr.alex_app.mcp.mcp`), the edge only
 routes `/mcp*` to `mcp-api` (tools, clients and coverage in [docs/MCP.md](docs/MCP.md)). `POST /mcp` is
-authorized by **e-actes.app account tokens**: DPoP-bound ES256 access tokens issued by
-`https://api.e-actes.app` (`ALEX_MCP_AUTH_ISSUER`, JWKS at `<issuer>/.well-known/jwks.json`), resource
+authorized by **alex-app.fr account tokens**: DPoP-bound ES256 access tokens issued by
+`https://api.alex-app.fr` (`ALEX_MCP_AUTH_ISSUER`, JWKS at `<issuer>/.well-known/jwks.json`), resource
 `https://mcp.alex-app.fr`, scope `mcp:tools`, roles `CUSTOMER`/`FREEBIE` — verified offline by
-`fr.alex_app.mcp.auth` (e-actes.app/DESIGN.md §2); anonymous calls get `401` + a `DPoP` challenge, only the
+`fr.alex_app.mcp.auth` (alex-app.fr DESIGN.md §2); anonymous calls get `401` + a `DPoP` challenge, only the
 `GET /mcp` card is public. Its JUDILIBRE answers are cached in-process 1 day (saves the PISTE quota).
 `docker compose logs -f api | grep mcp:` shows one line per tool call (IP, account/device, tool, duration —
 never the query, never the token).

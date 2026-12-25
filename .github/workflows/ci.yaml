@@ -110,23 +110,23 @@ jobs:
         with:
           cleanup: false
 
-      - name: Build mcp-api (not pushed)
+      - name: Build alex-mcp-api (not pushed)
         uses: docker/build-push-action@v7
         with:
           context: backend
           load: true
           provenance: false
-          tags: mcp-api:ci
+          tags: alex-mcp-api:ci
           cache-from: type=gha,scope=api
 
-      - name: Build mcp-web (not pushed)
+      - name: Build alex-mcp-web (not pushed)
         uses: docker/build-push-action@v7
         with:
           context: frontend
           load: true
           provenance: false
-          tags: mcp-web:ci
+          tags: alex-mcp-web:ci
           cache-from: type=gha,scope=web
 
       - name: Smoke test
-        run: scripts/ci_smoke.sh mcp-api:ci mcp-web:ci
+        run: scripts/ci_smoke.sh alex-mcp-api:ci alex-mcp-web:ci

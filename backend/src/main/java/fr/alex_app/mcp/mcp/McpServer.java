@@ -29,23 +29,23 @@ import tools.jackson.databind.node.ObjectNode;
  * HTTP » réduit aux réponses JSON : méthodes initialize, ping, tools/list, tools/call (lots acceptés),
  * sans session ni flux SSE.
  *
- * Accès autorisé, non anonyme : chaque POST présente un jeton d'accès e-actes et sa preuve DPoP, vérifiés par
+ * Accès autorisé, non anonyme : chaque POST présente un jeton d'accès Alex et sa preuve DPoP, vérifiés par
  * {@link fr.alex_app.mcp.auth.McpAuthFilter} (resource {@code https://mcp.alex-app.fr}, scope
- * {@code mcp:tools}, rôles {@code CUSTOMER} ou {@code FREEBIE}) — e-actes.app/DESIGN.md §2. Le GET reste
+ * {@code mcp:tools}, rôles {@code CUSTOMER} ou {@code FREEBIE}) — alex-app.fr DESIGN.md §2. Le GET reste
  * public : c'est la carte de visite.
  *
  * Les outils ({@link LegifranceTools}, {@link JudilibreTools}) interrogent les mêmes services que l'API :
  * Légifrance depuis les données ouvertes DILA, Judilibre via le proxy PISTE (quota limité — d'où le cache
  * de {@link JudilibreUpstream} et les consignes aux assistants dans les instructions). Port du serveur
- * MCP du plugin Obsidian e-actes (src/mcp/). Le journal ne garde que l'adresse IP, l'identité du compte
+ * MCP du plugin Obsidian Alex (src/mcp/). Le journal ne garde que l'adresse IP, l'identité du compte
  * appelant ({@code sub}, {@code sid}), le nom de l'outil, la durée et l'erreur — jamais la requête, jamais
  * le jeton ni la preuve.
  */
 @RestController
 public class McpServer {
 
-    /** Nom du serveur (serverInfo de initialize ; préfixe des outils côté assistant : mcp__mcp-e-actes__…). */
-    static final String SERVER_NAME = "mcp-e-actes";
+    /** Nom du serveur (serverInfo de initialize ; préfixe des outils côté assistant : mcp__mcp-alex-app__…). */
+    static final String SERVER_NAME = "mcp-alex-app";
 
     /** Versions du protocole acceptées, par préférence (celle demandée est rendue si connue). */
     static final List<String> SUPPORTED_VERSIONS = List.of("2025-06-18", "2025-03-26", "2024-11-05");
@@ -115,8 +115,8 @@ public class McpServer {
         card.put("protocol", "MCP (Model Context Protocol) — JSON-RPC 2.0 sur HTTP, réponses JSON "
                 + "(pas de session ni de flux SSE)");
         card.put("endpoint", "POST /mcp");
-        card.put("auth", "jeton d'accès e-actes + preuve DPoP : en-têtes « Authorization: DPoP <jeton> » et "
-                + "« DPoP <preuve> ». Délivré par https://api.e-actes.app pour le compte e-actes "
+        card.put("auth", "jeton d'accès Alex + preuve DPoP : en-têtes « Authorization: DPoP <jeton> » et "
+                + "« DPoP <preuve> ». Délivré par https://api.alex-app.fr pour le compte Alex "
                 + "(scope mcp:tools, rôles CUSTOMER ou FREEBIE) ; GET /mcp et la documentation restent publics.");
         card.set("tools", toolsArray(true));
         card.put("docs", "https://github.com/eflorent2020/legi.e-actes.app/blob/main/docs/MCP.md");

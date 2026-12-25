@@ -3,7 +3,7 @@ package fr.alex_app.mcp.auth;
 import jakarta.servlet.http.HttpServletRequest;
 
 /**
- * L'identité d'un appel autorisé, telle que la design des services la rend lisible (e-actes.app/DESIGN.md §2.7) :
+ * L'identité d'un appel autorisé, telle que la design des services la rend lisible (alex-app.fr DESIGN.md §2.7) :
  * {@code sub} = l'utilisateur (UUID), {@code sid} = l'appareil (le grant). Le jeton et la preuve DPoP ne sont
  * jamais conservés ni journalisés.
  */

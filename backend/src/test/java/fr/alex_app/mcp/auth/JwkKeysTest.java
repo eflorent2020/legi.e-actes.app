@@ -16,19 +16,19 @@ import com.nimbusds.jose.jwk.Curve;
 import com.nimbusds.jose.jwk.gen.RSAKeyGenerator;
 
 /**
- * Le rythme de chargement du JWKS (e-actes.app/DESIGN.md §2.3) : le jeu de clés est gardé dix minutes au plus,
+ * Le rythme de chargement du JWKS (alex-app.fr DESIGN.md §2.3) : le jeu de clés est gardé dix minutes au plus,
  * un {@code kid} inconnu déclenche une relecture — une par minute seulement, les clés tournant à l'heure et non
  * à la seconde — et une panne de l'émetteur ne fait jamais sauter les clés déjà connues.
  */
 class JwkKeysTest {
 
     private final TestClock clock = new TestClock();
-    private final Eactes eactes = new Eactes(clock);
+    private final Alex alex = new Alex(clock);
     private FakeJwks jwks;
 
     @BeforeEach
     void startIssuer() {
-        jwks = new FakeJwks().publish(eactes.idpKey().toPublicJWK());
+        jwks = new FakeJwks().publish(alex.idpKey().toPublicJWK());
     }
 
     @AfterEach
@@ -38,8 +38,8 @@ class JwkKeysTest {
 
     @Test
     void loadsTheKeySetOnceAndKeepsItTenMinutes() {
-        JwkKeys keys = eactes.keys(jwks, clock);
-        String kid = eactes.idpKey().getKeyID();
+        JwkKeys keys = alex.keys(jwks, clock);
+        String kid = alex.idpKey().getKeyID();
 
         assertNotNull(keys.get(kid));
         assertNotNull(keys.get(kid));
@@ -56,7 +56,7 @@ class JwkKeysTest {
 
     @Test
     void refetchesOnAnUnknownKidAtMostOncePerMinute() {
-        JwkKeys keys = eactes.keys(jwks, clock);
+        JwkKeys keys = alex.keys(jwks, clock);
 
         assertNull(keys.get("kid-pas-encore-publie"), "la première lecture inconnu recharge, puis cherche");
         assertEquals(1, jwks.hits());
@@ -66,7 +66,7 @@ class JwkKeysTest {
         assertEquals(1, jwks.hits(), "moins d'une minute : pas de relecture pour un kid inconnu");
 
         // l'API a redémarré avec une clé neuve, publiée depuis
-        var rotated = Eactes.key("kid-rotation", Curve.P_256);
+        var rotated = Alex.key("kid-rotation", Curve.P_256);
         jwks.publish(rotated.toPublicJWK());
         clock.advance(Duration.ofSeconds(31));
         assertNotNull(keys.get(rotated.getKeyID()), "la clé tournante est retrouvée à la minute suivante");
@@ -75,8 +75,8 @@ class JwkKeysTest {
 
     @Test
     void keepsCachedKeysAndRefusesUnknownOnesWhenTheIssuerIsDown() {
-        JwkKeys keys = eactes.keys(jwks, clock);
-        String kid = eactes.idpKey().getKeyID();
+        JwkKeys keys = alex.keys(jwks, clock);
+        String kid = alex.idpKey().getKeyID();
         assertNotNull(keys.get(kid));
 
         jwks.status(503);
@@ -93,8 +93,8 @@ class JwkKeysTest {
     @Test
     void servesAStaleKeyAtOnceAndRefreshesInTheBackgroundOnlyOnce() {
         List<Runnable> queued = new ArrayList<>();
-        JwkKeys keys = eactes.keys(jwks, clock, queued::add);
-        String kid = eactes.idpKey().getKeyID();
+        JwkKeys keys = alex.keys(jwks, clock, queued::add);
+        String kid = alex.idpKey().getKeyID();
         assertNotNull(keys.get(kid));   // kid inconnu au départ : relecture sur place
         assertEquals(1, jwks.hits());
 
@@ -112,12 +112,12 @@ class JwkKeysTest {
 
     @Test
     void ignoresAnythingThatIsNotAPublicP256Key() throws Exception {
-        JwkKeys keys = eactes.keys(jwks, clock);
+        JwkKeys keys = alex.keys(jwks, clock);
 
         // une partie privée publiée par erreur : la clé ne doit pas entrer dans le cache
-        jwks.publishRaw("{\"keys\":[" + eactes.idpKey().toJSONString() + "]}");
+        jwks.publishRaw("{\"keys\":[" + alex.idpKey().toJSONString() + "]}");
         clock.advance(Duration.ofMinutes(11));
-        assertNull(keys.get(eactes.idpKey().getKeyID()), "une clé privée n'est jamais une clé de vérification");
+        assertNull(keys.get(alex.idpKey().getKeyID()), "une clé privée n'est jamais une clé de vérification");
 
         var rsa = new RSAKeyGenerator(2048).keyID("rsa-1").generate();
         clock.advance(Duration.ofMinutes(11));
@@ -127,8 +127,8 @@ class JwkKeysTest {
 
     @Test
     void toleratesAJunkOrOversizedKeySet() {
-        JwkKeys keys = eactes.keys(jwks, clock);
-        String kid = eactes.idpKey().getKeyID();
+        JwkKeys keys = alex.keys(jwks, clock);
+        String kid = alex.idpKey().getKeyID();
         assertNotNull(keys.get(kid));
 
         clock.advance(Duration.ofMinutes(11));

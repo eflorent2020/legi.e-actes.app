@@ -22,7 +22,7 @@ import tools.jackson.databind.ObjectMapper;
 
 /**
  * GET /judilibre-copie/status : l'état de la copie JUDILIBRE, hors contrat JUDILIBRE (docs/JUDILIBRE-importer.md
- * §11). Protégée par le filtre d'authentification e-actes (alex.alex_mcp.auth.protect). Le même état nourrit
+ * §11). Protégée par le filtre d'authentification Alex (alex.alex_mcp.auth.protect). Le même état nourrit
  * l'indicateur de santé {@code judilibreCopie} : WARNING (HTTP 200) quand une alerte est levée — une copie en
  * retard ne doit pas faire redémarrer l'API ni la déclarer indisponible.
  */

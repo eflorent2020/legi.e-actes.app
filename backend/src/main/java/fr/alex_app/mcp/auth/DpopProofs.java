@@ -21,7 +21,7 @@ import com.nimbusds.jwt.JWTClaimsSet;
 import com.nimbusds.jwt.SignedJWT;
 
 /**
- * La preuve DPoP qui accompagne le jeton (e-actes.app/DESIGN.md §2.5, RFC 9449) : elle prouve que l'appelant
+ * La preuve DPoP qui accompagne le jeton (alex-app.fr DESIGN.md §2.5, RFC 9449) : elle prouve que l'appelant
  * possède la clé privée à laquelle le jeton est lié. Seule une preuve {@code ES256} signée par une clé publique
  * P-256 est acceptée ; le {@code jti} ne sert qu'une fois.
  *
