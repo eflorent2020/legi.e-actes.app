@@ -328,6 +328,10 @@ Démarre dès la fin de l'étape A. Les phases B1 à B3 laissent l'API en `live`
 (détail au §6 de la conception) : texte 0,26 → 0,73, filtres 0 → 1, visa 0,37 → 0,63 (mesuré le 2026-12-25 après la
 reconstruction de l'index avec le visa brut). Chaque nouvelle version remet à zéro la mesure `shadow` (par `translation_version`).
 
+*Traduction version 3 (2026-12-25)* : la phrase exacte sur un champ `text_exact` (tout le texte), accents gardés
+comme au live ; simulée à 0,95 sur huit requêtes exactes (0,49 en v2). Reconstruction de l'index à la mise en
+production (`document_version` 3), puis mesure sur l'index réel.
+
 ### Suivi tant que le trafic est faible
 
 - Lire de temps en temps le bloc `shadow` du statut et `judilibre.shadow_miss` : tant qu'une catégorie est
