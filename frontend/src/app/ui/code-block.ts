@@ -12,7 +12,7 @@ import 'prismjs/components/prism-yaml';
  * et recalculée à l'identique dans le navigateur : l'HTML hydraté ne bouge pas.
  */
 @Component({
-  selector: 'legi-code',
+  selector: 'alex-mcp-code',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [],
   template: `

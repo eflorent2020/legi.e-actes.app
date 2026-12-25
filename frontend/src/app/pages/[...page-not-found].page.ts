@@ -87,7 +87,7 @@ export const routeMeta: RouteMeta = {
             <li>
               @let href = parse(link.to);
               <a [routerLink]="href.route" [fragment]="href.fragment">
-                <legi-icon [name]="link.icon" [size]="16" />
+                <alex-mcp-icon [name]="link.icon" [size]="16" />
                 {{ link.label }}
                 <span class="mono">{{ link.to }}</span>
               </a>
@@ -97,7 +97,7 @@ export const routeMeta: RouteMeta = {
 
         <div class="cluster">
           <a class="btn btn--primary" [routerLink]="ROUTES.accueil">
-            <legi-icon name="arrow-left" [size]="16" />
+            <alex-mcp-icon name="arrow-left" [size]="16" />
             Retour à l’accueil
           </a>
           <a class="btn btn--ghost" [href]="brokenHref">Signaler un lien cassé</a>

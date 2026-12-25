@@ -82,7 +82,7 @@ export const routeMeta: RouteMeta = {
           <div class="cluster" style="margin-top:1.75rem">
             <a class="btn btn--primary btn--lg" [routerLink]="ROUTES.fonctionnalites">
               Ce que votre assistant peut lire
-              <legi-icon name="arrow-right" [size]="18" />
+              <alex-mcp-icon name="arrow-right" [size]="18" />
             </a>
             <a class="btn btn--secondary btn--lg" [routerLink]="ROUTES.tarifs">
               Voir les offres
@@ -91,17 +91,17 @@ export const routeMeta: RouteMeta = {
 
           <ul class="ticks" style="margin-top:2rem">
             <li>
-              <legi-icon name="check" [size]="18" />
+              <alex-mcp-icon name="check" [size]="18" />
               <span><strong>Le texte officiel</strong>, mis à jour chaque jour, sans réécriture.</span>
             </li>
             <li>
-              <legi-icon name="check" [size]="18" />
+              <alex-mcp-icon name="check" [size]="18" />
               <span><strong>Seules des questions de droit sortent</strong> : jamais le contenu de vos dossiers.</span>
             </li>
           </ul>
         </div>
 
-        <legi-console />
+        <alex-mcp-console />
       </div>
     </section>
 
@@ -123,7 +123,7 @@ export const routeMeta: RouteMeta = {
     <!-- Promesses ----------------------------------------------------------->
     <section class="section">
       <div class="wrap">
-        <legi-section-head
+        <alex-mcp-section-head
           eyebrow="Pourquoi le brancher"
           title="Un assistant qui cite de mémoire est un risque professionnel"
           text="Ses connaissances s'arrêtent à une date, mélangent les versions d'un article, et il peut citer avec aplomb un arrêt qui n'existe pas. Le remède n'est pas de lui faire confiance : c'est de lui faire lire la source."
@@ -132,7 +132,7 @@ export const routeMeta: RouteMeta = {
           @for (pillar of pillars; track pillar.title) {
             <article class="card">
               <span class="card__icon">
-                <legi-icon [name]="pillar.icon" [size]="22" />
+                <alex-mcp-icon [name]="pillar.icon" [size]="22" />
               </span>
               <h3>{{ pillar.title }}</h3>
               <p>{{ pillar.text }}</p>
@@ -145,7 +145,7 @@ export const routeMeta: RouteMeta = {
     <!-- Fonctionnalités ----->
     <section class="band section" aria-labelledby="accueil-fonctionnalites">
       <div class="wrap">
-        <legi-section-head
+        <alex-mcp-section-head
           headingId="accueil-fonctionnalites"
           eyebrow="Ce que l'assistant peut faire"
           title="Les recherches d'un collaborateur, en quelques secondes"
@@ -153,13 +153,13 @@ export const routeMeta: RouteMeta = {
         />
         <div class="grid grid--3">
           @for (feature of preview; track feature.title) {
-            <legi-mini-card [feature]="feature" />
+            <alex-mcp-mini-card [feature]="feature" />
           }
         </div>
         <p style="margin-top:2rem">
           <a class="textlink" [routerLink]="ROUTES.fonctionnalites">
             Les outils de l’assistant, un par un
-            <legi-icon name="arrow-right" [size]="16" />
+            <alex-mcp-icon name="arrow-right" [size]="16" />
           </a>
         </p>
       </div>
@@ -168,7 +168,7 @@ export const routeMeta: RouteMeta = {
     <!-- Sources ----------->
     <section class="section" aria-labelledby="accueil-sources">
       <div class="wrap">
-        <legi-section-head
+        <alex-mcp-section-head
           headingId="accueil-sources"
           eyebrow="Sources"
           title="Deux sources officielles, rien d'autre"
@@ -177,7 +177,7 @@ export const routeMeta: RouteMeta = {
         <div class="grid grid--2">
           <article class="card card--accent">
             <span class="card__icon">
-              <legi-icon name="book" [size]="22" />
+              <alex-mcp-icon name="book" [size]="22" />
             </span>
             <h3>Légifrance, les codes et les lois</h3>
             <p>
@@ -193,7 +193,7 @@ export const routeMeta: RouteMeta = {
 
           <article class="card card--accent">
             <span class="card__icon card__icon--accent">
-              <legi-icon name="landmark" [size]="22" />
+              <alex-mcp-icon name="landmark" [size]="22" />
             </span>
             <h3>Judilibre, les décisions de justice</h3>
             <p>
@@ -210,7 +210,7 @@ export const routeMeta: RouteMeta = {
         <p style="margin-top:2rem">
           <a class="textlink" [routerLink]="ROUTES.sources">
             Ce que chaque source contient, et ce qu’elle ne contient pas
-            <legi-icon name="arrow-right" [size]="16" />
+            <alex-mcp-icon name="arrow-right" [size]="16" />
           </a>
         </p>
       </div>
@@ -221,7 +221,7 @@ export const routeMeta: RouteMeta = {
       <div class="wrap">
         <div class="grid grid--sidebar grid--sidebar--reverse">
           <div>
-            <legi-section-head
+            <alex-mcp-section-head
               headingId="accueil-mcp"
               eyebrow="Avec e-actes.app"
               title="Dans votre cabinet, sur un dossier anonymisé"
@@ -229,29 +229,29 @@ export const routeMeta: RouteMeta = {
             />
             <ul class="ticks">
               <li>
-                <legi-icon name="check" [size]="18" />
+                <alex-mcp-icon name="check" [size]="18" />
                 <span>Critique des conclusions : textes vérifiés à la date de l'acte, jurisprudence contraire recherchée.</span>
               </li>
               <li>
-                <legi-icon name="check" [size]="18" />
+                <alex-mcp-icon name="check" [size]="18" />
                 <span>Vers ce serveur ne partent que des références et des questions de droit, jamais un nom.</span>
               </li>
               <li>
-                <legi-icon name="check" [size]="18" />
+                <alex-mcp-icon name="check" [size]="18" />
                 <span>Sans e-actes.app, le serveur se branche sur tout assistant compatible MCP.</span>
               </li>
             </ul>
             <p style="margin-top:1.75rem">
               <a class="btn btn--onDark" [href]="links.eactes" rel="noopener">
                 Découvrir e-actes.app
-                <legi-icon name="external" [size]="16" />
+                <alex-mcp-icon name="external" [size]="16" />
               </a>
             </p>
           </div>
 
           <div>
-            <legi-code lang="échange" caption="Ce que fait l’assistant, sur la copie anonymisée" [code]="exchange" />
-            <legi-code
+            <alex-mcp-code lang="échange" caption="Ce que fait l’assistant, sur la copie anonymisée" [code]="exchange" />
+            <alex-mcp-code
               lang="json"
               caption="Sans e-actes.app : l’adresse à déclarer dans votre assistant"
               [code]="mcpConfig"
@@ -264,7 +264,7 @@ export const routeMeta: RouteMeta = {
     <!-- Pour qui -------->
     <section class="section">
       <div class="wrap">
-        <legi-section-head
+        <alex-mcp-section-head
           eyebrow="Pour qui"
           title="Avocats d'abord, et ceux qui travaillent avec eux"
           text="L'article à sa date, la décision qui l'applique, la référence qui permet de vérifier : chaque métier du droit y trouve sa question."
@@ -273,7 +273,7 @@ export const routeMeta: RouteMeta = {
           @for (audience of audiences; track audience.id) {
             <a class="card card--link" [routerLink]="ROUTES.pourQui" [fragment]="audience.id">
               <span class="card__icon">
-                <legi-icon [name]="audience.icon" [size]="20" />
+                <alex-mcp-icon [name]="audience.icon" [size]="20" />
               </span>
               <h4>{{ audience.label }}</h4>
               <p>{{ audience.title }}</p>
@@ -286,7 +286,7 @@ export const routeMeta: RouteMeta = {
     <!-- Tarifs ------>
     <section class="band section" aria-labelledby="accueil-tarifs">
       <div class="wrap">
-        <legi-section-head
+        <alex-mcp-section-head
           headingId="accueil-tarifs"
           eyebrow="Tarifs"
           title="Trois mois pour essayer, puis un prix simple"
@@ -294,13 +294,13 @@ export const routeMeta: RouteMeta = {
         />
         <div class="plans">
           @for (plan of plans; track plan.id) {
-            <legi-plan-card [plan]="plan" />
+            <alex-mcp-plan-card [plan]="plan" />
           }
         </div>
         <p style="margin-top:2.25rem">
           <a class="textlink" [routerLink]="ROUTES.tarifs">
             Comparer les offres
-            <legi-icon name="arrow-right" [size]="16" />
+            <alex-mcp-icon name="arrow-right" [size]="16" />
           </a>
         </p>
       </div>
@@ -309,8 +309,8 @@ export const routeMeta: RouteMeta = {
     <!-- FAQ ------>
     <section class="section">
       <div class="wrap wrap--narrow">
-        <legi-section-head eyebrow="Questions" title="Ce que demandent les confrères" />
-        <legi-faq [items]="faq" />
+        <alex-mcp-section-head eyebrow="Questions" title="Ce que demandent les confrères" />
+        <alex-mcp-faq [items]="faq" />
       </div>
     </section>
 
@@ -325,7 +325,7 @@ export const routeMeta: RouteMeta = {
               Nous ouvrons votre accès, vous déclarez une adresse dans votre assistant, et vous vérifiez
               vous-même les références qu’il vous rend.
             </p>
-            <p style="margin-top:1.25rem"><legi-api-status /></p>
+            <p style="margin-top:1.25rem"><alex-mcp-api-status /></p>
           </div>
           <div class="cta__actions">
             <a class="btn btn--primary btn--lg" [href]="accessHref">

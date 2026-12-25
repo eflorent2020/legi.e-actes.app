@@ -94,7 +94,7 @@ export const routeMeta: RouteMeta = {
     }
   `,
   template: `
-    <legi-page-hero
+    <alex-mcp-page-hero
       crumb="Ressources"
       eyebrow="Guides et actualités"
       title="Faire travailler votre assistant sur le droit"
@@ -112,7 +112,7 @@ export const routeMeta: RouteMeta = {
           </button>
         }
       </div>
-    </legi-page-hero>
+    </alex-mcp-page-hero>
 
     <section class="section">
       <div class="wrap">
@@ -137,7 +137,7 @@ export const routeMeta: RouteMeta = {
                 <p class="res__more">
                   <a class="textlink" [routerLink]="['/ressources', item.slug]">
                     Lire
-                    <legi-icon name="arrow-right" [size]="15" />
+                    <alex-mcp-icon name="arrow-right" [size]="15" />
                   </a>
                 </p>
               </article>
@@ -147,23 +147,23 @@ export const routeMeta: RouteMeta = {
           </div>
 
           <aside class="sticky-side">
-            <legi-section-head eyebrow="Pour aller plus loin" title="Ailleurs sur le site" />
+            <alex-mcp-section-head eyebrow="Pour aller plus loin" title="Ailleurs sur le site" />
             <ul class="anchor-list">
               <li>
                 <a [routerLink]="ROUTES.fonctionnalites" fragment="mcp">
-                  <legi-icon name="spark" [size]="15" />
+                  <alex-mcp-icon name="spark" [size]="15" />
                   Ce que votre assistant peut lire
                 </a>
               </li>
               <li>
                 <a [routerLink]="ROUTES.sources">
-                  <legi-icon name="book" [size]="15" />
+                  <alex-mcp-icon name="book" [size]="15" />
                   Les sources et leurs limites
                 </a>
               </li>
               <li>
                 <a [href]="links.eactes" rel="noopener">
-                  <legi-icon name="external" [size]="15" />
+                  <alex-mcp-icon name="external" [size]="15" />
                   e-actes.app pour Obsidian
                 </a>
               </li>
