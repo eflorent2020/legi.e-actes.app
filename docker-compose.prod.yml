@@ -6,10 +6,18 @@
 # - api and web join the shared edge network under the aliases deploy/caddy/mcp.caddy proxies to.
 #   db and es stay on this stack's private network: the edge network is flat and shared with other stacks.
 # - Resource caps: the host (12 cores / 31 GB) also runs PianoML and the OCR API.
+# - Compatibility with the e-actes.app API (another stack, another repository): it joins this stack's private
+#   network as the external network `legi_default` and reaches Postgres as `legi-db-1` (its EACTES_DB_URL).
+#   The project is called alex_mcp since v0.9.0, so the network keeps its former name (created by install.sh
+#   when missing) and db keeps the former container name as an alias. Debt: drop both once e-actes points
+#   at the new names.
 
 services:
   db:
     ports: !reset []
+    networks:
+      default:
+        aliases: ["legi-db-1"]   # e-actes.app: EACTES_DB_URL=jdbc:postgresql://legi-db-1:5432/legi (see above)
     mem_limit: ${PG_MEM_LIMIT:-4g}
     cpus: ${PG_CPUS:-3}
 
@@ -41,6 +49,10 @@ services:
         aliases: ["mcp-web"]
 
 networks:
+  # This stack's private network, under its pre-alex_mcp name (e-actes.app joins it, see above).
+  default:
+    name: legi_default
+    external: true
   edge:
     external: true
     name: ${EDGE_NETWORK:?set EDGE_NETWORK in .env (the edge Caddy's shared Docker network)}

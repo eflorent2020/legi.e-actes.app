@@ -10,7 +10,7 @@ import fr.alex_app.mcp.judilibre.JudilibreTables;
 
 /**
  * When the copy was last synchronised (last successful delta, else the history date), read from Postgres at
- * most once a minute; stale beyond LEGI_JUDILIBRE_MAX_STALENESS.
+ * most once a minute; stale beyond ALEX_MCP_JUDILIBRE_MAX_STALENESS.
  */
 public final class CopyFreshness implements ShadowComparator.Freshness {
 

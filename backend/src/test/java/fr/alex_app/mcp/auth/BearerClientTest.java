@@ -9,7 +9,7 @@ import org.junit.jupiter.api.Test;
 
 /**
  * Les assistants MCP (client {@code eactes-assistant} : Claude Code, lancé par Claudian) : jetons Bearer, sans {@code cnf} ni preuve (e-actes.app DESIGN.md §1,
- * « Claude Code »). Seuls les clients de {@code legi.auth.bearer-client-ids} y ont droit ; un jeton lié à une clé
+ * « Claude Code »). Seuls les clients de {@code alex.alex_mcp.auth.bearer-client-ids} y ont droit ; un jeton lié à une clé
  * n'est jamais accepté en Bearer, et un jeton sans clé jamais en DPoP.
  */
 class BearerClientTest {

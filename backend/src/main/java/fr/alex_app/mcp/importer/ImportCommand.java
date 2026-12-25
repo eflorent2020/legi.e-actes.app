@@ -34,13 +34,13 @@ import tools.jackson.databind.ObjectMapper;
  * The importer's commands (profile "importer", see McpApplication):
  * <ul>
  * <li>{@code sync [legi|capp|cass]…}: every named dataset (default: all) — its latest full dump if none was
- *     imported yet, then every newer daily delta, oldest first, downloaded into LEGI_DILA_DIR; then
+ *     imported yet, then every newer daily delta, oldest first, downloaded into ALEX_MCP_DILA_DIR; then
  *     Elasticsearch (rebuild after a full import, else the outbox). A dataset that fails does not stop
  *     the others; the command fails at the end.</li>
- * <li>{@code import <archive>…}: the given archives (file names in LEGI_DILA_DIR, or paths), then
+ * <li>{@code import <archive>…}: the given archives (file names in ALEX_MCP_DILA_DIR, or paths), then
  *     Elasticsearch for the datasets they belong to.</li>
  * <li>{@code reimport [legi|capp|cass]…}: fresh full re-import of the named datasets (default: all) — the
- *     latest full dump in LEGI_DILA_DIR and every delta newer than it are applied again (the dataset's
+ *     latest full dump in ALEX_MCP_DILA_DIR and every delta newer than it are applied again (the dataset's
  *     chronology is reset first), then Elasticsearch is rebuilt.</li>
  * <li>{@code reindex}: rebuild the Elasticsearch indices from Postgres.
  * <li>{@code search-sync}: apply the queued changes to Elasticsearch.
@@ -76,9 +76,9 @@ class ImportCommand implements ApplicationRunner, ExitCodeGenerator {
 
     ImportCommand(DataSource dataSource, ObjectMapper json, SearchIndexer search, JdbcTemplate jdbc,
             JudilibreFactory judilibre,
-            @Value("${legi.dila.url}") String dilaUrl, @Value("${legi.capp.url}") String cappUrl,
-            @Value("${legi.cass.url}") String cassUrl, @Value("${legi.dila.dir}") String dir,
-            @Value("${legi.import.threads}") int threads) {
+            @Value("${alex.alex_mcp.dila.url}") String dilaUrl, @Value("${alex.alex_mcp.capp.url}") String cappUrl,
+            @Value("${alex.alex_mcp.cass.url}") String cassUrl, @Value("${alex.alex_mcp.dila.dir}") String dir,
+            @Value("${alex.alex_mcp.import.threads}") int threads) {
         this.dataSource = dataSource;
         this.judilibre = judilibre;
         this.importer = new ArchiveImporter(dataSource, json, threads);
@@ -121,7 +121,7 @@ class ImportCommand implements ApplicationRunner, ExitCodeGenerator {
                 JudilibreSync.Outcome o = judilibre.sync(lock::waiters).full(juris, args.containsOption("resume-only"));
                 exitCode = o.exitCode();
                 if (o == JudilibreSync.Outcome.DONE) {
-                    search.update(Set.of());   // LEGI_JUDILIBRE_INDEX: builds the index, or applies the changes
+                    search.update(Set.of());   // ALEX_MCP_JUDILIBRE_INDEX: builds the index, or applies the changes
                 }
             }
             case "judilibre-check" -> exitCode = judilibre.sync(() -> false)
@@ -145,7 +145,7 @@ class ImportCommand implements ApplicationRunner, ExitCodeGenerator {
                     JudilibreSync.Outcome o = judilibre.sync(() -> false).replay();
                     exitCode = o.exitCode();
                     if (o == JudilibreSync.Outcome.DONE) {
-                        search.update(Set.of(), true);   // LEGI_JUDILIBRE_INDEX: rebuilt from the replayed copy
+                        search.update(Set.of(), true);   // ALEX_MCP_JUDILIBRE_INDEX: rebuilt from the replayed copy
                     }
                 }
                 Set<Dataset> dila = datasets(names.stream().filter(n -> !JUDILIBRE.equals(n)).toList(),
@@ -242,7 +242,7 @@ class ImportCommand implements ApplicationRunner, ExitCodeGenerator {
      * dataset's chronology so no archive is skipped, apply the plan, rebuild its search indices.
      * The FULL flow empties and refills the tables in one transaction, so the API keeps serving the
      * old data until it commits; each delta commits in turn. The archives must already be in
-     * LEGI_DILA_DIR (a previous {@code sync} downloaded them).
+     * ALEX_MCP_DILA_DIR (a previous {@code sync} downloaded them).
      */
     private void reimport(Set<Dataset> wanted) throws Exception {
         Set<Dataset> fulls = EnumSet.noneOf(Dataset.class);

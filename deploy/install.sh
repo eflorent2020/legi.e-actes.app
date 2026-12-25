@@ -1,11 +1,11 @@
 #!/usr/bin/env bash
 # Install or update mcp.e-actes.app ON THE HOST, behind its shared edge Caddy (DEPLOY.md). As root, e.g.:
 #   ssh root@poney.pianoml.org 'bash -s' < deploy/install.sh                        # follow :main
-#   ssh root@poney.pianoml.org 'LEGI_IMAGE_TAG=1.0.0 bash -s' < deploy/install.sh   # pin a release
+#   ssh root@poney.pianoml.org 'ALEX_MCP_IMAGE_TAG=1.0.0 bash -s' < deploy/install.sh   # pin a release
 # Idempotent. Steps (each one checks before it changes anything):
 #   1. prerequisites: the edge Caddyfile imports sites/*.caddy, edge network + Caddy container exist,
 #      both DNS names point here
-#   2. compose files + Caddy site fetched from GitHub (LEGI_REF); .env created once (generated passwords,
+#   2. compose files + Caddy site fetched from GitHub (ALEX_MCP_REF); .env created once (generated passwords,
 #      chmod 600), on updates only the image lines are rewritten; data directories on the host disk
 #   3. docker compose pull + up (never builds on the host), wait until every service is healthy
 #   4. nightly sync: systemd legi-sync.service + legi-sync.timer installed and enabled
@@ -15,14 +15,14 @@
 #   7. autodeploy: /usr/local/sbin/legi-autodeploy + its timer, enabled once the checks above have passed
 set -euo pipefail
 
-REPO=${LEGI_REPO:-eflorent2020/legi.e-actes.app}
-REF=${LEGI_REF:-main}                             # git ref for the compose files + Caddy site
-IMAGE_TAG=${LEGI_IMAGE_TAG:-main}                 # :main follows main; pin X.Y.Z for releases
-DIR=${LEGI_DIR:-/opt/legi}
-WEB_DOMAIN=${LEGI_WEB_DOMAIN:-mcp.e-actes.app}
-API_DOMAIN=${LEGI_API_DOMAIN:-api.legi.e-actes.app}
-LEGACY_DOMAIN=${LEGI_LEGACY_DOMAIN:-legi.e-actes.app}   # former site domain: 301 to $WEB_DOMAIN, /mcp* still answers
-DATA_DIR=${LEGI_DATA_DIR:-$DIR/data}
+REPO=${ALEX_MCP_REPO:-eflorent2020/legi.e-actes.app}
+REF=${ALEX_MCP_REF:-main}                             # git ref for the compose files + Caddy site
+IMAGE_TAG=${ALEX_MCP_IMAGE_TAG:-main}                 # :main follows main; pin X.Y.Z for releases
+DIR=${ALEX_MCP_DIR:-/opt/alex/alex_mcp}
+WEB_DOMAIN=${ALEX_MCP_WEB_DOMAIN:-mcp.e-actes.app}
+API_DOMAIN=${ALEX_MCP_API_DOMAIN:-api.legi.e-actes.app}
+LEGACY_DOMAIN=${ALEX_MCP_LEGACY_DOMAIN:-legi.e-actes.app}   # former site domain: 301 to $WEB_DOMAIN, /mcp* still answers
+DATA_DIR=${ALEX_MCP_DATA_DIR:-$DIR/data}
 CADDY_DIR=${CADDY_DIR:-/opt/pianoml/edge/caddy}
 CADDY_CONTAINER=${CADDY_CONTAINER:-pianoml-edge-caddy-1}
 EDGE_NETWORK=${EDGE_NETWORK:-pianoml-edge}
@@ -39,6 +39,8 @@ log "1. prerequisites"
 grep -q '^[[:space:]]*import sites/\*\.caddy' "$CADDY_DIR/Caddyfile" \
     || die "$CADDY_DIR/Caddyfile does not import sites/*.caddy"
 docker network inspect "$EDGE_NETWORK" >/dev/null 2>&1 || die "docker network $EDGE_NETWORK missing"
+# The stack's private network keeps its former name for e-actes.app (docker-compose.prod.yml): external, so created here.
+docker network inspect legi_default >/dev/null 2>&1 || docker network create legi_default >/dev/null
 [ "$(docker inspect -f '{{.State.Running}}' "$CADDY_CONTAINER" 2>/dev/null)" = true ] \
     || die "Caddy container $CADDY_CONTAINER is not running"
 for domain in "$WEB_DOMAIN" "$API_DOMAIN"; do
@@ -80,14 +82,14 @@ if [ ! -f .env ]; then
     umask 077
     cat > .env <<ENV
 # Created by deploy/install.sh on $(date -u +%Y-%m-%dT%H:%M:%SZ). Reference: .env.example
-COMPOSE_PROJECT_NAME=legi
+COMPOSE_PROJECT_NAME=alex_mcp
 COMPOSE_FILE=docker-compose.yml:docker-compose.prod.yml
 EDGE_NETWORK=$EDGE_NETWORK
-LEGI_DATA_DIR=$DATA_DIR
+ALEX_MCP_DATA_DIR=$DATA_DIR
 POSTGRES_PASSWORD=$(openssl rand -hex 24)
 ELASTIC_PASSWORD=$(openssl rand -hex 24)
-LEGI_API_URL=https://$API_DOMAIN
-LEGI_CORS_ORIGINS=https://$WEB_DOMAIN
+ALEX_MCP_API_URL=https://$API_DOMAIN
+ALEX_MCP_CORS_ORIGINS=https://$WEB_DOMAIN
 # Host: 12 cores / 31 GB shared with PianoML and the OCR API.
 ES_HEAP=3g
 ES_MEM_LIMIT=6g
@@ -101,17 +103,17 @@ ENV
 else
     echo "kept existing .env"
 fi
-set_env LEGI_API_IMAGE "$API_IMAGE"
-set_env LEGI_WEB_IMAGE "$WEB_IMAGE"
+set_env ALEX_MCP_API_IMAGE "$API_IMAGE"
+set_env ALEX_MCP_WEB_IMAGE "$WEB_IMAGE"
 # A domain move has to reach the running containers too: .env is created once and kept afterwards, so
 # without these two lines the API would still advertise, and the browser would still be allowed, the
 # old origin only.
-set_env LEGI_API_URL "https://$API_DOMAIN"
-set_env LEGI_CORS_ORIGINS "https://$WEB_DOMAIN"
+set_env ALEX_MCP_API_URL "https://$API_DOMAIN"
+set_env ALEX_MCP_CORS_ORIGINS "https://$WEB_DOMAIN"
 # The JUDILIBRE proxy credentials (a PISTE app subscribed to JUDILIBRE), when passed in install.sh's
 # environment; .env keeps them afterwards (they never live in the repository).
-if [ -n "${LEGI_JUDILIBRE_CLIENT_ID:-}" ]; then set_env LEGI_JUDILIBRE_CLIENT_ID "$LEGI_JUDILIBRE_CLIENT_ID"; fi
-if [ -n "${LEGI_JUDILIBRE_CLIENT_SECRET:-}" ]; then set_env LEGI_JUDILIBRE_CLIENT_SECRET "$LEGI_JUDILIBRE_CLIENT_SECRET"; fi
+if [ -n "${ALEX_MCP_JUDILIBRE_CLIENT_ID:-}" ]; then set_env ALEX_MCP_JUDILIBRE_CLIENT_ID "$ALEX_MCP_JUDILIBRE_CLIENT_ID"; fi
+if [ -n "${ALEX_MCP_JUDILIBRE_CLIENT_SECRET:-}" ]; then set_env ALEX_MCP_JUDILIBRE_CLIENT_SECRET "$ALEX_MCP_JUDILIBRE_CLIENT_SECRET"; fi
 chmod 600 .env
 install -d -m 0700 -o 70 -g 70 "$DATA_DIR/postgres"      # postgres (alpine) runs as uid 70; 18+ only chowns PGDATA below it
 install -d -m 0770 -o 1000 -g 0 "$DATA_DIR/elasticsearch"  # elasticsearch runs as uid 1000, gid 0
@@ -211,7 +213,7 @@ if grep -qE '^(LEGI_(API|WEB)_IMAGE)=.*:[0-9]' .env; then
     echo "note: .env pins a version, so the timer will find nothing new. To follow main, set the"
     echo "      image lines to :main (the default of this script) and run it again."
 else
-    echo "following: $(grep -m1 '^LEGI_API_IMAGE=' .env)"
+    echo "following: $(grep -m1 '^ALEX_MCP_API_IMAGE=' .env)"
 fi
 cat <<EOF
 

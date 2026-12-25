@@ -42,8 +42,8 @@ https://raw.githubusercontent.com/Cour-de-cassation/judilibre-search/e2510005d1d
 
 Nothing is generated from it: the endpoints are a generic pass-through proxy (`JudilibreProxyController`) —
 every request under `/judilibre` is forwarded, as is, to the live JUDILIBRE API on PISTE
-(`legi.judilibre.url`, default `https://api.piste.gouv.fr/cassation/judilibre/v1.0`) with our cached PISTE
-OAuth Bearer (`fr.alex_app.mcp.piste.PisteAuth`; the app credentials `LEGI_JUDILIBRE_CLIENT_ID/SECRET` of
+(`alex.alex_mcp.judilibre.url`, default `https://api.piste.gouv.fr/cassation/judilibre/v1.0`) with our cached PISTE
+OAuth Bearer (`fr.alex_app.mcp.piste.PisteAuth`; the app credentials `ALEX_MCP_JUDILIBRE_CLIENT_ID/SECRET` of
 `.env`), and the upstream answer returns unchanged. Our side has no authentication; without credentials or
 a reachable upstream the proxy answers 502. Served as `/judilibre.json`: operations grouped under a
 `judilibre` tag, security (the `KeyId` API key) removed.

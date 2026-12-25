@@ -3,7 +3,7 @@ package fr.alex_app.mcp.judilibre.local;
 import java.util.Locale;
 
 /**
- * LEGI_JUDILIBRE_BACKEND (docs/JUDILIBRE-importer.md §11), read at startup, never changed through the API:
+ * ALEX_MCP_JUDILIBRE_BACKEND (docs/JUDILIBRE-importer.md §11), read at startup, never changed through the API:
  * live serves JUDILIBRE as is; shadow serves it too and compares, in the background, with the copy; local
  * serves the copy, falling back on live when it is stale or fails.
  */
@@ -15,11 +15,11 @@ public enum JudilibreBackend {
         try {
             b = valueOf(value.strip().toUpperCase(Locale.ROOT));
         } catch (IllegalArgumentException e) {
-            throw new IllegalStateException("LEGI_JUDILIBRE_BACKEND=" + value + " : live, shadow ou local attendu");
+            throw new IllegalStateException("ALEX_MCP_JUDILIBRE_BACKEND=" + value + " : live, shadow ou local attendu");
         }
         if (b != LIVE && !index) {
-            throw new IllegalStateException("LEGI_JUDILIBRE_BACKEND=" + b.header()
-                    + " demande l'index ES JUDILIBRE : LEGI_JUDILIBRE_INDEX=true (et l'index construit)");
+            throw new IllegalStateException("ALEX_MCP_JUDILIBRE_BACKEND=" + b.header()
+                    + " demande l'index ES JUDILIBRE : ALEX_MCP_JUDILIBRE_INDEX=true (et l'index construit)");
         }
         return b;
     }

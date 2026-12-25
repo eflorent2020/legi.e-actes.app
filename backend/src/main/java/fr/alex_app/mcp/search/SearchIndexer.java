@@ -84,7 +84,7 @@ public class SearchIndexer {
                 SELECT id, fond, ancien_id, nature, titre, date_dec, juridiction, solution, numero,
                        numeros_affaires, formation, siege_appel, publi_bull, bloc_textuel, sommaire
                 FROM decision"""),
-        /** JUDILIBRE decisions (docs/JUDILIBRE-importer.md §6), only with LEGI_JUDILIBRE_INDEX=true. */
+        /** JUDILIBRE decisions (docs/JUDILIBRE-importer.md §6), only with ALEX_MCP_JUDILIBRE_INDEX=true. */
         JUDILIBRE("judilibre", "elasticsearch/judilibre.json", "judilibre", Set.of(), "id", List.of("id"), """
                 SELECT id, jurisdiction, location, chamber, formation, type, solution, solution_alt, publication,
                        themes, number, numbers, ecli, portalis, nac, source, decision_date, update_date,
@@ -157,10 +157,10 @@ public class SearchIndexer {
 
     /**
      * prefix: index/alias names are prefix_articles, prefix_textes ("legi" in production); judilibre: build and
-     * maintain prefix_judilibre (LEGI_JUDILIBRE_INDEX), otherwise that kind is ignored.
+     * maintain prefix_judilibre (ALEX_MCP_JUDILIBRE_INDEX), otherwise that kind is ignored.
      */
     public SearchIndexer(ElasticsearchClient es, JdbcTemplate jdbc, ObjectMapper json,
-            @Value("${legi.search.prefix}") String prefix, @Value("${legi.judilibre.index:false}") boolean judilibre) {
+            @Value("${alex.alex_mcp.search.prefix}") String prefix, @Value("${alex.alex_mcp.judilibre.index:false}") boolean judilibre) {
         this.es = es;
         this.jdbc = jdbc;
         this.json = json;

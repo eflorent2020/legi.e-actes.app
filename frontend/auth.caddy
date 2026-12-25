@@ -1,7 +1,7 @@
 # Temporary private-site gate (the Caddy equivalent of an Apache .htaccess + .htpasswd).
 # Imported by Caddyfile only when SITE_AUTH points to this file; the default (/dev/null) keeps the
 # site public. Enable on the host (see DEPLOY.md "Temporary private site"):
-#   echo 'SITE_AUTH=/etc/caddy/auth.caddy' >> /opt/legi/.env && docker compose up -d web
+#   echo 'SITE_AUTH=/etc/caddy/auth.caddy' >> /opt/alex/alex_mcp/.env && docker compose up -d web
 # Credentials: test / test. To change the password:
 #   docker run --rm caddy:2.11.9-alpine caddy hash-password --plaintext '<password>' --algorithm bcrypt --bcrypt-cost 10
 #

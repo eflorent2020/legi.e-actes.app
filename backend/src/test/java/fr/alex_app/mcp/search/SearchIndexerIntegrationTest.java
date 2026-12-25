@@ -216,7 +216,7 @@ class SearchIndexerIntegrationTest {
         }
         String alias = prefix + "_judilibre";
         indexer.rebuild();
-        assertThat(es.indices().existsAlias(a -> a.name(alias)).value()).as("LEGI_JUDILIBRE_INDEX=false").isFalse();
+        assertThat(es.indices().existsAlias(a -> a.name(alias)).value()).as("ALEX_MCP_JUDILIBRE_INDEX=false").isFalse();
 
         SearchIndexer on = new SearchIndexer(es, jdbc, JsonMapper.builder().build(), prefix, true);
         on.chunk = 3;

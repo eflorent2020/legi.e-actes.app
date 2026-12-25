@@ -6,12 +6,12 @@ spring:
     virtual:
       enabled: true
   datasource:
-    url: ${LEGI_DB_URL:jdbc:postgresql://localhost:5432/legi}
-    username: ${LEGI_DB_USER:legi}
-    password: ${LEGI_DB_PASSWORD:legi}
+    url: ${ALEX_MCP_DB_URL:jdbc:postgresql://localhost:5432/legi}
+    username: ${ALEX_MCP_DB_USER:legi}
+    password: ${ALEX_MCP_DB_PASSWORD:legi}
     hikari:
       data-source-properties:
-        # search_path of every connection, whatever LEGI_DB_URL says (docs/DATAMODEL.md, Schemas.SEARCH_PATH)
+        # search_path of every connection, whatever ALEX_MCP_DB_URL says (docs/DATAMODEL.md, Schemas.SEARCH_PATH)
         currentSchema: alex_mcp_legi,alex_mcp
   flyway:
     # Migrations live in src/main/resources/db/migration; the history and the schemas (Schemas.flyway).
@@ -19,9 +19,9 @@ spring:
     default-schema: alex_mcp
     schemas: alex_mcp,alex_mcp_legi,alex_mcp_judilibre
   elasticsearch:
-    uris: ${LEGI_ES_URL:http://localhost:9200}
-    username: ${LEGI_ES_USER:elastic}
-    password: ${LEGI_ES_PASSWORD:changeme}
+    uris: ${ALEX_MCP_ES_URL:http://localhost:9200}
+    username: ${ALEX_MCP_ES_USER:elastic}
+    password: ${ALEX_MCP_ES_PASSWORD:changeme}
 
 server:
   port: 8080
@@ -43,75 +43,76 @@ springdoc:
       - name: judilibre
         url: /judilibre.json
 
-legi:
-  dila:
-    url: ${LEGI_DILA_URL:https://echanges.dila.gouv.fr/OPENDATA/LEGI/}
-    dir: ${LEGI_DILA_DIR:./data/dila}
-  # The jurisprudence datasets (courts of appeal, Cour de cassation): same dir, names differ.
-  capp:
-    url: ${LEGI_CAPP_URL:https://echanges.dila.gouv.fr/OPENDATA/CAPP/}
-  cass:
-    url: ${LEGI_CASS_URL:https://echanges.dila.gouv.fr/OPENDATA/CASS/}
-  import:
-    threads: ${LEGI_IMPORT_THREADS:4}
-  search:
-    # Elasticsearch index/alias prefix: <prefix>_articles, <prefix>_textes, <prefix>_decisions. Another
-    # prefix keeps a dev import (e.g. legi_dev) away from the production aliases on a shared cluster.
-    prefix: ${LEGI_SEARCH_PREFIX:legi}
-  piste:
-    # PISTE's OAuth (grant client_credentials): the Bearer token of the APIs we call on PISTE.
-    oauth-url: ${LEGI_PISTE_OAUTH_URL:https://oauth.piste.gouv.fr/api/oauth/token}
-  judilibre:
-    # Upstream of the /judilibre proxy: the live JUDILIBRE API (Cour de cassation) on PISTE, and the PISTE
-    # app credentials of its subscription (.env; empty -> the proxy answers 502). Our side has no auth.
-    url: ${LEGI_JUDILIBRE_URL:https://api.piste.gouv.fr/cassation/judilibre/v1.0}
-    client-id: ${LEGI_JUDILIBRE_CLIENT_ID:}
-    client-secret: ${LEGI_JUDILIBRE_CLIENT_SECRET:}
-    # The local copy (docs/JUDILIBRE-importer.md): importer budgets against the PISTE quota shared with the proxy
-    # (1 M calls/day, 20/s, as announced by x-rate-limit), replay archives, ES index (phase B2: keep false).
+alex:
+  alex_mcp:
+    dila:
+      url: ${ALEX_MCP_DILA_URL:https://echanges.dila.gouv.fr/OPENDATA/LEGI/}
+      dir: ${ALEX_MCP_DILA_DIR:./data/dila}
+    # The jurisprudence datasets (courts of appeal, Cour de cassation): same dir, names differ.
+    capp:
+      url: ${ALEX_MCP_CAPP_URL:https://echanges.dila.gouv.fr/OPENDATA/CAPP/}
+    cass:
+      url: ${ALEX_MCP_CASS_URL:https://echanges.dila.gouv.fr/OPENDATA/CASS/}
     import:
-      rps: ${LEGI_JUDILIBRE_IMPORT_RPS:4}
-      concurrency: ${LEGI_JUDILIBRE_IMPORT_CONCURRENCY:2}
-      daily-calls: ${LEGI_JUDILIBRE_DAILY_CALLS:50000}
-      daily-bytes: ${LEGI_JUDILIBRE_DAILY_BYTES:50000000000}
-      delta-daily-calls: ${LEGI_JUDILIBRE_DELTA_DAILY_CALLS:10000}
-      reserve: ${LEGI_JUDILIBRE_RESERVE:200000}
-      dir: ${LEGI_JUDILIBRE_DIR:./data/judilibre}
-    index: ${LEGI_JUDILIBRE_INDEX:false}
-    # Who answers /judilibre/** and the MCP tools (docs/JUDILIBRE-importer.md §11): live (the API), shadow
-    # (the API, compared in the background with the copy), local (the copy, live fallback). Read at startup;
-    # shadow and local need the index.
-    backend: ${LEGI_JUDILIBRE_BACKEND:live}
-    max-staleness: ${LEGI_JUDILIBRE_MAX_STALENESS:48h}
-    shadow:
-      queue: ${LEGI_JUDILIBRE_SHADOW_QUEUE:1000}
-      threads: ${LEGI_JUDILIBRE_SHADOW_THREADS:2}
-    check:
-      # Count the to_be_deleted decisions in the /stats comparison (rule fixed after the first full import).
-      count-to-be-deleted: ${LEGI_JUDILIBRE_COUNT_TO_BE_DELETED:true}
-  public-host: ${LEGI_PUBLIC_HOST:api.legi.e-actes.app}
-  # Browser origins allowed to call the API (the Angular frontend, https://mcp.e-actes.app in production —
-  # the api host itself stays api.legi.e-actes.app, so the site is a cross-origin caller).
-  cors-origins: ${LEGI_CORS_ORIGINS:http://localhost:4200}
-  # e-actes.app is the identity provider of the services: the MCP server only accepts its ES256 access tokens,
-  # DPoP-bound and issued for this resource (e-actes.app/DESIGN.md §2). Local stack (see .env.example): the
-  # issuer is the `iss` of the local tokens, http://localhost:8085/api, and the keys are fetched from the api
-  # container at http://host.docker.internal:8085/api/.well-known/jwks.json (rotated daily).
-  auth:
-    issuer: ${LEGI_AUTH_ISSUER:https://api.e-actes.app}
-    jwks-url: ${LEGI_AUTH_JWKS_URL:${legi.auth.issuer}/.well-known/jwks.json}
-    # The audience a token must carry, and the scope it must grant: fixed URIs, whatever host served the request
-    # (mcp.e-actes.app and api.legi.e-actes.app/mcp are the same server, the same resource).
-    resource: ${LEGI_AUTH_RESOURCE:https://mcp.e-actes.app}
-    scope: ${LEGI_AUTH_SCOPE:mcp:tools}
-    client-id: ${LEGI_AUTH_CLIENT_ID:eactes-desktop}
-    # Clients admis en Bearer (jeton sans cnf, pas de preuve) : assistants MCP (Claude Code, lancé par Claudian ; e-actes.app DESIGN.md §1).
-    # Vide : DPoP seulement.
-    bearer-client-ids: ${LEGI_AUTH_BEARER_CLIENT_IDS:eactes-assistant}
-    roles: ${LEGI_AUTH_ROLES:CUSTOMER,FREEBIE}
-    # Servlet paths requiring a token + proof: POST on /mcp (GET /mcp, the card, stays open), every method on the
-    # others (the JUDILIBRE copy status). OPTIONS (CORS preflight) stays open everywhere.
-    protect: ${LEGI_AUTH_PROTECT:/mcp,/judilibre-copie/*}
+      threads: ${ALEX_MCP_IMPORT_THREADS:4}
+    search:
+      # Elasticsearch index/alias prefix: <prefix>_articles, <prefix>_textes, <prefix>_decisions. Another
+      # prefix keeps a dev import (e.g. legi_dev) away from the production aliases on a shared cluster.
+      prefix: ${ALEX_MCP_SEARCH_PREFIX:legi}
+    piste:
+      # PISTE's OAuth (grant client_credentials): the Bearer token of the APIs we call on PISTE.
+      oauth-url: ${ALEX_MCP_PISTE_OAUTH_URL:https://oauth.piste.gouv.fr/api/oauth/token}
+    judilibre:
+      # Upstream of the /judilibre proxy: the live JUDILIBRE API (Cour de cassation) on PISTE, and the PISTE
+      # app credentials of its subscription (.env; empty -> the proxy answers 502). Our side has no auth.
+      url: ${ALEX_MCP_JUDILIBRE_URL:https://api.piste.gouv.fr/cassation/judilibre/v1.0}
+      client-id: ${ALEX_MCP_JUDILIBRE_CLIENT_ID:}
+      client-secret: ${ALEX_MCP_JUDILIBRE_CLIENT_SECRET:}
+      # The local copy (docs/JUDILIBRE-importer.md): importer budgets against the PISTE quota shared with the proxy
+      # (1 M calls/day, 20/s, as announced by x-rate-limit), replay archives, ES index (phase B2: keep false).
+      import:
+        rps: ${ALEX_MCP_JUDILIBRE_IMPORT_RPS:4}
+        concurrency: ${ALEX_MCP_JUDILIBRE_IMPORT_CONCURRENCY:2}
+        daily-calls: ${ALEX_MCP_JUDILIBRE_DAILY_CALLS:50000}
+        daily-bytes: ${ALEX_MCP_JUDILIBRE_DAILY_BYTES:50000000000}
+        delta-daily-calls: ${ALEX_MCP_JUDILIBRE_DELTA_DAILY_CALLS:10000}
+        reserve: ${ALEX_MCP_JUDILIBRE_RESERVE:200000}
+        dir: ${ALEX_MCP_JUDILIBRE_DIR:./data/judilibre}
+      index: ${ALEX_MCP_JUDILIBRE_INDEX:false}
+      # Who answers /judilibre/** and the MCP tools (docs/JUDILIBRE-importer.md §11): live (the API), shadow
+      # (the API, compared in the background with the copy), local (the copy, live fallback). Read at startup;
+      # shadow and local need the index.
+      backend: ${ALEX_MCP_JUDILIBRE_BACKEND:live}
+      max-staleness: ${ALEX_MCP_JUDILIBRE_MAX_STALENESS:48h}
+      shadow:
+        queue: ${ALEX_MCP_JUDILIBRE_SHADOW_QUEUE:1000}
+        threads: ${ALEX_MCP_JUDILIBRE_SHADOW_THREADS:2}
+      check:
+        # Count the to_be_deleted decisions in the /stats comparison (rule fixed after the first full import).
+        count-to-be-deleted: ${ALEX_MCP_JUDILIBRE_COUNT_TO_BE_DELETED:true}
+    public-host: ${ALEX_MCP_PUBLIC_HOST:api.legi.e-actes.app}
+    # Browser origins allowed to call the API (the Angular frontend, https://mcp.e-actes.app in production —
+    # the api host itself stays api.legi.e-actes.app, so the site is a cross-origin caller).
+    cors-origins: ${ALEX_MCP_CORS_ORIGINS:http://localhost:4200}
+    # e-actes.app is the identity provider of the services: the MCP server only accepts its ES256 access tokens,
+    # DPoP-bound and issued for this resource (e-actes.app/DESIGN.md §2). Local stack (see .env.example): the
+    # issuer is the `iss` of the local tokens, http://localhost:8085/api, and the keys are fetched from the api
+    # container at http://host.docker.internal:8085/api/.well-known/jwks.json (rotated daily).
+    auth:
+      issuer: ${ALEX_MCP_AUTH_ISSUER:https://api.e-actes.app}
+      jwks-url: ${ALEX_MCP_AUTH_JWKS_URL:${alex.alex_mcp.auth.issuer}/.well-known/jwks.json}
+      # The audience a token must carry, and the scope it must grant: fixed URIs, whatever host served the request
+      # (mcp.e-actes.app and api.legi.e-actes.app/mcp are the same server, the same resource).
+      resource: ${ALEX_MCP_AUTH_RESOURCE:https://mcp.e-actes.app}
+      scope: ${ALEX_MCP_AUTH_SCOPE:mcp:tools}
+      client-id: ${ALEX_MCP_AUTH_CLIENT_ID:eactes-desktop}
+      # Clients admis en Bearer (jeton sans cnf, pas de preuve) : assistants MCP (Claude Code, lancé par Claudian ; e-actes.app DESIGN.md §1).
+      # Vide : DPoP seulement.
+      bearer-client-ids: ${ALEX_MCP_AUTH_BEARER_CLIENT_IDS:eactes-assistant}
+      roles: ${ALEX_MCP_AUTH_ROLES:CUSTOMER,FREEBIE}
+      # Servlet paths requiring a token + proof: POST on /mcp (GET /mcp, the card, stays open), every method on the
+      # others (the JUDILIBRE copy status). OPTIONS (CORS preflight) stays open everywhere.
+      protect: ${ALEX_MCP_AUTH_PROTECT:/mcp,/judilibre-copie/*}
 
 # Only the health endpoints are exposed, at /healthz (aggregate, without details),
 # /healthz/liveness (the process) and /healthz/readiness (process + Postgres + Elasticsearch).
@@ -125,7 +126,7 @@ management:
         include: health
       # Actuator ignores the MVC CORS config (CorsConfig): the frontend calls /healthz/readiness.
       cors:
-        allowed-origins: ${legi.cors-origins}
+        allowed-origins: ${alex.alex_mcp.cors-origins}
         allowed-methods: GET
   endpoint:
     health:

@@ -19,7 +19,7 @@ PG_IMAGE=$(awk '/image: postgres:/ {print $2; exit}' "$ROOT/docker-compose.yml")
 ES_IMAGE=$(awk '/image: docker.elastic.co/ {print $2; exit}' "$ROOT/docker-compose.yml")
 API_PORT=${SMOKE_API_PORT:-18090}
 WEB_PORT=${SMOKE_WEB_PORT:-18091}
-P=legi-smoke-$$
+P=alex-mcp-smoke-$$
 PASS=smoke-$(date +%s)
 JWKS_PORT=${SMOKE_JWKS_PORT:-18095}
 TOKEN_STATE=$(mktemp)
@@ -66,11 +66,11 @@ done
 
 echo "== 1. api ($API_IMAGE)"
 docker run -d --name "$P-api" --network "$P" -p "127.0.0.1:$API_PORT:8080" \
-    -e LEGI_DB_URL=jdbc:postgresql://db:5432/legi -e LEGI_DB_USER=legi -e LEGI_DB_PASSWORD="$PASS" \
-    -e LEGI_ES_URL=http://es:9200 -e LEGI_ES_USER=elastic -e LEGI_ES_PASSWORD="$PASS" \
-    -e LEGI_CORS_ORIGINS="http://127.0.0.1:$WEB_PORT" \
-    -e LEGI_AUTH_ISSUER="http://127.0.0.1:$API_PORT" \
-    -e LEGI_AUTH_JWKS_URL="http://$GATEWAY:$JWKS_PORT/.well-known/jwks.json" "$API_IMAGE" >/dev/null
+    -e ALEX_MCP_DB_URL=jdbc:postgresql://db:5432/legi -e ALEX_MCP_DB_USER=legi -e ALEX_MCP_DB_PASSWORD="$PASS" \
+    -e ALEX_MCP_ES_URL=http://es:9200 -e ALEX_MCP_ES_USER=elastic -e ALEX_MCP_ES_PASSWORD="$PASS" \
+    -e ALEX_MCP_CORS_ORIGINS="http://127.0.0.1:$WEB_PORT" \
+    -e ALEX_MCP_AUTH_ISSUER="http://127.0.0.1:$API_PORT" \
+    -e ALEX_MCP_AUTH_JWKS_URL="http://$GATEWAY:$JWKS_PORT/.well-known/jwks.json" "$API_IMAGE" >/dev/null
 ready=""
 for _ in $(seq 90); do
     ready=$(curl -fsS "http://127.0.0.1:$API_PORT/healthz/readiness" 2>/dev/null || true)
@@ -160,8 +160,8 @@ tar czf "$ARCHIVES/Freemium_cass_global_20200101-000000.tar.gz" -C "$CASS_FIX/fu
 tar czf "$ARCHIVES/CASS_20200103-000000.tar.gz" -C "$CASS_FIX/delta" 20200103-000000
 chmod 644 "$ARCHIVES"/*.tar.gz
 docker run --rm --network "$P" -v "$ARCHIVES:/data/dila:ro" \
-    -e LEGI_DB_URL=jdbc:postgresql://db:5432/legi -e LEGI_DB_USER=legi -e LEGI_DB_PASSWORD="$PASS" \
-    -e LEGI_ES_URL=http://es:9200 -e LEGI_ES_USER=elastic -e LEGI_ES_PASSWORD="$PASS" -e LEGI_DILA_DIR=/data/dila \
+    -e ALEX_MCP_DB_URL=jdbc:postgresql://db:5432/legi -e ALEX_MCP_DB_USER=legi -e ALEX_MCP_DB_PASSWORD="$PASS" \
+    -e ALEX_MCP_ES_URL=http://es:9200 -e ALEX_MCP_ES_USER=elastic -e ALEX_MCP_ES_PASSWORD="$PASS" -e ALEX_MCP_DILA_DIR=/data/dila \
     "$API_IMAGE" import Freemium_legi_global_20200101-000000.tar.gz LEGI_20200102-000000.tar.gz \
     Freemium_capp_global_20200101-000000.tar.gz CAPP_20200102-000000.tar.gz \
     Freemium_cass_global_20200101-000000.tar.gz CASS_20200103-000000.tar.gz \

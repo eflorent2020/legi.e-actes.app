@@ -36,7 +36,7 @@ import tools.jackson.databind.node.ObjectNode;
  * returned unchanged. Our side has no authentication; without PISTE credentials, or when the token request
  * or the upstream fails, the answer is the proxy's 502.
  *
- * <p>By mode (LEGI_JUDILIBRE_BACKEND, docs/JUDILIBRE-importer.md §11): {@code local} answers the GETs of
+ * <p>By mode (ALEX_MCP_JUDILIBRE_BACKEND, docs/JUDILIBRE-importer.md §11): {@code local} answers the GETs of
  * /search, /decision, /taxonomy, /stats and /healthcheck from the copy (live when the copy is stale or fails,
  * or lacks the decision); {@code shadow} forwards, then hands the live answer to the background comparison.
  * {@code X-Judilibre-Backend} says who computed the answer served: live or local.
@@ -70,10 +70,10 @@ public class JudilibreProxyController {
     private final org.springframework.beans.factory.ObjectProvider<JudilibreModeConfig.Routing> routing;
 
     public JudilibreProxyController(ObjectMapper mapper,
-            @Value("${legi.judilibre.url:https://api.piste.gouv.fr/cassation/judilibre/v1.0}") String upstream,
-            @Value("${legi.piste.oauth-url:https://oauth.piste.gouv.fr/api/oauth/token}") String oauthUrl,
-            @Value("${legi.judilibre.client-id:}") String clientId,
-            @Value("${legi.judilibre.client-secret:}") String clientSecret,
+            @Value("${alex.alex_mcp.judilibre.url:https://api.piste.gouv.fr/cassation/judilibre/v1.0}") String upstream,
+            @Value("${alex.alex_mcp.piste.oauth-url:https://oauth.piste.gouv.fr/api/oauth/token}") String oauthUrl,
+            @Value("${alex.alex_mcp.judilibre.client-id:}") String clientId,
+            @Value("${alex.alex_mcp.judilibre.client-secret:}") String clientSecret,
             org.springframework.beans.factory.ObjectProvider<JudilibreModeConfig.Routing> routing) {
         this.routing = routing;
         this.mapper = mapper;

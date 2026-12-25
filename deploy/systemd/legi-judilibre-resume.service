@@ -11,7 +11,7 @@ Wants=network-online.target
 
 [Service]
 Type=oneshot
-WorkingDirectory=/opt/legi
+WorkingDirectory=/opt/alex/alex_mcp
 ExecStart=/usr/bin/docker compose run --rm importer judilibre-full --resume-only
 # 75 (EX_TEMPFAIL): paused (quota), incomplete (failed slices, retried next hour) or yielded to the nightly sync.
 SuccessExitStatus=75

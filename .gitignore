@@ -6,7 +6,6 @@ node_modules/
 .idea/
 .vscode/
 *.swp
-PROMPT.md
 __pycache__/
 .tmp/
 bin/

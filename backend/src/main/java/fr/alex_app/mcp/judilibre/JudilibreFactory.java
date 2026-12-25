@@ -29,10 +29,10 @@ public class JudilibreFactory {
     private final String clientSecret;
 
     JudilibreFactory(ObjectMapper mapper, JudilibreStore store, JudilibreSettings settings,
-            @Value("${legi.judilibre.url:https://api.piste.gouv.fr/cassation/judilibre/v1.0}") String url,
-            @Value("${legi.piste.oauth-url:https://oauth.piste.gouv.fr/api/oauth/token}") String oauthUrl,
-            @Value("${legi.judilibre.client-id:}") String clientId,
-            @Value("${legi.judilibre.client-secret:}") String clientSecret) {
+            @Value("${alex.alex_mcp.judilibre.url:https://api.piste.gouv.fr/cassation/judilibre/v1.0}") String url,
+            @Value("${alex.alex_mcp.piste.oauth-url:https://oauth.piste.gouv.fr/api/oauth/token}") String oauthUrl,
+            @Value("${alex.alex_mcp.judilibre.client-id:}") String clientId,
+            @Value("${alex.alex_mcp.judilibre.client-secret:}") String clientSecret) {
         this.mapper = mapper;
         this.store = store;
         this.settings = settings;

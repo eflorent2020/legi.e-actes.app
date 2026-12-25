@@ -83,7 +83,7 @@ class JudilibreRouterTest {
     @Test
     void shadowEtLocalExigentLIndex() {
         assertThatThrownBy(() -> JudilibreBackend.parse("shadow", false)).isInstanceOf(IllegalStateException.class)
-                .hasMessageContaining("LEGI_JUDILIBRE_INDEX=true");
+                .hasMessageContaining("ALEX_MCP_JUDILIBRE_INDEX=true");
         assertThatThrownBy(() -> JudilibreBackend.parse("autre", true)).isInstanceOf(IllegalStateException.class);
         assertThat(JudilibreBackend.parse(" Local ", true)).isEqualTo(JudilibreBackend.LOCAL);
         assertThat(JudilibreBackend.parse("live", false)).isEqualTo(JudilibreBackend.LIVE);
