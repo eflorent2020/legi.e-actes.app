@@ -11,7 +11,7 @@ import tools.jackson.databind.JsonNode;
 
 /**
  * Texte renvoyé à l'assistant : HTML retiré, surlignage, découpage des textes longs en tranches, dates.
- * Port des fonctions src/mcp/text.ts (plugin Obsidian e-actes) ; la décodification des entités HTML est
+ * Port des fonctions src/mcp/text.ts (plugin Obsidian Alex) ; la décodification des entités HTML est
  * faite par jsoup (déjà à la dependencies du backend) plutôt que par une table d'entités. Pures, testées.
  */
 public final class Texts {

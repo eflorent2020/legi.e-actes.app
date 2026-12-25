@@ -38,7 +38,7 @@ log "1. prerequisites"
 grep -q '^[[:space:]]*import sites/\*\.caddy' "$CADDY_DIR/Caddyfile" \
     || die "$CADDY_DIR/Caddyfile does not import sites/*.caddy"
 docker network inspect "$EDGE_NETWORK" >/dev/null 2>&1 || die "docker network $EDGE_NETWORK missing"
-# The stack's private network keeps its former name for e-actes.app (docker-compose.prod.yml): external, so created here.
+# The stack's private network keeps its former name for alex-app.fr (docker-compose.prod.yml): external, so created here.
 docker network inspect legi_default >/dev/null 2>&1 || docker network create legi_default >/dev/null
 [ "$(docker inspect -f '{{.State.Running}}' "$CADDY_CONTAINER" 2>/dev/null)" = true ] \
     || die "Caddy container $CADDY_CONTAINER is not running"
@@ -182,7 +182,7 @@ curl -fsS "https://$API_DOMAIN/healthz/readiness" && echo
 curl -fsS "https://$WEB_DOMAIN/config.json" && echo
 curl -fsS -o /dev/null -w "swagger: %{http_code}\n" "https://$API_DOMAIN/legifrance-v2.json"
 curl -fsS -o /dev/null -w "judilibre: %{http_code}\n" "https://$API_DOMAIN/judilibre.json"
-# The MCP server is guarded by e-actes DPoP tokens (e-actes.app/DESIGN.md §2): an anonymous initialize
+# The MCP server is guarded by Alex DPoP tokens (alex-app.fr DESIGN.md §2): an anonymous initialize
 # must be challenged, on both hosts that serve /mcp.
 for host in "$WEB_DOMAIN" "$API_DOMAIN"; do
     code=$(curl -s -o /dev/null -D /tmp/mcp-challenge.h -w '%{http_code}' -X POST -H 'Content-Type: application/json' \
@@ -193,7 +193,7 @@ for host in "$WEB_DOMAIN" "$API_DOMAIN"; do
         || die "https://$host/mcp: no DPoP challenge header"
 done
 rm -f /tmp/mcp-challenge.h
-echo "mcp: https://$WEB_DOMAIN/mcp challenges anonymous calls (e-actes DPoP tokens, both domains)"
+echo "mcp: https://$WEB_DOMAIN/mcp challenges anonymous calls (Alex DPoP tokens, both domains)"
 
 log "7. autodeploy (systemd)"
 install -m 0755 "$DIR/deploy/autodeploy.sh" /usr/local/sbin/alex-mcp-autodeploy

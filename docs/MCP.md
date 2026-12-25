@@ -4,7 +4,7 @@ A [Model Context Protocol](https://modelcontextprotocol.io) server giving AI ass
 the official French legal databases. It lives **inside the API** (`fr.alex_app.mcp.mcp.McpServer`, same
 Spring Boot process as `/legifrance` and `/judilibre`): the tools call the same services as the REST API —
 codes and statutes from the DILA open data (Postgres + Elasticsearch), Judilibre through the backend's
-proxy to the live JUDILIBRE API on PISTE. Calls are authorized by **e-actes.app account tokens** (DPoP-bound
+proxy to the live JUDILIBRE API on PISTE. Calls are authorized by **alex-app.fr account tokens** (DPoP-bound
 ES256 access tokens, verified offline — see below); only the `GET /mcp` card is public.
 
 | | |
@@ -13,14 +13,13 @@ ES256 access tokens, verified offline — see below); only the `GET /mcp` card i
 | Transport | MCP “Streamable HTTP”: JSON-RPC 2.0 over `POST`, plain JSON answers (no session, no SSE stream) |
 | Methods | `initialize`, `ping`, `tools/list`, `tools/call` (JSON-RPC batches accepted, notifications → `202`) |
 | Protocol versions | `2025-06-18`, `2025-03-26`, `2024-11-05` |
-| Authorization | `Authorization: DPoP <access token>` + `DPoP: <proof>` on every `POST` — e-actes.app tokens, resource `https://mcp.alex-app.fr`, scope `mcp:tools`, roles `CUSTOMER` or `FREEBIE`; `Authorization: Bearer` only for client `alex-assistant` (MCP assistants: Claude Code / Claudian) |
+| Authorization | `Authorization: DPoP <access token>` + `DPoP: <proof>` on every `POST` — alex-app.fr tokens, resource `https://mcp.alex-app.fr`, scope `mcp:tools`, roles `CUSTOMER` or `FREEBIE`; `Authorization: Bearer` only for client `alex-assistant` (MCP assistants: Claude Code / Claudian) |
 | Answers | French text formatted for an assistant (references, identifiers, long texts chunked with a `debut` cursor) |
-| Code | [`backend/src/main/java/fr/alex_app/mcp/mcp/`](../backend/src/main/java/fr/alex_app/mcp/mcp/) — port of the MCP server of the Obsidian plugin `e-actes` (`src/mcp/`) |
+| Code | [`backend/src/main/java/fr/alex_app/mcp/mcp/`](../backend/src/main/java/fr/alex_app/mcp/mcp/) — port of the MCP server of the Obsidian plugin `Alex` (`src/mcp/`) |
 
 `GET /mcp` answers `405` with a JSON card (name, tools, how to connect) instead of a stack of HTML.
 
-The server name advertised in `initialize` (`serverInfo`) is **`mcp-e-actes`**. The former public
-addresses (`https://legi.e-actes.app/mcp`, `https://mcp.e-actes.app/mcp`) are no longer served.
+The server name advertised in `initialize` (`serverInfo`) is **`mcp-alex-app`**.
 
 ## Tools
 
@@ -38,9 +37,9 @@ A `501` never means “not found”: the operation is part of the served contrac
 the error text tells the assistant which tool to use instead, and it never retries. Without
 `ALEX_MCP_JUDILIBRE_CLIENT_ID/SECRET`, the Judilibre tools answer the same kind of readable error.
 
-## Authorization (e-actes.app accounts)
+## Authorization (alex-app.fr accounts)
 
-The contract is [`e-actes.app/DESIGN.md`](https://github.com/eflorent2020/e-actes.app/blob/main/DESIGN.md)
+The contract is [`alex-app.fr DESIGN.md`](https://github.com/eflorent2020/e-actes.app/blob/main/DESIGN.md)
 (§2, “A service: checking authorization”); the API `api.alex-app.fr` is the identity provider. On every
 `POST /mcp`, in this order — any failure is a `401` with
 `WWW-Authenticate: DPoP error="invalid_token", algs="ES256"` (no detail on which check failed):
@@ -70,7 +69,7 @@ client refreshes them with its refresh token, the server needs no revocation che
 A client must speak the desktop flow of `DESIGN.md` §1: authorize the account once in the system browser
 (`https://www.alex-app.fr/autoriser`, PKCE + DPoP key), then send on **every** request
 `Authorization: DPoP <access token>` and a fresh `DPoP` proof (`htm=POST`,
-`htu=https://mcp.alex-app.fr/mcp`, `ath`, unique `jti`). The reference client is the e-actes desktop app
+`htu=https://mcp.alex-app.fr/mcp`, `ath`, unique `jti`). The reference client is the Alex desktop app
 (Java reference: `DesktopApp.java` in the API's tests).
 
 A static-header configuration (`.mcp.json` with a fixed `Authorization` header) **cannot** work: a DPoP proof is
@@ -86,7 +85,7 @@ writes this entry in the vault's `.mcp.json`:
 ```json
 {
   "mcpServers": {
-    "e-actes": {
+    "Alex": {
       "type": "http",
       "url": "https://mcp.alex-app.fr/mcp",
       "oauth": {
@@ -116,7 +115,7 @@ Without credentials the server answers `401` and the challenge above; `GET /mcp`
 - **Privacy**: answers are official-public data; the tools ask assistants to send no party names (the
   JUDILIBRE search leaves towards the live API). Logs record client IP, the calling account and device
   (`sub`/`sid`), tool, duration, error — never the query, never the token or the proof.
-- Ported from the plugin e-actes (`src/mcp/`): protocol, parameter checks, text formatting and the seven
+- Ported from the plugin Alex (`src/mcp/`): protocol, parameter checks, text formatting and the seven
   tools; the PISTE OAuth client became our own services + `JudilibreUpstream`.
 
 ## Tests

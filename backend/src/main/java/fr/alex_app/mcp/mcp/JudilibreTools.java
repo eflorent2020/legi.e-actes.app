@@ -17,7 +17,7 @@ import tools.jackson.databind.ObjectMapper;
  * Outils MCP Judilibre du serveur : décisions de la Cour de cassation, des cours d'appel, des tribunaux
  * judiciaires et de commerce, servies par le proxy du backend vers l'API JUDILIBRE en production
  * ({@link JudilibreUpstream}). Mêmes paramètres et même mise en forme française que le plugin Obsidian
- * e-actes (src/mcp/judilibre.ts) : le contrat est celui de la Cour de cassation (judilibre.json).
+ * Alex (src/mcp/judilibre.ts) : le contrat est celui de la Cour de cassation (judilibre.json).
  */
 @Component
 public class JudilibreTools {

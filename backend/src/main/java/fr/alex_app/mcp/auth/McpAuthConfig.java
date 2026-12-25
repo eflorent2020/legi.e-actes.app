@@ -12,7 +12,7 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
 /**
- * Le branchement de l'autorisation des services e-actes (e-actes.app/DESIGN.md §2) : les clés de l'émetteur, la
+ * Le branchement de l'autorisation des services Alex (alex-app.fr DESIGN.md §2) : les clés de l'émetteur, la
  * vérification jeton + preuve DPoP, et le filtre posé sur les routes qui l'exigent — le serveur MCP ici
  * ({@code alex.alex_mcp.auth.protect}, {@code /mcp} par défaut).
  *
@@ -28,7 +28,7 @@ class McpAuthConfig {
     private static final Duration CONNECT_TIMEOUT = Duration.ofSeconds(5);
 
     @Bean
-    DpopAuthorizer eactesAuthorizer(
+    DpopAuthorizer alexAuthorizer(
             @Value("${alex.alex_mcp.auth.jwks-url}") String jwksUrl,
             @Value("${alex.alex_mcp.auth.issuer}") String issuer,
             @Value("${alex.alex_mcp.auth.resource}") String resource,
@@ -50,7 +50,7 @@ class McpAuthConfig {
         FilterRegistrationBean<McpAuthFilter> registration =
                 new FilterRegistrationBean<>(new McpAuthFilter(authorizer));
         registration.setUrlPatterns(List.of(paths));
-        registration.setName("eactesDpopAuth");
+        registration.setName("alexDpopAuth");
         return registration;
     }
 }

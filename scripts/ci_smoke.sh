@@ -40,7 +40,7 @@ trap cleanup EXIT
 fail() { SMOKE_FAILED=1; echo "SMOKE FAILED: $*" >&2; exit 1; }
 
 docker network create "$P" >/dev/null
-# The fake e-actes issuer: its JWKS must be reachable from the api container (the bridge gateway).
+# The fake Alex issuer: its JWKS must be reachable from the api container (the bridge gateway).
 python3 -c 'import cryptography' 2>/dev/null || pip install --quiet cryptography \
     || pip install --quiet --break-system-packages cryptography
 python3 "$ROOT/scripts/mcp_token.py" jwks --port "$JWKS_PORT" --state "$TOKEN_STATE" >/dev/null 2>&1 &
@@ -110,8 +110,8 @@ grep -q '"url":"/legifrance-v2.json"' <<< "$config" || fail "Swagger UI not conf
 grep -q '"url":"/judilibre.json"' <<< "$config" || fail "Swagger UI not configured on the JUDILIBRE contract"
 curl -fsSL -o /dev/null "http://127.0.0.1:$API_PORT/swagger-ui.html" || fail "Swagger UI not served"
 
-# the MCP server, in the same process: JSON-RPC over POST /mcp, guarded by e-actes DPoP tokens
-# (e-actes.app/DESIGN.md §2). Without credentials: 401 + the DPoP challenge; Bearer is never accepted.
+# the MCP server, in the same process: JSON-RPC over POST /mcp, guarded by Alex DPoP tokens
+# (alex-app.fr DESIGN.md §2). Without credentials: 401 + the DPoP challenge; Bearer is never accepted.
 code=$(curl -s -o /tmp/mcp-401.json -D /tmp/mcp-401.h -w '%{http_code}' -X POST \
     -H 'Content-Type: application/json' "http://127.0.0.1:$API_PORT/mcp" \
     -d '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-06-18"}}')

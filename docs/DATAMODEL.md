@@ -8,7 +8,7 @@ Source (measured on the full dump of 2026-11-08: 1,845,958 articles, 249,955 sec
 
 ## Schémas Postgres
 
-Base `legi`, utilisateur `legi` (Postgres partagé avec l'API d'e-actes.app, qui a son propre schéma `eactes`,
+Base `legi`, utilisateur `legi` (Postgres partagé avec l'API d'alex-app.fr, qui a son propre schéma `alex`,
 son propre utilisateur, et n'est pas gérée ici).
 
 | Schéma | Contenu | Accès depuis le code |

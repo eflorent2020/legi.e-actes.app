@@ -29,12 +29,12 @@ import com.nimbusds.jwt.JWTClaimsSet;
 import com.nimbusds.jwt.SignedJWT;
 
 /**
- * L'émetteur et son client de référence, tels que la design les décrit (e-actes.app/DESIGN.md §1 et §2) : de
+ * L'émetteur et son client de référence, tels que la design les décrit (alex-app.fr DESIGN.md §1 et §2) : de
  * vrais jetons d'accès {@code at+jwt} signés ES256 par la clé de l'API, liés par {@code cnf.jkt} à la clé DPoP
  * du desktop, et de vraies preuves {@code dpop+jwt} signées par cette clé. Une horloge unique au test et à
  * l'objet vérifié : les scénarios décalent le temps, ils ne l'attendent pas.
  */
-final class Eactes {
+final class Alex {
 
     static final String ISSUER = "https://api.alex-app.fr";
     static final String RESOURCE = "https://mcp.alex-app.fr";
@@ -48,10 +48,10 @@ final class Eactes {
     static final List<String> ROLES = List.of("CUSTOMER", "FREEBIE");
 
     private final Clock clock;
-    private final ECKey idp = key("e-actes-20261221T1000-abc", Curve.P_256);
+    private final ECKey idp = key("alex-20261221T1000-abc", Curve.P_256);
     private final ECKey device = key("device-key", Curve.P_256);
 
-    Eactes(Clock clock) {
+    Alex(Clock clock) {
         this.clock = clock;
     }
 
@@ -90,7 +90,7 @@ final class Eactes {
         return sign(new SignedJWT(header, tweak.apply(claims()).build()), signedBy);
     }
 
-    /** Les claims d'un jeton d'accès e-actes, tels que les émet l'API (AccessTokenIssuer). */
+    /** Les claims d'un jeton d'accès Alex, tels que les émet l'API (AccessTokenIssuer). */
     JWTClaimsSet.Builder claims() {
         Instant now = clock.instant();
         return new JWTClaimsSet.Builder()

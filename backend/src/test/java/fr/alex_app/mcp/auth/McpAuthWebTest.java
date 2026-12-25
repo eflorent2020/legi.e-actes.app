@@ -45,12 +45,12 @@ import fr.alex_app.mcp.search.SearchService;
 class McpAuthWebTest {
 
     private static final FakeJwks JWKS = new FakeJwks();
-    private static final Eactes EACTES = new Eactes(Clock.systemUTC());
+    private static final Alex ALEX = new Alex(Clock.systemUTC());
     private static final String INITIALIZE = "{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"initialize\","
             + "\"params\":{\"protocolVersion\":\"2025-06-18\"}}";
 
     static {
-        JWKS.publish(EACTES.idpKey().toPublicJWK());
+        JWKS.publish(ALEX.idpKey().toPublicJWK());
     }
 
     @DynamicPropertySource
@@ -101,8 +101,8 @@ class McpAuthWebTest {
 
     /** Les deux en-têtes que le desktop met sur chaque appel d'un service. */
     private MockHttpServletRequestBuilder authorized(MockHttpServletRequestBuilder request) throws Exception {
-        String token = EACTES.token();
-        return request.with(external()).header("Authorization", "DPoP " + token).header("DPoP", EACTES.proof(token));
+        String token = ALEX.token();
+        return request.with(external()).header("Authorization", "DPoP " + token).header("DPoP", ALEX.proof(token));
     }
 
     @Test
@@ -129,7 +129,7 @@ class McpAuthWebTest {
         mvc.perform(authorized(post("/mcp").contentType(MediaType.APPLICATION_JSON).content(INITIALIZE)))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.result.protocolVersion").value("2025-06-18"))
-                .andExpect(jsonPath("$.result.serverInfo.name").value("mcp-e-actes"));
+                .andExpect(jsonPath("$.result.serverInfo.name").value("mcp-alex-app"));
     }
 
     @Test
@@ -144,9 +144,9 @@ class McpAuthWebTest {
 
     @Test
     void aTokenGrantingNothingHereAnswersInsufficientScope() throws Exception {
-        String token = EACTES.token(b -> b.claim("roles", List.of("USER")));
+        String token = ALEX.token(b -> b.claim("roles", List.of("USER")));
         mvc.perform(post("/mcp").with(external()).contentType(MediaType.APPLICATION_JSON).content(INITIALIZE)
-                        .header("Authorization", "DPoP " + token).header("DPoP", EACTES.proof(token)))
+                        .header("Authorization", "DPoP " + token).header("DPoP", ALEX.proof(token)))
                 .andExpect(status().isForbidden())
                 .andExpect(header().string("WWW-Authenticate",
                         "DPoP error=\"insufficient_scope\", scope=\"mcp:tools\", algs=\"ES256\""))

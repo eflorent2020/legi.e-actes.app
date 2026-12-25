@@ -39,7 +39,7 @@ export const LINKS = {
   app: 'https://mcp.alex-app.fr/app',
   code: 'https://github.com/eflorent2020/legi.e-actes.app',
   /** Le plugin Obsidian pour cabinets d’avocats, qui branche son assistant sur ce serveur. */
-  eactes: 'https://www.alex-app.fr',
+  alex: 'https://www.alex-app.fr',
   mail: {
     contact: 'contact@alex-app.fr',
     privacy: 'dpo@alex-app.fr',
@@ -64,7 +64,7 @@ export const FOOTER_COLUMNS = [
       { label: 'Sources', path: ROUTES.sources },
       { label: 'Pour qui ?', path: ROUTES.pourQui },
       { label: 'Tarifs', path: ROUTES.tarifs },
-      { label: 'alex-app.fr pour Obsidian', path: LINKS.eactes, external: true },
+      { label: 'alex-app.fr pour Obsidian', path: LINKS.alex, external: true },
     ],
   },
   {

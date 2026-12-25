@@ -15,7 +15,7 @@ import com.sun.net.httpserver.HttpExchange;
 import com.sun.net.httpserver.HttpServer;
 
 /**
- * Le endpoint JWKS de l'émetteur simulé (le {@code /.well-known/jwks.json} de l'API e-actes) sur port de
+ * Le endpoint JWKS de l'émetteur simulé (le {@code /.well-known/jwks.json} de l'API Alex) sur port de
  * bouclage : les clés qu'il publie, les requêtes qu'il a reçues et l'état de son service — de quoi vérifier le
  * rythme de chargement du cache ({@link JwkKeys}) plutôt que de le supposer.
  */

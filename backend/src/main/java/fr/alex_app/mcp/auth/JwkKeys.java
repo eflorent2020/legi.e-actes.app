@@ -23,7 +23,7 @@ import com.nimbusds.jose.jwk.JWK;
 import com.nimbusds.jose.jwk.JWKSet;
 
 /**
- * Les clés publiques qui signent les jetons d'accès e-actes, lues dans le JWKS de l'émetteur
+ * Les clés publiques qui signent les jetons d'accès Alex, lues dans le JWKS de l'émetteur
  * ({@code /.well-known/jwks.json}) et gardées en mémoire. Rythme fixé par la design (§2.3) : jeu de clés
  * rafraîchi au plus toutes les {@link #CACHE} (10 min), et relecture immédiate quand un {@code kid} est inconnu —
  * une par {@link #RELOAD} seulement (les clés tournent chaque jour et changent à chaque redémarrage de l'API,

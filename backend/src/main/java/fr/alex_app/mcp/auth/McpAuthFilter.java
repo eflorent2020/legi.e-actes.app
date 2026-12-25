@@ -14,7 +14,7 @@ import org.springframework.web.filter.OncePerRequestFilter;
 
 /**
  * Barre les routes qu'on lui déclare (le serveur MCP : {@code POST /mcp}) jusqu'à ce que la requête présente un
- * jeton d'accès e-actes et sa preuve DPoP conformes ({@link DpopAuthorizer}, e-actes.app/DESIGN.md §2).
+ * jeton d'accès Alex et sa preuve DPoP conformes ({@link DpopAuthorizer}, alex-app.fr DESIGN.md §2).
  *
  * Réponse à un refus : {@code 401} avec {@code WWW-Authenticate: DPoP error="invalid_token", algs="ES256"} —
  * aucune indication du contrôle qui a échoué —, {@code 403} avec {@code error="insufficient_scope"} quand le
@@ -30,12 +30,12 @@ public final class McpAuthFilter extends OncePerRequestFilter {
     private static final Logger log = LoggerFactory.getLogger(McpAuthFilter.class);
 
     private static final String DENIED = """
-            {"error":"invalid_token","error_description":"Ce serveur MCP demande un jeton d'accès e-actes lié à \
+            {"error":"invalid_token","error_description":"Ce serveur MCP demande un jeton d'accès Alex lié à \
             une clé DPoP : en-têtes « Authorization: DPoP <jeton> » et « DPoP <preuve> ». Voir GET /mcp et \
             https://www.alex-app.fr."}""";
 
     private static final String FORBIDDEN = """
-            {"error":"insufficient_scope","error_description":"Jeton e-actes valable, mais sans le scope de ce \
+            {"error":"insufficient_scope","error_description":"Jeton Alex valable, mais sans le scope de ce \
             service ou sans rôle admis sur ce compte."}""";
 
     private final DpopAuthorizer authorizer;

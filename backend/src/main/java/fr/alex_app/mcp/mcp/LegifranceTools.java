@@ -21,7 +21,7 @@ import tools.jackson.databind.node.ObjectNode;
  * ({@link SearchService}, POST /legifrance/search : fonds ALL, CODE_ETAT, CODE_DATE, LODA_ETAT, LODA_DATE ;
  * les autres fonds du contrat répondent 501). Mêmes schémas de paramètres que l'API PISTE « Légifrance »
  * (le contrat que sert ce backend), même mise en forme française des réponses que le plugin Obsidian
- * e-actes (src/mcp/legifrance.ts).
+ * Alex (src/mcp/legifrance.ts).
  */
 @Component
 public class LegifranceTools {

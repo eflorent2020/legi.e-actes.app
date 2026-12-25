@@ -832,7 +832,7 @@ En revanche, le mode est **visible** :
 mélange pas l'état de notre copie. Cet état est exposé par une route **hors contrat**, qui lit **uniquement
 Postgres** (aucun appel à PISTE) et fonctionne dans tous les modes. Le REST de l'API est public (seul `/mcp`
 est protégé par défaut) : la route est **ajoutée explicitement** à `alex.alex_mcp.auth.protect` (`/mcp,/judilibre-copie`)
-et exige donc un jeton e-actes valide.
+et exige donc un jeton Alex valide.
 
 ```json
 {
