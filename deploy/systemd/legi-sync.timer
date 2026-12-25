@@ -1,6 +1,6 @@
 # Nightly: DILA publishes the LEGI delta of the day between ~21:30 and ~22:30 (Paris time).
 [Unit]
-Description=mcp.e-actes.app: nightly DILA LEGI sync
+Description=mcp.alex-app.fr: nightly DILA LEGI sync
 
 [Timer]
 OnCalendar=*-*-* 23:45:00 Europe/Paris

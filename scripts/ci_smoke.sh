@@ -230,7 +230,7 @@ for a in "/fonctionnalites#mcp" "/sources#corpora-h" "/sources#legi" "/sources#c
     grep -q "id=\"$frag\"" <<< "$(curl -fsS "http://127.0.0.1:$WEB_PORT$page")" \
         || fail "ancre #$frag absente de $page (lien interne cassé)"
 done
-grep -q 'mcp.e-actes.app/tarifs' <<< "$(curl -fsS "http://127.0.0.1:$WEB_PORT/sitemap.xml")" || fail "sitemap.xml"
+grep -q 'mcp.alex-app.fr/tarifs' <<< "$(curl -fsS "http://127.0.0.1:$WEB_PORT/sitemap.xml")" || fail "sitemap.xml"
 grep -q 'Sitemap:' <<< "$(curl -fsS "http://127.0.0.1:$WEB_PORT/robots.txt")" || fail "robots.txt"
 code=$(curl -s -o "$ROOT/.smoke-404.html" -w '%{http_code}' "http://127.0.0.1:$WEB_PORT/some/deep/link")
 [ "$code" = 404 ] || fail "/some/deep/link: $code (expected 404)"

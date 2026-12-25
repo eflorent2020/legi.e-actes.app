@@ -51,7 +51,7 @@ class McpAuthFilterTest {
     private MockHttpServletRequest post() {
         MockHttpServletRequest request = new MockHttpServletRequest("POST", "/mcp");
         request.setScheme("https");
-        request.setServerName("mcp.e-actes.app");
+        request.setServerName("mcp.alex-app.fr");
         request.setServerPort(443);
         request.setRemoteAddr("203.0.113.7");
         return request;
@@ -159,7 +159,7 @@ class McpAuthFilterTest {
     void leavesGetAndOptionsAndDeletePublic() throws Exception {
         MockHttpServletRequest card = new MockHttpServletRequest("GET", "/mcp");
         card.setScheme("https");
-        card.setServerName("mcp.e-actes.app");
+        card.setServerName("mcp.alex-app.fr");
         serve(card);
         serve(new MockHttpServletRequest("OPTIONS", "/mcp"));
         serve(new MockHttpServletRequest("DELETE", "/mcp"));
@@ -172,13 +172,13 @@ class McpAuthFilterTest {
     void externalUrlIsWhatTheClientNamedWithoutQueryNorDefaultPort() {
         MockHttpServletRequest request = new MockHttpServletRequest("POST", "/mcp");
         request.setScheme("https");
-        request.setServerName("mcp.e-actes.app");
+        request.setServerName("mcp.alex-app.fr");
         request.setServerPort(443);
         request.setQueryString("id=1");
-        assertEquals("https://mcp.e-actes.app/mcp", McpAuthFilter.externalUrl(request));
+        assertEquals("https://mcp.alex-app.fr/mcp", McpAuthFilter.externalUrl(request));
 
         request.setServerPort(8443);
-        assertEquals("https://mcp.e-actes.app:8443/mcp", McpAuthFilter.externalUrl(request));
+        assertEquals("https://mcp.alex-app.fr:8443/mcp", McpAuthFilter.externalUrl(request));
 
         MockHttpServletRequest local = new MockHttpServletRequest("POST", "/mcp");
         local.setServerPort(8080);

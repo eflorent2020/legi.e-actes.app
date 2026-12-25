@@ -12,7 +12,7 @@ import { fileURLToPath } from 'node:url';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const site = join(root, 'dist/analog/public');
-const SITE_URL = 'https://mcp.e-actes.app';
+const SITE_URL = 'https://mcp.alex-app.fr';
 const failures = [];
 
 if (!existsSync(site)) {
@@ -93,7 +93,7 @@ for (const file of files) {
   }
   const skipHero = route === '/' || route === '/404' || route.startsWith('/ressources/');
   if (route && !skipHero && !text.includes('page-hero')) {
-    // Les pages intérieures commencent par legi-page-hero : absent = composants non déclarés
+    // Les pages intérieures commencent par alex-mcp-page-hero : absent = composants non déclarés
     // dans imports[] (Angular rend alors la balise comme élément inconnu, sans son gabarit).
     failures.push(`${route} : pas de .page-hero rendu (imports[] du @Component ?).`);
   }

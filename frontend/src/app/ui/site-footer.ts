@@ -8,7 +8,7 @@ import { parseLink } from './link';
 
 /** Le pied de page : plan du site, accès techniques, mentions, statut du service. */
 @Component({
-  selector: 'legi-site-footer',
+  selector: 'alex-mcp-site-footer',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [RouterLink, LegiIcon, ApiStatus],
   template: `
@@ -30,7 +30,7 @@ import { parseLink } from './link';
               Aucune télémétrie, aucune publicité, aucun cookie de suivi : ni sur ce site, ni dans
               le service.
             </p>
-            <legi-api-status />
+            <alex-mcp-api-status />
           </div>
 
           @for (column of columns; track column.title) {
@@ -42,7 +42,7 @@ import { parseLink } from './link';
                     @if (link.external) {
                       <a [href]="link.path" rel="noopener"
                         >{{ link.label }}
-                        <legi-icon [name]="link.route.startsWith('mailto:') ? 'mail' : 'external'" [size]="13"
+                        <alex-mcp-icon [name]="link.route.startsWith('mailto:') ? 'mail' : 'external'" [size]="13"
                       /></a>
                     } @else {
                       <a

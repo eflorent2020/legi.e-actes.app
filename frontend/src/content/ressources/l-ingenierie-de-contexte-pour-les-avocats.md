@@ -26,7 +26,7 @@ lire la source.
 
 ## Le bon contexte, pour un juriste
 
-Le bon contexte pour une question de droit tient en quatre exigences, que mcp.e-actes.app est conçu pour
+Le bon contexte pour une question de droit tient en quatre exigences, que mcp.alex-app.fr est conçu pour
 remplir.
 
 | Exigence | Ce que fait le serveur |
@@ -50,7 +50,7 @@ pièces, les délais. C’est le rôle d’e-actes.app, le plugin Obsidian pour 
   pièce ») ;
 - et il ne travaille que sur une **copie anonymisée**, où chaque nom est remplacé par un jeton.
 
-L’assistant lit le dossier dans e-actes.app et le droit sur mcp.e-actes.app. Vers ce serveur ne partent que des
+L’assistant lit le dossier dans e-actes.app et le droit sur mcp.alex-app.fr. Vers ce serveur ne partent que des
 questions de droit : jamais un nom, jamais un fait du dossier.
 
 ## Ce qui ne change pas

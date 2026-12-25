@@ -3,7 +3,7 @@
 #   systemctl start legi-sync.service      # run now
 #   journalctl -u legi-sync.service -f     # follow
 [Unit]
-Description=mcp.e-actes.app: import new DILA LEGI archives (Postgres + Elasticsearch)
+Description=mcp.alex-app.fr: import new DILA LEGI archives (Postgres + Elasticsearch)
 Requires=docker.service
 After=docker.service network-online.target
 Wants=network-online.target

@@ -11,7 +11,7 @@ export interface FaqItem {
 }
 
 @Component({
-  selector: 'legi-faq',
+  selector: 'alex-mcp-faq',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [LegiIcon],
   template: `
@@ -20,7 +20,7 @@ export interface FaqItem {
         <details [attr.open]="openedAll() ? '' : null">
           <summary>
             {{ item.q }}
-            <span class="sign" aria-hidden="true"><legi-icon name="plus" [size]="14" /></span>
+            <span class="sign" aria-hidden="true"><alex-mcp-icon name="plus" [size]="14" /></span>
           </summary>
           <div class="faq__body">{{ item.a }}</div>
         </details>
@@ -35,7 +35,7 @@ export class FaqList {
 
 /** Une offre, telle qu'affichée sur la page Tarifs. */
 @Component({
-  selector: 'legi-plan-card',
+  selector: 'alex-mcp-plan-card',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [RouterLink, LegiIcon],
   template: `
@@ -65,7 +65,7 @@ export class FaqList {
       <ul>
         @for (item of plan().includes; track item) {
           <li>
-            <legi-icon name="check" [size]="15" />
+            <alex-mcp-icon name="check" [size]="15" />
             <span>{{ item }}</span>
           </li>
         }

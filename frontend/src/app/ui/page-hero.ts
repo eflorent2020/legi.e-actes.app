@@ -4,7 +4,7 @@ import { LegiIcon } from './icon';
 
 /** L'entête de page intérieure : fil d'Ariane, sur-titre, titre, chapeau, actions. */
 @Component({
-  selector: 'legi-page-hero',
+  selector: 'alex-mcp-page-hero',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [RouterLink, LegiIcon],
   template: `
@@ -13,7 +13,7 @@ import { LegiIcon } from './icon';
         <div class="page-hero__head">
           <nav aria-label="Fil d’Ariane">
             <ol class="breadcrumb">
-              <li><a [routerLink]=" '/' ">mcp.e-actes.app</a></li>
+              <li><a [routerLink]=" '/' ">mcp.alex-app.fr</a></li>
               <li aria-hidden="true">/</li>
               <li aria-current="page">{{ crumb() }}</li>
             </ol>

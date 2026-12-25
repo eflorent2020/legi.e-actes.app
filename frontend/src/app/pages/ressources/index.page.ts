@@ -38,16 +38,16 @@ const MONTHS = [
 ];
 
 export const routeMeta: RouteMeta = {
-  title: 'Ressources — guides pour les avocats — mcp.e-actes.app',
+  title: 'Ressources — guides pour les avocats — mcp.alex-app.fr',
   meta: [
     {
       name: 'description',
       content:
         'Des guides pour faire travailler un assistant IA sur le droit français : le brancher, lui faire lire un article à la bonne date, lui faire chercher la jurisprudence.',
     },
-    { property: 'og:title', content: 'Ressources — mcp.e-actes.app' },
+    { property: 'og:title', content: 'Ressources — mcp.alex-app.fr' },
     { property: 'og:description', content: 'Guides pour faire lire le droit français à votre assistant IA.' },
-    { property: 'og:url', content: 'https://mcp.e-actes.app/ressources' },
+    { property: 'og:url', content: 'https://mcp.alex-app.fr/ressources' },
   ],
 };
 
@@ -94,7 +94,7 @@ export const routeMeta: RouteMeta = {
     }
   `,
   template: `
-    <legi-page-hero
+    <alex-mcp-page-hero
       crumb="Ressources"
       eyebrow="Guides et actualités"
       title="Faire travailler votre assistant sur le droit"
@@ -112,7 +112,7 @@ export const routeMeta: RouteMeta = {
           </button>
         }
       </div>
-    </legi-page-hero>
+    </alex-mcp-page-hero>
 
     <section class="section">
       <div class="wrap">
@@ -137,7 +137,7 @@ export const routeMeta: RouteMeta = {
                 <p class="res__more">
                   <a class="textlink" [routerLink]="['/ressources', item.slug]">
                     Lire
-                    <legi-icon name="arrow-right" [size]="15" />
+                    <alex-mcp-icon name="arrow-right" [size]="15" />
                   </a>
                 </p>
               </article>
@@ -147,23 +147,23 @@ export const routeMeta: RouteMeta = {
           </div>
 
           <aside class="sticky-side">
-            <legi-section-head eyebrow="Pour aller plus loin" title="Ailleurs sur le site" />
+            <alex-mcp-section-head eyebrow="Pour aller plus loin" title="Ailleurs sur le site" />
             <ul class="anchor-list">
               <li>
                 <a [routerLink]="ROUTES.fonctionnalites" fragment="mcp">
-                  <legi-icon name="spark" [size]="15" />
+                  <alex-mcp-icon name="spark" [size]="15" />
                   Ce que votre assistant peut lire
                 </a>
               </li>
               <li>
                 <a [routerLink]="ROUTES.sources">
-                  <legi-icon name="book" [size]="15" />
+                  <alex-mcp-icon name="book" [size]="15" />
                   Les sources et leurs limites
                 </a>
               </li>
               <li>
                 <a [href]="links.eactes" rel="noopener">
-                  <legi-icon name="external" [size]="15" />
+                  <alex-mcp-icon name="external" [size]="15" />
                   e-actes.app pour Obsidian
                 </a>
               </li>

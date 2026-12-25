@@ -1,4 +1,4 @@
-# Frontend — le site public mcp.e-actes.app
+# Frontend — le site public mcp.alex-app.fr
 
 Le site qui présente le serveur MCP aux avocats : ce que leur assistant IA peut lire (Légifrance,
 Judilibre), les sources, les offres, les guides. **AnalogJS 3 + Angular 22**, pré-rendu en pages statiques,
@@ -33,7 +33,7 @@ npx vitest run     # tests (jsdom)
 - **Trois idées, partout les mêmes** : l'assistant lit la source avant de répondre (ingénierie de contexte :
   la bonne source, la bonne date, la bonne taille, une référence) ; seules des questions de droit partent
   vers le serveur, qui ne les stocke pas et ne garde que le volume d'utilisation (code ouvert, vérifiable) ;
-  mcp.e-actes.app est la source juridique d'e-actes.app, qui fait travailler l'assistant sur un dossier
+  mcp.alex-app.fr est la source juridique d'e-actes.app, qui fait travailler l'assistant sur un dossier
   anonymisé.
 - **L'accès passe par un compte e-actes.app** et sa clé d'accès.
 - **Honnête** : ce qui n'existe pas encore est dit (« à venir »), les limites des sources sont écrites, pas de

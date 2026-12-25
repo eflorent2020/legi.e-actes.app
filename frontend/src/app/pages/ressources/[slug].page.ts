@@ -36,15 +36,15 @@ const MONTHS = [
 ];
 
 export const routeMeta: RouteMeta = {
-  title: 'Ressource — mcp.e-actes.app',
+  title: 'Ressource — mcp.alex-app.fr',
   meta: [
     {
       name: 'description',
       content:
-        'Guide ou actualité de mcp.e-actes.app : faire lire le droit français à votre assistant IA.',
+        'Guide ou actualité de mcp.alex-app.fr : faire lire le droit français à votre assistant IA.',
     },
     { property: 'og:type', content: 'article' },
-    { property: 'og:site_name', content: 'mcp.e-actes.app' },
+    { property: 'og:site_name', content: 'mcp.alex-app.fr' },
   ],
 };
 
@@ -123,7 +123,7 @@ export const routeMeta: RouteMeta = {
           <header class="article__head">
             <nav aria-label="Fil d’Ariane">
               <ol class="breadcrumb">
-                <li><a [routerLink]="ROUTES.accueil">mcp.e-actes.app</a></li>
+                <li><a [routerLink]="ROUTES.accueil">mcp.alex-app.fr</a></li>
                 <li aria-hidden="true">/</li>
                 <li><a [routerLink]="ROUTES.ressources">Ressources</a></li>
                 <li aria-hidden="true">/</li>
@@ -162,7 +162,7 @@ export const routeMeta: RouteMeta = {
               </p>
               <a class="btn btn--secondary btn--sm" [href]="questionHref">
                 Poser une question
-                <legi-icon name="arrow-right" [size]="15" />
+                <alex-mcp-icon name="arrow-right" [size]="15" />
               </a>
             </div>
 
@@ -185,7 +185,7 @@ export const routeMeta: RouteMeta = {
           </p>
           <div class="cluster">
             <a class="btn btn--primary" [routerLink]="ROUTES.ressources">
-              <legi-icon name="arrow-left" [size]="16" />
+              <alex-mcp-icon name="arrow-left" [size]="16" />
               Toutes les ressources
             </a>
             <a class="btn btn--secondary" [href]="brokenHref">Signaler le lien</a>
@@ -197,10 +197,10 @@ export const routeMeta: RouteMeta = {
 })
 export default class RessourceDetailPage {
   protected readonly ROUTES = ROUTES;
-  protected readonly links = { ...LINKS, domain: 'mcp.e-actes.app' };
+  protected readonly links = { ...LINKS, domain: 'mcp.alex-app.fr' };
 
-  protected readonly questionHref = mailHref('mcp.e-actes.app — Question sur un guide');
-  protected readonly brokenHref = mailHref('mcp.e-actes.app — Lien de guide introuvable');
+  protected readonly questionHref = mailHref('mcp.alex-app.fr — Question sur un guide');
+  protected readonly brokenHref = mailHref('mcp.alex-app.fr — Lien de guide introuvable');
 
   private readonly params = injectParams();
 

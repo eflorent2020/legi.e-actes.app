@@ -37,7 +37,7 @@ import com.nimbusds.jwt.SignedJWT;
 final class Eactes {
 
     static final String ISSUER = "https://api.e-actes.app";
-    static final String RESOURCE = "https://mcp.e-actes.app";
+    static final String RESOURCE = "https://mcp.alex-app.fr";
     static final String SCOPE = "mcp:tools";
     static final String CLIENT_ID = "eactes-desktop";
     static final String USER = "6f1c9a2e-3f2b-4c1a-9e7d-5b8a2c1d4e6f";

@@ -1,6 +1,6 @@
 # Usine à marque
 
-La gemme facettée de **mcp.e-actes.app** est dérivée de l'image de référence
+La gemme facettée de **mcp.alex-app.fr** est dérivée de l'image de référence
 (`image (3).jpg`, un cristal d'obsidienne sur fond noir) : l'enveloppe convexe a
 été extraite de l'image, simplifiée en un hexagone allongé (pointe haute, deux
 épaules de chaque côté, pointe basse), puis les facettes ont été redessinées au

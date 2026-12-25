@@ -1,5 +1,5 @@
 /* =============================================================================
-   mcp.e-actes.app — composants : boutons, cartes, en-tête, pied, maquette,
+   mcp.alex-app.fr — composants : boutons, cartes, en-tête, pied, maquette,
    tarifs, FAQ. Nuit violacée, accents améthyste, halos discrets (obsidian.md).
    ============================================================================= */
 
@@ -44,7 +44,7 @@
   transform: translateY(0);
 }
 
-.btn legi-icon {
+.btn alex-mcp-icon {
   flex: none;
 }
 
@@ -147,11 +147,11 @@
   text-decoration: underline;
 }
 
-.textlink legi-icon {
+.textlink alex-mcp-icon {
   transition: transform 0.18s var(--ease);
 }
 
-.textlink:hover legi-icon {
+.textlink:hover alex-mcp-icon {
   transform: translateX(3px);
 }
 
@@ -341,7 +341,7 @@
   align-items: start;
 }
 
-.card__list legi-icon {
+.card__list alex-mcp-icon {
   color: var(--ok);
   margin-block-start: 0.28rem;
 }
@@ -380,12 +380,12 @@
   font-size: var(--fs-300);
 }
 
-.ticks li > legi-icon {
+.ticks li > alex-mcp-icon {
   color: var(--brand-bright);
   margin-block-start: 0.25rem;
 }
 
-.ticks--cross li > legi-icon {
+.ticks--cross li > alex-mcp-icon {
   color: var(--ink-3);
 }
 
@@ -393,7 +393,7 @@
   color: var(--night-mute);
 }
 
-.band--ink .ticks li > legi-icon {
+.band--ink .ticks li > alex-mcp-icon {
   color: var(--brand);
 }
 
@@ -1099,7 +1099,7 @@
   align-items: start;
 }
 
-.plan ul li legi-icon {
+.plan ul li alex-mcp-icon {
   color: var(--brand-bright);
   margin-block-start: 0.3rem;
 }
@@ -1260,7 +1260,7 @@ table.compare tr:hover th {
   color: var(--ink-2);
 }
 
-.aisupport legi-icon {
+.aisupport alex-mcp-icon {
   color: var(--ok);
   flex: none;
 }
@@ -1488,7 +1488,7 @@ table.compare .access--wait {
   gap: 0.75rem;
 }
 
-.feature__points > li > legi-icon {
+.feature__points > li > alex-mcp-icon {
   color: var(--brand-bright);
   margin-block-start: 0.25rem;
 }
@@ -1925,7 +1925,7 @@ table.compare .access--wait {
   padding-block-start: 0;
 }
 
-.rule-list legi-icon {
+.rule-list alex-mcp-icon {
   color: var(--brand);
   margin-block-start: 0.2rem;
 }
