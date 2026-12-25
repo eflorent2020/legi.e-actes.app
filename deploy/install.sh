@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Install or update mcp.e-actes.app ON THE HOST, behind its shared edge Caddy (DEPLOY.md). As root, e.g.:
+# Install or update mcp.alex-app.fr ON THE HOST, behind its shared edge Caddy (DEPLOY.md). As root, e.g.:
 #   ssh root@poney.pianoml.org 'bash -s' < deploy/install.sh                        # follow :main
 #   ssh root@poney.pianoml.org 'ALEX_MCP_IMAGE_TAG=1.0.0 bash -s' < deploy/install.sh   # pin a release
 # Idempotent. Steps (each one checks before it changes anything):
@@ -19,9 +19,8 @@ REPO=${ALEX_MCP_REPO:-eflorent2020/legi.e-actes.app}
 REF=${ALEX_MCP_REF:-main}                             # git ref for the compose files + Caddy site
 IMAGE_TAG=${ALEX_MCP_IMAGE_TAG:-main}                 # :main follows main; pin X.Y.Z for releases
 DIR=${ALEX_MCP_DIR:-/opt/alex/alex_mcp}
-WEB_DOMAIN=${ALEX_MCP_WEB_DOMAIN:-mcp.e-actes.app}
+WEB_DOMAIN=${ALEX_MCP_WEB_DOMAIN:-mcp.alex-app.fr}
 API_DOMAIN=${ALEX_MCP_API_DOMAIN:-api.legi.e-actes.app}
-LEGACY_DOMAIN=${ALEX_MCP_LEGACY_DOMAIN:-legi.e-actes.app}   # former site domain: 301 to $WEB_DOMAIN, /mcp* still answers
 DATA_DIR=${ALEX_MCP_DATA_DIR:-$DIR/data}
 CADDY_DIR=${CADDY_DIR:-/opt/pianoml/edge/caddy}
 CADDY_CONTAINER=${CADDY_CONTAINER:-pianoml-edge-caddy-1}
@@ -50,9 +49,6 @@ for domain in "$WEB_DOMAIN" "$API_DOMAIN"; do
 done
 # The 301 block is only worth keeping while the old name still points here; otherwise Caddy would knock
 # on Let's Encrypt forever for a domain nobody uses.
-if ! getent ahostsv4 "$LEGACY_DOMAIN" >/dev/null 2>&1; then
-    echo "note: $LEGACY_DOMAIN no longer resolves — drop its site block from deploy/caddy/mcp.caddy"
-fi
 [ "$(sysctl -n vm.max_map_count)" -ge 262144 ] || die "vm.max_map_count < 262144 (Elasticsearch)"
 echo "ok"
 

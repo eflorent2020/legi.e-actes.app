@@ -8,7 +8,7 @@ import { EDITOR, HOST, LINKS, SITE } from '../content/site';
 import { ROUTES } from '../content/routes';
 
 export const routeMeta: RouteMeta = {
-  title: 'Mentions légales — mcp.e-actes.app',
+  title: 'Mentions légales — mcp.alex-app.fr',
   meta: [{ name: 'robots', content: 'noindex, follow' }],
 };
 

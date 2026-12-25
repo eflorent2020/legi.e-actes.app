@@ -59,14 +59,14 @@ const FAQ_PICKS = [
 ];
 
 export const routeMeta: RouteMeta = {
-  title: 'Pour qui ? · Avocats, juristes, étudiants, éditeurs — mcp.e-actes.app',
+  title: 'Pour qui ? · Avocats, juristes, étudiants, éditeurs — mcp.alex-app.fr',
   meta: [
     {
       name: 'description',
       content:
         'Avocats, juristes d’entreprise, étudiants, éditeurs : ce qu’un assistant IA branché sur le droit à la source change à votre travail, et l’offre conseillée.',
     },
-    { property: 'og:title', content: 'Pour qui ? — mcp.e-actes.app' },
+    { property: 'og:title', content: 'Pour qui ? — mcp.alex-app.fr' },
     {
       property: 'og:description',
       content:
@@ -79,7 +79,7 @@ export const routeMeta: RouteMeta = {
   jsonLd: {
     '@context': 'https://schema.org',
     '@type': 'ItemList',
-    name: 'Profils desservis par mcp.e-actes.app',
+    name: 'Profils desservis par mcp.alex-app.fr',
     url: `${SITE_URL}${ROUTES.pourQui}`,
     numberOfItems: AUDIENCES.length,
     itemListElement: AUDIENCES.map((audience, position) => ({
@@ -316,8 +316,8 @@ export default class PourQuiPage {
   protected readonly audiences = AUDIENCES;
   protected readonly useCases = USE_CASES;
 
-  protected readonly caseHref = mailHref('mcp.e-actes.app — Parler de votre cas');
-  protected readonly writeHref = mailHref('mcp.e-actes.app — Nous écrire');
+  protected readonly caseHref = mailHref('mcp.alex-app.fr — Parler de votre cas');
+  protected readonly writeHref = mailHref('mcp.alex-app.fr — Nous écrire');
 
   protected readonly chips = [
     'Légifrance et Judilibre',
@@ -351,7 +351,7 @@ export default class PourQuiPage {
     const monthly = plan.monthly;
     const label = plan.cta.label;
     const link: VolumeLink = {
-      href: mailHref(`mcp.e-actes.app — ${label} · offre ${plan.name}`),
+      href: mailHref(`mcp.alex-app.fr — ${label} · offre ${plan.name}`),
       label,
     };
     return {

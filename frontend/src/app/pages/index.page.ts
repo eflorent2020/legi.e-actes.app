@@ -17,30 +17,30 @@ import { HOME_FAQ } from '../content/faq';
 import { ROUTES } from '../content/routes';
 
 export const routeMeta: RouteMeta = {
-  title: 'mcp.e-actes.app · Le droit français lu à la source par votre assistant IA',
+  title: 'mcp.alex-app.fr · Le droit français lu à la source par votre assistant IA',
   meta: [
     {
       name: 'description',
       content:
         'Le serveur MCP d’e-actes.app : votre assistant IA lit les codes, les lois et la jurisprudence à la source, dans leur version applicable, et cite ce qu’il a lu. Légifrance et Judilibre, pour les avocats.',
     },
-    { property: 'og:title', content: 'mcp.e-actes.app · Le droit français lu à la source par votre assistant' },
+    { property: 'og:title', content: 'mcp.alex-app.fr · Le droit français lu à la source par votre assistant' },
     {
       property: 'og:description',
       content:
         'Votre assistant IA ne cite plus le droit de mémoire : il lit l’article à la bonne date et les décisions qui l’appliquent, puis répond avec leurs références.',
     },
     { property: 'og:type', content: 'website' },
-    { property: 'og:url', content: 'https://mcp.e-actes.app/' },
+    { property: 'og:url', content: 'https://mcp.alex-app.fr/' },
     { name: 'twitter:card', content: 'summary_large_image' },
   ],
   jsonLd: {
     '@context': 'https://schema.org',
     '@type': 'SoftwareApplication',
-    name: 'mcp.e-actes.app',
+    name: 'mcp.alex-app.fr',
     applicationCategory: 'LegalTech',
     operatingSystem: 'Web',
-    url: 'https://mcp.e-actes.app',
+    url: 'https://mcp.alex-app.fr',
     description: SITE.description,
     offers: PLANS.map((plan) => ({
       '@type': 'Offer',
@@ -339,7 +339,7 @@ export const routeMeta: RouteMeta = {
 })
 export default class AccueilPage {
   protected readonly ROUTES = ROUTES;
-  protected readonly accessHref = mailHref('mcp.e-actes.app — Demander un accès');
+  protected readonly accessHref = mailHref('mcp.alex-app.fr — Demander un accès');
   protected readonly numbers = NUMBERS;
   protected readonly pillars = PILLARS;
   protected readonly preview = HOME_PREVIEW;
@@ -351,7 +351,7 @@ export default class AccueilPage {
   "mcpServers": {
     "mcp-e-actes": {
       "type": "http",
-      "url": "https://mcp.e-actes.app/mcp"
+      "url": "https://mcp.alex-app.fr/mcp"
     }
   }
 }`;

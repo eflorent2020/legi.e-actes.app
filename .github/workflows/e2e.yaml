@@ -12,7 +12,7 @@ on:
         default: "https://api.legi.e-actes.app"
       web_url:
         description: "Frontend URL"
-        default: "https://mcp.e-actes.app"
+        default: "https://mcp.alex-app.fr"
   schedule:
     - cron: "30 6 * * *"  # daily 06:30 UTC
 
@@ -30,7 +30,7 @@ jobs:
     timeout-minutes: 10
     env:
       API_URL: ${{ inputs.api_url || 'https://api.legi.e-actes.app' }}
-      WEB_URL: ${{ inputs.web_url || 'https://mcp.e-actes.app' }}
+      WEB_URL: ${{ inputs.web_url || 'https://mcp.alex-app.fr' }}
     steps:
       - name: API ready
         run: |

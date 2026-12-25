@@ -9,20 +9,20 @@ import { FEATURE_GROUPS } from '../content/features';
 import { ROUTES } from '../content/routes';
 
 export const routeMeta: RouteMeta = {
-  title: 'Le serveur MCP — ce que votre assistant IA peut lire — mcp.e-actes.app',
+  title: 'Le serveur MCP — ce que votre assistant IA peut lire — mcp.alex-app.fr',
   meta: [
     {
       name: 'description',
       content:
         'Les outils que votre assistant IA appelle pour lire le droit : un texte de Légifrance à une date, les décisions de Judilibre, la jurisprudence au visa d’un article ou sur une question. Chaque réponse porte sa référence.',
     },
-    { property: 'og:title', content: 'Ce que votre assistant IA peut lire — mcp.e-actes.app' },
+    { property: 'og:title', content: 'Ce que votre assistant IA peut lire — mcp.alex-app.fr' },
     {
       property: 'og:description',
       content:
         'Le bon contexte au bon moment : votre assistant lit la version applicable du texte et les décisions utiles avant de répondre, et cite ce qu’il a lu.',
     },
-    { property: 'og:url', content: 'https://mcp.e-actes.app/fonctionnalites' },
+    { property: 'og:url', content: 'https://mcp.alex-app.fr/fonctionnalites' },
   ],
 };
 

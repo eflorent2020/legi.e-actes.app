@@ -6,7 +6,7 @@ import { LegalShell } from '../ui/legal-shell';
 import { LINKS, SITE } from '../content/site';
 
 export const routeMeta: RouteMeta = {
-  title: 'Accessibilité : déclaration de conformité — mcp.e-actes.app',
+  title: 'Accessibilité : déclaration de conformité — mcp.alex-app.fr',
   meta: [{ name: 'robots', content: 'noindex, follow' }],
 };
 

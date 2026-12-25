@@ -17,7 +17,7 @@ import { ROUTES } from '../content/routes';
     <header class="site-header" [class.is-scrolled]="scrolled()">
       <div class="wrap">
         <div class="site-header__bar">
-          <a class="logo" [routerLink]="ROUTES.accueil" aria-label="mcp.e-actes.app — accueil">
+          <a class="logo" [routerLink]="ROUTES.accueil" aria-label="mcp.alex-app.fr — accueil">
             <span class="logo__mark">
               <img src="/brand/logo.svg" alt="" width="34" height="34" />
             </span>

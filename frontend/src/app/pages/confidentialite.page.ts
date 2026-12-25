@@ -8,7 +8,7 @@ import { LINKS, SITE } from '../content/site';
 import { ROUTES } from '../content/routes';
 
 export const routeMeta: RouteMeta = {
-  title: 'Confidentialité et données personnelles — mcp.e-actes.app',
+  title: 'Confidentialité et données personnelles — mcp.alex-app.fr',
   meta: [{ name: 'robots', content: 'noindex, follow' }],
 };
 
