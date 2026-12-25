@@ -126,6 +126,14 @@ class LocalJudilibreSourceIntegrationTest {
         assertThat(ids(local.get("/search", q("query", "26/02610", "jurisdiction", List.of("ca")))))
                 .containsExactly("6b1ba4716c2e177812e61188");
 
+        // v3: the phrase on the whole text (text_exact), accents kept like JUDILIBRE, highlighted in the zones
+        JsonNode exact = local.get("/search", q("query", "vie privée", "operator", "exact"));
+        assertThat(ids(exact)).contains("6ab4d73bc27382d0992e9286", "6b192dd16c2e177812c63ca1");
+        assertThat(exact.path("results").get(0).path("highlights").path("text").get(0).asString())
+                .containsIgnoringCase("<em>vie privée</em>");
+        assertThat(ids(local.get("/search", q("query", "vie privee", "operator", "exact"))))
+                .as("the unaccented spelling is another phrase").doesNotContain("6ab4d73bc27382d0992e9286");
+
         JsonNode none = local.get("/search", q("query", "expression vie privée liberté zzzz", "operator", "exact"));
         assertThat(none.path("total").asLong()).isZero();
         assertThat(none.path("relaxed").asBoolean()).isTrue();

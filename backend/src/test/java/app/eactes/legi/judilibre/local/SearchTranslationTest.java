@@ -53,8 +53,13 @@ class SearchTranslationTest {
                 .path("must").path("simple_query_string");
         assertThat(exact.path("query").asString()).isEqualTo("\"bail commercial\"");
         assertThat(exact.path("default_operator").asString()).isEqualTo("AND");
-        assertThat(exact.path("fields").get(0).asString()).endsWith(".exact");
+        // v3: the whole text in one field, like JUDILIBRE's text.exact; highlighted in the zones
+        assertThat(exact.path("fields").toString()).isEqualTo("[\"text_exact\"]");
         assertThat(exact.path("fuzzy_max_expansions").asInt()).isZero();
+        SearchTranslation.Translation t = SearchTranslation.of(p("query", "bail commercial", "operator", "exact"));
+        assertThat(t.highlights()).containsKey("motivations.exact");
+        assertThat(t.body().path("highlight").path("highlight_query").path("simple_query_string").path("fields")
+                .toString()).contains("motivations.exact");
         assertThat(bool(SearchTranslation.of(p("query", "x", "operator", "and"))).path("must")
                 .path("combined_fields").path("operator").asString()).isEqualTo("and");
     }
@@ -137,7 +142,7 @@ class SearchTranslationTest {
         assertThat(SearchTranslation.of(p("jurisdiction", "tcom")).empty()).isTrue();
         assertThat(SearchTranslation.of(p("query", "21-14.567")).empty()).isFalse();
         assertThat(SearchTranslation.of(p("theme", "x")).empty()).isFalse();
-        assertThat(SearchTranslation.VERSION).isEqualTo(2);
+        assertThat(SearchTranslation.VERSION).isEqualTo(3);
     }
 
     @Test

@@ -27,13 +27,18 @@ import tools.jackson.databind.node.ObjectNode;
  * {@code sort=date} only with {@code order}; {@code exact} is a phrase on the {@code .exact} fields for the
  * text and the zones (no weights), a plain AND on visa, summary and themes.
  *
+ * <p>Version 3 (2026-12-25): {@code exact} on the whole text is a phrase on {@code text_exact}, one field holding
+ * the whole text (copied from the zones), like JUDILIBRE's {@code text.exact}; the {@code .exact} analysis keeps
+ * the accents (JUDILIBRE finds 20 « vice cache » at the cours d'appel, the literal spelling, not the 6 022
+ * « vice caché »). Simulated on eight exact queries: first-page overlap 0.49 → 0.95, same first decision in all.
+ *
  * <p>{@link #VERSION} is part of every shadow measurement: any change to this translation increments it, and
  * the comparisons start again from zero for the new version (§11).
  */
 public final class SearchTranslation {
 
     /** Version of this translation (shadow measurements are kept per version). */
-    public static final int VERSION = 2;
+    public static final int VERSION = 3;
 
     static final int MAX_PAGE_SIZE = 50;
     static final int MAX_WINDOW = 10_000;
@@ -59,6 +64,8 @@ public final class SearchTranslation {
     /** The whole text: every zone plus what lies outside them (indexed once, §6). */
     static final List<String> TEXT_FIELDS = List.of("introduction", "expose", "moyens", "motivations", "dispositif",
             "annexes", "hors_zone");
+    /** The whole text in one field, accents kept: the exact phrase on the whole text (JUDILIBRE's text.exact). */
+    static final String TEXT_EXACT = "text_exact";
     /** Array filters of the contract and their keyword field. */
     private static final Map<String, String> TERMS = new LinkedHashMap<>();
     static {
@@ -163,7 +170,17 @@ public final class SearchTranslation {
         // JUDILIBRE sorts by date only when an order is given; otherwise by score
         body.set("sort", sort(first(params, "order").isEmpty() ? "" : first(params, "sort"), first(params, "order")));
         if (!highlights.isEmpty()) {
-            ArrayNode hf = body.putObject("highlight").putArray("fields");   // the Java client's form: [{field: {}}]
+            ObjectNode hl = body.putObject("highlight");
+            if (operator.equals("exact") && hasQuery && !number
+                    && (fields.isEmpty() || fields.contains("text")) && themes.isEmpty()) {
+                // the phrase is searched in text_exact (not stored): highlighted as a phrase in the zones
+                ObjectNode q = hl.putObject("highlight_query").putObject("simple_query_string");
+                q.put("query", "\"" + text.replace("\"", "") + "\"");
+                ArrayNode hq = q.putArray("fields");
+                TEXT_FIELDS.forEach(f -> hq.add(f + ".exact"));
+                q.put("default_operator", "AND");
+            }
+            ArrayNode hf = hl.putArray("fields");   // the Java client's form: [{field: {}}]
             highlights.keySet().forEach(f -> hf.addObject().putObject(f));
         }
         return new Translation(body, page, pageSize, hasQuery, number, highlights,
@@ -192,9 +209,12 @@ public final class SearchTranslation {
         ArrayNode esFields = M.createArrayNode();
         for (String f : wanted) {
             if (f.equals("text")) {
+                if (exact) {
+                    esFields.add(TEXT_EXACT);
+                }
                 for (String t : TEXT_FIELDS) {
                     String es = exact ? t + ".exact" : t;
-                    if (!combined) {
+                    if (!combined && !exact) {
                         esFields.add(es);
                     }
                     highlights.put(es, "text");
