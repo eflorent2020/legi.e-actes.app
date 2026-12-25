@@ -18,7 +18,7 @@ import org.springframework.mock.web.MockHttpServletRequest;
 import org.springframework.mock.web.MockHttpServletResponse;
 
 /**
- * Le filtre tel que le conteneur l'appelle (e-actes.app/DESIGN.md §2) : {@code 401} avec
+ * Le filtre tel que le conteneur l'appelle (alex-app.fr DESIGN.md §2) : {@code 401} avec
  * {@code WWW-Authenticate: DPoP error="invalid_token", algs="ES256"} quand le jeton ou la preuve manquent ou ne
  * sont pas conformes, {@code 403} avec {@code error="insufficient_scope"} quand le jeton est valable sans autoriser
  * ce service. Deux refus de natures différentes donnent la même réponse : rien ne dit quel contrôle a échoué, et
@@ -37,9 +37,9 @@ class McpAuthFilterTest {
     }
 
     private final TestClock clock = new TestClock();
-    private final Eactes eactes = new Eactes(clock);
-    private final FakeJwks jwks = new FakeJwks().publish(eactes.idpKey().toPublicJWK());
-    private final McpAuthFilter filter = new McpAuthFilter(eactes.authorizer(jwks));
+    private final Alex alex = new Alex(clock);
+    private final FakeJwks jwks = new FakeJwks().publish(alex.idpKey().toPublicJWK());
+    private final McpAuthFilter filter = new McpAuthFilter(alex.authorizer(jwks));
     private final RecordedChain chain = new RecordedChain();
 
     @AfterEach
@@ -65,10 +65,10 @@ class McpAuthFilterTest {
 
     /** Un POST /mcp du desktop : jeton d'accès et preuve DPoP de cette requête. */
     private MockHttpServletRequest authorized() throws Exception {
-        String token = eactes.token();
+        String token = alex.token();
         MockHttpServletRequest request = post();
         request.addHeader("Authorization", "DPoP " + token);
-        request.addHeader("DPoP", eactes.proof(token));
+        request.addHeader("DPoP", alex.proof(token));
         return request;
     }
 
@@ -79,8 +79,8 @@ class McpAuthFilterTest {
 
         assertTrue(chain.called, "la requête atteint le serveur MCP");
         assertEquals(200, response.getStatus());
-        assertEquals(Eactes.USER, AuthPrincipal.from(request).subject());
-        assertEquals(Eactes.DEVICE, AuthPrincipal.from(request).device());
+        assertEquals(Alex.USER, AuthPrincipal.from(request).subject());
+        assertEquals(Alex.DEVICE, AuthPrincipal.from(request).device());
         assertFalse(response.getContentAsString().contains("error"));
     }
 
@@ -93,22 +93,22 @@ class McpAuthFilterTest {
         assertTrue(nothing.getContentAsString().startsWith("{\"error\":\"invalid_token\""));
         assertFalse(chain.called, "aucun outil exécuté");
 
-        String token = eactes.token();
+        String token = alex.token();
         MockHttpServletRequest noProof = post();
         noProof.addHeader("Authorization", "DPoP " + token);
         assertEquals(401, serve(noProof).getStatus());
 
         MockHttpServletRequest noToken = post();
-        noToken.addHeader("DPoP", eactes.proof(token));
+        noToken.addHeader("DPoP", alex.proof(token));
         assertEquals(401, serve(noToken).getStatus());
     }
 
     @Test
     void refusesBearerAndNeverRepeatsTheToken() throws Exception {
-        String token = eactes.token();
+        String token = alex.token();
         MockHttpServletRequest request = post();
         request.addHeader("Authorization", "Bearer " + token);
-        request.addHeader("DPoP", eactes.proof(token));
+        request.addHeader("DPoP", alex.proof(token));
 
         MockHttpServletResponse response = serve(request);
 
@@ -124,27 +124,27 @@ class McpAuthFilterTest {
 
     @Test
     void refusesSeveralProofsAndAProofForAnotherUrl() throws Exception {
-        String token = eactes.token();
+        String token = alex.token();
         MockHttpServletRequest twice = post();
         twice.addHeader("Authorization", "DPoP " + token);
-        twice.addHeader("DPoP", eactes.proof(token));
-        twice.addHeader("DPoP", eactes.proof(token));
+        twice.addHeader("DPoP", alex.proof(token));
+        twice.addHeader("DPoP", alex.proof(token));
         assertEquals(401, serve(twice).getStatus());
 
         // la preuve nomme l'URL interne du conteneur, pas celle que le client a vue
         MockHttpServletRequest internal = post();
         internal.addHeader("Authorization", "DPoP " + token);
-        internal.addHeader("DPoP", eactes.proof("POST", "http://legi-api:8080/mcp", token, b -> b));
+        internal.addHeader("DPoP", alex.proof("POST", "http://legi-api:8080/mcp", token, b -> b));
         assertEquals(401, serve(internal).getStatus());
         assertFalse(chain.called);
     }
 
     @Test
     void forbidsWhenTheTokenGrantsNothingHere() throws Exception {
-        String token = eactes.token(b -> b.claim("roles", List.of("USER")));
+        String token = alex.token(b -> b.claim("roles", List.of("USER")));
         MockHttpServletRequest request = post();
         request.addHeader("Authorization", "DPoP " + token);
-        request.addHeader("DPoP", eactes.proof(token));
+        request.addHeader("DPoP", alex.proof(token));
 
         MockHttpServletResponse response = serve(request);
 

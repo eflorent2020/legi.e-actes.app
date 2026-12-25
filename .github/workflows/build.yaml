@@ -1,7 +1,7 @@
 name: Build and publish images
 
 # CI first, then both images are built, smoke tested together in the runner's daemon and only then
-# pushed to GHCR (ghcr.io/<owner>/mcp-api, ghcr.io/<owner>/mcp-web). Tags:
+# pushed to GHCR (ghcr.io/<owner>/alex-mcp-api, ghcr.io/<owner>/alex-mcp-web). Tags:
 #   push to develop -> :develop, :sha-<12>
 #   push to main  -> :main, :sha-<12>
 #   tag vX.Y.Z    -> :X.Y.Z, :X.Y, :latest, :sha-<12>   (X.Y.Z-beta.N: only :X.Y.Z-beta.N)
@@ -62,8 +62,8 @@ jobs:
           }
           base="${REGISTRY}/${OWNER,,}"
           {
-            echo "api_tags=$(tags_for "${base}/mcp-api")"
-            echo "web_tags=$(tags_for "${base}/mcp-web")"
+            echo "api_tags=$(tags_for "${base}/alex-mcp-api")"
+            echo "web_tags=$(tags_for "${base}/alex-mcp-web")"
             echo "created=$(date -u +%Y-%m-%dT%H:%M:%SZ)"
           } >> "$GITHUB_OUTPUT"
 
@@ -79,31 +79,31 @@ jobs:
           password: ${{ secrets.GITHUB_TOKEN }}
 
       # Build into the local daemon first and smoke test, so a broken image is never pushed.
-      - name: Build mcp-api (local)
+      - name: Build alex-mcp-api (local)
         uses: docker/build-push-action@v7
         with:
           context: backend
           load: true
           provenance: false
-          tags: mcp-api:smoke
+          tags: alex-mcp-api:smoke
           cache-from: type=gha,scope=api
           cache-to: type=gha,scope=api,mode=max
 
-      - name: Build mcp-web (local)
+      - name: Build alex-mcp-web (local)
         uses: docker/build-push-action@v7
         with:
           context: frontend
           load: true
           provenance: false
-          tags: mcp-web:smoke
+          tags: alex-mcp-web:smoke
           cache-from: type=gha,scope=web
           cache-to: type=gha,scope=web,mode=max
 
       - name: Smoke test
-        run: scripts/ci_smoke.sh mcp-api:smoke mcp-web:smoke
+        run: scripts/ci_smoke.sh alex-mcp-api:smoke alex-mcp-web:smoke
 
       # Same inputs, fully cached: these only export the tested layers with the final tags.
-      - name: Push mcp-api
+      - name: Push alex-mcp-api
         id: push_api
         uses: docker/build-push-action@v7
         with:
@@ -116,9 +116,9 @@ jobs:
             org.opencontainers.image.source=${{ github.server_url }}/${{ github.repository }}
             org.opencontainers.image.revision=${{ github.sha }}
             org.opencontainers.image.created=${{ steps.meta.outputs.created }}
-            org.opencontainers.image.title=mcp-api
+            org.opencontainers.image.title=alex-mcp-api
 
-      - name: Push mcp-web
+      - name: Push alex-mcp-web
         id: push_web
         uses: docker/build-push-action@v7
         with:
@@ -131,7 +131,7 @@ jobs:
             org.opencontainers.image.source=${{ github.server_url }}/${{ github.repository }}
             org.opencontainers.image.revision=${{ github.sha }}
             org.opencontainers.image.created=${{ steps.meta.outputs.created }}
-            org.opencontainers.image.title=mcp-web
+            org.opencontainers.image.title=alex-mcp-web
 
       - name: Summary
         env:
@@ -143,10 +143,10 @@ jobs:
           {
             echo "### Images pushed"
             echo
-            echo "mcp-api \`${API_DIGEST}\`"
+            echo "alex-mcp-api \`${API_DIGEST}\`"
             tr ',' '\n' <<< "$API_TAGS" | while read -r tag; do echo "- \`${tag}\`"; done
             echo
-            echo "mcp-web \`${WEB_DIGEST}\`"
+            echo "alex-mcp-web \`${WEB_DIGEST}\`"
             tr ',' '\n' <<< "$WEB_TAGS" | while read -r tag; do echo "- \`${tag}\`"; done
             echo
             echo "Deploy: \`ssh root@poney.pianoml.org 'bash -s' < deploy/install.sh\`"

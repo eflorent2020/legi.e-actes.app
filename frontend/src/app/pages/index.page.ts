@@ -242,7 +242,7 @@ export const routeMeta: RouteMeta = {
               </li>
             </ul>
             <p style="margin-top:1.75rem">
-              <a class="btn btn--onDark" [href]="links.eactes" rel="noopener">
+              <a class="btn btn--onDark" [href]="links.alex" rel="noopener">
                 Découvrir alex-app.fr
                 <alex-mcp-icon name="external" [size]="16" />
               </a>

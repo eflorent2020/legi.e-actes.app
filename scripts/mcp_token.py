@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""Fake e-actes issuer + desktop client for the image smoke test (scripts/ci_smoke.sh).
+"""Fake Alex issuer + desktop client for the image smoke test (scripts/ci_smoke.sh).
 
-The MCP server only accepts DPoP-bound ES256 access tokens of api.e-actes.app (e-actes.app/DESIGN.md §2).
+The MCP server only accepts DPoP-bound ES256 access tokens of api.alex-app.fr (alex-app.fr DESIGN.md §2).
 This script plays both sides against the built image, with real signatures (cryptography + stdlib only):
 
   mcp_token.py jwks --port 18095 --state state.json

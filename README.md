@@ -1,10 +1,8 @@
 # mcp.alex-app.fr
 
 The product is **mcp.alex-app.fr**: the public site and the MCP server live at
-https://mcp.alex-app.fr. **The API host** — https://api.mcp.alex-app.fr (formerly api.legi.e-actes.app) serves every API path
-(`/swagger-ui.html`, `/legifrance-v2.json`, `/judilibre.json`, `/healthz/readiness`, `/mcp`). The former
-addresses https://mcp.e-actes.app, https://legi.e-actes.app and https://api.legi.e-actes.app are no longer served (moved without redirect,
-v0.10.0). Variables are `ALEX_MCP_*`, configuration keys `alex.alex_mcp.*`; the repository keeps its name.
+https://mcp.alex-app.fr. **The API host** — https://api.mcp.alex-app.fr serves every API path
+(`/swagger-ui.html`, `/legifrance-v2.json`, `/judilibre.json`, `/healthz/readiness`, `/mcp`). Variables are `ALEX_MCP_*`, configuration keys `alex.alex_mcp.*`; the repository keeps its name.
 
 Goal: serve the same API as Légifrance
 (PISTE swagger 2.4.2, vendored in [`backend/src/main/resources/openapi/`](backend/src/main/resources/openapi/README.md))
@@ -13,7 +11,7 @@ plus incremental `LEGI_*.tar.gz` deltas, the latter handy for tests).
 
 | Directory | What |
 |---|---|
-| [`backend/`](backend/) | API + MCP server (e-actes DPoP authorization), Spring Boot 4.2 / Java 25 → https://api.mcp.alex-app.fr, https://mcp.alex-app.fr/mcp |
+| [`backend/`](backend/) | API + MCP server (Alex DPoP authorization), Spring Boot 4.2 / Java 25 → https://api.mcp.alex-app.fr, https://mcp.alex-app.fr/mcp |
 | [`frontend/`](frontend/) | web client, Angular 22 (static build served by Caddy) → https://mcp.alex-app.fr |
 | [`deploy/`](deploy/) | edge Caddy site file, systemd nightly sync, host install script |
 | [`docs/`](docs/) | [data model and import pipeline](docs/DATAMODEL.md), [MCP server](docs/MCP.md) |
@@ -48,10 +46,10 @@ The data comes from the DILA LEGI archives through the importer (same image,
 An MCP server lives in the API itself (`fr.alex_app.mcp.mcp`, JSON-RPC 2.0 over `POST /mcp`), advertised at
 https://mcp.alex-app.fr/mcp: 7 French-law tools for AI assistants — `legifrance_consulter` /
 `legifrance_rechercher` and the Judilibre suite — answering formatted French text from the same services as
-the REST API. Calls are authorized by **e-actes.app account tokens**: DPoP-bound ES256 access tokens
+the REST API. Calls are authorized by **alex-app.fr account tokens**: DPoP-bound ES256 access tokens
 (`Authorization: DPoP <token>` + a `DPoP` proof per request, resource `https://mcp.alex-app.fr`, scope
 `mcp:tools`, roles `CUSTOMER`/`FREEBIE`), verified offline against the issuer's JWKS — the contract is
-`e-actes.app/DESIGN.md` §2, the implementation `fr.alex_app.mcp.auth`, the details [docs/MCP.md](docs/MCP.md).
+`alex-app.fr DESIGN.md` §2, the implementation `fr.alex_app.mcp.auth`, the details [docs/MCP.md](docs/MCP.md).
 Only the `GET /mcp` card is public.
 
 State is on the host disk (bind mounts): `$ALEX_MCP_DATA_DIR/postgres`, `$ALEX_MCP_DATA_DIR/elasticsearch`.
@@ -64,7 +62,7 @@ mkdir -p data/postgres data/elasticsearch
 docker compose up -d --build
 curl localhost:8090/healthz/readiness     # api: {"status":"UP"} once db + es are up
 open http://localhost:8081                # web
-curl -s localhost:8090/mcp | head         # mcp: the 405 card (POST /mcp needs an e-actes DPoP token)
+curl -s localhost:8090/mcp | head         # mcp: the 405 card (POST /mcp needs an Alex DPoP token)
 ```
 
 Without Docker: `cd backend && ./mvnw spring-boot:run` (needs db + es: `docker compose up -d db es`),

@@ -38,7 +38,7 @@ import tools.jackson.databind.ObjectMapper;
 /**
  * Le serveur MCP dans la tranche web : protocole JSON-RPC (initialize, ping, tools/list, tools/call,
  * lots, notifications), exécution des outils sur les services simulés (Légifrance) et sur l'amont
- * simulé (Judilibre), carte de visite du GET /mcp. L'autorisation (jeton e-actes + preuve DPoP) est un
+ * simulé (Judilibre), carte de visite du GET /mcp. L'autorisation (jeton Alex + preuve DPoP) est un
  * filtre en amont, testé à part (fr.alex_app.mcp.auth) : cette tranche parle protocole, sans lui.
  */
 @WebMvcTest(McpServer.class)
@@ -98,7 +98,7 @@ class McpServerTest {
     void initializeNegocieLaVersionEtDonneLesInstructions() throws Exception {
         JsonNode r = rpc("{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"initialize\",\"params\":{\"protocolVersion\":\"2025-03-26\"}}");
         assertEquals("2025-03-26", r.path("result").path("protocolVersion").asString());
-        assertEquals("mcp-e-actes", r.path("result").path("serverInfo").path("name").asString());
+        assertEquals("mcp-alex-app", r.path("result").path("serverInfo").path("name").asString());
         assertTrue(r.path("result").path("capabilities").path("tools").isObject());
         assertTrue(r.path("result").path("instructions").asString().contains("Légifrance"));
         JsonNode old = rpc("{\"jsonrpc\":\"2.0\",\"id\":2,\"method\":\"initialize\",\"params\":{\"protocolVersion\":\"1999-01-01\"}}");
@@ -275,7 +275,7 @@ class McpServerTest {
                 .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_JSON))
                 .andReturn().getResponse().getContentAsString(StandardCharsets.UTF_8);
         JsonNode card = mapper.readTree(body);
-        assertEquals("mcp-e-actes", card.path("service").asString());
+        assertEquals("mcp-alex-app", card.path("service").asString());
         assertEquals("POST /mcp", card.path("endpoint").asString());
         assertEquals(7, card.path("tools").size());
         assertTrue(card.path("auth").asString().contains("DPoP"));

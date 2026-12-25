@@ -7,7 +7,7 @@
 mcp.alex-app.fr {
 	encode zstd gzip
 
-	# The MCP server lives in the API itself (fr.alex_app.mcp.mcp.McpServer, e-actes DPoP authorization on
+	# The MCP server lives in the API itself (fr.alex_app.mcp.mcp.McpServer, Alex DPoP authorization on
 	# POST /mcp): same domain, path /mcp.
 	handle /mcp* {
 		reverse_proxy mcp-api:8080

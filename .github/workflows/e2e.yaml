@@ -89,9 +89,9 @@ jobs:
           echo "$config"
           grep -qF "\"apiUrl\":\"$API_URL\"" <<< "$config"
 
-      - name: MCP server (e-actes DPoP authorization, in the API, served on both domains)
+      - name: MCP server (Alex DPoP authorization, in the API, served on both domains)
         run: |
-          # Anonymous calls are challenged (e-actes.app/DESIGN.md §2); an authorized tools/call needs a real
+          # Anonymous calls are challenged (alex-app.fr DESIGN.md §2); an authorized tools/call needs a real
           # account token (the desktop flow) — the full chain with a fake issuer is scripts/ci_smoke.sh's job.
           for base in "$WEB_URL" "$API_URL"; do
             code=$(curl -s -o /tmp/mcp-401.json -D /tmp/mcp-401.h -w '%{http_code}' -X POST \

@@ -18,7 +18,7 @@ jobs:
       packages: write
     strategy:
       matrix:
-        package: [mcp-api, mcp-web]
+        package: [alex-mcp-api, alex-mcp-web]
     steps:
       - name: Delete untagged versions
         uses: actions/delete-package-versions@v5

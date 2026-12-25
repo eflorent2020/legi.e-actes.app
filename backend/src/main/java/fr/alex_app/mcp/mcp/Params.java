@@ -13,7 +13,7 @@ import tools.jackson.databind.node.ObjectNode;
 /**
  * Paramètres des outils MCP : déclaration unique (schéma JSON montré à l'assistant + conversion des
  * arguments reçus) et contrôles communs (types, dates, valeurs permises, bornes). Erreurs en français,
- * lisibles par l'assistant. Port de src/mcp/args.ts (plugin Obsidian e-actes) : mêmes sémantiques
+ * lisibles par l'assistant. Port de src/mcp/args.ts (plugin Obsidian Alex) : mêmes sémantiques
  * (vide = absent, arguments non déclarés ignorés, casse des valeurs énumérées ignorée).
  */
 public final class Params {

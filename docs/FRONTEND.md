@@ -14,7 +14,7 @@ npx vitest run     # tests (jsdom)
 
 | Route | Rôle |
 |---|---|
-| `/` | Accueil : la promesse, ce que l'assistant peut faire, les sources, le lien avec e-actes.app |
+| `/` | Accueil : la promesse, ce que l'assistant peut faire, les sources, le lien avec alex-app.fr |
 | `/fonctionnalites` | **Le serveur MCP** (`#mcp`) : ce qu'il apporte, les sept outils et leur statut |
 | `/sources` | Inventaire (`#corpora-h`), puis une fiche par source (`#judilibre`, `#legi`, `#cass`, `#capp`) |
 | `/pour-qui` | Avocats, juristes, étudiants, éditeurs (`#avocats`…), offre conseillée par profil |
@@ -33,9 +33,9 @@ npx vitest run     # tests (jsdom)
 - **Trois idées, partout les mêmes** : l'assistant lit la source avant de répondre (ingénierie de contexte :
   la bonne source, la bonne date, la bonne taille, une référence) ; seules des questions de droit partent
   vers le serveur, qui ne les stocke pas et ne garde que le volume d'utilisation (code ouvert, vérifiable) ;
-  mcp.alex-app.fr est la source juridique d'e-actes.app, qui fait travailler l'assistant sur un dossier
+  mcp.alex-app.fr est la source juridique d'alex-app.fr, qui fait travailler l'assistant sur un dossier
   anonymisé.
-- **L'accès passe par un compte e-actes.app** et sa clé d'accès.
+- **L'accès passe par un compte alex-app.fr** et sa clé d'accès.
 - **Honnête** : ce qui n'existe pas encore est dit (« à venir »), les limites des sources sont écrites, pas de
   superlatif invérifiable. Les chiffres viennent de [`DATAMODEL.md`](DATAMODEL.md).
 - Typographie française : `’`, `« »`, espaces insécables avant `? ! :` quand elles sont visibles.

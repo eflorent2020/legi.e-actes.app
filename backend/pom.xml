@@ -10,7 +10,7 @@
 	</parent>
 	<groupId>fr.alex_app</groupId>
 	<artifactId>mcp_application</artifactId>
-	<version>0.11.0</version>
+	<version>0.12.0</version>
 	<name>mcp_application</name>
 	<description>Legifrance-compatible API over the DILA LEGI dataset</description>
 	<url/>
@@ -32,7 +32,7 @@
 		<springdoc.version>3.3.0</springdoc.version>
 		<commons-compress.version>1.28.0</commons-compress.version>
 		<jsoup.version>1.24.1</jsoup.version>
-		<!-- the version Spring Security 7.2.1 is built against (same as the e-actes.app API) -->
+		<!-- the version Spring Security 7.2.1 is built against (same as the alex-app.fr API) -->
 		<nimbus-jose-jwt.version>10.9.1</nimbus-jose-jwt.version>
 	</properties>
 	<dependencies>
@@ -64,7 +64,7 @@
 			<groupId>org.flywaydb</groupId>
 			<artifactId>flyway-database-postgresql</artifactId>
 		</dependency>
-		<!-- DPoP-bound ES256 access tokens of e-actes.app, verified offline by the MCP server (DESIGN.md §2). -->
+		<!-- DPoP-bound ES256 access tokens of alex-app.fr, verified offline by the MCP server (DESIGN.md §2). -->
 		<dependency>
 			<groupId>com.nimbusds</groupId>
 			<artifactId>nimbus-jose-jwt</artifactId>
