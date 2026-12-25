@@ -8,7 +8,7 @@ import { LINKS, SITE } from '../content/site';
 import { ROUTES } from '../content/routes';
 
 export const routeMeta: RouteMeta = {
-  title: 'Confidentialité et données personnelles — mcp.e-actes.app',
+  title: 'Confidentialité et données personnelles — mcp.alex-app.fr',
   meta: [{ name: 'robots', content: 'noindex, follow' }],
 };
 
@@ -17,7 +17,7 @@ export const routeMeta: RouteMeta = {
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [RouterLink, LegiIcon, LegalShell],
   template: `
-    <legi-legal-shell
+    <alex-mcp-legal-shell
       crumb="Confidentialité"
       eyebrow="Données personnelles"
       title="Ce que le site sait de vous : presque rien"
@@ -38,19 +38,19 @@ export const routeMeta: RouteMeta = {
         <h2>2. Ce que le site vitrine ne fait pas</h2>
         <ul class="ticks">
           <li>
-            <legi-icon name="check" [size]="18" />
+            <alex-mcp-icon name="check" [size]="18" />
             <span>Il ne dépose <strong>aucun cookie</strong> de mesure d’audience, de session publicitaire ou de profilage.</span>
           </li>
           <li>
-            <legi-icon name="check" [size]="18" />
+            <alex-mcp-icon name="check" [size]="18" />
             <span>Il n’appelle <strong>aucun tiers</strong> : ni Google Fonts, ni CDN, ni widget de réseau social, ni régie.</span>
           </li>
           <li>
-            <legi-icon name="check" [size]="18" />
+            <alex-mcp-icon name="check" [size]="18" />
             <span>Les liens « Nous écrire » <strong>n’envoient rien à un serveur</strong> : ils préparent un courriel dans votre logiciel de messagerie. Rien n’est enregistré de notre côté.</span>
           </li>
           <li>
-            <legi-icon name="check" [size]="18" />
+            <alex-mcp-icon name="check" [size]="18" />
             <span>Les pages sont pré-rendues : aucun traitement côté serveur ne dépend de votre navigation.</span>
           </li>
         </ul>
@@ -147,7 +147,7 @@ export const routeMeta: RouteMeta = {
           les abonnés, par courriel trente jours avant entrée en vigueur.
         </p>
       </section>
-    </legi-legal-shell>
+    </alex-mcp-legal-shell>
   `,
 })
 export default class ConfidentialitePage {

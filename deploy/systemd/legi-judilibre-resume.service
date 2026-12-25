@@ -4,7 +4,7 @@
 #   systemctl start legi-judilibre-resume.service      # run now
 #   journalctl -u legi-judilibre-resume.service -f     # follow
 [Unit]
-Description=mcp.e-actes.app: resume the JUDILIBRE full import
+Description=mcp.alex-app.fr: resume the JUDILIBRE full import
 Requires=docker.service
 After=docker.service network-online.target
 Wants=network-online.target

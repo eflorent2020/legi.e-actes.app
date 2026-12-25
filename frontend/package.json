@@ -1,6 +1,6 @@
 {
-  "name": "legi-web",
-  "version": "0.9.0",
+  "name": "alex-mcp-web",
+  "version": "0.10.0",
   "type": "module",
   "private": true,
   "engines": {

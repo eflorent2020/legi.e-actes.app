@@ -7,7 +7,7 @@ import { mailHref, parseLink } from '../ui/link';
 import { ROUTES } from '../content/routes';
 
 export const routeMeta: RouteMeta = {
-  title: 'Page introuvable — mcp.e-actes.app',
+  title: 'Page introuvable — mcp.alex-app.fr',
   meta: [
     { name: 'robots', content: 'noindex, follow' },
     { property: 'og:title', content: 'Page introuvable' },
@@ -87,7 +87,7 @@ export const routeMeta: RouteMeta = {
             <li>
               @let href = parse(link.to);
               <a [routerLink]="href.route" [fragment]="href.fragment">
-                <legi-icon [name]="link.icon" [size]="16" />
+                <alex-mcp-icon [name]="link.icon" [size]="16" />
                 {{ link.label }}
                 <span class="mono">{{ link.to }}</span>
               </a>
@@ -97,7 +97,7 @@ export const routeMeta: RouteMeta = {
 
         <div class="cluster">
           <a class="btn btn--primary" [routerLink]="ROUTES.accueil">
-            <legi-icon name="arrow-left" [size]="16" />
+            <alex-mcp-icon name="arrow-left" [size]="16" />
             Retour à l’accueil
           </a>
           <a class="btn btn--ghost" [href]="brokenHref">Signaler un lien cassé</a>
@@ -114,7 +114,7 @@ export const routeMeta: RouteMeta = {
 })
 export default class PageIntrouvablePage {
   protected readonly ROUTES = ROUTES;
-  protected readonly brokenHref = mailHref('mcp.e-actes.app — Lien cassé');
+  protected readonly brokenHref = mailHref('mcp.alex-app.fr — Lien cassé');
 
   protected readonly links = [
     { label: 'Le serveur MCP, sept outils', to: `${ROUTES.fonctionnalites}#mcp`, icon: 'spark' },

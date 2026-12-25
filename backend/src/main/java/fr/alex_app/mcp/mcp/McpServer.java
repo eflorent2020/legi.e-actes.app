@@ -25,12 +25,12 @@ import tools.jackson.databind.node.ObjectNode;
 /**
  * Serveur MCP public « droit français » intégré à l'API (Model Context Protocol,
  * https://modelcontextprotocol.io) : https://api.legi.e-actes.app/mcp et, via l'edge Caddy qui route
- * /mcp* sur le même service, https://mcp.e-actes.app/mcp. JSON-RPC 2.0 sur HTTP — transport « Streamable
+ * /mcp* sur le même service, https://mcp.alex-app.fr/mcp. JSON-RPC 2.0 sur HTTP — transport « Streamable
  * HTTP » réduit aux réponses JSON : méthodes initialize, ping, tools/list, tools/call (lots acceptés),
  * sans session ni flux SSE.
  *
  * Accès autorisé, non anonyme : chaque POST présente un jeton d'accès e-actes et sa preuve DPoP, vérifiés par
- * {@link fr.alex_app.mcp.auth.McpAuthFilter} (resource {@code https://mcp.e-actes.app}, scope
+ * {@link fr.alex_app.mcp.auth.McpAuthFilter} (resource {@code https://mcp.alex-app.fr}, scope
  * {@code mcp:tools}, rôles {@code CUSTOMER} ou {@code FREEBIE}) — e-actes.app/DESIGN.md §2. Le GET reste
  * public : c'est la carte de visite.
  *
@@ -55,7 +55,7 @@ public class McpServer {
     private static final Logger log = LoggerFactory.getLogger(McpServer.class);
 
     private static final String INSTRUCTIONS = "Accès aux bases juridiques officielles françaises, servies par "
-            + "mcp.e-actes.app : Légifrance (codes, lois et décrets, des données ouvertes DILA) et Judilibre "
+            + "mcp.alex-app.fr : Légifrance (codes, lois et décrets, des données ouvertes DILA) et Judilibre "
             + "(décisions de la Cour de cassation, des cours d'appel, des tribunaux judiciaires et de "
             + "commerce). Utiliser ces outils pour VÉRIFIER tout article ou toute décision cité : ne jamais "
             + "inventer de droit. Citer l'identifiant (LEGIARTI…, numéro de pourvoi, ECLI) des sources "

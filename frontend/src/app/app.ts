@@ -23,11 +23,11 @@ import { SiteFooter } from './ui/site-footer';
   `,
   template: `
     <a class="skip-link" href="#contenu">Aller au contenu principal</a>
-    <legi-site-header />
+    <alex-mcp-site-header />
     <main id="contenu">
       <router-outlet />
     </main>
-    <legi-site-footer />
+    <alex-mcp-site-footer />
   `,
 })
 export class App {}

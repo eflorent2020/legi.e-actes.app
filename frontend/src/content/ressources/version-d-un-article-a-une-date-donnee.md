@@ -15,7 +15,7 @@ qu’il a apprise, sans date.
 
 ## Ce que fait l’assistant
 
-Branché sur mcp.e-actes.app, l’assistant lit un article **dans sa version à une date**. Les textes viennent
+Branché sur mcp.alex-app.fr, l’assistant lit un article **dans sa version à une date**. Les textes viennent
 des archives ouvertes de Légifrance, qui conservent chaque rédaction avec sa date de début et, le cas échéant,
 de fin.
 

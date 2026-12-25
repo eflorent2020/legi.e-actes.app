@@ -17,7 +17,7 @@ import { PLANS } from '../content/plans';
  * rationnelle.
  */
 @Component({
-  selector: 'legi-test-host',
+  selector: 'alex-mcp-test-host',
   imports: [RouterOutlet],
   template: '<router-outlet />',
 })

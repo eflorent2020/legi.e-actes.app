@@ -4,7 +4,7 @@
 # Caddy reads it.
 # Upstreams are the container aliases on the edge network (docker-compose.prod.yml).
 
-mcp.e-actes.app {
+mcp.alex-app.fr {
 	encode zstd gzip
 
 	# The MCP server lives in the API itself (fr.alex_app.mcp.mcp.McpServer, e-actes DPoP authorization on
@@ -21,16 +21,4 @@ mcp.e-actes.app {
 api.legi.e-actes.app {
 	encode zstd gzip
 	reverse_proxy mcp-api:8080
-}
-
-legi.e-actes.app {
-	# /mcp* still answers here: MCP clients POST without following redirects, and the configurations
-	# already handed out point at this host. Everything else follows the move to mcp.e-actes.app.
-	handle /mcp* {
-		reverse_proxy mcp-api:8080
-	}
-
-	handle {
-		redir https://mcp.e-actes.app{uri} 301
-	}
 }

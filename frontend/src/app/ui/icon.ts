@@ -70,7 +70,7 @@ export const ICONS = {
 export type IconName = keyof typeof ICONS;
 
 @Component({
-  selector: 'legi-icon',
+  selector: 'alex-mcp-icon',
   changeDetection: ChangeDetectionStrategy.OnPush,
   styles: `
     :host {

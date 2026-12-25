@@ -17,7 +17,7 @@ interface RuntimeConfig {
  * `/healthz/readiness`, qui répond UP quand Postgres et Elasticsearch sont prêts.
  */
 @Component({
-  selector: 'legi-api-status',
+  selector: 'alex-mcp-api-status',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [LegiIcon],
   styles: `

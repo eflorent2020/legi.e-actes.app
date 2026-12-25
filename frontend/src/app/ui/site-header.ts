@@ -10,14 +10,14 @@ import { ROUTES } from '../content/routes';
  * Collant au défilement, menu déroulant sous 1040px, fermetre sur la navigation.
  */
 @Component({
-  selector: 'legi-site-header',
+  selector: 'alex-mcp-site-header',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [RouterLink, RouterLinkActive, LegiIcon],
   template: `
     <header class="site-header" [class.is-scrolled]="scrolled()">
       <div class="wrap">
         <div class="site-header__bar">
-          <a class="logo" [routerLink]="ROUTES.accueil" aria-label="mcp.e-actes.app — accueil">
+          <a class="logo" [routerLink]="ROUTES.accueil" aria-label="mcp.alex-app.fr — accueil">
             <span class="logo__mark">
               <img src="/brand/logo.svg" alt="" width="34" height="34" />
             </span>
@@ -49,7 +49,7 @@ import { ROUTES } from '../content/routes';
             aria-controls="menu-mobile"
             aria-label="Ouvrir le menu"
           >
-            <legi-icon [name]="open() ? 'close' : 'menu'" [size]="20" />
+            <alex-mcp-icon [name]="open() ? 'close' : 'menu'" [size]="20" />
           </button>
         </div>
 
@@ -63,7 +63,7 @@ import { ROUTES } from '../content/routes';
                 (click)="open.set(false)"
               >
                 {{ item.label }}
-                <legi-icon name="arrow-right" [size]="16" />
+                <alex-mcp-icon name="arrow-right" [size]="16" />
               </a>
             }
           </nav>

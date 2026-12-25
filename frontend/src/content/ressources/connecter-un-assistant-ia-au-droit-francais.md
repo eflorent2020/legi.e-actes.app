@@ -1,7 +1,7 @@
 ---
 title: "Connecter un assistant IA au droit français"
 slug: connecter-un-assistant-ia-au-droit-francais
-description: "Avec e-actes.app ou avec votre assistant habituel : comment brancher mcp.e-actes.app, comment poser vos questions pour obtenir des réponses vérifiables, et ce qu’il ne faut pas en attendre."
+description: "Avec e-actes.app ou avec votre assistant habituel : comment brancher mcp.alex-app.fr, comment poser vos questions pour obtenir des réponses vérifiables, et ce qu’il ne faut pas en attendre."
 categorie: Guide
 date: 2026-12-21
 lecture: 6 min
@@ -9,7 +9,7 @@ auteur: e-actes
 ---
 
 Un assistant qui répond sur le droit sans lire la source finit par inventer : un article mal daté, une
-rédaction abrogée, un arrêt qui n’existe pas. Le brancher sur mcp.e-actes.app, c’est lui donner les moyens
+rédaction abrogée, un arrêt qui n’existe pas. Le brancher sur mcp.alex-app.fr, c’est lui donner les moyens
 d’aller lire le texte et la jurisprudence avant de répondre, et de vous en donner la référence.
 
 ## Deux façons de le brancher
@@ -27,7 +27,7 @@ votre compte e-actes.app :
   "mcpServers": {
     "mcp-e-actes": {
       "type": "http",
-      "url": "https://mcp.e-actes.app/mcp"
+      "url": "https://mcp.alex-app.fr/mcp"
     }
   }
 }

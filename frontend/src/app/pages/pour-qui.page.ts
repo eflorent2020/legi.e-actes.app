@@ -59,14 +59,14 @@ const FAQ_PICKS = [
 ];
 
 export const routeMeta: RouteMeta = {
-  title: 'Pour qui ? · Avocats, juristes, étudiants, éditeurs — mcp.e-actes.app',
+  title: 'Pour qui ? · Avocats, juristes, étudiants, éditeurs — mcp.alex-app.fr',
   meta: [
     {
       name: 'description',
       content:
         'Avocats, juristes d’entreprise, étudiants, éditeurs : ce qu’un assistant IA branché sur le droit à la source change à votre travail, et l’offre conseillée.',
     },
-    { property: 'og:title', content: 'Pour qui ? — mcp.e-actes.app' },
+    { property: 'og:title', content: 'Pour qui ? — mcp.alex-app.fr' },
     {
       property: 'og:description',
       content:
@@ -79,7 +79,7 @@ export const routeMeta: RouteMeta = {
   jsonLd: {
     '@context': 'https://schema.org',
     '@type': 'ItemList',
-    name: 'Profils desservis par mcp.e-actes.app',
+    name: 'Profils desservis par mcp.alex-app.fr',
     url: `${SITE_URL}${ROUTES.pourQui}`,
     numberOfItems: AUDIENCES.length,
     itemListElement: AUDIENCES.map((audience, position) => ({
@@ -123,7 +123,7 @@ export const routeMeta: RouteMeta = {
     }
   `,
   template: `
-    <legi-page-hero
+    <alex-mcp-page-hero
       crumb="Pour qui ?"
       eyebrow="Pour qui ?"
       title="Un assistant qui lit le droit, pour chaque métier du droit"
@@ -132,12 +132,12 @@ export const routeMeta: RouteMeta = {
     >
       <a class="btn btn--primary" [routerLink]="ROUTES.tarifs">Comparer les offres</a>
       <a class="btn btn--secondary" [href]="caseHref">Parler de votre cas</a>
-    </legi-page-hero>
+    </alex-mcp-page-hero>
 
     <!-- Profils ------------------------------------------------------------->
     <section class="section" aria-label="Profils">
       <div class="wrap">
-        <legi-section-head
+        <alex-mcp-section-head
           eyebrow="Quatre profils"
           title="Où vous vous reconnaissez"
           text="À droite, les trois tâches que chaque profil confie en premier à son assistant."
@@ -154,7 +154,7 @@ export const routeMeta: RouteMeta = {
               [attr.aria-controls]="a.id"
               (click)="active.set(a.id)"
             >
-              <legi-icon [name]="a.icon" [size]="16" />
+              <alex-mcp-icon [name]="a.icon" [size]="16" />
               {{ a.label }}
             </button>
           }
@@ -165,7 +165,7 @@ export const routeMeta: RouteMeta = {
             <article class="persona" [id]="a.id" role="tabpanel" [attr.aria-labelledby]="'tab-' + a.id">
               <div>
                 <span class="card__icon">
-                  <legi-icon [name]="a.icon" [size]="22" />
+                  <alex-mcp-icon [name]="a.icon" [size]="22" />
                 </span>
                 <p class="eyebrow">{{ a.label }}</p>
                 <h3>{{ a.title }}</h3>
@@ -180,7 +180,7 @@ export const routeMeta: RouteMeta = {
                 <div class="cluster" style="margin-top:1.5rem">
                   <a class="btn btn--primary" [routerLink]="ROUTES.tarifs">
                     Offre conseillée : {{ a.plan }}
-                    <legi-icon name="arrow-right" [size]="16" />
+                    <alex-mcp-icon name="arrow-right" [size]="16" />
                   </a>
                   <a class="btn btn--secondary" [href]="caseHref">Parler de votre cas</a>
                 </div>
@@ -189,7 +189,7 @@ export const routeMeta: RouteMeta = {
                   <span>À lire ensuite</span>
                   <a class="textlink" [routerLink]="nextStep(a.id).to" [fragment]="nextStep(a.id).fragment">
                     {{ nextStep(a.id).label }}
-                    <legi-icon name="arrow-right" [size]="15" />
+                    <alex-mcp-icon name="arrow-right" [size]="15" />
                   </a>
                 </p>
               </div>
@@ -211,7 +211,7 @@ export const routeMeta: RouteMeta = {
     <!-- Cas d'usage --------------------------------------------------------->
     <section class="band section" aria-label="Cas d’usage">
       <div class="wrap">
-        <legi-section-head
+        <alex-mcp-section-head
           eyebrow="Cas d’usage"
           title="Ce qu’on demande vraiment à l’assistant"
           text="Quatre situations courantes, et ce que l’assistant va lire pour y répondre."
@@ -220,7 +220,7 @@ export const routeMeta: RouteMeta = {
           @for (u of useCases; track u.title) {
             <article class="card">
               <span class="card__icon">
-                <legi-icon [name]="u.icon" [size]="21" />
+                <alex-mcp-icon [name]="u.icon" [size]="21" />
               </span>
               <h4>{{ u.title }}</h4>
               <p>{{ u.text }}</p>
@@ -230,7 +230,7 @@ export const routeMeta: RouteMeta = {
         <p style="margin-top:2rem">
           <a class="textlink" [routerLink]="ROUTES.ressources">
             Les guides, pas à pas
-            <legi-icon name="arrow-right" [size]="16" />
+            <alex-mcp-icon name="arrow-right" [size]="16" />
           </a>
         </p>
       </div>
@@ -239,7 +239,7 @@ export const routeMeta: RouteMeta = {
     <!-- Volume --------------------------------------------------------------->
     <section class="section volumes" aria-label="Quelle offre selon votre volume">
       <div class="wrap">
-        <legi-section-head
+        <alex-mcp-section-head
           eyebrow="Volume"
           title="Quelle offre, selon votre usage"
           text="Trois offres suffisent. Leurs limites et leur facturation sont sur la page Tarifs."
@@ -248,7 +248,7 @@ export const routeMeta: RouteMeta = {
           @for (v of volumes; track v.planId) {
             <article class="card">
               <span class="card__icon">
-                <legi-icon [name]="v.icon" [size]="21" />
+                <alex-mcp-icon [name]="v.icon" [size]="21" />
               </span>
               <p class="card__meta mono">{{ v.name }}</p>
               <h3>{{ v.situation }}</h3>
@@ -257,7 +257,7 @@ export const routeMeta: RouteMeta = {
               <ul class="card__list">
                 @for (point of v.points; track point) {
                   <li>
-                    <legi-icon name="check" [size]="16" />
+                    <alex-mcp-icon name="check" [size]="16" />
                     <span>{{ point }}</span>
                   </li>
                 }
@@ -273,7 +273,7 @@ export const routeMeta: RouteMeta = {
                   [href]="v.link.href"
                 >
                   {{ v.link.label }}
-                  <legi-icon name="arrow-right" [size]="15" />
+                  <alex-mcp-icon name="arrow-right" [size]="15" />
                 </a>
               </div>
             </article>
@@ -285,8 +285,8 @@ export const routeMeta: RouteMeta = {
     <!-- Questions ------------------------------------------------------------>
     <section class="section section--tight" aria-label="Questions">
       <div class="wrap wrap--narrow">
-        <legi-section-head eyebrow="Questions" title="Avant de choisir votre offre" />
-        <legi-faq [items]="faq" />
+        <alex-mcp-section-head eyebrow="Questions" title="Avant de choisir votre offre" />
+        <alex-mcp-faq [items]="faq" />
       </div>
     </section>
 
@@ -316,8 +316,8 @@ export default class PourQuiPage {
   protected readonly audiences = AUDIENCES;
   protected readonly useCases = USE_CASES;
 
-  protected readonly caseHref = mailHref('mcp.e-actes.app — Parler de votre cas');
-  protected readonly writeHref = mailHref('mcp.e-actes.app — Nous écrire');
+  protected readonly caseHref = mailHref('mcp.alex-app.fr — Parler de votre cas');
+  protected readonly writeHref = mailHref('mcp.alex-app.fr — Nous écrire');
 
   protected readonly chips = [
     'Légifrance et Judilibre',
@@ -351,7 +351,7 @@ export default class PourQuiPage {
     const monthly = plan.monthly;
     const label = plan.cta.label;
     const link: VolumeLink = {
-      href: mailHref(`mcp.e-actes.app — ${label} · offre ${plan.name}`),
+      href: mailHref(`mcp.alex-app.fr — ${label} · offre ${plan.name}`),
       label,
     };
     return {

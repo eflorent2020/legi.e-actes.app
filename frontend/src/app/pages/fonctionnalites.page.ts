@@ -9,20 +9,20 @@ import { FEATURE_GROUPS } from '../content/features';
 import { ROUTES } from '../content/routes';
 
 export const routeMeta: RouteMeta = {
-  title: 'Le serveur MCP — ce que votre assistant IA peut lire — mcp.e-actes.app',
+  title: 'Le serveur MCP — ce que votre assistant IA peut lire — mcp.alex-app.fr',
   meta: [
     {
       name: 'description',
       content:
         'Les outils que votre assistant IA appelle pour lire le droit : un texte de Légifrance à une date, les décisions de Judilibre, la jurisprudence au visa d’un article ou sur une question. Chaque réponse porte sa référence.',
     },
-    { property: 'og:title', content: 'Ce que votre assistant IA peut lire — mcp.e-actes.app' },
+    { property: 'og:title', content: 'Ce que votre assistant IA peut lire — mcp.alex-app.fr' },
     {
       property: 'og:description',
       content:
         'Le bon contexte au bon moment : votre assistant lit la version applicable du texte et les décisions utiles avant de répondre, et cite ce qu’il a lu.',
     },
-    { property: 'og:url', content: 'https://mcp.e-actes.app/fonctionnalites' },
+    { property: 'og:url', content: 'https://mcp.alex-app.fr/fonctionnalites' },
   ],
 };
 
@@ -31,7 +31,7 @@ export const routeMeta: RouteMeta = {
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [RouterLink, LegiIcon, PageHero],
   template: `
-    <legi-page-hero
+    <alex-mcp-page-hero
       crumb="Le serveur MCP"
       eyebrow="Le serveur MCP"
       title="Ce que votre assistant peut lire"
@@ -40,10 +40,10 @@ export const routeMeta: RouteMeta = {
     >
       <a class="btn btn--primary" [routerLink]="mcpGuide">
         Brancher votre assistant
-        <legi-icon name="arrow-right" [size]="17" />
+        <alex-mcp-icon name="arrow-right" [size]="17" />
       </a>
       <a class="btn btn--secondary" [routerLink]="ROUTES.tarifs">Voir les offres</a>
-    </legi-page-hero>
+    </alex-mcp-page-hero>
 
     <!-- Le serveur MCP ------------------------------------------------------- -->
     <section class="section">
@@ -57,7 +57,7 @@ export const routeMeta: RouteMeta = {
 
                 @if (group.badges?.length) {
                   <div class="flag">
-                    <span class="flag__icon"><legi-icon [name]="group.icon" [size]="22" /></span>
+                    <span class="flag__icon"><alex-mcp-icon [name]="group.icon" [size]="22" /></span>
                     <ul class="chips">
                       @for (badge of group.badges; track badge) {
                         <li><span class="chip chip--brand chip--sm">{{ badge }}</span></li>
@@ -71,7 +71,7 @@ export const routeMeta: RouteMeta = {
                 <ul class="feature__points">
                   @for (point of group.points; track point.label) {
                     <li>
-                      <legi-icon name="check" [size]="18" />
+                      <alex-mcp-icon name="check" [size]="18" />
                       <div>
                         <h4>{{ point.label }}</h4>
                         <p>{{ point.detail }}</p>
@@ -106,12 +106,12 @@ export const routeMeta: RouteMeta = {
                       @if (href.external) {
                         <a class="textlink" [href]="link.to" target="_blank" rel="noopener nofollow">
                           {{ link.label }}
-                          <legi-icon name="external" [size]="15" />
+                          <alex-mcp-icon name="external" [size]="15" />
                         </a>
                       } @else {
                         <a class="textlink" [routerLink]="href.route" [fragment]="href.fragment">
                           {{ link.label }}
-                          <legi-icon name="arrow-right" [size]="15" />
+                          <alex-mcp-icon name="arrow-right" [size]="15" />
                         </a>
                       }
                     }

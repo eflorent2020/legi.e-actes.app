@@ -6,11 +6,11 @@
   },
   "newProjectRoot": "projects",
   "projects": {
-    "legi-web": {
+    "alex-mcp-web": {
       "projectType": "application",
       "root": ".",
       "sourceRoot": "src",
-      "prefix": "legi",
+      "prefix": "alex-mcp",
       "architect": {
         "build": {
           "builder": "@analogjs/platform:vite",
@@ -35,16 +35,16 @@
           "builder": "@analogjs/platform:vite-dev-server",
           "defaultConfiguration": "development",
           "options": {
-            "buildTarget": "legi-web:build",
+            "buildTarget": "alex-mcp-web:build",
             "port": 5173
           },
           "configurations": {
             "development": {
-              "buildTarget": "legi-web:build:development",
+              "buildTarget": "alex-mcp-web:build:development",
               "hmr": true
             },
             "production": {
-              "buildTarget": "legi-web:build:production"
+              "buildTarget": "alex-mcp-web:build:production"
             }
           }
         },

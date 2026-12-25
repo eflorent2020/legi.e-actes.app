@@ -10,7 +10,7 @@ auteur: e-actes
 
 Judilibre est la base de données ouverte de la Cour de cassation. Elle publie les décisions rendues
 publiquement par les juridictions judiciaires : la Cour de cassation, les cours d’appel, et progressivement
-les tribunaux. Branché sur mcp.e-actes.app, votre assistant l’interroge en direct.
+les tribunaux. Branché sur mcp.alex-app.fr, votre assistant l’interroge en direct.
 
 ## Trois façons de chercher
 

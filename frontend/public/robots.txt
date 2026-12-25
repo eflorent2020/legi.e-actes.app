@@ -1,6 +1,6 @@
-# robots.txt — site public de mcp.e-actes.app
+# robots.txt — site public de mcp.alex-app.fr
 # Sitemap généré au build (pré-render des routes de src/app/content/routes.ts).
-Sitemap: https://mcp.e-actes.app/sitemap.xml
+Sitemap: https://mcp.alex-app.fr/sitemap.xml
 
 User-agent: *
 Allow: /

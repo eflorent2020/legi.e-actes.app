@@ -17,25 +17,25 @@ type Period = 'monthly' | 'yearly';
 const OFFER_NAMES = PLANS.map((plan) => `${plan.name}${plan.monthly === 0 ? ' (gratuite)' : ''}`).join(', ');
 
 export const routeMeta: RouteMeta = {
-  title: 'Tarifs — offres et abonnements — mcp.e-actes.app',
+  title: 'Tarifs — offres et abonnements — mcp.alex-app.fr',
   meta: [
     {
       name: 'description',
       content:
         `Les offres : ${OFFER_NAMES}. Trois mois gratuits pour essayer, puis un abonnement par utilisateur. Ce que chacune inclut, quotas et questions de facturation.`,
     },
-    { property: 'og:title', content: 'Tarifs de mcp.e-actes.app' },
+    { property: 'og:title', content: 'Tarifs de mcp.alex-app.fr' },
     {
       property: 'og:description',
       content: 'Trois mois gratuits pour essayer sur vos propres questions, puis 12 € par mois et par utilisateur.',
     },
-    { property: 'og:url', content: 'https://mcp.e-actes.app/tarifs' },
+    { property: 'og:url', content: 'https://mcp.alex-app.fr/tarifs' },
   ],
   jsonLd: [
     {
       '@context': 'https://schema.org',
       '@type': 'Product',
-      name: 'mcp.e-actes.app',
+      name: 'mcp.alex-app.fr',
       description: 'API du droit français : textes consolidés, jurisprudence, serveur MCP.',
       offers: PLANS.filter((plan) => plan.monthly !== null).map((plan) => ({
         '@type': 'Offer',
@@ -43,7 +43,7 @@ export const routeMeta: RouteMeta = {
         price: plan.monthly as number,
         priceCurrency: 'EUR',
         category: 'Subscription',
-        url: `https://mcp.e-actes.app/tarifs#${plan.id}`,
+        url: `https://mcp.alex-app.fr/tarifs#${plan.id}`,
       })),
     },
     {
@@ -63,7 +63,7 @@ export const routeMeta: RouteMeta = {
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [RouterLink, LegiIcon, PageHero, SectionHead, FaqList, PlanCard],
   template: `
-    <legi-page-hero
+    <alex-mcp-page-hero
       crumb="Tarifs"
       eyebrow="Tarifs"
       title="Trois mois pour essayer, puis un prix simple"
@@ -95,9 +95,9 @@ export const routeMeta: RouteMeta = {
       </div>
       <a class="btn btn--secondary" [href]="volumeHref">
         Parler d’un volume particulier
-        <legi-icon name="arrow-right" [size]="16" />
+        <alex-mcp-icon name="arrow-right" [size]="16" />
       </a>
-    </legi-page-hero>
+    </alex-mcp-page-hero>
 
     <!-- Offres ---------------------------------------------------------------- -->
     <section class="section" [attr.data-period]="period()" aria-label="Offres">
@@ -105,7 +105,7 @@ export const routeMeta: RouteMeta = {
         <div class="plans">
           @for (plan of plans; track plan.id) {
             <div [id]="plan.id" class="stack--sm" style="scroll-margin-top:calc(var(--header-h) + 1.5rem)">
-              <legi-plan-card [plan]="plan" [period]="period()" />
+              <alex-mcp-plan-card [plan]="plan" [period]="period()" />
             </div>
           }
         </div>
@@ -126,33 +126,33 @@ export const routeMeta: RouteMeta = {
       <div class="wrap">
         <div class="grid grid--sidebar">
           <div class="sticky-side">
-            <legi-section-head
+            <alex-mcp-section-head
               headingId="facturation"
               eyebrow="Facturation"
               title="Les questions qu’on pose avant de signer"
             />
             <ul class="rule-list">
               <li>
-                <legi-icon name="file" [size]="18" />
+                <alex-mcp-icon name="file" [size]="18" />
                 <span>Facture avec numéro de commande, SIRET et mentions de TVA.</span>
               </li>
               <li>
-                <legi-icon name="target" [size]="18" />
+                <alex-mcp-icon name="target" [size]="18" />
                 <span>Gratuité maintenue pour les étudiants et l’enseignement.</span>
               </li>
               <li>
-                <legi-icon name="shield" [size]="18" />
+                <alex-mcp-icon name="shield" [size]="18" />
                 <span>Aucune donnée n’est revendue : nous servons des données publiques, et nous ne gardons pas vos questions.</span>
               </li>
             </ul>
             <p style="margin-top:1.5rem">
               <a class="textlink" [href]="'mailto:' + links.mail.contact">
                 Demander une offre écrite pour un marché public
-                <legi-icon name="arrow-up-right" [size]="15" />
+                <alex-mcp-icon name="arrow-up-right" [size]="15" />
               </a>
             </p>
           </div>
-          <legi-faq [items]="faq" />
+          <alex-mcp-faq [items]="faq" />
         </div>
       </div>
     </section>
@@ -182,8 +182,8 @@ export default class TarifsPage {
   protected readonly plans = PLANS;
   protected readonly faq = BILLING_FAQ;
 
-  protected readonly volumeHref = mailHref('mcp.e-actes.app — Un volume particulier');
-  protected readonly accessHref = mailHref('mcp.e-actes.app — Demander un accès');
+  protected readonly volumeHref = mailHref('mcp.alex-app.fr — Un volume particulier');
+  protected readonly accessHref = mailHref('mcp.alex-app.fr — Demander un accès');
 
   protected readonly period = signal<Period>('monthly');
 

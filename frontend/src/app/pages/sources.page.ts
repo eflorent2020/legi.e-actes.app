@@ -19,14 +19,14 @@ const SOURCE_ICONS: Record<string, string> = {
 };
 
 export const routeMeta: RouteMeta = {
-  title: 'Sources juridiques · DILA, Cour de cassation, JUDILIBRE — mcp.e-actes.app',
+  title: 'Sources juridiques · DILA, Cour de cassation, JUDILIBRE — mcp.alex-app.fr',
   meta: [
     {
       name: 'description',
       content:
         'Ce que votre assistant peut lire : les codes et lois de Légifrance à toute date, la jurisprudence de Judilibre, les arrêts sélectionnés par la Cour de cassation. Couverture, mise à jour et limites de chaque source.',
     },
-    { property: 'og:title', content: 'Sources juridiques — mcp.e-actes.app' },
+    { property: 'og:title', content: 'Sources juridiques — mcp.alex-app.fr' },
     {
       property: 'og:description',
       content:
@@ -39,7 +39,7 @@ export const routeMeta: RouteMeta = {
   jsonLd: {
     '@context': 'https://schema.org',
     '@type': 'ItemList',
-    name: 'Sources juridiques servies par mcp.e-actes.app',
+    name: 'Sources juridiques servies par mcp.alex-app.fr',
     url: `${SITE_URL}${ROUTES.sources}`,
     numberOfItems: DATASETS.length,
     itemListElement: DATASETS.map((dataset, position) => ({
@@ -121,14 +121,14 @@ export const routeMeta: RouteMeta = {
     }
   `,
   template: `
-    <legi-page-hero
+    <alex-mcp-page-hero
       crumb="Sources juridiques"
       eyebrow="Sources juridiques"
       title="D’où viennent les textes et les décisions"
       lede="Les textes consolidés de Légifrance et deux sélections d’arrêts, publiés par la Direction de l’information légale et administrative (DILA), et la base Judilibre de la Cour de cassation. Nous ne réécrivons rien : voici ce que chaque source contient, et ce qu’elle ne contient pas."
       [chips]="chips"
     >
-    </legi-page-hero>
+    </alex-mcp-page-hero>
 
     <!-- Inventaire ----------------------------------------------------------->
     <section class="section" id="corpora-h" aria-label="Inventaire des corpus">
@@ -224,7 +224,7 @@ export const routeMeta: RouteMeta = {
               <ul class="ticks">
                 @for (c of d.contains; track c) {
                   <li>
-                    <legi-icon name="check" [size]="18" />
+                    <alex-mcp-icon name="check" [size]="18" />
                     <span>{{ c }}</span>
                   </li>
                 }
@@ -234,7 +234,7 @@ export const routeMeta: RouteMeta = {
               <ul class="ticks ticks--cross">
                 @for (m of d.missing; track m) {
                   <li>
-                    <legi-icon name="cross" [size]="18" />
+                    <alex-mcp-icon name="cross" [size]="18" />
                     <span>{{ m }}</span>
                   </li>
                 }
@@ -262,7 +262,7 @@ export const routeMeta: RouteMeta = {
 
     <section class="section" aria-label="Sélection éditoriale et open data judiciaire">
       <div class="wrap">
-        <legi-section-head
+        <alex-mcp-section-head
           eyebrow="Jurisprudence"
           title="Une sélection d’un côté, l’open data de l’autre"
           text="Une décision absente d’une sélection n’est pas une décision inexistante, et l’open data judiciaire est encore en cours de déploiement. Savoir où l’assistant a cherché, c’est savoir ce que vaut son silence."
@@ -274,19 +274,19 @@ export const routeMeta: RouteMeta = {
             <h3 class="feature__title">CASS et CAPP, triés par le SDER</h3>
             <ul class="ticks" style="margin-top:1.1rem">
               <li>
-                <legi-icon name="check" [size]="18" />
+                <alex-mcp-icon name="check" [size]="18" />
                 <span><strong>CASS</strong> — uniquement les arrêts de la Cour de cassation jugés les plus importants, publiés au Bulletin.</span>
               </li>
               <li>
-                <legi-icon name="check" [size]="18" />
+                <alex-mcp-icon name="check" [size]="18" />
                 <span>Les arrêts non publiés mais retenus par la Cour allaient dans une base distincte, <strong>INCA</strong>, qui n’est pas un fond ouvert.</span>
               </li>
               <li>
-                <legi-icon name="check" [size]="18" />
+                <alex-mcp-icon name="check" [size]="18" />
                 <span><strong>CAPP</strong> — une sélection restreinte d’arrêts de cours d’appel présentant un intérêt juridique particulier.</span>
               </li>
               <li>
-                <legi-icon name="check" [size]="18" />
+                <alex-mcp-icon name="check" [size]="18" />
                 <span>La DILA diffuse ces deux fonds sur Légifrance ; le tri lui vient de la Cour.</span>
               </li>
             </ul>
@@ -314,11 +314,11 @@ export const routeMeta: RouteMeta = {
     <!-- FAQ ------------------------------------------------------------------->
     <section class="band section" aria-label="Questions sur les sources">
       <div class="wrap wrap--narrow">
-        <legi-section-head
+        <alex-mcp-section-head
           eyebrow="Questions"
           title="Ce qu’on nous demande sur les sources"
         />
-        <legi-faq [items]="faq" />
+        <alex-mcp-faq [items]="faq" />
       </div>
     </section>
 
@@ -347,7 +347,7 @@ export const routeMeta: RouteMeta = {
 })
 export default class SourcesPage {
   protected readonly ROUTES = ROUTES;
-  protected readonly writeHref = mailHref('mcp.e-actes.app — Nous écrire');
+  protected readonly writeHref = mailHref('mcp.alex-app.fr — Nous écrire');
 
   protected readonly chips = [
     'Légifrance',

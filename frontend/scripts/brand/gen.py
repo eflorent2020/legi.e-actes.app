@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Usine à marque — génère les SVG de mcp.e-actes.app.
+"""Usine à marque — génère les SVG de mcp.alex-app.fr.
 
 La gemme facettée est dérivée de l'image de référence (un cristal d'obsidienne
 sur fond noir) : hexagone allongé, couronne à table, ceinture, pavillon en
@@ -265,7 +265,7 @@ og = f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 630" width="1
 
   <!-- marque -->
   <g transform="translate(104 86) scale(.105) translate(-256 -249)">{gem_group('g', bold=True)}</g>
-  <text x="150" y="97" font-size="27" font-weight="700" fill="#f2effa" letter-spacing="-.3">mcp.e-actes.app</text>
+  <text x="150" y="97" font-size="27" font-weight="700" fill="#f2effa" letter-spacing="-.3">mcp.alex-app.fr</text>
 
   <!-- promesse -->
   <text x="88" y="212" font-size="17" font-weight="600" letter-spacing="3.2" fill="#a882ff">SERVEUR MCP PUBLIC · SANS CLÉ NI INSCRIPTION</text>

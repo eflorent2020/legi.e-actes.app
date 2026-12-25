@@ -7,11 +7,11 @@ import { PageHero } from './page-hero';
  * de page ou un courriel.
  */
 @Component({
-  selector: 'legi-legal-shell',
+  selector: 'alex-mcp-legal-shell',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [PageHero],
   template: `
-    <legi-page-hero
+    <alex-mcp-page-hero
       [crumb]="crumb()"
       [eyebrow]="eyebrow()"
       [title]="title()"

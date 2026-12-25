@@ -6,7 +6,7 @@ import { LegalShell } from '../ui/legal-shell';
 import { LINKS, SITE } from '../content/site';
 
 export const routeMeta: RouteMeta = {
-  title: 'Accessibilité : déclaration de conformité — mcp.e-actes.app',
+  title: 'Accessibilité : déclaration de conformité — mcp.alex-app.fr',
   meta: [{ name: 'robots', content: 'noindex, follow' }],
 };
 
@@ -15,7 +15,7 @@ export const routeMeta: RouteMeta = {
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [LegiIcon, LegalShell],
   template: `
-    <legi-legal-shell
+    <alex-mcp-legal-shell
       crumb="Accessibilité"
       eyebrow="Accessibilité numérique"
       [title]="'Accessibilité : où en est le service'"
@@ -45,27 +45,27 @@ export const routeMeta: RouteMeta = {
         <h2>2. Ce qui est garanti</h2>
         <ul class="ticks">
           <li>
-            <legi-icon name="check" [size]="18" />
+            <alex-mcp-icon name="check" [size]="18" />
             <span><strong>Liens d’évitement</strong> en tête de page, structure de titres sans saut, régions <code class="inline-code">header</code>, <code class="inline-code">main</code>, <code class="inline-code">footer</code> et navigation intitulée.</span>
           </li>
           <li>
-            <legi-icon name="check" [size]="18" />
+            <alex-mcp-icon name="check" [size]="18" />
             <span><strong>Focus visible</strong> sur tout élément interactif, ordre de tabulation logique, panneau mobile fermé par <kbd>Échap</kbd> et rendu <code class="inline-code">aria-expanded</code>.</span>
           </li>
           <li>
-            <legi-icon name="check" [size]="18" />
+            <alex-mcp-icon name="check" [size]="18" />
             <span><strong>Icônes décoratives masquées</strong> (<code class="inline-code">aria-hidden</code>), icônes porteuses de sens accompagnées d’un libellé.</span>
           </li>
           <li>
-            <legi-icon name="check" [size]="18" />
+            <alex-mcp-icon name="check" [size]="18" />
             <span><strong>Contrastes</strong> des textes courants au-dessus de 4,5:1, tailles en <code class="inline-code">rem</code>, mise en page utilisable jusqu’à 320 px de large et zoom 200 %.</span>
           </li>
           <li>
-            <legi-icon name="check" [size]="18" />
+            <alex-mcp-icon name="check" [size]="18" />
             <span><strong>Mouvement réduit</strong> respecté : animations neutralisées quand le système le demande. Aucun son, aucune vidéo, aucun clignotement.</span>
           </li>
           <li>
-            <legi-icon name="check" [size]="18" />
+            <alex-mcp-icon name="check" [size]="18" />
             <span><strong>Formulaires</strong> avec étiquettes persistantes, messages d’erreur textuels reliés au champ, indication de la valeur des champs désactivés.</span>
           </li>
         </ul>
@@ -85,7 +85,7 @@ export const routeMeta: RouteMeta = {
         <h2>4. Dérogations : ce qui reste à corriger</h2>
         <ul class="rule-list">
           <li>
-            <legi-icon name="alert" [size]="18" />
+            <alex-mcp-icon name="alert" [size]="18" />
             <span>
               <strong>Maquette d’interface de l’accueil</strong> — présentation en onglets non liée à son contenu
               au sens ARIA (<code class="inline-code">role="tablist"</code> sans liens
@@ -95,7 +95,7 @@ export const routeMeta: RouteMeta = {
             </span>
           </li>
           <li>
-            <legi-icon name="alert" [size]="18" />
+            <alex-mcp-icon name="alert" [size]="18" />
             <span>
               <strong>Textes courts en couleur faible</strong> — les sur-titres d’icônes et les mentions
               secondaires atteignent 4,5:1 en clair, pas toujours sur fond teinté.
@@ -103,7 +103,7 @@ export const routeMeta: RouteMeta = {
             </span>
           </li>
           <li>
-            <legi-icon name="alert" [size]="18" />
+            <alex-mcp-icon name="alert" [size]="18" />
             <span>
               <strong>Déclaration et glossaire</strong> — cette page tient lieu de déclaration ; les termes
               techniques (RGAA, WCAG, ELI, NOR, DILA, PISTE) ne sont pas encore tous définis dans un glossaire
@@ -139,7 +139,7 @@ export const routeMeta: RouteMeta = {
           professionnels du droit n’a pas le droit d’être inégalitaire.
         </p>
       </section>
-    </legi-legal-shell>
+    </alex-mcp-legal-shell>
   `,
 })
 export default class AccessibilitePage {
