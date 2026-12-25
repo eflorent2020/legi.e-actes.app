@@ -41,7 +41,7 @@ forward: roll back across one only with a database backup.
 | Variable | Default | What it is |
 |---|---|---|
 | `ALEX_MCP_WEB_DOMAIN` | `mcp.alex-app.fr` | the public site, and the MCP URL `https://mcp.alex-app.fr/mcp` |
-| `ALEX_MCP_API_DOMAIN` | `api.legi.e-actes.app` | the API host — **unchanged by the rebranding**, every API path stays there |
+| `ALEX_MCP_API_DOMAIN` | `api.mcp.alex-app.fr` | the API host (`api.legi.e-actes.app` until v0.10.0, moved without redirect), every API path is there |
 | `ALEX_MCP_CORS_ORIGINS` | `https://$ALEX_MCP_WEB_DOMAIN` (written by `install.sh`) | browser origins allowed to call the API; `application.yml` defaults to `http://localhost:4200` |
 
 Since v0.8.0 the GHCR images and the edge aliases are `mcp-api` / `mcp-web` (Java package `fr.alex_app.mcp`,
@@ -51,7 +51,7 @@ the stack lives in `/opt/alex/alex_mcp`, the variables are `ALEX_MCP_*` (`.env`,
 API, which shares the Postgres instance: the private network `legi_default` and the alias `legi-db-1`
 (docker-compose.prod.yml). The repository and the systemd units (`legi-sync.*`, `legi-autodeploy.*`) keep
 their names.
-The site moved to `mcp.alex-app.fr` in v0.10.0, without redirect: `mcp.e-actes.app` and `legi.e-actes.app`
+The site moved to `mcp.alex-app.fr` in v0.10.0, without redirect, and the API to `api.mcp.alex-app.fr` in v0.10.1: `mcp.e-actes.app`, `legi.e-actes.app` and `api.legi.e-actes.app`
 are no longer served (the MCP token audience is now `https://mcp.alex-app.fr`, `ALEX_MCP_AUTH_RESOURCE`).
 
 ### Temporary private site (password gate)
@@ -75,7 +75,7 @@ To make it public again: set `SITE_AUTH=/dev/null` in `.env` (or remove the line
 
 - `/healthz` (container healthcheck) and `/config.json` (install.sh check; only advertises the public
   API URL) stay open; everything else — pages, assets, sitemap — requires the password.
-- Only the site is gated: `/mcp*` and `api.legi.e-actes.app` are routed to the API by the edge, outside the
+- Only the site is gated: `/mcp*` and `api.mcp.alex-app.fr` are routed to the API by the edge, outside the
   site gate (`POST /mcp` has its own authorization, below; the REST data stays reachable through the API).
 - The e2e workflow (`e2e.yaml`) fetches the site without credentials: its web checks fail while the
   gate is on — expected; run it again after reopening.
@@ -173,18 +173,18 @@ docker compose exec db psql -U legi legi
 docker compose exec es sh -c 'curl -su elastic:$ELASTIC_PASSWORD localhost:9200/_cat/indices?v'
 ```
 
-API contracts: `https://api.legi.e-actes.app/swagger-ui.html` — the spec selector offers the Légifrance
+API contracts: `https://api.mcp.alex-app.fr/swagger-ui.html` — the spec selector offers the Légifrance
 swagger (served from `/legifrance-v2.json`, operations under `/legifrance`; implemented operations answer
 like the live PISTE API, the others 501 until implemented) and the JUDILIBRE contract of the Cour de
 cassation (served from `/judilibre.json`; operations under `/judilibre`, proxied to the live JUDILIBRE API
 on PISTE — the app credentials live in `/opt/alex/alex_mcp/.env`, `ALEX_MCP_JUDILIBRE_CLIENT_ID/SECRET`; without them
 the proxy answers 502).
 
-Health: `https://api.legi.e-actes.app/healthz/readiness` (api + Postgres + Elasticsearch),
+Health: `https://api.mcp.alex-app.fr/healthz/readiness` (api + Postgres + Elasticsearch),
 `/healthz/liveness` (process only, used by the container healthcheck).
 
 MCP server: `https://mcp.alex-app.fr/mcp` (also
-`https://api.legi.e-actes.app/mcp`) — it lives in the api container (`fr.alex_app.mcp.mcp`), the edge only
+`https://api.mcp.alex-app.fr/mcp`) — it lives in the api container (`fr.alex_app.mcp.mcp`), the edge only
 routes `/mcp*` to `mcp-api` (tools, clients and coverage in [docs/MCP.md](docs/MCP.md)). `POST /mcp` is
 authorized by **e-actes.app account tokens**: DPoP-bound ES256 access tokens issued by
 `https://api.e-actes.app` (`ALEX_MCP_AUTH_ISSUER`, JWKS at `<issuer>/.well-known/jwks.json`), resource

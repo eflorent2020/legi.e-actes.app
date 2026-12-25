@@ -132,7 +132,7 @@ class DpopProofsTest {
         Eactes.assertDenied(401, () -> proofs.verify(List.of(eactes.proof("GET", Eactes.MCP_URL, token, b -> b)),
                 "POST", Eactes.MCP_URL, ath, jkt));
         for (String htu : List.of(Eactes.MCP_URL + "?id=1", "http://legi-api:8080/mcp",
-                "https://api.legi.e-actes.app/mcp", "https://mcp.alex-app.fr")) {
+                "https://api.mcp.alex-app.fr/mcp", "https://mcp.alex-app.fr")) {
             String proof = eactes.proof("POST", htu, token, b -> b);
             Eactes.assertDenied(401, () -> proofs.verify(List.of(proof), "POST", Eactes.MCP_URL, ath, jkt));
         }

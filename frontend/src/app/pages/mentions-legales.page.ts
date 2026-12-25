@@ -45,7 +45,7 @@ export const routeMeta: RouteMeta = {
           <dt>Service</dt>
           <dd>
             <code class="inline-code">{{ site.domain }}</code> (site et application),
-            <code class="inline-code">api.legi.e-actes.app</code> (API et contrats)
+            <code class="inline-code">api.mcp.alex-app.fr</code> (API et contrats)
           </dd>
         </dl>
         <p>

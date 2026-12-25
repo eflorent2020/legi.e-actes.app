@@ -29,11 +29,11 @@ export const HOST = {
   address: '8, rue de la Ville-l’Évêque, 75008 Paris, France',
 } as const;
 
-/** Les URL du service : le site est sur `mcp.alex-app.fr`, l'API reste sur `api.legi.e-actes.app`. */
+/** Les URL du service : le site est sur `mcp.alex-app.fr`, l'API reste sur `api.mcp.alex-app.fr`. */
 export const LINKS = {
-  api: 'https://api.legi.e-actes.app',
-  legifranceContract: 'https://api.legi.e-actes.app/legifrance-v2.json',
-  judilibreContract: 'https://api.legi.e-actes.app/judilibre.json',
+  api: 'https://api.mcp.alex-app.fr',
+  legifranceContract: 'https://api.mcp.alex-app.fr/legifrance-v2.json',
+  judilibreContract: 'https://api.mcp.alex-app.fr/judilibre.json',
   mcp: 'https://mcp.alex-app.fr/mcp',
   readiness: '/healthz/readiness',
   app: 'https://mcp.alex-app.fr/app',

@@ -24,7 +24,7 @@ import tools.jackson.databind.node.ObjectNode;
 
 /**
  * Serveur MCP public « droit français » intégré à l'API (Model Context Protocol,
- * https://modelcontextprotocol.io) : https://api.legi.e-actes.app/mcp et, via l'edge Caddy qui route
+ * https://modelcontextprotocol.io) : https://api.mcp.alex-app.fr/mcp et, via l'edge Caddy qui route
  * /mcp* sur le même service, https://mcp.alex-app.fr/mcp. JSON-RPC 2.0 sur HTTP — transport « Streamable
  * HTTP » réduit aux réponses JSON : méthodes initialize, ping, tools/list, tools/call (lots acceptés),
  * sans session ni flux SSE.
