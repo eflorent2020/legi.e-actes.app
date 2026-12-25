@@ -1,7 +1,7 @@
 # The MCP server (…/mcp)
 
 A [Model Context Protocol](https://modelcontextprotocol.io) server giving AI assistants access to
-the official French legal databases. It lives **inside the API** (`app.eactes.legi.mcp.McpServer`, same
+the official French legal databases. It lives **inside the API** (`fr.alex_app.mcp.mcp.McpServer`, same
 Spring Boot process as `/legifrance` and `/judilibre`): the tools call the same services as the REST API —
 codes and statutes from the DILA open data (Postgres + Elasticsearch), Judilibre through the backend's
 proxy to the live JUDILIBRE API on PISTE. Calls are authorized by **e-actes.app account tokens** (DPoP-bound
@@ -15,7 +15,7 @@ ES256 access tokens, verified offline — see below); only the `GET /mcp` card i
 | Protocol versions | `2025-06-18`, `2025-03-26`, `2024-11-05` |
 | Authorization | `Authorization: DPoP <access token>` + `DPoP: <proof>` on every `POST` — e-actes.app tokens, resource `https://mcp.e-actes.app`, scope `mcp:tools`, roles `CUSTOMER` or `FREEBIE`; `Authorization: Bearer` only for client `eactes-assistant` (MCP assistants: Claude Code / Claudian) |
 | Answers | French text formatted for an assistant (references, identifiers, long texts chunked with a `debut` cursor) |
-| Code | [`backend/src/main/java/app/eactes/legi/mcp/`](../backend/src/main/java/app/eactes/legi/mcp/) — port of the MCP server of the Obsidian plugin `e-actes` (`src/mcp/`) |
+| Code | [`backend/src/main/java/fr/alex_app/mcp/mcp/`](../backend/src/main/java/fr/alex_app/mcp/mcp/) — port of the MCP server of the Obsidian plugin `e-actes` (`src/mcp/`) |
 
 `GET /mcp` answers `405` with a JSON card (name, tools, how to connect) instead of a stack of HTML.
 
@@ -59,7 +59,7 @@ The contract is [`e-actes.app/DESIGN.md`](https://github.com/eflorent2020/e-acte
 6. Authorization: `scope` contains `mcp:tools` and `roles` contain `CUSTOMER` or `FREEBIE` — otherwise
    `403` `error="insufficient_scope"`.
 
-Implementation: [`backend/src/main/java/app/eactes/legi/auth/`](../backend/src/main/java/app/eactes/legi/auth/)
+Implementation: [`backend/src/main/java/fr/alex_app/mcp/auth/`](../backend/src/main/java/fr/alex_app/mcp/auth/)
 (`McpAuthFilter` on `POST /mcp`, Nimbus JOSE for the cryptography). Configuration `legi.auth.*`
 (`LEGI_AUTH_ISSUER`, `LEGI_AUTH_JWKS_URL`, `LEGI_AUTH_RESOURCE`, `LEGI_AUTH_SCOPE`, `LEGI_AUTH_CLIENT_ID`,
 `LEGI_AUTH_ROLES`, `LEGI_AUTH_PROTECT`); the defaults are the production values. Tokens live 5 min: the

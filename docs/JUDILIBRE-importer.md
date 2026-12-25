@@ -721,7 +721,7 @@ démarre à la **date de début** de l'import complet, pas à sa fin.
 ### Défauts de `SearchIndexer` (corrigés en phase B1, utile aussi à LEGI)
 
 *Corrigés le 2026-12-24 (phase B1), testés sur Postgres et Elasticsearch réels
-(`SearchIndexerIntegrationTest`).* État du code avant B1 (`backend/src/main/java/app/eactes/legi/search/SearchIndexer.java`) :
+(`SearchIndexerIntegrationTest`).* État du code avant B1 (`backend/src/main/java/fr/alex_app/mcp/search/SearchIndexer.java`) :
 
 - `drainOutbox` (l. 182–222) **est déjà sûr** : suppression après acquittement, clé `(doc_id, enqueued_at)`,
   indexation idempotente par `_id`.

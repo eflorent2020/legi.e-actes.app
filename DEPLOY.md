@@ -180,12 +180,12 @@ Health: `https://api.legi.e-actes.app/healthz/readiness` (api + Postgres + Elast
 `/healthz/liveness` (process only, used by the container healthcheck).
 
 MCP server: `https://mcp.e-actes.app/mcp` (also `https://legi.e-actes.app/mcp` and
-`https://api.legi.e-actes.app/mcp`) — it lives in the api container (`app.eactes.legi.mcp`), the edge only
+`https://api.legi.e-actes.app/mcp`) — it lives in the api container (`fr.alex_app.mcp.mcp`), the edge only
 routes `/mcp*` to `legi-api` (tools, clients and coverage in [docs/MCP.md](docs/MCP.md)). `POST /mcp` is
 authorized by **e-actes.app account tokens**: DPoP-bound ES256 access tokens issued by
 `https://api.e-actes.app` (`LEGI_AUTH_ISSUER`, JWKS at `<issuer>/.well-known/jwks.json`), resource
 `https://mcp.e-actes.app`, scope `mcp:tools`, roles `CUSTOMER`/`FREEBIE` — verified offline by
-`app.eactes.legi.auth` (e-actes.app/DESIGN.md §2); anonymous calls get `401` + a `DPoP` challenge, only the
+`fr.alex_app.mcp.auth` (e-actes.app/DESIGN.md §2); anonymous calls get `401` + a `DPoP` challenge, only the
 `GET /mcp` card is public. Its JUDILIBRE answers are cached in-process 1 day (saves the PISTE quota).
 `docker compose logs -f api | grep mcp:` shows one line per tool call (IP, account/device, tool, duration —
 never the query, never the token).

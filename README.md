@@ -47,13 +47,13 @@ credentials) and returns its answer as is. The Swagger UI spec selector offers t
 The data comes from the DILA LEGI archives through the importer (same image,
 `docker compose run --rm importer sync`, nightly on the server): see [docs/DATAMODEL.md](docs/DATAMODEL.md).
 
-An MCP server lives in the API itself (`app.eactes.legi.mcp`, JSON-RPC 2.0 over `POST /mcp`), advertised at
+An MCP server lives in the API itself (`fr.alex_app.mcp.mcp`, JSON-RPC 2.0 over `POST /mcp`), advertised at
 https://mcp.e-actes.app/mcp: 7 French-law tools for AI assistants — `legifrance_consulter` /
 `legifrance_rechercher` and the Judilibre suite — answering formatted French text from the same services as
 the REST API. Calls are authorized by **e-actes.app account tokens**: DPoP-bound ES256 access tokens
 (`Authorization: DPoP <token>` + a `DPoP` proof per request, resource `https://mcp.e-actes.app`, scope
 `mcp:tools`, roles `CUSTOMER`/`FREEBIE`), verified offline against the issuer's JWKS — the contract is
-`e-actes.app/DESIGN.md` §2, the implementation `app.eactes.legi.auth`, the details [docs/MCP.md](docs/MCP.md).
+`e-actes.app/DESIGN.md` §2, the implementation `fr.alex_app.mcp.auth`, the details [docs/MCP.md](docs/MCP.md).
 Only the `GET /mcp` card is public.
 
 State is on the host disk (bind mounts): `$LEGI_DATA_DIR/postgres`, `$LEGI_DATA_DIR/elasticsearch`.

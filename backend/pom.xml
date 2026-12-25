@@ -8,10 +8,10 @@
 		<version>4.2.1</version>
 		<relativePath/> <!-- lookup parent from repository -->
 	</parent>
-	<groupId>app.eactes</groupId>
-	<artifactId>legi-api</artifactId>
+	<groupId>fr.alex_app</groupId>
+	<artifactId>mcp_application</artifactId>
 	<version>0.7.1</version>
-	<name>legi-api</name>
+	<name>mcp_application</name>
 	<description>Legifrance-compatible API over the DILA LEGI dataset</description>
 	<url/>
 	<licenses>
@@ -150,7 +150,7 @@
 			<!--
 			  The Légifrance contract (src/main/resources/openapi/legifrance-v2.json: the PISTE swagger 2.4.2,
 			  see its README.md) -> one Java interface per controller tag + the models. Default
-			  methods answer 501 Not Implemented; app.eactes.legi.api.* controllers override them one by one.
+			  methods answer 501 Not Implemented; fr.alex_app.mcp.api.* controllers override them one by one.
 			  The JUDILIBRE contract (openapi/judilibre.json) generates nothing: its endpoints are proxied to
 			  the live API (JudilibreProxyController), the file is served for the docs only.
 			-->
@@ -167,8 +167,8 @@
 						<configuration>
 							<inputSpec>${project.basedir}/src/main/resources/openapi/legifrance-v2.json</inputSpec>
 							<generatorName>spring</generatorName>
-							<apiPackage>app.eactes.legi.generated.api</apiPackage>
-							<modelPackage>app.eactes.legi.generated.model</modelPackage>
+							<apiPackage>fr.alex_app.mcp.generated.api</apiPackage>
+							<modelPackage>fr.alex_app.mcp.generated.model</modelPackage>
 							<generateApiTests>false</generateApiTests>
 							<generateModelTests>false</generateModelTests>
 							<generateApiDocumentation>false</generateApiDocumentation>
