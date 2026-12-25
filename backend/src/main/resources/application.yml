@@ -1,7 +1,7 @@
 # Every value that differs between environments comes from the environment (docker-compose.yml / .env).
 spring:
   application:
-    name: legi-api
+    name: mcp-api
   threads:
     virtual:
       enabled: true

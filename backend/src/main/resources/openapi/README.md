@@ -15,7 +15,7 @@ site — and its public MCP server — is https://mcp.e-actes.app, but every API
 The Légifrance API swagger published on PISTE, **version 2.4.2** (68 operations), production variant
 (`host: api.piste.gouv.fr`, base path `/dila/legifrance/lf-engine-app`, production OAuth), with every path
 carrying the `/legifrance` prefix. Generated: one controller interface per tag + the models
-(`app.eactes.legi.generated.*`); served: host, base path and OAuth rewritten for this deployment.
+(`fr.alex_app.mcp.generated.*`); served: host, base path and OAuth rewritten for this deployment.
 
 Why this version (checked 2026-12-19):
 - It is the latest one published: every copy in circulation since 2025 is 2.4.2, the most recent committed on
@@ -43,7 +43,7 @@ https://raw.githubusercontent.com/Cour-de-cassation/judilibre-search/e2510005d1d
 Nothing is generated from it: the endpoints are a generic pass-through proxy (`JudilibreProxyController`) —
 every request under `/judilibre` is forwarded, as is, to the live JUDILIBRE API on PISTE
 (`legi.judilibre.url`, default `https://api.piste.gouv.fr/cassation/judilibre/v1.0`) with our cached PISTE
-OAuth Bearer (`app.eactes.legi.piste.PisteAuth`; the app credentials `LEGI_JUDILIBRE_CLIENT_ID/SECRET` of
+OAuth Bearer (`fr.alex_app.mcp.piste.PisteAuth`; the app credentials `LEGI_JUDILIBRE_CLIENT_ID/SECRET` of
 `.env`), and the upstream answer returns unchanged. Our side has no authentication; without credentials or
 a reachable upstream the proxy answers 502. Served as `/judilibre.json`: operations grouped under a
 `judilibre` tag, security (the `KeyId` API key) removed.

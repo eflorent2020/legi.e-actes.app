@@ -83,7 +83,7 @@ services:
 
   api:
     build: ./backend
-    image: ${LEGI_API_IMAGE:-ghcr.io/eflorent2020/legi-api:main}
+    image: ${LEGI_API_IMAGE:-ghcr.io/eflorent2020/mcp-api:main}
     restart: unless-stopped
     environment:
       <<: *backend-env
@@ -119,7 +119,7 @@ services:
   #   docker compose run --rm importer judilibre-full    # JUDILIBRE full import (resumes an unfinished one)
   # On the server a systemd timer runs `sync` nightly (deploy/systemd).
   importer:
-    image: ${LEGI_API_IMAGE:-ghcr.io/eflorent2020/legi-api:main}
+    image: ${LEGI_API_IMAGE:-ghcr.io/eflorent2020/mcp-api:main}
     profiles: ["tools"]
     command: ["sync"]
     environment:
@@ -148,7 +148,7 @@ services:
 
   web:
     build: ./frontend
-    image: ${LEGI_WEB_IMAGE:-ghcr.io/eflorent2020/legi-web:main}
+    image: ${LEGI_WEB_IMAGE:-ghcr.io/eflorent2020/mcp-web:main}
     restart: unless-stopped
     environment:
       # The API base URL the browser calls (served as /config.json).

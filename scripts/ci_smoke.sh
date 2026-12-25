@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Smoke test of the two built images together (CI, before any push; also runnable locally):
-#   scripts/ci_smoke.sh legi-api:ci legi-web:ci
+#   scripts/ci_smoke.sh mcp-api:ci mcp-web:ci
 # Real Postgres + Elasticsearch (the images of docker-compose.yml) on a throwaway network:
 #   1. api: container healthcheck healthy, /healthz/readiness UP (db + es), / answers, Flyway ran,
 #      getArticle/getSectionByCid answer like PISTE on an empty database, an unimplemented
@@ -78,7 +78,7 @@ for _ in $(seq 90); do
     sleep 2
 done
 [ "$ready" = '{"status":"UP"}' ] || fail "readiness: '$ready'"
-grep -q '"service":"legi-api"' <<< "$(curl -fsS "http://127.0.0.1:$API_PORT/")" || fail "root banner"
+grep -q '"service":"mcp-api"' <<< "$(curl -fsS "http://127.0.0.1:$API_PORT/")" || fail "root banner"
 docker exec "$P-db" psql -U legi -d legi -tAc 'select 1 from alex_mcp.flyway_schema_history limit 1' >/dev/null \
     || fail "flyway did not run"
 for _ in $(seq 30); do

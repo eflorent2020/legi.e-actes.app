@@ -1,5 +1,5 @@
 # syntax=docker/dockerfile:1
-# legi-api: Spring Boot (Java 25). Build: docker build -t legi-api backend/
+# mcp-api: Spring Boot (Java 25). Build: docker build -t mcp-api backend/
 FROM maven:3.9.16-eclipse-temurin-25-noble AS build
 WORKDIR /src
 COPY .mvn .mvn
@@ -7,7 +7,7 @@ COPY mvnw pom.xml ./
 RUN --mount=type=cache,target=/root/.m2 ./mvnw -B -q dependency:go-offline
 COPY src src
 RUN --mount=type=cache,target=/root/.m2 ./mvnw -B -q package -DskipTests \
- && java -Djarmode=tools -jar target/legi-api-*.jar extract --layers --launcher --destination /app
+ && java -Djarmode=tools -jar target/mcp_application-*.jar extract --layers --launcher --destination /app
 
 FROM eclipse-temurin:25.0.5.1_2-jre-noble
 # curl: container healthcheck (the Temurin JRE image ships neither curl nor wget).

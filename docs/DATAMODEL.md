@@ -20,7 +20,7 @@ son propre utilisateur, et n'est pas gérée ici).
 
 Le `search_path` des connexions est `alex_mcp_legi, alex_mcp` (`spring.datasource.hikari.data-source-properties.currentSchema`,
 quel que soit `LEGI_DB_URL`) ; Flyway crée les trois schémas et garde son historique dans `alex_mcp`. Les noms
-sont dans `app.eactes.legi.Schemas`. Réorganisation de décembre 2026 (l'ancien `public` et `judilibre`) :
+sont dans `fr.alex_app.mcp.Schemas`. Réorganisation de décembre 2026 (l'ancien `public` et `judilibre`) :
 `deploy/oneshot/2026-12-reorg-schemas.sql`.
 
 ## Documents → tables
@@ -78,7 +78,7 @@ Search: the shared `<prefix>_decisions` index (titre, juridiction, solution, som
 
 ## Import
 
-`backend/src/main/java/app/eactes/legi/importer/` (same image as the API, command mode):
+`backend/src/main/java/fr/alex_app/mcp/importer/` (same image as the API, command mode):
 
 1. The `.tar.gz` is streamed (never extracted). Parser threads (`LEGI_IMPORT_THREADS`, default 4) turn each
    document into rows; one writer thread sends them with `COPY` (8 MB batches).

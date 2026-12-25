@@ -7,7 +7,7 @@ the OCR API (`/opt/ocr`) and PianoML.
   `import sites/*.caddy`. We only add `sites/mcp.caddy` (from `deploy/caddy/mcp.caddy`), then
   **`caddy validate` before `caddy reload`**: a broken site file blocks reloads for every site on the host.
 - **No published ports** in production (`docker-compose.prod.yml`): published ports bypass the host
-  firewall. `api` and `web` join the `pianoml-edge` network as `legi-api` / `legi-web`; `db` and `es` stay on
+  firewall. `api` and `web` join the `pianoml-edge` network as `mcp-api` / `mcp-web`; `db` and `es` stay on
   the stack's private network (the edge network is flat and shared with other stacks).
 - **Data on the host disk:** `/opt/legi/data/postgres` and `/opt/legi/data/elasticsearch` (bind mounts;
   the latter owned by uid 1000). Not covered by any host backup job yet.
@@ -15,7 +15,7 @@ the OCR API (`/opt/ocr`) and PianoML.
 
 ## Install / update
 
-Images come from GHCR (`ghcr.io/eflorent2020/legi-api`, `ghcr.io/eflorent2020/legi-web`, public), built by
+Images come from GHCR (`ghcr.io/eflorent2020/mcp-api`, `ghcr.io/eflorent2020/mcp-web`, public; `legi-api` / `legi-web` until v0.7), built by
 `.github/workflows/build.yaml`. One idempotent script, run as root on the host; it fetches the compose files
 and the Caddy site from GitHub, so the host needs no source checkout:
 
@@ -45,8 +45,9 @@ forward: roll back across one only with a database backup.
 | `LEGI_LEGACY_DOMAIN` | `legi.e-actes.app` | the former site domain, kept in the site file only for the redirect below |
 | `LEGI_CORS_ORIGINS` | `https://$LEGI_WEB_DOMAIN` (written by `install.sh`) | browser origins allowed to call the API; `application.yml` defaults to `http://localhost:4200` |
 
-The repository, the container names (`legi-api`, `legi-web`), the GHCR images, the systemd units
-(`legi-sync.*`) and the `LEGI_*` variables keep their names: only the brand and the site domain changed.
+Since v0.8.0 the GHCR images and the edge aliases are `mcp-api` / `mcp-web` (Java package `fr.alex_app.mcp`,
+artifact `mcp_application`). The repository, the compose project (`legi`, so containers `legi-api-1`…), the
+systemd units (`legi-sync.*`) and the `LEGI_*` variables keep their names.
 `legi.e-actes.app` (the former address, "Légi") is kept **only** for a 301 redirect to `mcp.e-actes.app`;
 `/mcp*` still answers on that host, so an assistant configured with the old MCP URL keeps working.
 
@@ -180,12 +181,12 @@ Health: `https://api.legi.e-actes.app/healthz/readiness` (api + Postgres + Elast
 `/healthz/liveness` (process only, used by the container healthcheck).
 
 MCP server: `https://mcp.e-actes.app/mcp` (also `https://legi.e-actes.app/mcp` and
-`https://api.legi.e-actes.app/mcp`) — it lives in the api container (`app.eactes.legi.mcp`), the edge only
-routes `/mcp*` to `legi-api` (tools, clients and coverage in [docs/MCP.md](docs/MCP.md)). `POST /mcp` is
+`https://api.legi.e-actes.app/mcp`) — it lives in the api container (`fr.alex_app.mcp.mcp`), the edge only
+routes `/mcp*` to `mcp-api` (tools, clients and coverage in [docs/MCP.md](docs/MCP.md)). `POST /mcp` is
 authorized by **e-actes.app account tokens**: DPoP-bound ES256 access tokens issued by
 `https://api.e-actes.app` (`LEGI_AUTH_ISSUER`, JWKS at `<issuer>/.well-known/jwks.json`), resource
 `https://mcp.e-actes.app`, scope `mcp:tools`, roles `CUSTOMER`/`FREEBIE` — verified offline by
-`app.eactes.legi.auth` (e-actes.app/DESIGN.md §2); anonymous calls get `401` + a `DPoP` challenge, only the
+`fr.alex_app.mcp.auth` (e-actes.app/DESIGN.md §2); anonymous calls get `401` + a `DPoP` challenge, only the
 `GET /mcp` card is public. Its JUDILIBRE answers are cached in-process 1 day (saves the PISTE quota).
 `docker compose logs -f api | grep mcp:` shows one line per tool call (IP, account/device, tool, duration —
 never the query, never the token).

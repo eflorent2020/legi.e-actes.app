@@ -37,7 +37,7 @@ jobs:
           ready=$(curl -fsS --retry 5 --retry-delay 10 --retry-all-errors "$API_URL/healthz/readiness")
           echo "$ready"
           grep -q '"status":"UP"' <<< "$ready"
-          grep -q '"service":"legi-api"' <<< "$(curl -fsS "$API_URL/")"
+          grep -q '"service":"mcp-api"' <<< "$(curl -fsS "$API_URL/")"
 
       - name: Légifrance contract (implemented operations, Swagger UI)
         run: |

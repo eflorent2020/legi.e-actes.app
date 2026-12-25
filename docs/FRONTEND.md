@@ -60,7 +60,7 @@ frontend/src/
 
 ## Intégration
 
-- Le conteneur `legi-web` sert les pages pré-rendues et un `/config.json` (`API_URL`) que lit la sonde d'état
+- Le conteneur `mcp-web` sert les pages pré-rendues et un `/config.json` (`API_URL`) que lit la sonde d'état
   (`ApiStatus`). L'arête Caddy route `/mcp*` vers l'API ([`deploy/caddy/mcp.caddy`](../deploy/caddy/mcp.caddy)).
 - CI : `npm ci`, tests, build (`.github/workflows/ci.yaml`), puis le smoke de l'image (`scripts/ci_smoke.sh`).
 
