@@ -193,14 +193,14 @@ La pause quota est un **arrêt propre**, pas une erreur :
    `daily_bytes`, `429`, `reserve`… Un refus de PISTE (429, quota) pause la commande qui l'a reçu ; si la fenêtre
    annoncée est commune (quota de l'application), l'autre commande la respecte aussi, mais **jamais** à cause du
    budget propre ou de la réserve de la première.
-3. La commande se termine avec le code **75** (`EX_TEMPFAIL`) : `legi-sync.service` le déclare dans
+3. La commande se termine avec le code **75** (`EX_TEMPFAIL`) : `alex-mcp-sync.service` le déclare dans
    `SuccessExitStatus=75`, pour que systemd ne le compte pas comme un échec ; un journal `WARN` explicite
    indique la raison et l'heure de reprise. Les autres jeux (LEGI, CASS, CAPP) du même `sync` ne sont pas
    affectés. Code de sortie de `sync` : **0** si tous les jeux ont réussi ou si seul JUDILIBRE est en pause
    (avec le `WARN`), **1** si un jeu a échoué.
 4. **Reprise** : chaque commande JUDILIBRE vérifie d'abord **sa** pause. Avant cette heure, elle sort tout de
    suite (code 75, sans appeler l'API). Après, elle repart des curseurs (tranches) ou de `history_date` (delta),
-   cf. §10. Un timer `legi-judilibre-resume.timer` (toutes les heures) relance `judilibre-full` tant que
+   cf. §10. Un timer `alex-mcp-judilibre-resume.timer` (toutes les heures) relance `judilibre-full` tant que
    l'import complet n'est pas terminé, pour ne pas attendre la nuit suivante ; le delta reste dans le `sync`
    nocturne.
 5. **Import réparti sur plusieurs jours** : seulement si un budget propre ou un refus imprévu l'impose ; l'import reprend alors le lendemain là où il s'est arrêté ; l'ordre des tranches (cc d'abord, puis ca, tj, tcom, cph, du plus récent au plus

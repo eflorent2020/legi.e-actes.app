@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
-# legi-autodeploy: deploy the images CI has just published, without waiting for a human.
+# alex-mcp-autodeploy: deploy the images CI has just published, without waiting for a human.
 #
-# Installed by deploy/install.sh, run by the systemd timer legi-autodeploy.timer every 3 minutes:
-#   systemctl start legi-autodeploy.service        # deploy now
-#   journalctl -u legi-autodeploy.service -f       # follow a run
-#   DRY_RUN=1 /usr/local/sbin/legi-autodeploy      # pull and report, change nothing running
+# Installed by deploy/install.sh, run by the systemd timer alex-mcp-autodeploy.timer every 3 minutes:
+#   systemctl start alex-mcp-autodeploy.service        # deploy now
+#   journalctl -u alex-mcp-autodeploy.service -f       # follow a run
+#   DRY_RUN=1 /usr/local/sbin/alex-mcp-autodeploy      # pull and report, change nothing running
 #   echo 'ENABLED=0' >> /opt/alex/alex_mcp/autodeploy.env   # kill switch, no unit change needed
 #
 # It moves the images and the two compose files that go with them: docker-compose.yml and
@@ -15,12 +15,12 @@
 # is merged to main (CONTRIBUTING.md), so this deploys releases — not experiments. Pin X.Y.Z in .env to freeze.
 set -Euo pipefail
 
-STACK=legi
+STACK=alex-mcp
 DIR=${AUTODEPLOY_DIR:-/opt/alex/alex_mcp}
 SERVICES=${AUTODEPLOY_SERVICES:-api web}      # only what CI publishes; never the database
 HEALTH=${AUTODEPLOY_HEALTH:-docker compose exec -T api curl -fsS http://127.0.0.1:8080/healthz/readiness}
 WAIT=${AUTODEPLOY_WAIT:-300}                  # seconds a recreated service has to become healthy
-STATE=${AUTODEPLOY_STATE:-/var/lib/legi-autodeploy/state.json}
+STATE=${AUTODEPLOY_STATE:-/var/lib/alex-mcp-autodeploy/state.json}
 DRY_RUN=${DRY_RUN:-0}
 REPO=${AUTODEPLOY_REPO:-eflorent2020/legi.e-actes.app}
 COMPOSE_FILES=(docker-compose.yml docker-compose.prod.yml)

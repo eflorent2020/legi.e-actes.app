@@ -106,8 +106,8 @@ Avant tout le reste, une PR minuscule et indépendante.
   champs `ok` et `alertes` (synchro > 36 h, écart non résolu, tranche `FAILED` > 24 h, pause > 24 h, index
   désynchronisé) ; indicateur `judilibreCopie` dans `/healthz` (hors groupe `liveness`). En-tête
   `X-Judilibre-Backend: live` sur les réponses du proxy `/judilibre/**`.
-- **Déploiement** : `deploy/systemd` : `SuccessExitStatus=75` sur `legi-sync.service` ;
-  `legi-judilibre-resume.timer` (horaire, relance `judilibre-full` tant que l'import complet n'est pas `DONE`).
+- **Déploiement** : `deploy/systemd` : `SuccessExitStatus=75` sur `alex-mcp-sync.service` ;
+  `alex-mcp-judilibre-resume.timer` (horaire, relance `judilibre-full` tant que l'import complet n'est pas `DONE`).
 
 **Tests :**
 
