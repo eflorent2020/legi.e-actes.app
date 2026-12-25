@@ -68,7 +68,7 @@ client refreshes them with its refresh token, the server needs no revocation che
 ## Client configuration
 
 A client must speak the desktop flow of `DESIGN.md` §1: authorize the account once in the system browser
-(`https://www.e-actes.app/autoriser`, PKCE + DPoP key), then send on **every** request
+(`https://www.alex-app.fr/autoriser`, PKCE + DPoP key), then send on **every** request
 `Authorization: DPoP <access token>` and a fresh `DPoP` proof (`htm=POST`,
 `htu=https://mcp.alex-app.fr/mcp`, `ath`, unique `jti`). The reference client is the e-actes desktop app
 (Java reference: `DesktopApp.java` in the API's tests).
@@ -78,7 +78,7 @@ signed per request and never reused.
 
 **MCP assistants** (Claude Code, hence Claudian in Obsidian, whatever model it runs; any MCP client with a preset
 client id, PKCE and a loopback callback) use the OAuth client `alex-assistant`: the assistant signs in itself
-(`/mcp`, browser, consent on `https://www.e-actes.app/autoriser`) and gets **bearer** tokens for this server only
+(`/mcp`, browser, consent on `https://www.alex-app.fr/autoriser`) and gets **bearer** tokens for this server only
 (no `cnf`, no proof; `alex.alex_mcp.auth.bearer-client-ids`, `ALEX_MCP_AUTH_BEARER_CLIENT_IDS`, default `alex-assistant`, empty =
 DPoP only). A token bound to a key is never accepted as bearer, and the desktop app keeps DPoP. The Obsidian plugin
 writes this entry in the vault's `.mcp.json`:

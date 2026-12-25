@@ -32,7 +32,7 @@ public final class McpAuthFilter extends OncePerRequestFilter {
     private static final String DENIED = """
             {"error":"invalid_token","error_description":"Ce serveur MCP demande un jeton d'accès e-actes lié à \
             une clé DPoP : en-têtes « Authorization: DPoP <jeton> » et « DPoP <preuve> ». Voir GET /mcp et \
-            https://www.e-actes.app."}""";
+            https://www.alex-app.fr."}""";
 
     private static final String FORBIDDEN = """
             {"error":"insufficient_scope","error_description":"Jeton e-actes valable, mais sans le scope de ce \
