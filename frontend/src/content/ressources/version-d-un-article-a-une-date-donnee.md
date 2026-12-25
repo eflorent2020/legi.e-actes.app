@@ -5,7 +5,7 @@ description: "Un article n’est pas un texte figé mais une suite de rédaction
 categorie: Guide
 date: 2026-12-12
 lecture: 4 min
-auteur: e-actes
+auteur: alex-app.fr
 ---
 
 Citer « l’article 1240 du Code civil » ne dit rien de la rédaction que l’on cite. Un article a été modifié,

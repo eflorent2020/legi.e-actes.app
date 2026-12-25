@@ -61,7 +61,7 @@ import { parseLink } from './link';
 
         <div class="site-footer__bottom">
           <p>
-            © {{ year }} e-actes · {{ site.domain }} — service indépendant, sans lien avec la DILA,
+            © {{ year }} alex-app.fr · {{ site.domain }} — service indépendant, sans lien avec la DILA,
             Légifrance ou la Cour de cassation, dont il diffuse les données ouvertes.
           </p>
           <ul class="cluster" style="list-style:none;padding:0;margin:0">

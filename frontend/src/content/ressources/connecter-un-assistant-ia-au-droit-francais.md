@@ -5,7 +5,7 @@ description: "Avec alex-app.fr ou avec votre assistant habituel : comment branch
 categorie: Guide
 date: 2026-12-21
 lecture: 6 min
-auteur: e-actes
+auteur: alex-app.fr
 ---
 
 Un assistant qui répond sur le droit sans lire la source finit par inventer : un article mal daté, une
@@ -25,7 +25,7 @@ votre compte alex-app.fr :
 ```json
 {
   "mcpServers": {
-    "mcp-e-actes": {
+    "mcp-alex-app": {
       "type": "http",
       "url": "https://mcp.alex-app.fr/mcp"
     }
