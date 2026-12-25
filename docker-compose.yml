@@ -91,8 +91,8 @@ services:
       # MCP authorization: e-actes.app issues the DPoP-bound access tokens (e-actes.app/DESIGN.md §2).
       # Default = production; local dev against a local e-actes stack: see .env.example (the issuer is the
       # tokens' `iss`, localhost; the JWKS is fetched through host.docker.internal).
-      ALEX_MCP_AUTH_ISSUER: ${ALEX_MCP_AUTH_ISSUER:-https://api.e-actes.app}
-      ALEX_MCP_AUTH_JWKS_URL: ${ALEX_MCP_AUTH_JWKS_URL:-${ALEX_MCP_AUTH_ISSUER:-https://api.e-actes.app}/.well-known/jwks.json}
+      ALEX_MCP_AUTH_ISSUER: ${ALEX_MCP_AUTH_ISSUER:-https://api.alex-app.fr}
+      ALEX_MCP_AUTH_JWKS_URL: ${ALEX_MCP_AUTH_JWKS_URL:-${ALEX_MCP_AUTH_ISSUER:-https://api.alex-app.fr}/.well-known/jwks.json}
       # The /judilibre proxy: PISTE app credentials of the JUDILIBRE subscription (.env; empty -> 502).
       ALEX_MCP_JUDILIBRE_CLIENT_ID: ${ALEX_MCP_JUDILIBRE_CLIENT_ID:-}
       ALEX_MCP_JUDILIBRE_CLIENT_SECRET: ${ALEX_MCP_JUDILIBRE_CLIENT_SECRET:-}

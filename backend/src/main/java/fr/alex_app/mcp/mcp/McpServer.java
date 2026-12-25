@@ -116,7 +116,7 @@ public class McpServer {
                 + "(pas de session ni de flux SSE)");
         card.put("endpoint", "POST /mcp");
         card.put("auth", "jeton d'accès e-actes + preuve DPoP : en-têtes « Authorization: DPoP <jeton> » et "
-                + "« DPoP <preuve> ». Délivré par https://api.e-actes.app pour le compte e-actes "
+                + "« DPoP <preuve> ». Délivré par https://api.alex-app.fr pour le compte e-actes "
                 + "(scope mcp:tools, rôles CUSTOMER ou FREEBIE) ; GET /mcp et la documentation restent publics.");
         card.set("tools", toolsArray(true));
         card.put("docs", "https://github.com/eflorent2020/legi.e-actes.app/blob/main/docs/MCP.md");

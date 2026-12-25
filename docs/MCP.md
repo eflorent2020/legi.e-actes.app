@@ -48,7 +48,7 @@ The contract is [`e-actes.app/DESIGN.md`](https://github.com/eflorent2020/e-acte
 1. `Authorization: DPoP <jwt>` — never `Bearer`: a DPoP-bound token must not be accepted as bearer.
 2. JWT header: `alg` exactly `ES256`, `typ` exactly `at+jwt`, a `kid` — checked before any key lookup
    (`none`, `HS256`, embedded `jwk`/`jku`/`x5u` are ignored, never followed).
-3. Signature by the JWKS entry with that `kid` (`https://api.e-actes.app/.well-known/jwks.json`, cached
+3. Signature by the JWKS entry with that `kid` (`https://api.alex-app.fr/.well-known/jwks.json`, cached
    ≤ 10 min; an unknown `kid` refetches at most once per minute — keys rotate daily and on API restarts).
 4. Claims: `iss` = the issuer, `aud` contains `https://mcp.alex-app.fr`, `exp`/`nbf` within 60 s of skew,
    `client_id` = `alex-desktop`.
@@ -92,7 +92,7 @@ writes this entry in the vault's `.mcp.json`:
       "oauth": {
         "clientId": "alex-assistant",
         "scopes": "mcp:tools",
-        "authServerMetadataUrl": "https://api.e-actes.app/.well-known/oauth-authorization-server"
+        "authServerMetadataUrl": "https://api.alex-app.fr/.well-known/oauth-authorization-server"
       }
     }
   }

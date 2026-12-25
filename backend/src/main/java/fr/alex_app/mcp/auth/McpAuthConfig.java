@@ -17,7 +17,7 @@ import org.springframework.context.annotation.Configuration;
  * ({@code alex.alex_mcp.auth.protect}, {@code /mcp} par défaut).
  *
  * Tout vient de la configuration ({@code alex.alex_mcp.auth.*}, variables {@code ALEX_MCP_AUTH_*}) ; les valeurs par défaut
- * d'application.yml sont celles de la production : émetteur {@code https://api.e-actes.app}, ressource
+ * d'application.yml sont celles de la production : émetteur {@code https://api.alex-app.fr}, ressource
  * {@code https://mcp.alex-app.fr} (l'audience du jeton), scope {@code mcp:tools}, client
  * {@code alex-desktop}, rôles {@code CUSTOMER} et {@code FREEBIE} ; en Bearer, le client {@code alex-assistant}
  * ({@code alex.alex_mcp.auth.bearer-client-ids}, vide = DPoP seulement).

@@ -99,7 +99,7 @@ alex:
     # issuer is the `iss` of the local tokens, http://localhost:8085/api, and the keys are fetched from the api
     # container at http://host.docker.internal:8085/api/.well-known/jwks.json (rotated daily).
     auth:
-      issuer: ${ALEX_MCP_AUTH_ISSUER:https://api.e-actes.app}
+      issuer: ${ALEX_MCP_AUTH_ISSUER:https://api.alex-app.fr}
       jwks-url: ${ALEX_MCP_AUTH_JWKS_URL:${alex.alex_mcp.auth.issuer}/.well-known/jwks.json}
       # The audience a token must carry, and the scope it must grant: fixed URIs, whatever host served the request
       # (mcp.alex-app.fr and api.mcp.alex-app.fr/mcp are the same server, the same resource).
