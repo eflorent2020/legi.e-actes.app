@@ -1,7 +1,7 @@
 # Applies the new DILA LEGI archives: full dump if the database is empty, then every newer daily delta, then
-# the Elasticsearch sync. Installed by deploy/install.sh; started by legi-sync.timer.
-#   systemctl start legi-sync.service      # run now
-#   journalctl -u legi-sync.service -f     # follow
+# the Elasticsearch sync. Installed by deploy/install.sh; started by alex-mcp-sync.timer.
+#   systemctl start alex-mcp-sync.service      # run now
+#   journalctl -u alex-mcp-sync.service -f     # follow
 [Unit]
 Description=mcp.alex-app.fr: import new DILA LEGI archives (Postgres + Elasticsearch)
 Requires=docker.service

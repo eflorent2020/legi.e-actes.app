@@ -13,7 +13,7 @@ ES256 access tokens, verified offline — see below); only the `GET /mcp` card i
 | Transport | MCP “Streamable HTTP”: JSON-RPC 2.0 over `POST`, plain JSON answers (no session, no SSE stream) |
 | Methods | `initialize`, `ping`, `tools/list`, `tools/call` (JSON-RPC batches accepted, notifications → `202`) |
 | Protocol versions | `2025-06-18`, `2025-03-26`, `2024-11-05` |
-| Authorization | `Authorization: DPoP <access token>` + `DPoP: <proof>` on every `POST` — e-actes.app tokens, resource `https://mcp.alex-app.fr`, scope `mcp:tools`, roles `CUSTOMER` or `FREEBIE`; `Authorization: Bearer` only for client `eactes-assistant` (MCP assistants: Claude Code / Claudian) |
+| Authorization | `Authorization: DPoP <access token>` + `DPoP: <proof>` on every `POST` — e-actes.app tokens, resource `https://mcp.alex-app.fr`, scope `mcp:tools`, roles `CUSTOMER` or `FREEBIE`; `Authorization: Bearer` only for client `alex-assistant` (MCP assistants: Claude Code / Claudian) |
 | Answers | French text formatted for an assistant (references, identifiers, long texts chunked with a `debut` cursor) |
 | Code | [`backend/src/main/java/fr/alex_app/mcp/mcp/`](../backend/src/main/java/fr/alex_app/mcp/mcp/) — port of the MCP server of the Obsidian plugin `e-actes` (`src/mcp/`) |
 
@@ -51,7 +51,7 @@ The contract is [`e-actes.app/DESIGN.md`](https://github.com/eflorent2020/e-acte
 3. Signature by the JWKS entry with that `kid` (`https://api.e-actes.app/.well-known/jwks.json`, cached
    ≤ 10 min; an unknown `kid` refetches at most once per minute — keys rotate daily and on API restarts).
 4. Claims: `iss` = the issuer, `aud` contains `https://mcp.alex-app.fr`, `exp`/`nbf` within 60 s of skew,
-   `client_id` = `eactes-desktop`.
+   `client_id` = `alex-desktop`.
 5. The `DPoP` proof (exactly one header): `dpop+jwt` ES256 signed by a public P-256 key, `htm`/`htu` of this
    request as the client sees it behind Caddy, `iat` within ±60 s, `ath` = base64url(sha256(token)), a `jti`
    never seen in the last 5 min, and the key's RFC 7638 thumbprint = the token's `cnf.jkt`.
@@ -77,9 +77,9 @@ A static-header configuration (`.mcp.json` with a fixed `Authorization` header) 
 signed per request and never reused.
 
 **MCP assistants** (Claude Code, hence Claudian in Obsidian, whatever model it runs; any MCP client with a preset
-client id, PKCE and a loopback callback) use the OAuth client `eactes-assistant`: the assistant signs in itself
+client id, PKCE and a loopback callback) use the OAuth client `alex-assistant`: the assistant signs in itself
 (`/mcp`, browser, consent on `https://www.e-actes.app/autoriser`) and gets **bearer** tokens for this server only
-(no `cnf`, no proof; `alex.alex_mcp.auth.bearer-client-ids`, `ALEX_MCP_AUTH_BEARER_CLIENT_IDS`, default `eactes-assistant`, empty =
+(no `cnf`, no proof; `alex.alex_mcp.auth.bearer-client-ids`, `ALEX_MCP_AUTH_BEARER_CLIENT_IDS`, default `alex-assistant`, empty =
 DPoP only). A token bound to a key is never accepted as bearer, and the desktop app keeps DPoP. The Obsidian plugin
 writes this entry in the vault's `.mcp.json`:
 
@@ -90,7 +90,7 @@ writes this entry in the vault's `.mcp.json`:
       "type": "http",
       "url": "https://mcp.alex-app.fr/mcp",
       "oauth": {
-        "clientId": "eactes-assistant",
+        "clientId": "alex-assistant",
         "scopes": "mcp:tools",
         "authServerMetadataUrl": "https://api.e-actes.app/.well-known/oauth-authorization-server"
       }

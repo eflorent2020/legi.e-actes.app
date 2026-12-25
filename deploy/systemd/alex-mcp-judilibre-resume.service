@@ -1,8 +1,8 @@
 # Resumes an unfinished JUDILIBRE full import (docs/JUDILIBRE-importer.md §4): never starts one (--resume-only),
 # exits at once when there is nothing to resume, when a quota pause is active, or after waiting for the lock.
-# Installed by deploy/install.sh; started by legi-judilibre-resume.timer.
-#   systemctl start legi-judilibre-resume.service      # run now
-#   journalctl -u legi-judilibre-resume.service -f     # follow
+# Installed by deploy/install.sh; started by alex-mcp-judilibre-resume.timer.
+#   systemctl start alex-mcp-judilibre-resume.service      # run now
+#   journalctl -u alex-mcp-judilibre-resume.service -f     # follow
 [Unit]
 Description=mcp.alex-app.fr: resume the JUDILIBRE full import
 Requires=docker.service
