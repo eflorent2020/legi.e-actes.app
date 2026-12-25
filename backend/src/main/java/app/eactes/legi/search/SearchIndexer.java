@@ -89,7 +89,7 @@ public class SearchIndexer {
                 SELECT id, jurisdiction, location, chamber, formation, type, solution, solution_alt, publication,
                        themes, number, numbers, ecli, portalis, nac, source, decision_date, update_date,
                        particular_interest, partial, to_be_deleted, file_types, summary, text, doc
-                FROM judilibre.decision""");
+                FROM alex_mcp_judilibre.decision""");
 
         final String name;
         final String definition;
@@ -452,7 +452,7 @@ public class SearchIndexer {
         return doc;
     }
 
-    /** A judilibre.decision row as its ES document; es_key and the keyset columns are kept for the caller. */
+    /** A alex_mcp_judilibre.decision row as its ES document; es_key and the keyset columns are kept for the caller. */
     private Map<String, Object> judilibreDocument(java.sql.ResultSet rs) throws java.sql.SQLException {
         Map<String, Object> columns = new HashMap<>();
         String text = null;

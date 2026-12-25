@@ -42,7 +42,7 @@ import org.springframework.transaction.support.TransactionTemplate;
  */
 public class JudilibreStore {
 
-    /** Un passage (judilibre.run). */
+    /** Un passage (alex_mcp_judilibre.run). */
     public record Run(long id, String kind, String status, Instant startedAt) {
     }
 
@@ -59,7 +59,7 @@ public class JudilibreStore {
     public record HistoryOp(String id, String action, Instant at) {
     }
 
-    /** L'état de la synchronisation (judilibre.sync_state, une ligne). */
+    /** L'état de la synchronisation (alex_mcp_judilibre.sync_state, une ligne). */
     public record SyncState(Instant historyDate, Instant lastDeltaOkAt, Long lastFullRunId, Instant lastCheckAt,
             Instant fullPausedUntil, String fullPausedReason, Instant deltaPausedUntil, String deltaPausedReason) {
 

@@ -1,12 +1,13 @@
 -- JUDILIBRE : copie locale exhaustive (docs/JUDILIBRE-importer.md §5).
--- Toutes les tables dans le schéma « judilibre » : le code existant (LEGI, CASS, CAPP) garde ses noms non
--- qualifiés et lit « public » (search_path inchangé) ; le nouveau code qualifie toujours ses tables.
--- Seul partage avec « public » : search_outbox (kind 'judilibre'). import_run n'est pas modifié.
-
-CREATE SCHEMA judilibre;
+-- Toutes les tables dans le schéma « alex_mcp_judilibre » (créé par Flyway), toujours qualifiées : la table
+-- decision existe aussi dans alex_mcp_legi (CASS, CAPP). Seul partage avec les tables techniques (alex_mcp) :
+-- search_outbox (kind 'judilibre'). import_run n'est pas modifié.
 
 -- Un passage : import complet, delta, contrôle, rejeu.
-CREATE TABLE judilibre.run (
+-- Schémas (docs/DATAMODEL.md) : tables Légifrance dans alex_mcp_legi, tables techniques dans alex_mcp.
+SET LOCAL search_path TO alex_mcp_legi, alex_mcp;
+
+CREATE TABLE alex_mcp_judilibre.run (
     id            bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
     kind          text        NOT NULL CHECK (kind IN ('FULL', 'DELTA', 'CHECK', 'REPLAY')),
     status        text        NOT NULL CHECK (status IN ('RUNNING', 'PAUSED', 'DONE', 'FAILED')),
@@ -20,7 +21,7 @@ CREATE TABLE judilibre.run (
     error         text
 );
 
-CREATE TABLE judilibre.decision (
+CREATE TABLE alex_mcp_judilibre.decision (
     id                  text PRIMARY KEY,          -- id JUDILIBRE (ObjectId 24 hex)
     jurisdiction        text NOT NULL,             -- cc / ca / tj / tcom / cph
     location            text,
@@ -48,21 +49,21 @@ CREATE TABLE judilibre.decision (
     text                text COMPRESSION lz4,      -- texte intégral pseudonymisé
     doc                 jsonb COMPRESSION lz4 NOT NULL, -- la réponse complète sauf text
     fetched_at          timestamptz NOT NULL DEFAULT now(),
-    seen_run_id         bigint REFERENCES judilibre.run(id)
+    seen_run_id         bigint REFERENCES alex_mcp_judilibre.run(id)
 );
-CREATE INDEX decision_juri_date_idx ON judilibre.decision (jurisdiction, decision_date);
-CREATE INDEX decision_update_idx    ON judilibre.decision (update_datetime);
-CREATE INDEX decision_ecli_idx      ON judilibre.decision (ecli);
-CREATE INDEX decision_numbers_idx   ON judilibre.decision USING gin (numbers);
+CREATE INDEX decision_juri_date_idx ON alex_mcp_judilibre.decision (jurisdiction, decision_date);
+CREATE INDEX decision_update_idx    ON alex_mcp_judilibre.decision (update_datetime);
+CREATE INDEX decision_ecli_idx      ON alex_mcp_judilibre.decision (ecli);
+CREATE INDEX decision_numbers_idx   ON alex_mcp_judilibre.decision USING gin (numbers);
 
 -- Décisions supprimées par JUDILIBRE : garde-fou contre toute réapparition (import complet, rejeu).
-CREATE TABLE judilibre.tombstone (
+CREATE TABLE alex_mcp_judilibre.tombstone (
     id          text PRIMARY KEY,
     deleted_at  timestamptz NOT NULL
 );
 
 -- Instantané de /taxonomy, rafraîchi chaque semaine.
-CREATE TABLE judilibre.taxonomy (
+CREATE TABLE alex_mcp_judilibre.taxonomy (
     id            text NOT NULL,
     context_value text NOT NULL DEFAULT '',
     key           text NOT NULL,
@@ -72,8 +73,8 @@ CREATE TABLE judilibre.taxonomy (
 
 -- Tranches d'un passage par /scan (reprise + contrôle). mode : creation (decision_date), update
 -- (update_date, repli du delta), nodate (scan sans filtre de date, date_start = 0001-01-01).
-CREATE TABLE judilibre.slice (
-    run_id        bigint NOT NULL REFERENCES judilibre.run(id),
+CREATE TABLE alex_mcp_judilibre.slice (
+    run_id        bigint NOT NULL REFERENCES alex_mcp_judilibre.run(id),
     jurisdiction  text   NOT NULL,
     mode          text   NOT NULL CHECK (mode IN ('creation', 'update', 'nodate')),
     date_start    date   NOT NULL,
@@ -88,7 +89,7 @@ CREATE TABLE judilibre.slice (
 );
 
 -- Journal brut de /transactionalhistory (idempotent).
-CREATE TABLE judilibre.history (
+CREATE TABLE alex_mcp_judilibre.history (
     id      text        NOT NULL,
     action  text        NOT NULL CHECK (action IN ('created', 'updated', 'deleted')),
     at      timestamptz NOT NULL,
@@ -96,7 +97,7 @@ CREATE TABLE judilibre.history (
     PRIMARY KEY (id, action, at)
 );
 
-CREATE TABLE judilibre.sync_state (
+CREATE TABLE alex_mcp_judilibre.sync_state (
     singleton           boolean PRIMARY KEY DEFAULT true CHECK (singleton),
     history_date        timestamptz,               -- dernière opération appliquée
     last_delta_ok_at    timestamptz,               -- fin du dernier delta réussi
@@ -107,10 +108,10 @@ CREATE TABLE judilibre.sync_state (
     delta_paused_until  timestamptz,
     delta_paused_reason text
 );
-INSERT INTO judilibre.sync_state DEFAULT VALUES;
+INSERT INTO alex_mcp_judilibre.sync_state DEFAULT VALUES;
 
 -- Résultat de chaque contrôle /stats.
-CREATE TABLE judilibre.stats_snapshot (
+CREATE TABLE alex_mcp_judilibre.stats_snapshot (
     checked_at    timestamptz NOT NULL,
     jurisdiction  text        NOT NULL,
     year          integer     NOT NULL,            -- 0 = date absente
@@ -121,7 +122,7 @@ CREATE TABLE judilibre.stats_snapshot (
 );
 
 -- Consommation par jour UTC et par commande (budgets propres, dernier x-rate-limit).
-CREATE TABLE judilibre.quota_usage (
+CREATE TABLE alex_mcp_judilibre.quota_usage (
     day             date    NOT NULL,
     scope           text    NOT NULL CHECK (scope IN ('full', 'delta')),
     calls           integer NOT NULL DEFAULT 0,

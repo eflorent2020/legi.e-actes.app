@@ -4,7 +4,7 @@ import java.time.LocalDate;
 
 import org.springframework.jdbc.core.JdbcTemplate;
 
-/** One row of judilibre.shadow_daily being counted in memory (guarded by its own monitor). */
+/** One row of alex_mcp_judilibre.shadow_daily being counted in memory (guarded by its own monitor). */
 final class ShadowCounters {
 
     record Key(LocalDate day, int version, String category) {
@@ -61,7 +61,7 @@ final class ShadowCounters {
     /** Adds these counts to the day's row. */
     static void upsert(JdbcTemplate jdbc, Key k, ShadowCounters d) {
         jdbc.update("""
-                INSERT INTO judilibre.shadow_daily (day, translation_version, category, requests, compared, dropped,
+                INSERT INTO alex_mcp_judilibre.shadow_daily (day, translation_version, category, requests, compared, dropped,
                     live_errors, live_errors_local_ok, live_rejected, local_stale, pending_sync, live_ids, not_synced,
                     local_errors, overlap_sum, first_equal, total_equal, found)
                 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)

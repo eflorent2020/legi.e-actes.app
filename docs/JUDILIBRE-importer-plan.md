@@ -80,13 +80,13 @@ Avant tout le reste, une PR minuscule et indépendante.
   de l'importeur (`sync`, `import`, `reimport`, `judilibre-full`, `reindex`, `search-sync`) ; attente jusqu'à
   2 h puis sortie 75 ; `judilibre-full` rend le verrou entre deux tranches si un `sync` l'attend.
 - **Règles d'écriture** ([§5](JUDILIBRE-importer.md)) : upsert sans régression (condition sur
-  `update_datetime`), pas de résurrection (`judilibre.tombstone`), suppression = `DELETE` + pierre tombale dans
+  `update_datetime`), pas de résurrection (`alex_mcp_judilibre.tombstone`), suppression = `DELETE` + pierre tombale dans
   la même transaction.
 - **Import complet `judilibre-full [cc|ca|tj|tcom|cph]…`** ([§9](JUDILIBRE-importer.md)) : tranches
   juridiction × année (× mois au-delà de 50 000 décisions, via `keys=month`), plus les tranches de bord
   « avant 1950 » et « à partir de demain » ; scan sans filtre de date si `/stats` révèle des décisions sans
   date ; curseur `next_batch` enregistré avec chaque lot ; archives NDJSON.gz ; contrôle `/stats` final
-  enregistré dans `judilibre.stats_snapshot` ; mark-and-sweep limité aux décisions récupérées avant le début
+  enregistré dans `alex_mcp_judilibre.stats_snapshot` ; mark-and-sweep limité aux décisions récupérées avant le début
   du run ; reconstruction ES seulement si `LEGI_JUDILIBRE_INDEX=true`.
 - **Rejeu `reimport judilibre`** ([§5](JUDILIBRE-importer.md)) : dernier import complet puis deltas, mêmes règles
   d'écriture, tombstones appliquées à la fin ; rétention des archives (remplacement au full suivant, deltas
@@ -95,8 +95,8 @@ Avant tout le reste, une PR minuscule et indépendante.
   suppressions avec pierre tombale ; **repli** par `/scan date_type=update` si le dernier delta réussi date de
   plus de 7 jours ou si l'API refuse la date ; intégrée à `sync` quand les identifiants sont présents ; code de
   sortie de `sync` = 0 si seul JUDILIBRE est en pause, 1 si un jeu échoue.
-- **Contrôle du dimanche** (dans `sync`) : rafraîchissement de `judilibre.taxonomy`, puis `/stats` par
-  juridiction × année enregistré dans `judilibre.stats_snapshot` : égalité stricte pour les années passées,
+- **Contrôle du dimanche** (dans `sync`) : rafraîchissement de `alex_mcp_judilibre.taxonomy`, puis `/stats` par
+  juridiction × année enregistré dans `alex_mcp_judilibre.stats_snapshot` : égalité stricte pour les années passées,
   tolérance = opérations `created`/`deleted` non encore synchronisées pour l'année en cours ; écart hors
   tolérance → re-scan de la tranche.
 - **Pas d'index** : réglage `LEGI_JUDILIBRE_INDEX` (défaut `false`, `application.yml` + `docker-compose.yml`) ;
@@ -158,8 +158,8 @@ Avant tout le reste, une PR minuscule et indépendante.
    sans elles sur les années passées, retenir la règle qui donne l'égalité, l'écrire au §9 de la conception et
    dans le code du contrôle.
 5. **Mesurer les tailles réelles** et les reporter au [§7](JUDILIBRE-importer.md) à la place des estimations :
-   taille du schéma `judilibre` (requête du §5), `du -sh $LEGI_DATA_DIR/judilibre`, `df -h /`, durée et appels
-   de l'aspiration (`judilibre.run`, `judilibre.quota_usage`).
+   taille du schéma `alex_mcp_judilibre` (requête du §5), `du -sh $LEGI_DATA_DIR/judilibre`, `df -h /`, durée et appels
+   de l'aspiration (`alex_mcp_judilibre.run`, `alex_mcp_judilibre.quota_usage`).
    *Fait le 2026-12-24* : 19 Go de schéma, 6,2 Go d'archives, 74 Go utilisés sur `/` (18 %), 2 628 appels,
    30,3 Go, ≈ 1 h 37 ; reprise après arrêt vérifiée en production (étape 3).
 
@@ -225,7 +225,7 @@ Démarre dès la fin de l'étape A. Les phases B1 à B3 laissent l'API en `live`
   `/root/legi-b2-mem.log` sur poney. Si le minimum reste ≥ 12 Go : garder 3 Go de heap et porter
   `ES_MEM_LIMIT` à 8 Go (cache disque pour un index de ≈ 30 Go).
 - *Construit sur poney le 2026-12-24* (release v0.4.0, `LEGI_JUDILIBRE_INDEX=true` dans `/opt/legi/.env`,
-  script `/root/legi-b2-build.sh`) : 2 294 087 documents, autant que `judilibre.decision`, en 41 min ;
+  script `/root/legi-b2-build.sh`) : 2 294 087 documents, autant que `alex_mcp_judilibre.decision`, en 41 min ;
   outbox vide, `search_rebuild` à `DONE` ; **40,7 Go** juste après la construction ; disque à 28 %
   (115 Go utilisés, 300 Go libres). `ES_MEM_LIMIT` porté à 8 Go après la construction (heap 3 Go inchangé ;
   16,2 Go encore disponibles sur l'hôte). Décidé sur 3 relevés de mémoire (≥ 15,5 Go disponibles) au lieu
@@ -247,8 +247,8 @@ Démarre dès la fin de l'étape A. Les phases B1 à B3 laissent l'API en `live`
   - autres points d'entrée : non comparés ;
   - comparaison **après** l'envoi de la réponse live, pool dédié et file bornée (pleine → `dropped`) ; ids
     live lus dans la réponse déjà reçue (aucun appel PISTE en plus) ; agrégats en mémoire, upsert par minute
-    dans `judilibre.shadow_daily`, clé `(day, translation_version, category)` ; écriture aussi à l'arrêt de
-    l'API (hook d'arrêt) ; pires écarts dans `judilibre.shadow_miss` (≤ 1000 lignes, purge > 30 jours) ;
+    dans `alex_mcp_judilibre.shadow_daily`, clé `(day, translation_version, category)` ; écriture aussi à l'arrêt de
+    l'API (hook d'arrêt) ; pires écarts dans `alex_mcp_judilibre.shadow_miss` (≤ 1000 lignes, purge > 30 jours) ;
   - migration `V6__judilibre_shadow.sql` (V5 = `search_rebuild`, phase B1) ; bloc `shadow` de la route de statut avec le verdict des critères du §11.
 - Visibilité du mode : en-tête `X-Judilibre-Backend` (source réellement servie : `live` en `shadow` et en cas
   de repli), ligne « Source : … » dans le résultat des outils MCP, champ `backend` du statut.
@@ -337,7 +337,7 @@ visa exact `article L. 452-1 …` doit passer de 240 à 118 décisions. À mesur
 
 ### Suivi tant que le trafic est faible
 
-- Lire de temps en temps le bloc `shadow` du statut et `judilibre.shadow_miss` : tant qu'une catégorie est
+- Lire de temps en temps le bloc `shadow` du statut et `alex_mcp_judilibre.shadow_miss` : tant qu'une catégorie est
   « non mesurée », il n'y a rien à corriger.
 - Dès qu'une catégorie mesurée est sous son seuil : corriger la traduction `/search` (§6) par PR ; **chaque
   correction incrémente `translation_version`**, et la mesure de la nouvelle version repart de zéro.

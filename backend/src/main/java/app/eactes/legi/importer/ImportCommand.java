@@ -191,7 +191,7 @@ class ImportCommand implements ApplicationRunner, ExitCodeGenerator {
                 if (o == JudilibreSync.Outcome.PAUSED) {
                     log.warn("JUDILIBRE delta paused (quota): the other datasets are done, exit 0");
                 } else if (o == JudilibreSync.Outcome.INCOMPLETE) {
-                    failures.add(new IllegalStateException("JUDILIBRE delta incomplete (see judilibre.slice)"));
+                    failures.add(new IllegalStateException("JUDILIBRE delta incomplete (see alex_mcp_judilibre.slice)"));
                 }
             } catch (Exception e) {
                 log.error("JUDILIBRE delta failed", e);

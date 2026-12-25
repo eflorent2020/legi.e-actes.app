@@ -4,6 +4,9 @@
 -- model does not fit and it gets its own tables. Its LIENS live in decision_lien so a FULL
 -- re-import of one dataset (which truncates its tables) never touches the other's links.
 
+-- Schémas (docs/DATAMODEL.md) : tables Légifrance dans alex_mcp_legi, tables techniques dans alex_mcp.
+SET LOCAL search_path TO alex_mcp_legi, alex_mcp;
+
 ALTER TABLE import_run ADD COLUMN dataset text NOT NULL DEFAULT 'LEGI' CHECK (dataset IN ('LEGI', 'CAPP', 'CASS'));
 
 ALTER TABLE search_outbox DROP CONSTRAINT search_outbox_kind_check;

@@ -7,8 +7,11 @@
 #   DRY_RUN=1 /usr/local/sbin/legi-autodeploy      # pull and report, change nothing running
 #   echo 'ENABLED=0' >> /opt/legi/autodeploy.env   # kill switch, no unit change needed
 #
-# It moves IMAGES ONLY. The compose files, .env, the edge Caddy site, and anything that is not an image
-# still go through deploy/install.sh. A stack follows the tag its .env points at: :main moves when a release
+# It moves the images and the two compose files that go with them: docker-compose.yml and
+# docker-compose.prod.yml are fetched at the commit the api image was built from (its
+# org.opencontainers.image.revision label), so a release that changes the stack's environment arrives with
+# its image (COMPOSE_SYNC=0 in autodeploy.env to turn it off). .env, the edge Caddy site, the systemd units and
+# anything else still go through deploy/install.sh. A stack follows the tag its .env points at: :main moves when a release
 # is merged to main (CONTRIBUTING.md), so this deploys releases — not experiments. Pin X.Y.Z in .env to freeze.
 set -Euo pipefail
 
@@ -19,6 +22,8 @@ HEALTH=${AUTODEPLOY_HEALTH:-docker compose exec -T api curl -fsS http://127.0.0.
 WAIT=${AUTODEPLOY_WAIT:-300}                  # seconds a recreated service has to become healthy
 STATE=${AUTODEPLOY_STATE:-/var/lib/legi-autodeploy/state.json}
 DRY_RUN=${DRY_RUN:-0}
+REPO=${AUTODEPLOY_REPO:-eflorent2020/legi.e-actes.app}
+COMPOSE_FILES=(docker-compose.yml docker-compose.prod.yml)
 
 log() { echo "[$(date -u +%FT%TZ)] $*"; }
 fail() { log "FAILED: $*"; exit 1; }
@@ -36,6 +41,39 @@ flock -n 9 || { log "another run holds the lock, nothing to do"; exit 0; }
 
 log "pulling $SERVICES in $DIR"
 docker compose pull $SERVICES >/dev/null || fail "docker compose pull $SERVICES"
+
+# The compose files of the commit the api image comes from. Validated by compose with this host's .env before
+# they replace the current ones (kept as *.prev); a change recreates every service of $SERVICES.
+compose_changed=0
+sync_compose() {
+    [ "${COMPOSE_SYNC:-1}" = 1 ] || return 0
+    local image rev tmp f
+    image=$(docker compose config --format json 2>/dev/null | python3 -c 'import json,sys; print(json.load(sys.stdin)["services"]["api"]["image"])') \
+        || { log "compose sync skipped: no api image declared"; return 0; }
+    rev=$(docker image inspect -f '{{index .Config.Labels "org.opencontainers.image.revision"}}' "$image" 2>/dev/null)
+    [ -n "$rev" ] || { log "compose sync skipped: $image has no revision label"; return 0; }
+    tmp=$(mktemp -d)
+    for f in "${COMPOSE_FILES[@]}"; do
+        curl -fsSL --retry 3 -o "$tmp/$f" "https://raw.githubusercontent.com/$REPO/$rev/$f" \
+            || { rm -rf "$tmp"; fail "cannot fetch $f at $rev"; }
+    done
+    if cmp -s "$tmp/docker-compose.yml" docker-compose.yml && cmp -s "$tmp/docker-compose.prod.yml" docker-compose.prod.yml; then
+        rm -rf "$tmp"; return 0
+    fi
+    cp .env "$tmp/.env"
+    (cd "$tmp" && docker compose config -q) || { rm -rf "$tmp"; fail "compose files of $rev do not validate with this .env"; }
+    if [ "$DRY_RUN" = 1 ]; then
+        log "DRY_RUN: would install the compose files of $rev"; rm -rf "$tmp"; return 0
+    fi
+    for f in "${COMPOSE_FILES[@]}"; do
+        cp -p "$f" "$f.prev" 2>/dev/null || true
+        install -m 0644 "$tmp/$f" "$f"
+    done
+    rm -rf "$tmp"
+    compose_changed=1
+    log "compose files updated to $rev (previous ones: *.prev)"
+}
+sync_compose
 
 # What the stack declares right now, as compose resolves it: the image of every service. Compose is the one
 # that decides, so the check reads its answer instead of guessing from a tag.
@@ -62,6 +100,11 @@ for service in $SERVICES; do
     container=$(docker compose ps -q "$service" 2>/dev/null || true)
     if [ -z "$container" ]; then
         stale+=("$service")
+        continue
+    fi
+    if [ "$compose_changed" = 1 ]; then
+        stale+=("$service")
+        previous+=("$(docker inspect -f '{{.Image}}' "$container")")
         continue
     fi
     running=$(docker inspect -f '{{.Image}}' "$container")

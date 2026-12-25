@@ -3,6 +3,9 @@
 -- it (ArchiveImporter.refreshCourant): new rows are current; ids with several copies are ranked with the same
 -- rule as before (text modified last, then the *_non_vigueur copy, then texte_dir).
 
+-- Schémas (docs/DATAMODEL.md) : tables Légifrance dans alex_mcp_legi, tables techniques dans alex_mcp.
+SET LOCAL search_path TO alex_mcp_legi, alex_mcp;
+
 ALTER TABLE texte_version ADD COLUMN courant boolean NOT NULL DEFAULT true;
 ALTER TABLE texte_struct  ADD COLUMN courant boolean NOT NULL DEFAULT true;
 ALTER TABLE section_ta    ADD COLUMN courant boolean NOT NULL DEFAULT true;

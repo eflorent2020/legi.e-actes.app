@@ -602,7 +602,7 @@ public class JudilibreSync {
     // ------------------------------------------------------------------ rejeu, rétention, purge
 
     /**
-     * Rejeu : reconstruit judilibre.decision depuis les archives (dernier import complet puis passages suivants),
+     * Rejeu : reconstruit alex_mcp_judilibre.decision depuis les archives (dernier import complet puis passages suivants),
      * avec les mêmes règles d'écriture, puis applique les pierres tombales (purge.txt seulement si elles ont été
      * perdues). Aucun appel à l'API.
      */

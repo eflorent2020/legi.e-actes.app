@@ -78,18 +78,29 @@ To make it public again: set `SITE_AUTH=/dev/null` in `.env` (or remove the line
 - Change the password: `docker run --rm caddy:2.11.9-alpine caddy hash-password --plaintext '<pw>'
   --algorithm bcrypt --bcrypt-cost 10`, put the hash in `frontend/auth.caddy`, rebuild the image.
 
+## Database
+
+Postgres database `legi`, user `legi` (the e-actes.app API shares the instance with its own `eactes` schema
+and user: never touched from here). Schemas: `alex_mcp_legi` (Légifrance from the DILA archives),
+`alex_mcp_judilibre` (the JUDILIBRE copy), `alex_mcp` (Flyway history and technical tables); `public` is
+kept empty. The application sets its own search_path, so `LEGI_DB_URL` names the database only
+([docs/DATAMODEL.md](docs/DATAMODEL.md)). `docker compose exec db psql -U legi -d legi`.
+
+One-shot scripts (not Flyway migrations: run once, by hand, application stopped) live in `deploy/oneshot/`;
+`2026-12-reorg-schemas.sql` moved the former `public` and `judilibre` schemas there (v0.8.0), with its rollback.
+
 ## Data import (DILA LEGI)
 
 **JUDILIBRE copy** ([docs/JUDILIBRE-importer.md](docs/JUDILIBRE-importer.md), plan:
 [docs/JUDILIBRE-importer-plan.md](docs/JUDILIBRE-importer-plan.md)). The API stays a proxy (`live`); the importer
-keeps a full copy in the `judilibre` schema, with its replay archives in `$LEGI_DATA_DIR/judilibre`:
+keeps a full copy in the `alex_mcp_judilibre` schema, with its replay archives in `$LEGI_DATA_DIR/judilibre`:
 
 - first full import (once, outside 23:45–00:15): `docker compose run --rm importer judilibre-full`
   (~1 h 15 of download); `legi-judilibre-resume.timer` resumes it hourly if it stopped (exit 75 = paused,
   incomplete or yielded: resumed later);
 - then `sync` applies the JUDILIBRE delta nightly, and the /stats check on Sundays;
 - status (needs an e-actes token): `GET /judilibre-copie/status`; same alerts as the `judilibreCopie` health
-  indicator (`WARNING`, served 200). In SQL: `SELECT jurisdiction, status, received, expected FROM judilibre.slice`;
+  indicator (`WARNING`, served 200). In SQL: `SELECT jurisdiction, status, received, expected FROM alex_mcp_judilibre.slice`;
 - replay without the API: `docker compose run --rm importer reimport judilibre` (rebuilds the ES index too
   when it is enabled);
 - ES index `legi_judilibre` (phase B2, off by default): `LEGI_JUDILIBRE_INDEX=true` in `/opt/legi/.env`; the
@@ -133,8 +144,11 @@ container does not run the image its tag now points to, waits for them to be hea
 `http://127.0.0.1:8080/healthz/readiness`, writes `/var/lib/legi-autodeploy/state.json` and drops the replaced
 images. The database, Elasticsearch and the one-shot `importer` are never touched.
 
-**Only images move here.** Compose files, `.env`, the Caddy sites and `legi-sync` still go through
-`deploy/install.sh`. This stack publishes `:main` on every merge to `main` (build.yaml has no release channel),
+**Images and compose files move here.** Each run also fetches `docker-compose.yml` and
+`docker-compose.prod.yml` at the commit the `api` image was built from (its `org.opencontainers.image.revision`
+label), validates them against this host's `.env`, installs them (the previous ones kept as `*.prev`) and then
+recreates `api` and `web`; `COMPOSE_SYNC=0` in `autodeploy.env` turns that off. `.env`, the Caddy sites, the
+systemd units and `legi-sync` still go through `deploy/install.sh`. This stack publishes `:main` on every merge to `main` (build.yaml has no release channel),
 so the timer deploys each merged pull request; `LEGI_IMAGE_TAG=X.Y.Z` in `.env` pins the host instead.
 
 ```bash

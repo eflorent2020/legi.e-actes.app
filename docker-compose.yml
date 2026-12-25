@@ -9,6 +9,17 @@
 
 name: legi
 
+# Postgres and Elasticsearch, as api and importer reach them. Database legi, user legi; the schemas
+# (alex_mcp_legi, alex_mcp_judilibre, alex_mcp) are chosen by the application itself (docs/DATAMODEL.md),
+# so LEGI_DB_URL names the database only.
+x-backend-env: &backend-env
+  LEGI_DB_URL: jdbc:postgresql://db:5432/legi
+  LEGI_DB_USER: legi
+  LEGI_DB_PASSWORD: ${POSTGRES_PASSWORD}
+  LEGI_ES_URL: http://es:9200
+  LEGI_ES_USER: elastic
+  LEGI_ES_PASSWORD: ${ELASTIC_PASSWORD}
+
 services:
   db:
     image: postgres:19.0-alpine
@@ -75,12 +86,7 @@ services:
     image: ${LEGI_API_IMAGE:-ghcr.io/eflorent2020/legi-api:main}
     restart: unless-stopped
     environment:
-      LEGI_DB_URL: jdbc:postgresql://db:5432/legi
-      LEGI_DB_USER: legi
-      LEGI_DB_PASSWORD: ${POSTGRES_PASSWORD}
-      LEGI_ES_URL: http://es:9200
-      LEGI_ES_USER: elastic
-      LEGI_ES_PASSWORD: ${ELASTIC_PASSWORD}
+      <<: *backend-env
       LEGI_CORS_ORIGINS: ${LEGI_CORS_ORIGINS:-http://localhost:4200,http://localhost:8081}
       # MCP authorization: e-actes.app issues the DPoP-bound access tokens (e-actes.app/DESIGN.md §2).
       # Default = production; local dev against a local e-actes stack: see .env.example (the issuer is the
@@ -117,12 +123,7 @@ services:
     profiles: ["tools"]
     command: ["sync"]
     environment:
-      LEGI_DB_URL: jdbc:postgresql://db:5432/legi
-      LEGI_DB_USER: legi
-      LEGI_DB_PASSWORD: ${POSTGRES_PASSWORD}
-      LEGI_ES_URL: http://es:9200
-      LEGI_ES_USER: elastic
-      LEGI_ES_PASSWORD: ${ELASTIC_PASSWORD}
+      <<: *backend-env
       LEGI_DILA_DIR: /data/dila
       LEGI_IMPORT_THREADS: ${LEGI_IMPORT_THREADS:-4}
       # JUDILIBRE copy (docs/JUDILIBRE-importer.md): same PISTE app as the proxy, the importer's own budgets.
