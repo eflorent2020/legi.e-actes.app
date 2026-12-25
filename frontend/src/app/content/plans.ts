@@ -1,7 +1,7 @@
 /**
  * « Tarifs » : les offres, la FAQ de facturation. Le nombre d’offres suit `PLANS`, pas un chiffre écrit en dur.
  *
- * L’accès au serveur passe par un compte e-actes.app. Les prix ci-dessous sont des prix de
+ * L’accès au serveur passe par un compte alex-app.fr. Les prix ci-dessous sont des prix de
  * lancement, affichés comme tels (voir la note de la page Tarifs et `docs/FRONTEND.md`).
  */
 
@@ -33,7 +33,7 @@ export const PLANS: Plan[] = [
     cta: { label: 'Demander un accès', to: mailHref('mcp.alex-app.fr — Demander un accès · offre Découverte') },
     for: 'Avocats qui veulent essayer, étudiants, enseignants.',
     includes: [
-      'Un compte e-actes.app',
+      'Un compte alex-app.fr',
       'Le serveur MCP et ses outils, depuis votre assistant',
       'Les codes et les lois dans leur version à toute date, et la recherche par mots-clés dans Légifrance',
       'La jurisprudence de Judilibre, décisions intégrales',

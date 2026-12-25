@@ -75,8 +75,8 @@ export const HOME_PREVIEW = [
   },
   {
     icon: 'layers',
-    title: 'Dans votre cabinet, avec e-actes.app',
-    text: 'Le plugin e-actes.app pour Obsidian branche son assistant sur ce serveur et le fait travailler sur une copie anonymisée de vos dossiers.',
+    title: 'Dans votre cabinet, avec alex-app.fr',
+    text: 'Le plugin alex-app.fr pour Obsidian branche son assistant sur ce serveur et le fait travailler sur une copie anonymisée de vos dossiers.',
     to: '/pour-qui#avocats',
     toLabel: 'Pour les avocats',
   },
@@ -91,7 +91,7 @@ export const FEATURE_GROUPS: FeatureGroup[] = [
     intro:
       'Un serveur MCP est une prise standard : il donne à votre assistant IA des outils pour aller chercher lui-même un article, une décision ou la jurisprudence sur une question. Vous posez votre question comme à un collaborateur ; l’assistant choisit les outils, lit les sources et vous répond avec leurs références.',
     icon: 'spark',
-    badges: ['Légifrance', 'Judilibre', 'Compte e-actes.app'],
+    badges: ['Légifrance', 'Judilibre', 'Compte alex-app.fr'],
     points: [
       {
         label: 'Le bon contexte, au bon moment',
@@ -159,7 +159,7 @@ export const FEATURE_GROUPS: FeatureGroup[] = [
     ],
     links: [
       { label: 'Brancher votre assistant (guide)', to: '/ressources/connecter-un-assistant-ia-au-droit-francais' },
-      { label: 'e-actes.app pour Obsidian', to: 'https://www.e-actes.app', external: true },
+      { label: 'alex-app.fr pour Obsidian', to: 'https://www.alex-app.fr', external: true },
     ],
   },
 ];

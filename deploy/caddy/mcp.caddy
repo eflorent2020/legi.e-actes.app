@@ -18,7 +18,7 @@ mcp.alex-app.fr {
 	}
 }
 
-api.legi.e-actes.app {
+api.mcp.alex-app.fr {
 	encode zstd gzip
 	reverse_proxy mcp-api:8080
 }

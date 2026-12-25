@@ -160,7 +160,7 @@ class McpApplicationTests {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.swagger").value("2.0"))
                 .andExpect(jsonPath("$.info.version").value("2.4.2"))
-                .andExpect(jsonPath("$.host").value("api.legi.e-actes.app"))
+                .andExpect(jsonPath("$.host").value("api.mcp.alex-app.fr"))
                 .andExpect(jsonPath("$.basePath").value("/"))
                 .andExpect(jsonPath("$.securityDefinitions").doesNotExist())
                 .andExpect(jsonPath("$.paths['/legifrance/consult/getArticle'].post").exists());

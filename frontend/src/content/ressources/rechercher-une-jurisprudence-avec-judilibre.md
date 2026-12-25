@@ -60,4 +60,4 @@ seule foi d’une recherche vide.
   peut mettre quelques jours à apparaître pour une recherche déjà faite.
 
 Une décision attendue reste introuvable ? La première question à poser : est-elle publiée à la source ? La
-seconde, pour nous : `contact@e-actes.app`.
+seconde, pour nous : `contact@alex-app.fr`.

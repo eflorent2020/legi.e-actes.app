@@ -21,7 +21,7 @@ export const AUDIENCES: Audience[] = [
     label: 'Avocats',
     title: 'Un assistant qui cite juste, sur un dossier qui reste secret',
     need:
-      'Un assistant IA fait gagner des heures de recherche, à deux conditions : qu’il cite le droit applicable et non un souvenir approximatif, et qu’il ne lève pas le secret professionnel. Branché sur ce serveur, il lit la source avant de répondre ; avec e-actes.app, il travaille sur une copie anonymisée du dossier.',
+      'Un assistant IA fait gagner des heures de recherche, à deux conditions : qu’il cite le droit applicable et non un souvenir approximatif, et qu’il ne lève pas le secret professionnel. Branché sur ce serveur, il lit la source avant de répondre ; avec alex-app.fr, il travaille sur une copie anonymisée du dossier.',
     jobs: [
       {
         title: 'Critiquer des conclusions avant dépôt',
@@ -36,7 +36,7 @@ export const AUDIENCES: Audience[] = [
         text: 'Juridiction, date, numéro, publication au Bulletin : la référence complète, vérifiable avant de la porter dans l’acte.',
       },
     ],
-    uses: ['versions à date', 'décisions au visa d’un article', 'jurisprudence récente', 'avec e-actes.app'],
+    uses: ['versions à date', 'décisions au visa d’un article', 'jurisprudence récente', 'avec alex-app.fr'],
     plan: 'Cabinet',
   },
   {
@@ -118,7 +118,7 @@ export const USE_CASES = [
   {
     icon: 'pen',
     title: 'Des conclusions adverses, ce matin',
-    text: 'Dans e-actes.app, sur la copie anonymisée : l’assistant vérifie les textes et les arrêts cités, trouve la jurisprudence contraire et rédige une note de critique.',
+    text: 'Dans alex-app.fr, sur la copie anonymisée : l’assistant vérifie les textes et les arrêts cités, trouve la jurisprudence contraire et rédige une note de critique.',
   },
   {
     icon: 'clock',

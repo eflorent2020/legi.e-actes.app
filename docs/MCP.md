@@ -9,7 +9,7 @@ ES256 access tokens, verified offline — see below); only the `GET /mcp` card i
 
 | | |
 |---|---|
-| Endpoints | `https://mcp.alex-app.fr/mcp` (edge route `/mcp*` → the API) and `https://api.legi.e-actes.app/mcp` |
+| Endpoints | `https://mcp.alex-app.fr/mcp` (edge route `/mcp*` → the API) and `https://api.mcp.alex-app.fr/mcp` |
 | Transport | MCP “Streamable HTTP”: JSON-RPC 2.0 over `POST`, plain JSON answers (no session, no SSE stream) |
 | Methods | `initialize`, `ping`, `tools/list`, `tools/call` (JSON-RPC batches accepted, notifications → `202`) |
 | Protocol versions | `2025-06-18`, `2025-03-26`, `2024-11-05` |
@@ -130,6 +130,6 @@ tokens and proofs against a fake issuer JWKS, every refusal of DESIGN.md §2. `s
 exercises the built image end to end with a fake issuer (`scripts/mcp_token.py`): an article imported from
 the fixtures answers through `legifrance_consulter` and `legifrance_rechercher` with a DPoP token, and an
 unauthenticated call is challenged. The e2e workflow checks the live `/mcp` gate on both hosts
-(`mcp.alex-app.fr`, `api.legi.e-actes.app`) daily. Field-level parity of `/search` with the live PISTE API:
+(`mcp.alex-app.fr`, `api.mcp.alex-app.fr`) daily. Field-level parity of `/search` with the live PISTE API:
 `tools/piste/compare.py` against the recorded `search-*.json` references (ranking, totals and facet counts
 are index-specific — documented gaps; the deterministic anchors are the article-number searches).

@@ -1,9 +1,9 @@
 # mcp.alex-app.fr
 
 The product is **mcp.alex-app.fr**: the public site and the MCP server live at
-https://mcp.alex-app.fr. **The API host is unchanged** — https://api.legi.e-actes.app serves every API path
+https://mcp.alex-app.fr. **The API host** — https://api.mcp.alex-app.fr (formerly api.legi.e-actes.app) serves every API path
 (`/swagger-ui.html`, `/legifrance-v2.json`, `/judilibre.json`, `/healthz/readiness`, `/mcp`). The former
-addresses https://mcp.e-actes.app and https://legi.e-actes.app are no longer served (moved without redirect,
+addresses https://mcp.e-actes.app, https://legi.e-actes.app and https://api.legi.e-actes.app are no longer served (moved without redirect,
 v0.10.0). Variables are `ALEX_MCP_*`, configuration keys `alex.alex_mcp.*`; the repository keeps its name.
 
 Goal: serve the same API as Légifrance
@@ -13,7 +13,7 @@ plus incremental `LEGI_*.tar.gz` deltas, the latter handy for tests).
 
 | Directory | What |
 |---|---|
-| [`backend/`](backend/) | API + MCP server (e-actes DPoP authorization), Spring Boot 4.2 / Java 25 → https://api.legi.e-actes.app, https://mcp.alex-app.fr/mcp |
+| [`backend/`](backend/) | API + MCP server (e-actes DPoP authorization), Spring Boot 4.2 / Java 25 → https://api.mcp.alex-app.fr, https://mcp.alex-app.fr/mcp |
 | [`frontend/`](frontend/) | web client, Angular 22 (static build served by Caddy) → https://mcp.alex-app.fr |
 | [`deploy/`](deploy/) | edge Caddy site file, systemd nightly sync, host install script |
 | [`docs/`](docs/) | [data model and import pipeline](docs/DATAMODEL.md), [MCP server](docs/MCP.md) |
@@ -25,7 +25,7 @@ Internet ─443─► edge Caddy (shared, /opt/pianoml/edge; TLS + Let's Encrypt
                   │ sites/mcp.caddy
                   ├─ mcp.alex-app.fr       → mcp-web:8080  (Caddy, Angular static + /config.json)
                   │    └─ /mcp*            → mcp-api:8080  (the MCP server lives in the API)
-                  └─ api.legi.e-actes.app  → mcp-api:8080  (Spring Boot, /mcp too)
+                  └─ api.mcp.alex-app.fr  → mcp-api:8080  (Spring Boot, /mcp too)
                                               ├─ db  postgres:19   (private network)
                                               └─ es  elasticsearch:9.5 (private network)
 ```

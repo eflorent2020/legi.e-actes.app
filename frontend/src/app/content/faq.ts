@@ -7,11 +7,11 @@ export const HOME_FAQ = [
   },
   {
     q: 'Avec quels assistants cela fonctionne-t-il ?',
-    a: 'Avec tout assistant compatible MCP qui accepte un serveur par son adresse : Mistral, Claude, ChatGPT, et Claudian, l’assistant intégré à e-actes.app dans Obsidian. Le branchement tient en une adresse.',
+    a: 'Avec tout assistant compatible MCP qui accepte un serveur par son adresse : Mistral, Claude, ChatGPT, et Claudian, l’assistant intégré à alex-app.fr dans Obsidian. Le branchement tient en une adresse.',
   },
   {
     q: 'Mon assistant envoie-t-il mes dossiers à votre serveur ?',
-    a: 'Non. Il n’envoie que les paramètres de l’outil : un numéro d’article, un code, une notion, une période. Le serveur ne stocke pas ces recherches et ne transmet aucune donnée personnelle : il ne garde que votre volume d’utilisation. Son code est ouvert, vous pouvez le vérifier. Ce que l’assistant lit de vos dossiers part en revanche chez le fournisseur du modèle d’IA : c’est pourquoi e-actes.app le fait travailler sur une copie anonymisée.',
+    a: 'Non. Il n’envoie que les paramètres de l’outil : un numéro d’article, un code, une notion, une période. Le serveur ne stocke pas ces recherches et ne transmet aucune donnée personnelle : il ne garde que votre volume d’utilisation. Son code est ouvert, vous pouvez le vérifier. Ce que l’assistant lit de vos dossiers part en revanche chez le fournisseur du modèle d’IA : c’est pourquoi alex-app.fr le fait travailler sur une copie anonymisée.',
   },
   {
     q: 'Les réponses sont-elles fiables ?',
@@ -19,18 +19,18 @@ export const HOME_FAQ = [
   },
   {
     q: 'Faut-il un compte ?',
-    a: 'Oui, un compte e-actes.app, avec sa clé d’accès. Il sert à réguler l’accès au serveur, pas à stocker vos données : aucun dossier ni aucune recherche n’y est associé.',
+    a: 'Oui, un compte alex-app.fr, avec sa clé d’accès. Il sert à réguler l’accès au serveur, pas à stocker vos données : aucun dossier ni aucune recherche n’y est associé.',
   },
   {
-    q: 'Quel lien avec e-actes.app ?',
-    a: 'mcp.alex-app.fr est la source juridique d’e-actes.app, le plugin Obsidian pour cabinets d’avocats. Dans e-actes.app, l’assistant critique vos conclusions ou cherche la jurisprudence sur une copie anonymisée du dossier, et lit le droit ici. Vous pouvez aussi utiliser le serveur seul, avec votre assistant habituel.',
+    q: 'Quel lien avec alex-app.fr ?',
+    a: 'mcp.alex-app.fr est la source juridique d’alex-app.fr, le plugin Obsidian pour cabinets d’avocats. Dans alex-app.fr, l’assistant critique vos conclusions ou cherche la jurisprudence sur une copie anonymisée du dossier, et lit le droit ici. Vous pouvez aussi utiliser le serveur seul, avec votre assistant habituel.',
   },
 ] as const;
 
 export const TECH_FAQ = [
   {
     q: 'Comment brancher mon assistant ?',
-    a: 'En déclarant l’adresse https://mcp.alex-app.fr/mcp dans la configuration des serveurs MCP de votre assistant, avec votre compte e-actes.app. Le guide « Connecter un assistant IA au droit français » donne la marche à suivre.',
+    a: 'En déclarant l’adresse https://mcp.alex-app.fr/mcp dans la configuration des serveurs MCP de votre assistant, avec votre compte alex-app.fr. Le guide « Connecter un assistant IA au droit français » donne la marche à suivre.',
   },
   {
     q: 'Y a-t-il une API pour un logiciel ?',

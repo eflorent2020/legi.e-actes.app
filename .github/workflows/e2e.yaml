@@ -9,7 +9,7 @@ on:
     inputs:
       api_url:
         description: "API URL"
-        default: "https://api.legi.e-actes.app"
+        default: "https://api.mcp.alex-app.fr"
       web_url:
         description: "Frontend URL"
         default: "https://mcp.alex-app.fr"
@@ -29,7 +29,7 @@ jobs:
     runs-on: ubuntu-26.04
     timeout-minutes: 10
     env:
-      API_URL: ${{ inputs.api_url || 'https://api.legi.e-actes.app' }}
+      API_URL: ${{ inputs.api_url || 'https://api.mcp.alex-app.fr' }}
       WEB_URL: ${{ inputs.web_url || 'https://mcp.alex-app.fr' }}
     steps:
       - name: API ready

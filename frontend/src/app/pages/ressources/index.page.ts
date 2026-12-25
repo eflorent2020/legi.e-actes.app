@@ -164,7 +164,7 @@ export const routeMeta: RouteMeta = {
               <li>
                 <a [href]="links.eactes" rel="noopener">
                   <alex-mcp-icon name="external" [size]="15" />
-                  e-actes.app pour Obsidian
+                  alex-app.fr pour Obsidian
                 </a>
               </li>
             </ul>
