@@ -70,7 +70,7 @@ public final class McpAuthFilter extends OncePerRequestFilter {
     private void deny(HttpServletResponse response, int status) {
         response.setStatus(status);
         response.setHeader("Cache-Control", "no-store");
-        // deux défis (RFC 9110 §11.6.1) : DPoP pour l'app de bureau, Bearer pour les assistants MCP (Claude Code…) (client eactes-assistant)
+        // deux défis (RFC 9110 §11.6.1) : DPoP pour l'app de bureau, Bearer pour les assistants MCP (Claude Code…) (client alex-assistant)
         response.setHeader("WWW-Authenticate", status == 403
                 ? "DPoP error=\"insufficient_scope\", scope=\"" + scope + "\", algs=\"ES256\""
                 : "DPoP error=\"invalid_token\", algs=\"ES256\"");

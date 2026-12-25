@@ -8,7 +8,7 @@ import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 
 /**
- * Les assistants MCP (client {@code eactes-assistant} : Claude Code, lancé par Claudian) : jetons Bearer, sans {@code cnf} ni preuve (e-actes.app DESIGN.md §1,
+ * Les assistants MCP (client {@code alex-assistant} : Claude Code, lancé par Claudian) : jetons Bearer, sans {@code cnf} ni preuve (e-actes.app DESIGN.md §1,
  * « Claude Code »). Seuls les clients de {@code alex.alex_mcp.auth.bearer-client-ids} y ont droit ; un jeton lié à une clé
  * n'est jamais accepté en Bearer, et un jeton sans clé jamais en DPoP.
  */
@@ -18,7 +18,7 @@ class BearerClientTest {
     private final Eactes eactes = new Eactes(clock);
     private final FakeJwks jwks = new FakeJwks().publish(eactes.idpKey().toPublicJWK());
     private final DpopAuthorizer withAssistant = new DpopAuthorizer(eactes.keys(jwks, clock),
-            new DpopProofs(clock), withBearer(List.of("eactes-assistant")), clock);
+            new DpopProofs(clock), withBearer(List.of("alex-assistant")), clock);
     private final DpopAuthorizer dpopOnly = new DpopAuthorizer(eactes.keys(jwks, clock),
             new DpopProofs(clock), withBearer(List.of()), clock);
 
@@ -32,9 +32,9 @@ class BearerClientTest {
         return new DpopAuthorizer.Config(c.issuer(), c.resource(), c.clientId(), c.scope(), c.roles(), clients);
     }
 
-    /** Un jeton d'assistant MCP, tel que l'API l'émet : client eactes-assistant, pas de cnf. */
+    /** Un jeton d'assistant MCP, tel que l'API l'émet : client alex-assistant, pas de cnf. */
     private String assistantToken() throws Exception {
-        return eactes.token(b -> b.claim("client_id", "eactes-assistant").claim("cnf", null));
+        return eactes.token(b -> b.claim("client_id", "alex-assistant").claim("cnf", null));
     }
 
     private AuthPrincipal bearer(DpopAuthorizer authorizer, String token) {
@@ -52,7 +52,7 @@ class BearerClientTest {
     void neverAcceptsAKeyBoundTokenOrAnotherClientAsBearer() throws Exception {
         String desktop = eactes.token();
         Eactes.assertDenied(401, () -> bearer(withAssistant, desktop));
-        String assistantWithKey = eactes.token(b -> b.claim("client_id", "eactes-assistant"));
+        String assistantWithKey = eactes.token(b -> b.claim("client_id", "alex-assistant"));
         Eactes.assertDenied(401, () -> bearer(withAssistant, assistantWithKey));
         String desktopWithoutKey = eactes.token(b -> b.claim("cnf", null));
         Eactes.assertDenied(401, () -> bearer(withAssistant, desktopWithoutKey));
@@ -68,9 +68,9 @@ class BearerClientTest {
 
     @Test
     void theScopeAndRolesStillApply() throws Exception {
-        String noScope = eactes.token(b -> b.claim("client_id", "eactes-assistant").claim("cnf", null).claim("scope", ""));
+        String noScope = eactes.token(b -> b.claim("client_id", "alex-assistant").claim("cnf", null).claim("scope", ""));
         Eactes.assertDenied(403, () -> bearer(withAssistant, noScope));
-        String noRole = eactes.token(b -> b.claim("client_id", "eactes-assistant").claim("cnf", null)
+        String noRole = eactes.token(b -> b.claim("client_id", "alex-assistant").claim("cnf", null)
                 .claim("roles", List.of("USER")));
         Eactes.assertDenied(403, () -> bearer(withAssistant, noRole));
     }
