@@ -30,8 +30,8 @@ log() { printf '\n== %s\n' "$*"; }
 die() { printf 'ERROR: %s\n' "$*" >&2; exit 1; }
 [ "$(id -u)" = 0 ] || die "run as root"
 OWNER=${REPO%%/*}
-API_IMAGE="ghcr.io/${OWNER,,}/mcp-api:${IMAGE_TAG}"
-WEB_IMAGE="ghcr.io/${OWNER,,}/mcp-web:${IMAGE_TAG}"
+API_IMAGE="ghcr.io/${OWNER,,}/alex-mcp-api:${IMAGE_TAG}"
+WEB_IMAGE="ghcr.io/${OWNER,,}/alex-mcp-web:${IMAGE_TAG}"
 RAW="https://raw.githubusercontent.com/${REPO}/${REF}"
 
 log "1. prerequisites"
@@ -113,7 +113,7 @@ if [ -n "${ALEX_MCP_JUDILIBRE_CLIENT_SECRET:-}" ]; then set_env ALEX_MCP_JUDILIB
 chmod 600 .env
 install -d -m 0700 -o 70 -g 70 "$DATA_DIR/postgres"      # postgres (alpine) runs as uid 70; 18+ only chowns PGDATA below it
 install -d -m 0770 -o 1000 -g 0 "$DATA_DIR/elasticsearch"  # elasticsearch runs as uid 1000, gid 0
-install -d -m 0755 -o 10001 -g 10001 "$DATA_DIR/dila"      # importer (mcp-api image user) keeps the DILA archives
+install -d -m 0755 -o 10001 -g 10001 "$DATA_DIR/dila"      # importer (alex-mcp-api image user) keeps the DILA archives
 chown -R 10001:10001 "$DATA_DIR/dila"
 install -d -m 0755 -o 10001 -g 10001 "$DATA_DIR/judilibre" # importer keeps the JUDILIBRE replay archives
 

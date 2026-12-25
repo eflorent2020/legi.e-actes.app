@@ -15,7 +15,7 @@ the OCR API (`/opt/ocr`) and PianoML.
 
 ## Install / update
 
-Images come from GHCR (`ghcr.io/eflorent2020/mcp-api`, `ghcr.io/eflorent2020/mcp-web`, public; `legi-api` / `legi-web` until v0.7), built by
+Images come from GHCR (`ghcr.io/eflorent2020/alex-mcp-api`, `ghcr.io/eflorent2020/alex-mcp-web`, public), built by
 `.github/workflows/build.yaml`. One idempotent script, run as root on the host; it fetches the compose files
 and the Caddy site from GitHub, so the host needs no source checkout:
 
@@ -44,7 +44,7 @@ forward: roll back across one only with a database backup.
 | `ALEX_MCP_API_DOMAIN` | `api.mcp.alex-app.fr` | the API host, every API path is there |
 | `ALEX_MCP_CORS_ORIGINS` | `https://$ALEX_MCP_WEB_DOMAIN` (written by `install.sh`) | browser origins allowed to call the API; `application.yml` defaults to `http://localhost:4200` |
 
-Since v0.8.0 the GHCR images and the edge aliases are `mcp-api` / `mcp-web` (Java package `fr.alex_app.mcp`,
+The GHCR images are `alex-mcp-api` / `alex-mcp-web` and the edge aliases `mcp-api` / `mcp-web` (Java package `fr.alex_app.mcp`,
 artifact `mcp_application`). Since v0.9.0 the compose project is `alex_mcp` (containers `alex_mcp-api-1`…),
 the stack lives in `/opt/alex/alex_mcp`, the variables are `ALEX_MCP_*` (`.env`, `install.sh`:
 `ALEX_MCP_IMAGE_TAG`, `ALEX_MCP_REF`…) and the Spring properties `alex.alex_mcp.*`. Kept for the alex-app.fr

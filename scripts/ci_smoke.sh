@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Smoke test of the two built images together (CI, before any push; also runnable locally):
-#   scripts/ci_smoke.sh mcp-api:ci mcp-web:ci
+#   scripts/ci_smoke.sh alex-mcp-api:ci alex-mcp-web:ci
 # Real Postgres + Elasticsearch (the images of docker-compose.yml) on a throwaway network:
 #   1. api: container healthcheck healthy, /healthz/readiness UP (db + es), / answers, Flyway ran,
 #      getArticle/getSectionByCid answer like PISTE on an empty database, an unimplemented
