@@ -5,7 +5,7 @@ description: "Les décisions au visa d’un article, la jurisprudence récente s
 categorie: Guide
 date: 2026-12-05
 lecture: 5 min
-auteur: e-actes
+auteur: alex-app.fr
 ---
 
 Judilibre est la base de données ouverte de la Cour de cassation. Elle publie les décisions rendues

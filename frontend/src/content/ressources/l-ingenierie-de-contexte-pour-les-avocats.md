@@ -5,7 +5,7 @@ description: "Pourquoi un assistant IA se trompe sur le droit, et comment on le 
 categorie: Guide
 date: 2026-12-21
 lecture: 5 min
-auteur: e-actes
+auteur: alex-app.fr
 ---
 
 Un assistant IA ne sait que deux choses : ce qu’il a appris pendant son entraînement, et ce qu’on lui donne à

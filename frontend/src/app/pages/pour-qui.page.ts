@@ -45,7 +45,7 @@ const VOLUMES = [
     planId: 'integrale',
     icon: 'layers',
     situation: 'Vous voulez tout l’équipement',
-    text: 'Le serveur MCP, l’application e-actes pour Obsidian et l’OCR : le cabinet complet, dans un seul abonnement.',
+    text: 'Le serveur MCP, l’application alex-app.fr pour Obsidian et l’OCR : le cabinet complet, dans un seul abonnement.',
   },
 ] as const;
 

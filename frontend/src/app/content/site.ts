@@ -3,7 +3,7 @@ import { ROUTES } from './routes';
 /** La marque, les liens, les coordonnées : tout ce qui se change au lancement. */
 export const SITE = {
   name: 'mcp.alex-app.fr',
-  legalName: 'mcp.alex-app.fr par e-actes',
+  legalName: 'mcp.alex-app.fr par alex-app.fr',
   baseline: 'Le droit français, lu à la source par votre assistant.',
   domain: 'mcp.alex-app.fr',
   description:
