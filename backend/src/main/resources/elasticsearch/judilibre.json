@@ -48,6 +48,15 @@
       "fr_stem"
      ]
     },
+    "fr_folded": {
+     "tokenizer": "standard",
+     "filter": [
+      "fr_elision",
+      "lowercase",
+      "asciifolding",
+      "fr_stop"
+     ]
+    },
     "fr_exact": {
      "tokenizer": "standard",
      "filter": [
@@ -69,7 +78,7 @@
  },
  "mappings": {
   "_meta": {
-   "document_version": 3
+   "document_version": 4
   },
   "dynamic": "strict",
   "properties": {
@@ -168,7 +177,7 @@
    },
    "visa": {
     "type": "text",
-    "analyzer": "fr",
+    "analyzer": "fr_folded",
     "fields": {
      "exact": {
       "type": "text",

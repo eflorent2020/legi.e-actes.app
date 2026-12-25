@@ -332,6 +332,9 @@ reconstruction de l'index avec le visa brut). Chaque nouvelle version remet à z
 comme au live ; simulée à 0,95 sur huit requêtes exactes (0,49 en v2). Mesuré sur l'index réel le 2026-12-25 (v0.7.0) :
 exact **0,96**, texte 0,77, visa 0,63, numéro et filtres 1,00 ; index 38,5 Go (+7,7 Go).
 
+*Document version 4 (2026-12-25)* : le visa n'est plus racinisé, comme au live (« article » ≠ « articles ») ; le
+visa exact `article L. 452-1 …` doit passer de 240 à 118 décisions. À mesurer après la reconstruction.
+
 ### Suivi tant que le trafic est faible
 
 - Lire de temps en temps le bloc `shadow` du statut et `judilibre.shadow_miss` : tant qu'une catégorie est
