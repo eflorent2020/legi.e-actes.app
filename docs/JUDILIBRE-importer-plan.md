@@ -329,8 +329,8 @@ Démarre dès la fin de l'étape A. Les phases B1 à B3 laissent l'API en `live`
 reconstruction de l'index avec le visa brut). Chaque nouvelle version remet à zéro la mesure `shadow` (par `translation_version`).
 
 *Traduction version 3 (2026-12-25)* : la phrase exacte sur un champ `text_exact` (tout le texte), accents gardés
-comme au live ; simulée à 0,95 sur huit requêtes exactes (0,49 en v2). Reconstruction de l'index à la mise en
-production (`document_version` 3), puis mesure sur l'index réel.
+comme au live ; simulée à 0,95 sur huit requêtes exactes (0,49 en v2). Mesuré sur l'index réel le 2026-12-25 (v0.7.0) :
+exact **0,96**, texte 0,77, visa 0,63, numéro et filtres 1,00 ; index 38,5 Go (+7,7 Go).
 
 ### Suivi tant que le trafic est faible
 
