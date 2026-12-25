@@ -44,7 +44,10 @@ public class JudilibreClient {
     static final List<Duration> QUOTA_RETRIES = List.of(Duration.ofSeconds(5), Duration.ofSeconds(30),
             Duration.ofSeconds(120));
     static final Duration QUOTA_PAUSE = Duration.ofHours(1);
-    /** Pannes passagères (502, 504, 503 hors quota, réseau) : reprises 1, 2, 4… 60 s, huit au plus. */
+    /**
+     * Pannes passagères (502, 504, 503 hors quota, 400 de la passerelle PISTE, réseau) : reprises 1, 2, 4… 60 s,
+     * huit au plus.
+     */
     static final int TRANSIENT_ATTEMPTS = 8;
     static final Duration REQUEST_TIMEOUT = Duration.ofSeconds(120);
 
@@ -170,7 +173,7 @@ public class JudilibreClient {
                 quotaRetries = quotaRefusal(scope, uri, status, retryAfter, quotaRetries);
                 continue;
             }
-            if (status == 502 || status == 503 || status == 504) {
+            if (status == 502 || status == 503 || status == 504 || (status == 400 && gatewayGlitch(text))) {
                 transientAttempts = transientFailure(scope, uri, transientAttempts, "HTTP " + status);
                 continue;
             }
@@ -225,6 +228,15 @@ public class JudilibreClient {
                 TRANSIENT_ATTEMPTS, d.toMillis());
         sleeper.sleep(d);
         return n;
+    }
+
+    /**
+     * Un 400 de la passerelle PISTE, pas de JUDILIBRE : {@code {"ErrorDescription" : "Environnement non configuré",
+     * "ErrorCode" : "400"}}, vu au milieu d'un delta (25/12/2026) alors que le même appel passait avant et après.
+     * Les vrais 400 de JUDILIBRE ont la forme {@code {"route":…,"errors":[…]}} et remontent.
+     */
+    static boolean gatewayGlitch(String body) {
+        return body.contains("ErrorDescription") && body.toLowerCase(Locale.ROOT).contains("environnement non configur");
     }
 
     static boolean mentionsQuota(String body) {

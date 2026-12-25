@@ -140,6 +140,19 @@ class JudilibreClientTest {
     }
 
     @Test
+    void quatreCentDeLaPasserellePisteEstPassager() throws Exception {
+        try (FakePiste piste = new FakePiste()) {
+            AtomicInteger n = new AtomicInteger();
+            piste.route("/judilibre/decision", r -> n.incrementAndGet() == 1
+                    ? FakePiste.Response.json(400,
+                            "{\n \"ErrorDescription\" : \"Environnement non configuré\",\n \"ErrorCode\" : \"400\"\n}")
+                    : FakePiste.Response.json(200, "{\"id\":\"x\"}"));
+            assertTrue(client(piste).get(Scope.DELTA, "/decision?id=x").isPresent());
+            assertEquals(2, n.get(), "repris après le 400 de la passerelle");
+        }
+    }
+
+    @Test
     void autreErreurClienteRemonte() {
         try (FakePiste piste = new FakePiste()) {
             piste.route("/judilibre/stats", FakePiste.Response.json(400, "{\"errors\":[\"keys\"]}"));
