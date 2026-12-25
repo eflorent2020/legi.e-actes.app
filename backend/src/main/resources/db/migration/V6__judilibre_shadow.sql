@@ -2,7 +2,10 @@
 -- seulement) avec la copie locale est agrégée ici par jour, version de la traduction /search et catégorie.
 -- Seules les requêtes « compared » entrent dans les taux ; les autres issues sont comptées à part et ne
 -- peuvent ni dégrader ni améliorer un critère.
-CREATE TABLE judilibre.shadow_daily (
+-- Schémas (docs/DATAMODEL.md) : tables Légifrance dans alex_mcp_legi, tables techniques dans alex_mcp.
+SET LOCAL search_path TO alex_mcp_legi, alex_mcp;
+
+CREATE TABLE alex_mcp_judilibre.shadow_daily (
     day                  date    NOT NULL,
     translation_version  integer NOT NULL,          -- SearchTranslation.VERSION : +1 à chaque correction
     category             text    NOT NULL,          -- numero / visa / filtres / texte / decision
@@ -25,7 +28,7 @@ CREATE TABLE judilibre.shadow_daily (
 );
 
 -- Les pires écarts, pour corriger la traduction /search : au plus 1000 lignes, 30 jours.
-CREATE TABLE judilibre.shadow_miss (
+CREATE TABLE alex_mcp_judilibre.shadow_miss (
     at                   timestamptz NOT NULL,
     translation_version  integer     NOT NULL,
     category             text        NOT NULL,
@@ -34,4 +37,4 @@ CREATE TABLE judilibre.shadow_miss (
     local_ids            text[]      NOT NULL,
     overlap              double precision NOT NULL
 );
-CREATE INDEX shadow_miss_at_idx ON judilibre.shadow_miss (at);
+CREATE INDEX shadow_miss_at_idx ON alex_mcp_judilibre.shadow_miss (at);

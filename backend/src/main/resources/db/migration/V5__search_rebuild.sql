@@ -4,7 +4,10 @@
 -- (database time, compared with search_outbox.enqueued_at) and the key of the last document acknowledged by
 -- Elasticsearch. A rebuild stopped half-way (crash, container stop, deploy) is RUNNING: the next reindex,
 -- sync or search-sync carries on in the same index from last_key instead of starting over.
-CREATE TABLE search_rebuild (
+-- Schémas (docs/DATAMODEL.md) : tables Légifrance dans alex_mcp_legi, tables techniques dans alex_mcp.
+SET LOCAL search_path TO alex_mcp_legi, alex_mcp;
+
+CREATE TABLE alex_mcp.search_rebuild (
     kind        text        PRIMARY KEY,                        -- search_outbox kind: article, texte, decision…
     index_name  text        NOT NULL,                           -- e.g. legi_articles_20261224093000
     started_at  timestamptz NOT NULL,

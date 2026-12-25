@@ -1,6 +1,6 @@
 # syntax=docker/dockerfile:1
-# legi-web : le site AnalogJS, pré-rendu en HTML statique, servi par Caddy.
-# Build : docker build -t legi-web frontend/
+# mcp-web : le site AnalogJS, pré-rendu en HTML statique, servi par Caddy.
+# Build : docker build -t mcp-web frontend/
 # Sortie attendue : dist/analog/public (une page pré-rendue par dossier, /404/index.html, sitemap.xml).
 FROM node:24.24.0-alpine AS build
 WORKDIR /src

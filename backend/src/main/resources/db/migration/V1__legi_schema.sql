@@ -15,7 +15,10 @@
 
 -- ---------------------------------------------------------------------------------------------------
 -- Imports: one row per archive applied (Freemium_legi_global_* = FULL, LEGI_* = DELTA).
-CREATE TABLE import_run (
+-- Schémas (docs/DATAMODEL.md) : tables Légifrance dans alex_mcp_legi, tables techniques dans alex_mcp.
+SET LOCAL search_path TO alex_mcp_legi, alex_mcp;
+
+CREATE TABLE alex_mcp.import_run (
     id            bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
     archive       text        NOT NULL UNIQUE,         -- file name, e.g. LEGI_20261108-210452.tar.gz
     kind          text        NOT NULL CHECK (kind IN ('FULL', 'DELTA')),
@@ -28,7 +31,7 @@ CREATE TABLE import_run (
     failed        integer,                             -- unparseable documents, skipped (see error)
     error         text                                 -- FAILED: the cause; DONE: the first skipped documents
 );
-COMMENT ON TABLE import_run IS
+COMMENT ON TABLE alex_mcp.import_run IS
     'Archives applied by the importer; sync applies the deltas newer than the last DONE archive_ts.';
 
 -- ---------------------------------------------------------------------------------------------------
@@ -196,7 +199,7 @@ CREATE TABLE eli_alias (
 
 -- ---------------------------------------------------------------------------------------------------
 -- Search index feed: documents changed by a delta, drained by the Elasticsearch sync (then deleted).
-CREATE TABLE search_outbox (
+CREATE TABLE alex_mcp.search_outbox (
     doc_id       text PRIMARY KEY,                     -- LEGIARTI… / LEGITEXT…
     kind         text NOT NULL CHECK (kind IN ('article', 'texte')),
     enqueued_at  timestamptz NOT NULL DEFAULT now()

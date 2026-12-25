@@ -6,6 +6,23 @@ Source (measured on the full dump of 2026-11-08: 1,845,958 articles, 249,955 sec
 (`LEGI_YYYYMMDD-HHMMSS.tar.gz`, whole documents + `liste_suppression_legi.dat`). XML grammar: the LEGI DTDs of
 `DTD_LEGIFRANCE_20181017.7z` (`legi/*.dtd`); the 2026 data matches them.
 
+## Schémas Postgres
+
+Base `legi`, utilisateur `legi` (Postgres partagé avec l'API d'e-actes.app, qui a son propre schéma `eactes`,
+son propre utilisateur, et n'est pas gérée ici).
+
+| Schéma | Contenu | Accès depuis le code |
+|---|---|---|
+| `alex_mcp_legi` | Légifrance tiré des archives DILA : `article`, `texte_version`, `texte_struct`, `section_ta`, `structure_item`, `lien`, `eli_version`, `eli_alias`, `decision`, `decision_lien` (CASS, CAPP) | noms non qualifiés (`search_path`) |
+| `alex_mcp_judilibre` | copie locale de JUDILIBRE (docs/JUDILIBRE-importer.md §5) | toujours qualifiés (`JudilibreTables`) : `decision` existe aussi dans `alex_mcp_legi` |
+| `alex_mcp` | tables techniques : `flyway_schema_history`, `import_run`, `search_outbox`, `search_rebuild` | noms non qualifiés (`search_path`) |
+| `public` | vide, gardé | — |
+
+Le `search_path` des connexions est `alex_mcp_legi, alex_mcp` (`spring.datasource.hikari.data-source-properties.currentSchema`,
+quel que soit `LEGI_DB_URL`) ; Flyway crée les trois schémas et garde son historique dans `alex_mcp`. Les noms
+sont dans `fr.alex_app.mcp.Schemas`. Réorganisation de décembre 2026 (l'ancien `public` et `judilibre`) :
+`deploy/oneshot/2026-12-reorg-schemas.sql`.
+
 ## Documents → tables
 
 | Archive path (under `legi/global/code_et_TNC_*/<fond>/…/TEXT/…/<texte_dir>/`) | XML root | Table(s) |
@@ -25,7 +42,7 @@ Source (measured on the full dump of 2026-11-08: 1,845,958 articles, 249,955 sec
   (citations, modifications… with a reverse index on the target).
 - HTML (`CONTENU`) is stored verbatim (`<br/>`, tables…), lz4-compressed.
 - `2999-01-01` (DILA's "no end") is kept as is.
-- Schema: `backend/src/main/resources/db/migration/V1__legi_schema.sql` (Flyway, applied at API/importer start).
+- Schema: `backend/src/main/resources/db/migration/V1__legi_schema.sql` (Flyway, applied at API/importer start), in `alex_mcp_legi` (see above).
 
 ## CAPP + CASS (jurisprudence judiciaire)
 
@@ -61,7 +78,7 @@ Search: the shared `<prefix>_decisions` index (titre, juridiction, solution, som
 
 ## Import
 
-`backend/src/main/java/app/eactes/legi/importer/` (same image as the API, command mode):
+`backend/src/main/java/fr/alex_app/mcp/importer/` (same image as the API, command mode):
 
 1. The `.tar.gz` is streamed (never extracted). Parser threads (`LEGI_IMPORT_THREADS`, default 4) turn each
    document into rows; one writer thread sends them with `COPY` (8 MB batches).

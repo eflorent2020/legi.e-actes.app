@@ -25,7 +25,7 @@ services:
     networks:
       default:
       edge:
-        aliases: ["legi-api"]
+        aliases: ["mcp-api"]
 
   importer:
     mem_limit: ${IMPORTER_MEM_LIMIT:-4g}
@@ -38,7 +38,7 @@ services:
     networks:
       default:
       edge:
-        aliases: ["legi-web"]
+        aliases: ["mcp-web"]
 
 networks:
   edge:

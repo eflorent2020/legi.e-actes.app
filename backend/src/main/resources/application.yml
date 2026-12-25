@@ -1,7 +1,7 @@
 # Every value that differs between environments comes from the environment (docker-compose.yml / .env).
 spring:
   application:
-    name: legi-api
+    name: mcp-api
   threads:
     virtual:
       enabled: true
@@ -9,9 +9,15 @@ spring:
     url: ${LEGI_DB_URL:jdbc:postgresql://localhost:5432/legi}
     username: ${LEGI_DB_USER:legi}
     password: ${LEGI_DB_PASSWORD:legi}
+    hikari:
+      data-source-properties:
+        # search_path of every connection, whatever LEGI_DB_URL says (docs/DATAMODEL.md, Schemas.SEARCH_PATH)
+        currentSchema: alex_mcp_legi,alex_mcp
   flyway:
-    # Migrations live in src/main/resources/db/migration (none yet: the schema comes with the import step).
+    # Migrations live in src/main/resources/db/migration; the history and the schemas (Schemas.flyway).
     fail-on-missing-locations: false
+    default-schema: alex_mcp
+    schemas: alex_mcp,alex_mcp_legi,alex_mcp_judilibre
   elasticsearch:
     uris: ${LEGI_ES_URL:http://localhost:9200}
     username: ${LEGI_ES_USER:elastic}

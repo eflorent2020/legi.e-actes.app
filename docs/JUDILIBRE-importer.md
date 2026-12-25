@@ -154,9 +154,9 @@ sécurité (quota non annoncé, trafic MCP exceptionnel, changement de politique
      journée ; la borne protège la bande passante si un quota en volume existe sans être annoncé) ;
    - delta et contrôles : `LEGI_JUDILIBRE_DELTA_DAILY_CALLS` = **10 000** (≈ 4 fois le besoin quotidien), sans
      borne en volume (≈ 40 Mo par jour).
-   Consommation comptée dans `judilibre.quota_usage (day, scope, calls, bytes)`, jour UTC, `scope` = `full` ou `delta`.
+   Consommation comptée dans `alex_mcp_judilibre.quota_usage (day, scope, calls, bytes)`, jour UTC, `scope` = `full` ou `delta`.
 4. **Lecture de `x-rate-limit` à chaque réponse**, pour **toutes** les fenêtres annoncées (pas seulement deux) :
-   dernière valeur connue gardée en mémoire et dans `judilibre.quota_usage`.
+   dernière valeur connue gardée en mémoire et dans `alex_mcp_judilibre.quota_usage`.
 5. **Avant chaque appel**, pour chaque fenêtre connue :
    - fenêtre courte (`window` ≤ 120 s) et `remaining` ≤ 5 → attendre la fin de la fenêtre (+ 1 s), pour laisser
      de la marge au proxy dans la même seconde ;
@@ -187,7 +187,7 @@ La pause quota est un **arrêt propre**, pas une erreur :
 1. Le lot en cours est soit entièrement écrit (et son `next_batch` enregistré dans la même transaction), soit
    abandonné et rejoué à la reprise : jamais de lot à moitié appliqué.
 2. Les tranches non terminées restent `RUNNING` avec leur curseur. La pause est enregistrée **par commande**
-   dans `judilibre.sync_state` : `full_paused_until` / `full_paused_reason` pour l'import complet,
+   dans `alex_mcp_judilibre.sync_state` : `full_paused_until` / `full_paused_reason` pour l'import complet,
    `delta_paused_until` / `delta_paused_reason` pour le delta et les contrôles. Valeur : fin de la fenêtre
    épuisée (`now + window`, ou `now + Retry-After`, ou minuit UTC pour un budget propre) ; raison : `daily_calls`,
    `daily_bytes`, `429`, `reserve`… Un refus de PISTE (429, quota) pause la commande qui l'a reçu ; si la fenêtre
@@ -211,27 +211,25 @@ La pause quota est un **arrêt propre**, pas une erreur :
 7. **Visibilité** : la route `GET /judilibre-copie/status` (§11) expose les pauses (import complet et delta,
    avec leur raison), la consommation du jour par commande, le dernier `x-rate-limit` et l'avancement par tranche, en lisant Postgres seulement
    (aucun appel à PISTE) ; `docs/DEPLOY.md` donne aussi la requête SQL équivalente
-   (`SELECT jurisdiction, status, received, expected FROM judilibre.slice`).
+   (`SELECT jurisdiction, status, received, expected FROM alex_mcp_judilibre.slice`).
 
-## 5. Modèle de données Postgres (migration `V4__judilibre.sql`, schéma `judilibre`)
+## 5. Modèle de données Postgres (migration `V4__judilibre.sql`, schéma `alex_mcp_judilibre`)
 
-**Schéma séparé `judilibre`** : toutes les tables JUDILIBRE y vivent, sans préfixe (`judilibre.decision`
-ne heurte pas `public.decision` de CASS/CAPP). Règles :
+**Schéma séparé `alex_mcp_judilibre`** (nommé `judilibre` jusqu'à la v0.7 ; organisation des schémas :
+docs/DATAMODEL.md) : toutes les tables JUDILIBRE y vivent (`alex_mcp_judilibre.decision` ne heurte pas
+`alex_mcp_legi.decision` de CASS/CAPP). Règles :
 
-1. Le schéma est créé **par la migration** (`CREATE SCHEMA judilibre;` en tête de `V4__judilibre.sql`, puis
-   `CREATE TABLE judilibre.…`). On ne touche pas à la configuration Flyway (`spring.flyway.schemas` ferait du
-   premier schéma listé le schéma par défaut et y déplacerait l'historique) : une seule table d'historique
-   Flyway, dans `public`.
-2. Le schéma ne s'appelle **pas `legi`** : le `search_path` par défaut est `"$user", public` et l'utilisateur
-   est `legi` ; un schéma `legi` passerait devant `public` pour toutes les requêtes non qualifiées du code existant.
-3. On ne modifie **pas le `search_path`** (ni `currentSchema` dans l'URL JDBC, ni par rôle) : le code existant
-   (LEGI, CASS, CAPP) garde ses noms non qualifiés et continue de lire `public`. Le **nouveau** code qualifie
-   toujours ses tables (`judilibre.decision`), via une constante unique (`JudilibreTables.SCHEMA`). `CopyBuffer`
-   accepte un nom qualifié tel quel (`COPY judilibre.decision (…) FROM STDIN`) ; les tables de préparation
-   temporaires restent dans `pg_temp`.
-4. Partagé avec `public` : **`search_outbox` seulement** (un seul mécanisme de file pour l'indexeur ; contrainte
+1. Le schéma est créé par Flyway (`spring.flyway.schemas`, `Schemas.flyway`), comme `alex_mcp_legi` et
+   `alex_mcp` ; l'historique Flyway est dans `alex_mcp`.
+2. Il n'est **pas dans le `search_path`** (`alex_mcp_legi, alex_mcp`, posé par l'application) : la table
+   `decision` existe dans les deux schémas.
+3. Le code JUDILIBRE qualifie donc toujours ses tables (`alex_mcp_judilibre.decision`), via une constante
+   unique (`JudilibreTables.SCHEMA` = `Schemas.JUDILIBRE`). `CopyBuffer` accepte un nom qualifié tel quel
+   (`COPY alex_mcp_judilibre.decision (…) FROM STDIN`) ; les tables de préparation temporaires restent dans
+   `pg_temp`.
+4. Partagé avec les tables techniques (`alex_mcp`) : **`search_outbox` seulement** (un seul mécanisme de file pour l'indexeur ; contrainte
    `kind` étendue à `'judilibre'`). **Pas `import_run`**, pensé pour les archives DILA (`archive` unique,
-   `archive_ts` tiré du nom de fichier) : JUDILIBRE a sa table `judilibre.run`.
+   `archive_ts` tiré du nom de fichier) : JUDILIBRE a sa table `alex_mcp_judilibre.run`.
 5. Conséquences pratiques : taille du schéma mesurable d'une requête
    (`SELECT pg_size_pretty(sum(pg_total_relation_size(c.oid))) FROM pg_class c JOIN pg_namespace n ON n.oid = c.relnamespace WHERE n.nspname = 'judilibre'`),
    sauvegarde / restauration séparées (`pg_dump -n judilibre`), retrait par `DROP SCHEMA judilibre CASCADE`.
@@ -242,12 +240,12 @@ ne heurte pas `public.decision` de CASS/CAPP). Règles :
 
 Principes : on stocke la réponse **brute** (`resolve_references=false`, clés et non libellés) pour pouvoir la
 re-sérialiser fidèlement et suivre les évolutions de l'API ; on **extrait en colonnes** ce qui sert à filtrer,
-trier, compter. Les libellés viennent de `judilibre.taxonomy` à la volée (`resolve_references=true`).
+trier, compter. Les libellés viennent de `alex_mcp_judilibre.taxonomy` à la volée (`resolve_references=true`).
 
 ```sql
 CREATE SCHEMA judilibre;
 
-CREATE TABLE judilibre.run (                       -- un passage : import complet ou delta
+CREATE TABLE alex_mcp_judilibre.run (                       -- un passage : import complet ou delta
     id            bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
     kind          text        NOT NULL CHECK (kind IN ('FULL', 'DELTA', 'CHECK')),
     status        text        NOT NULL CHECK (status IN ('RUNNING', 'PAUSED', 'DONE', 'FAILED')),
@@ -261,7 +259,7 @@ CREATE TABLE judilibre.run (                       -- un passage : import comple
     error         text
 );
 
-CREATE TABLE judilibre.decision (
+CREATE TABLE alex_mcp_judilibre.decision (
     id                  text PRIMARY KEY,          -- id JUDILIBRE (ObjectId 24 hex)
     jurisdiction        text NOT NULL,             -- cc / ca / tj / tcom / cph
     location            text,                      -- siège (ca, tj, tcom, cph)
@@ -293,12 +291,12 @@ CREATE TABLE judilibre.decision (
     fetched_at          timestamptz NOT NULL DEFAULT now(),
     seen_run_id         bigint                     -- mark-and-sweep des réimports complets
 );
-CREATE INDEX decision_juri_date_idx ON judilibre.decision (jurisdiction, decision_date);
-CREATE INDEX decision_update_idx    ON judilibre.decision (update_datetime);
-CREATE INDEX decision_ecli_idx      ON judilibre.decision (ecli);
-CREATE INDEX decision_numbers_idx   ON judilibre.decision USING gin (numbers);
+CREATE INDEX decision_juri_date_idx ON alex_mcp_judilibre.decision (jurisdiction, decision_date);
+CREATE INDEX decision_update_idx    ON alex_mcp_judilibre.decision (update_datetime);
+CREATE INDEX decision_ecli_idx      ON alex_mcp_judilibre.decision (ecli);
+CREATE INDEX decision_numbers_idx   ON alex_mcp_judilibre.decision USING gin (numbers);
 
-CREATE TABLE judilibre.taxonomy (                         -- instantané de /taxonomy, rafraîchi chaque semaine
+CREATE TABLE alex_mcp_judilibre.taxonomy (                         -- instantané de /taxonomy, rafraîchi chaque semaine
     id            text NOT NULL,                   -- chamber, location, solution…
     context_value text NOT NULL DEFAULT '',        -- juridiction ('' = sans contexte)
     key           text NOT NULL,
@@ -306,8 +304,8 @@ CREATE TABLE judilibre.taxonomy (                         -- instantané de /tax
     PRIMARY KEY (id, context_value, key)
 );
 
-CREATE TABLE judilibre.slice (                            -- tranches de l'import complet (reprise + contrôle)
-    run_id        bigint NOT NULL REFERENCES judilibre.run(id),
+CREATE TABLE alex_mcp_judilibre.slice (                            -- tranches de l'import complet (reprise + contrôle)
+    run_id        bigint NOT NULL REFERENCES alex_mcp_judilibre.run(id),
     jurisdiction  text   NOT NULL,
     date_start    date   NOT NULL,
     date_end      date   NOT NULL,
@@ -319,7 +317,7 @@ CREATE TABLE judilibre.slice (                            -- tranches de l'impor
     PRIMARY KEY (run_id, jurisdiction, date_start)
 );
 
-CREATE TABLE judilibre.history (                          -- journal brut de /transactionalhistory (idempotent)
+CREATE TABLE alex_mcp_judilibre.history (                          -- journal brut de /transactionalhistory (idempotent)
     id      text        NOT NULL,
     action  text        NOT NULL CHECK (action IN ('created','updated','deleted')),
     at      timestamptz NOT NULL,
@@ -327,7 +325,7 @@ CREATE TABLE judilibre.history (                          -- journal brut de /tr
     PRIMARY KEY (id, action, at)
 );
 
-CREATE TABLE judilibre.sync_state (                       -- une ligne
+CREATE TABLE alex_mcp_judilibre.sync_state (                       -- une ligne
     singleton           boolean PRIMARY KEY DEFAULT true CHECK (singleton),
     history_date        timestamptz,               -- dernière opération appliquée
     last_delta_ok_at    timestamptz,               -- fin du dernier delta réussi (repli au-delà de 7 jours, §9)
@@ -339,22 +337,22 @@ CREATE TABLE judilibre.sync_state (                       -- une ligne
     delta_paused_reason text
 );
 
-CREATE TABLE judilibre.tombstone (                        -- décisions supprimées par JUDILIBRE
+CREATE TABLE alex_mcp_judilibre.tombstone (                        -- décisions supprimées par JUDILIBRE
     id          text PRIMARY KEY,
     deleted_at  timestamptz NOT NULL               -- date de l'opération « deleted » de /transactionalhistory
 );                                                 -- conservée indéfiniment (≈ quelques Mo) : garde-fou contre toute réapparition
 
-CREATE TABLE judilibre.stats_snapshot (                   -- résultat de chaque contrôle /stats (hebdomadaire, fin d'import)
+CREATE TABLE alex_mcp_judilibre.stats_snapshot (                   -- résultat de chaque contrôle /stats (hebdomadaire, fin d'import)
     checked_at    timestamptz NOT NULL,
     jurisdiction  text        NOT NULL,
     year          integer     NOT NULL,            -- année de decision_date ; 0 = date absente
     remote_count  integer     NOT NULL,            -- /stats?jurisdiction=<j>&keys=year
-    local_count   integer     NOT NULL,            -- count(*) dans judilibre.decision au même moment (règle de comptage : §9)
+    local_count   integer     NOT NULL,            -- count(*) dans alex_mcp_judilibre.decision au même moment (règle de comptage : §9)
     tolerance     integer     NOT NULL DEFAULT 0,  -- écart admis : 0 pour les années passées, opérations non encore synchronisées pour l'année en cours
     PRIMARY KEY (checked_at, jurisdiction, year)
 );
 
-CREATE TABLE judilibre.quota_usage (                      -- consommation par jour UTC et par commande
+CREATE TABLE alex_mcp_judilibre.quota_usage (                      -- consommation par jour UTC et par commande
     day             date NOT NULL,
     scope           text NOT NULL CHECK (scope IN ('full', 'delta')),
     calls           integer NOT NULL DEFAULT 0,
@@ -364,26 +362,26 @@ CREATE TABLE judilibre.quota_usage (                      -- consommation par jo
 );
 ```
 
-Plus, dans `public` : `search_outbox.kind` accepte `'judilibre'` (`doc_id` = id JUDILIBRE) ; suppression →
+Plus, dans `alex_mcp` : `search_outbox.kind` accepte `'judilibre'` (`doc_id` = id JUDILIBRE) ; suppression →
 ligne d'outbox aussi (l'indexeur supprime le document ES absent de Postgres). `import_run` n'est pas modifié.
-`seen_run_id` et `slice.run_id` référencent `judilibre.run`.
+`seen_run_id` et `slice.run_id` référencent `alex_mcp_judilibre.run`.
 
-**Règles d'écriture de `judilibre.decision`** (communes à l'import complet, au delta et au rejeu) :
+**Règles d'écriture de `alex_mcp_judilibre.decision`** (communes à l'import complet, au delta et au rejeu) :
 
 - **Jamais de régression** : l'upsert n'écrase une ligne que si la version reçue n'est pas plus ancienne :
   `ON CONFLICT (id) DO UPDATE … WHERE EXCLUDED.update_datetime >= decision.update_datetime OR
   decision.update_datetime IS NULL`. Un lot de `/scan` récupéré avant une mise à jour ne défait donc pas ce que
   le delta a écrit.
-- **Jamais de résurrection** : une décision présente dans `judilibre.tombstone` avec `deleted_at` postérieur à
+- **Jamais de résurrection** : une décision présente dans `alex_mcp_judilibre.tombstone` avec `deleted_at` postérieur à
   l'heure de récupération du lot n'est **pas** insérée. Si JUDILIBRE la republie ensuite (opération `created`
   ou `updated` plus récente que `deleted_at`), le delta retire la pierre tombale et l'insère.
-- **Suppression** : `DELETE` de `judilibre.decision` + ligne dans `judilibre.tombstone` dans la même transaction
+- **Suppression** : `DELETE` de `alex_mcp_judilibre.decision` + ligne dans `alex_mcp_judilibre.tombstone` dans la même transaction
   (+ outbox si `LEGI_JUDILIBRE_INDEX=true`).
 
 **Archive de rejeu** (comme les tar.gz DILA) : chaque lot reçu est aussi écrit tel quel en NDJSON gzip dans
 `$LEGI_DATA_DIR/judilibre/<run>/<juridiction>/<tranche>-<n>.ndjson.gz` (estimé ≈ 8 Go ; **mesuré : 6,2 Go**, ≈ 2,7 Ko / décision). Un `reimport
 judilibre` reconstruit Postgres sans appeler l'API : il rejoue l'archive du dernier import complet **puis**
-celles des deltas suivants, avec les mêmes règles d'écriture, et applique `judilibre.tombstone` à la fin
+celles des deltas suivants, avec les mêmes règles d'écriture, et applique `alex_mcp_judilibre.tombstone` à la fin
 (aucune décision supprimée ne réapparaît). `purge.txt` ne sert au rejeu que si la table des pierres tombales
 est vide (schéma recréé) : sinon il supprimerait à tort une décision supprimée puis republiée. Rétention, pour ne pas garder indéfiniment des décisions retirées
 (par exemple pour une erreur d'occultation) :
@@ -393,7 +391,7 @@ est vide (schéma recréé) : sinon il supprimerait à tort une décision suppri
 - à chaque suppression, l'id est ajouté à `$LEGI_DATA_DIR/judilibre/purge.txt` ; une passe hebdomadaire
   réécrit les fichiers d'archive qui contiennent un id de cette liste, sans les lignes concernées.
 
-**Sauvegarde** : poney n'a pas de sauvegarde de ses données (`DEPLOY.md`). Le schéma `judilibre` (19 Go mesurés) n'en
+**Sauvegarde** : poney n'a pas de sauvegarde de ses données (`DEPLOY.md`). Le schéma `alex_mcp_judilibre` (19 Go mesurés) n'en
 demande pas de propre : il se reconstruit depuis les archives (`reimport judilibre`) ou par un nouvel import
 complet (≈ 1 h 37 mesurées). Si une sauvegarde Postgres est mise en place, l'exclure (`pg_dump -N judilibre`).
 
@@ -500,7 +498,7 @@ visa est donc analysé par `fr_folded` (élision, minuscules, `asciifolding`, mo
 `mappings._meta.document_version` : changer la façon de construire les documents sans changer les champs
 fait aussi reconstruire l'index par le `sync` suivant (`SearchIndexer.mappingOutdated`).
 
-Les champs `decisionShort` des résultats sont lus dans `judilibre.decision.doc` par clé primaire (≤ 50 ids) :
+Les champs `decisionShort` des résultats sont lus dans `alex_mcp_judilibre.decision.doc` par clé primaire (≤ 50 ids) :
 exactement ce que JUDILIBRE a envoyé. Écarts du live à son propre schéma, reproduits : `solution` absente (cph),
 `nac`, `portalis`… à `null`, `titlesAndSummaries` en tableau, `query` de `/stats` en tableaux.
 
@@ -517,11 +515,11 @@ Traduction prévue avant la réalisation :
 | `sort=score` | `_score` ; `sort=scorepub` : `function_score` (multiplication par une fonction de `pub_rank`) ; `sort=date` : `decision_date` + `order` |
 | `page`, `page_size` | `from/size`, `page_size` ≤ 50, `(page+1)*page_size` ≤ 10 000 (mêmes limites que l'API) |
 | réponse | `decisionShort` + `score` + `highlights` (`<em>`, une entrée par champ) ; `total`, `next_page`, `previous_page`, `took`, `max_score`, `relaxed` |
-| `resolve_references=true` | remplacement clé → libellé via `judilibre.taxonomy` (cache mémoire) |
+| `resolve_references=true` | remplacement clé → libellé via `alex_mcp_judilibre.taxonomy` (cache mémoire) |
 
 `/decision?id=&query=` : Postgres (texte + `doc`), `text_highlight` produit par une requête ES `ids` +
 surlignage sur les zones si `query` est fourni. `/stats` : agrégations ES (`terms` / `date_histogram`) ; les
-statistiques de requêtes de l'API ne sont pas reproductibles (renvoyer vide). `/taxonomy` : `judilibre.taxonomy`.
+statistiques de requêtes de l'API ne sont pas reproductibles (renvoyer vide). `/taxonomy` : `alex_mcp_judilibre.taxonomy`.
 `/healthcheck` : état local (Postgres + ES + fraîcheur de la dernière synchro).
 
 Le classement exact de JUDILIBRE n'est pas reproductible (pondérations internes inconnues) : on vise une
@@ -529,7 +527,7 @@ parité **mesurée** (mode `shadow`, §11), pas une identité.
 
 Réalisation (phase B2, `elasticsearch/judilibre.json`, `search/JudilibreDocument.java`) :
 
-- Le document est construit depuis la ligne `judilibre.decision` : métadonnées depuis les colonnes (clés,
+- Le document est construit depuis la ligne `alex_mcp_judilibre.decision` : métadonnées depuis les colonnes (clés,
   pas libellés), zones découpées dans `text` selon `doc.zones` (décalages rognés au texte, segments multiples
   joints, chevauchements comptés une fois pour `hors_zone`), `visa` et `titlesAndSummaries` depuis `doc`
   (HTML des liens Légifrance retiré des titrages ; gardé dans `visa` depuis la version 2 des documents, comme
@@ -579,7 +577,7 @@ ca 666 635, tj 821 645, tcom 231 123, cph 2 248) ; contrôle de fin d'import san
 |---|---:|---:|---:|
 | JSON téléchargé (sans gzip côté API) | ≈ 37 Go | **30,3 Go** (≈ 13 Ko / décision) | — |
 | Archives NDJSON.gz de rejeu | ≈ 8 Go | **6,2 Go** (≈ 2,7 Ko / décision) | ≈ +1,6 Go |
-| Postgres, schéma `judilibre` | ≈ 18 Go | **19 Go** (≈ 8,6 Ko / décision) : table 3,7 Go, TOAST (texte lz4, `doc` jsonb) 15 Go, index 0,45 Go ; autres tables < 2 Mo | ≈ +5 Go |
+| Postgres, schéma `alex_mcp_judilibre` | ≈ 18 Go | **19 Go** (≈ 8,6 Ko / décision) : table 3,7 Go, TOAST (texte lz4, `doc` jsonb) 15 Go, index 0,45 Go ; autres tables < 2 Mo | ≈ +5 Go |
 | Elasticsearch (zones fr + `.exact` + offsets, `_source` best_compression, keywords) | **≈ 25–30 Go** | **40,7 Go** (≈ 18 Ko / décision), juste après la construction du 2026-12-24 (41 min), avant tout compactage | ≈ +11 Go |
 | **Total permanent** | ≈ 56 Go | **25 Go hors ES**, ≈ 50–55 Go avec ES | **≈ +15 Go** |
 | Pic pendant une reconstruction ES (ancien + nouvel index) | ≈ +30 Go temporaires | — | |
@@ -643,7 +641,7 @@ grossit vite ; c'est le dimensionnement de l'hôte (la mémoire d'abord), pas le
 
 ### Import complet (`importer judilibre-full`)
 
-1. Créer une ligne `judilibre.run` (FULL) ; rafraîchir `judilibre.taxonomy`.
+1. Créer une ligne `alex_mcp_judilibre.run` (FULL) ; rafraîchir `alex_mcp_judilibre.taxonomy`.
 2. Construire les tranches : pour chaque juridiction, `/stats?jurisdiction=<j>&keys=year` → une tranche par
    année ; pour toute année au-delà de 50 000 décisions, une tranche par mois (les douze mois, sans appel
    `/stats` supplémentaire : la somme est contrôlée au point 4). Plus deux tranches de bord : `0001-01-01 … 1949-12-31` (dates anciennes ou
@@ -653,7 +651,7 @@ grossit vite ; c'est le dimensionnement de l'hôte (la mémoire d'abord), pas le
    `next_batch` jusqu'à liste vide. Pour chaque lot : archive NDJSON.gz → `COPY` dans une table temporaire →
    upsert selon les **règles d'écriture** du §5 (pas de régression, pas de résurrection ; `seen_run_id` = run
    même quand la ligne n'est pas réécrite parce que plus récente) → mise à jour de
-   `judilibre.slice.next_batch/received` dans la même transaction. Le verrou (§4, règle 10) est rendu entre deux
+   `alex_mcp_judilibre.slice.next_batch/received` dans la même transaction. Le verrou (§4, règle 10) est rendu entre deux
    tranches si un `sync` l'attend.
 4. Contrôle : en fin de tranche, `received` < `expected` → la tranche repasse en `FAILED` et sera refaite en
    entier (des résultats ont manqué) ; `received` ≥ `expected` → `DONE` (des décisions publiées pendant le
@@ -670,11 +668,11 @@ grossit vite ; c'est le dimensionnement de l'hôte (la mémoire d'abord), pas le
 ### Delta quotidien (`importer sync judilibre`, ajouté au timer nocturne)
 
 1. `/transactionalhistory?date=<history_date>&page_size=500`, suivre `next_page` **immédiatement** (validité 1 min) ;
-   tout insérer dans `judilibre.history` (idempotent).
-2. Réduire à la dernière action par id. `deleted` → suppression (§5 : `DELETE` + `judilibre.tombstone` + outbox
+   tout insérer dans `alex_mcp_judilibre.history` (idempotent).
+2. Réduire à la dernière action par id. `deleted` → suppression (§5 : `DELETE` + `alex_mcp_judilibre.tombstone` + outbox
    si index). `created/updated` → `/decision?id=…` (4 appels/s) → upsert selon les règles d'écriture du §5
    (retire la pierre tombale si l'opération est plus récente qu'elle) ; une réponse 404 vaut suppression.
-3. Avancer `judilibre.sync_state.history_date` seulement après commit, puis `last_delta_ok_at` ;
+3. Avancer `alex_mcp_judilibre.sync_state.history_date` seulement après commit, puis `last_delta_ok_at` ;
    `search-sync` applique l'outbox (si index).
 4. **Repli si l'historique ne remonte pas assez loin** (profondeur de `/transactionalhistory` inconnue) : si
    `last_delta_ok_at` date de plus de 7 jours, ou si l'API refuse la `date`, rescanner par `/scan` les décisions
@@ -682,9 +680,9 @@ grossit vite ; c'est le dimensionnement de l'hôte (la mémoire d'abord), pas le
    avec les mêmes règles d'écriture, puis reprendre l'historique à partir de maintenant. Les suppressions de la
    période manquée ne sont pas rattrapées par ce repli : le contrôle `/stats` (point 5) les signale par un écart,
    corrigé par re-scan et mark-and-sweep de la tranche.
-5. Chaque dimanche, dans le `sync` : rafraîchir `judilibre.taxonomy`, puis `/stats` par juridiction × année
+5. Chaque dimanche, dans le `sync` : rafraîchir `alex_mcp_judilibre.taxonomy`, puis `/stats` par juridiction × année
    (≈ 5 appels) contre `SELECT jurisdiction, extract(year FROM decision_date), count(*)`, enregistré dans
-   `judilibre.stats_snapshot` :
+   `alex_mcp_judilibre.stats_snapshot` :
    - années passées : égalité stricte (`tolerance = 0`) ;
    - année en cours : écart admis = nombre d'opérations `created` et `deleted` de `/transactionalhistory`
      postérieures à `history_date` pour cette juridiction (lu par un appel juste avant le contrôle ;
@@ -697,7 +695,7 @@ grossit vite ; c'est le dimensionnement de l'hôte (la mémoire d'abord), pas le
 
 Ces appels à `/stats` sont faits par **l'importeur**, avec son propre client et son budget (§4), quel que soit
 le mode de l'API (`LEGI_JUDILIBRE_BACKEND`, §11) : en mode `live`, l'import, le delta et les contrôles
-fonctionnent normalement. L'état de la copie se lit ensuite dans `judilibre.stats_snapshot`, sans rappeler PISTE.
+fonctionnent normalement. L'état de la copie se lit ensuite dans `alex_mcp_judilibre.stats_snapshot`, sans rappeler PISTE.
 
 ## 10. Reprise après arrêt et réindexation
 
@@ -708,9 +706,9 @@ relance la même commande** ; elle repart de son dernier point de reprise enregi
 
 | Étape | Point de reprise | À la reprise | Travail refait au pire |
 |---|---|---|---|
-| Téléchargement (`judilibre-full`) | `judilibre.slice` : état + `next_batch`, mis à jour **dans la transaction** qui écrit le lot | tranches `DONE` sautées ; `RUNNING`/`FAILED` repartent de leur `next_batch` | 1 lot (1000 décisions), upsert idempotent |
-| Delta (`sync judilibre`) | `judilibre.sync_state.history_date`, avancé **après** commit | relit l'historique depuis cette date ; `judilibre.history` idempotent, application rejouable | quelques secondes |
-| Pause quota (par commande : import complet ou delta) | `judilibre.sync_state.full_paused_until` / `delta_paused_until` + curseurs ci-dessus | sortie immédiate (code 75) avant `paused_until`, reprise des curseurs après (§4) | la requête refusée |
+| Téléchargement (`judilibre-full`) | `alex_mcp_judilibre.slice` : état + `next_batch`, mis à jour **dans la transaction** qui écrit le lot | tranches `DONE` sautées ; `RUNNING`/`FAILED` repartent de leur `next_batch` | 1 lot (1000 décisions), upsert idempotent |
+| Delta (`sync judilibre`) | `alex_mcp_judilibre.sync_state.history_date`, avancé **après** commit | relit l'historique depuis cette date ; `alex_mcp_judilibre.history` idempotent, application rejouable | quelques secondes |
+| Pause quota (par commande : import complet ou delta) | `alex_mcp_judilibre.sync_state.full_paused_until` / `delta_paused_until` + curseurs ci-dessus | sortie immédiate (code 75) avant `paused_until`, reprise des curseurs après (§4) | la requête refusée |
 | File d'attente ES (`search-sync`) | `search_outbox` : ligne supprimée **après** l'acquittement ES, par `(doc_id, enqueued_at)` | rejoue le lot en cours | 1 lot (1000 documents) |
 | Reconstruction ES (`reindex`) | `search_rebuild.last_key` (migration `V5__search_rebuild.sql`, phase B1) | continue dans le même index depuis `last_key` ; `sync` et `search-sync` reprennent aussi un rebuild interrompu **avant** de vider l'outbox | 1 morceau (5000 documents) |
 
@@ -723,7 +721,7 @@ démarre à la **date de début** de l'import complet, pas à sa fin.
 ### Défauts de `SearchIndexer` (corrigés en phase B1, utile aussi à LEGI)
 
 *Corrigés le 2026-12-24 (phase B1), testés sur Postgres et Elasticsearch réels
-(`SearchIndexerIntegrationTest`).* État du code avant B1 (`backend/src/main/java/app/eactes/legi/search/SearchIndexer.java`) :
+(`SearchIndexerIntegrationTest`).* État du code avant B1 (`backend/src/main/java/fr/alex_app/mcp/search/SearchIndexer.java`) :
 
 - `drainOutbox` (l. 182–222) **est déjà sûr** : suppression après acquittement, clé `(doc_id, enqueued_at)`,
   indexation idempotente par `_id`.
@@ -852,9 +850,9 @@ et exige donc un jeton e-actes valide.
 }
 ```
 
-Sources : `judilibre.sync_state` (synchro, pause), dernier `checked_at` de `judilibre.stats_snapshot` (contrôle, seules les
-lignes en écart), `judilibre.quota_usage` du jour, `judilibre.slice` du dernier run, alias ES `<prefix>_judilibre` (`present`,
-nombre de documents), `judilibre.shadow_daily` (bloc `shadow` : agrégats et verdict des critères, voir
+Sources : `alex_mcp_judilibre.sync_state` (synchro, pause), dernier `checked_at` de `alex_mcp_judilibre.stats_snapshot` (contrôle, seules les
+lignes en écart), `alex_mcp_judilibre.quota_usage` du jour, `alex_mcp_judilibre.slice` du dernier run, alias ES `<prefix>_judilibre` (`present`,
+nombre de documents), `alex_mcp_judilibre.shadow_daily` (bloc `shadow` : agrégats et verdict des critères, voir
 ci-dessous). Documentée dans `docs/MCP.md` / `DEPLOY.md`, pas dans `openapi/judilibre.json`.
 
 **Alertes** : `ok` vaut `false` dès qu'une alerte est levée ; `alertes` en donne la liste :
@@ -881,8 +879,8 @@ décisions** que JUDILIBRE, sans jamais ralentir ni modifier la réponse servie.
 
 | Requête live | Calcul local (léger) | Mesures |
 |---|---|---|
-| `/search` | même requête traduite en ES, **`_source: false`**, sans surlignage, `size` = taille de la page live, `track_total_hits: true` ; plus une lecture par clé primaire des ids live (≤ 50) dans `judilibre.decision` | recouvrement des ids de la page **parmi les ids live déjà présents en base locale**, même premier id, même `total` ; les ids live absents de la base sont comptés à part (`not_synced`) |
-| `/decision?id=` | `SELECT update_date FROM judilibre.decision WHERE id = ?` (clé primaire) | décision présente localement ou non |
+| `/search` | même requête traduite en ES, **`_source: false`**, sans surlignage, `size` = taille de la page live, `track_total_hits: true` ; plus une lecture par clé primaire des ids live (≤ 50) dans `alex_mcp_judilibre.decision` | recouvrement des ids de la page **parmi les ids live déjà présents en base locale**, même premier id, même `total` ; les ids live absents de la base sont comptés à part (`not_synced`) |
+| `/decision?id=` | `SELECT update_date FROM alex_mcp_judilibre.decision WHERE id = ?` (clé primaire) | décision présente localement ou non |
 | `/taxonomy`, `/stats`, `/healthcheck`, autres | non comparés (la complétude est déjà contrôlée par `/stats` chaque semaine, §9) | — |
 
 **Pourquoi c'est léger :**
@@ -928,7 +926,7 @@ un numéro de pourvoi / RG), `visa` (`field=visa`, outil `judilibre_citant_artic
 **Stockage** (migration `V6__judilibre_shadow.sql`, phase B3 ; V5 est `search_rebuild`) :
 
 ```sql
-CREATE TABLE judilibre.shadow_daily (              -- agrégats, upsert chaque minute
+CREATE TABLE alex_mcp_judilibre.shadow_daily (              -- agrégats, upsert chaque minute
     day            date    NOT NULL,
     translation_version integer NOT NULL,          -- version de la traduction /search (constante du code, +1 à chaque correction)
     category       text    NOT NULL,               -- numero / visa / filtres / texte / decision
@@ -950,7 +948,7 @@ CREATE TABLE judilibre.shadow_daily (              -- agrégats, upsert chaque m
     PRIMARY KEY (day, translation_version, category)
 );
 
-CREATE TABLE judilibre.shadow_miss (               -- les pires écarts, pour ajuster la traduction /search
+CREATE TABLE alex_mcp_judilibre.shadow_miss (               -- les pires écarts, pour ajuster la traduction /search
     at             timestamptz NOT NULL,
     category       text        NOT NULL,
     params         jsonb       NOT NULL,            -- paramètres de la requête (pas de réponse, pas de texte)
