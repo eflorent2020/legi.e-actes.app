@@ -15,16 +15,16 @@ comme les fichiers voisins. Une PR par phase, sur une branche `feature/judilibre
 
 Quotas à appliquer partout ([§4](JUDILIBRE-importer.md)), d'après l'en-tête `x-rate-limit` observé :
 1 000 000 appels / jour (00:00 UTC) et 20 / s, **partagés** avec le proxy et les outils MCP (identifiants
-`LEGI_JUDILIBRE_CLIENT_ID/SECRET` existants). Réglages par défaut de l'importeur :
+`ALEX_MCP_JUDILIBRE_CLIENT_ID/SECRET` existants). Réglages par défaut de l'importeur :
 
 | Variable | Défaut | Rôle |
 |---|---|---|
-| `LEGI_JUDILIBRE_IMPORT_RPS` | 4 | débit maximal de l'importeur (16/s restent au proxy) |
-| `LEGI_JUDILIBRE_IMPORT_CONCURRENCY` | 2 | requêtes `/scan` simultanées |
-| `LEGI_JUDILIBRE_DAILY_CALLS` | 50 000 | budget propre de l'import complet, en appels par jour UTC |
-| `LEGI_JUDILIBRE_DAILY_BYTES` | 50 Go | budget propre de l'import complet, en volume par jour UTC (un import, 30,3 Go mesurés, tient dans la journée) |
-| `LEGI_JUDILIBRE_DELTA_DAILY_CALLS` | 10 000 | budget propre du delta et des contrôles (séparé : une pause de l'import ne bloque jamais le delta) |
-| `LEGI_JUDILIBRE_RESERVE` | 200 000 | sous ce reste journalier annoncé par PISTE, l'**import complet** se met en pause (pas le delta) |
+| `ALEX_MCP_JUDILIBRE_IMPORT_RPS` | 4 | débit maximal de l'importeur (16/s restent au proxy) |
+| `ALEX_MCP_JUDILIBRE_IMPORT_CONCURRENCY` | 2 | requêtes `/scan` simultanées |
+| `ALEX_MCP_JUDILIBRE_DAILY_CALLS` | 50 000 | budget propre de l'import complet, en appels par jour UTC |
+| `ALEX_MCP_JUDILIBRE_DAILY_BYTES` | 50 Go | budget propre de l'import complet, en volume par jour UTC (un import, 30,3 Go mesurés, tient dans la journée) |
+| `ALEX_MCP_JUDILIBRE_DELTA_DAILY_CALLS` | 10 000 | budget propre du delta et des contrôles (séparé : une pause de l'import ne bloque jamais le delta) |
+| `ALEX_MCP_JUDILIBRE_RESERVE` | 200 000 | sous ce reste journalier annoncé par PISTE, l'**import complet** se met en pause (pas le delta) |
 
 Règle de prudence en production : on ne cherche jamais à atteindre une limite pour l'observer ; tout appel à
 l'API respecte les réglages ci-dessus.
@@ -87,7 +87,7 @@ Avant tout le reste, une PR minuscule et indépendante.
   « avant 1950 » et « à partir de demain » ; scan sans filtre de date si `/stats` révèle des décisions sans
   date ; curseur `next_batch` enregistré avec chaque lot ; archives NDJSON.gz ; contrôle `/stats` final
   enregistré dans `alex_mcp_judilibre.stats_snapshot` ; mark-and-sweep limité aux décisions récupérées avant le début
-  du run ; reconstruction ES seulement si `LEGI_JUDILIBRE_INDEX=true`.
+  du run ; reconstruction ES seulement si `ALEX_MCP_JUDILIBRE_INDEX=true`.
 - **Rejeu `reimport judilibre`** ([§5](JUDILIBRE-importer.md)) : dernier import complet puis deltas, mêmes règles
   d'écriture, tombstones appliquées à la fin ; rétention des archives (remplacement au full suivant, deltas
   90 jours, réécriture hebdomadaire des fichiers contenant un id supprimé, liste `purge.txt`).
@@ -99,10 +99,10 @@ Avant tout le reste, une PR minuscule et indépendante.
   juridiction × année enregistré dans `alex_mcp_judilibre.stats_snapshot` : égalité stricte pour les années passées,
   tolérance = opérations `created`/`deleted` non encore synchronisées pour l'année en cours ; écart hors
   tolérance → re-scan de la tranche.
-- **Pas d'index** : réglage `LEGI_JUDILIBRE_INDEX` (défaut `false`, `application.yml` + `docker-compose.yml`) ;
+- **Pas d'index** : réglage `ALEX_MCP_JUDILIBRE_INDEX` (défaut `false`, `application.yml` + `docker-compose.yml`) ;
   à `false`, `SearchIndexer` ignore le type JUDILIBRE et rien n'est mis dans l'outbox (kind `judilibre`).
 - **Statut** : route `GET /judilibre-copie/status` ([§11](JUDILIBRE-importer.md)), qui lit Postgres et l'alias
-  ES seulement ; **ajoutée à `legi.auth.protect`** (`/mcp,/judilibre-copie` ; le REST est public par défaut) ;
+  ES seulement ; **ajoutée à `alex.alex_mcp.auth.protect`** (`/mcp,/judilibre-copie` ; le REST est public par défaut) ;
   champs `ok` et `alertes` (synchro > 36 h, écart non résolu, tranche `FAILED` > 24 h, pause > 24 h, index
   désynchronisé) ; indicateur `judilibreCopie` dans `/healthz` (hors groupe `liveness`). En-tête
   `X-Judilibre-Backend: live` sur les réponses du proxy `/judilibre/**`.
@@ -138,9 +138,9 @@ Avant tout le reste, une PR minuscule et indépendante.
   - contrôle : année passée en écart → re-scan ; année en cours dans la tolérance → pas d'écart ;
   - code de sortie de `sync` : 0 avec JUDILIBRE en pause et les autres jeux réussis, 1 si un jeu échoue ;
   - route de statut : 401 sans jeton ; `ok` / `alertes` pour chaque condition ;
-  - débit jamais au-dessus de `LEGI_JUDILIBRE_IMPORT_RPS` (sur 1000 appels) ;
+  - débit jamais au-dessus de `ALEX_MCP_JUDILIBRE_IMPORT_RPS` (sur 1000 appels) ;
   - delta : création, mise à jour, suppression, 404 traité comme suppression, `history_date` n'avance qu'après commit ;
-  - un `sync` avec `LEGI_JUDILIBRE_INDEX=false` ne crée aucun index `<prefix>_judilibre*` ;
+  - un `sync` avec `ALEX_MCP_JUDILIBRE_INDEX=false` ne crée aucun index `<prefix>_judilibre*` ;
   - la route de statut ne fait aucun appel HTTP sortant ; réponse correcte avec et sans pause, avec et sans
     écart de contrôle, index absent.
 
@@ -158,7 +158,7 @@ Avant tout le reste, une PR minuscule et indépendante.
    sans elles sur les années passées, retenir la règle qui donne l'égalité, l'écrire au §9 de la conception et
    dans le code du contrôle.
 5. **Mesurer les tailles réelles** et les reporter au [§7](JUDILIBRE-importer.md) à la place des estimations :
-   taille du schéma `alex_mcp_judilibre` (requête du §5), `du -sh $LEGI_DATA_DIR/judilibre`, `df -h /`, durée et appels
+   taille du schéma `alex_mcp_judilibre` (requête du §5), `du -sh $ALEX_MCP_DATA_DIR/judilibre`, `df -h /`, durée et appels
    de l'aspiration (`alex_mcp_judilibre.run`, `alex_mcp_judilibre.quota_usage`).
    *Fait le 2026-12-24* : 19 Go de schéma, 6,2 Go d'archives, 74 Go utilisés sur `/` (18 %), 2 628 appels,
    30,3 Go, ≈ 1 h 37 ; reprise après arrêt vérifiée en production (étape 3).
@@ -208,7 +208,7 @@ Démarre dès la fin de l'étape A. Les phases B1 à B3 laissent l'API en `live`
   `docker-compose.prod.yml` ; valeur reportée au §7.
 - `elasticsearch/judilibre.json` ([§6](JUDILIBRE-importer.md)), indexeur Postgres → ES (rebuild par morceaux
   de B1 + outbox), découpage par zones.
-- Activation sur poney : `LEGI_JUDILIBRE_INDEX=true` dans `/opt/legi/.env` ; `reindex` hors de la fenêtre
+- Activation sur poney : `ALEX_MCP_JUDILIBRE_INDEX=true` dans `/opt/alex/alex_mcp/.env` ; `reindex` hors de la fenêtre
   nocturne (ou le `sync` suivant) construit l'index depuis Postgres ; ensuite, une suppression signalée
   disparaît aussi d'ES dans le même passage.
 - **Fini quand** : `reindex` et `search-sync` gèrent l'index ; un rebuild interrompu reprend dans le même
@@ -216,15 +216,15 @@ Démarre dès la fin de l'étape A. Les phases B1 à B3 laissent l'API en `live`
   Postgres ; taille réelle de l'index reportée au §7.
 - *Fait (code, 2026-12-24)* : `elasticsearch/judilibre.json` (2 shards, `best_compression`, zones avec
   `offsets`), `JudilibreDocument` (découpage par zone), type `JUDILIBRE` de `SearchIndexer` derrière
-  `LEGI_JUDILIBRE_INDEX` (reprise de B1, morceaux de 1000), `sync` qui indexe après le delta, rejeu qui
+  `ALEX_MCP_JUDILIBRE_INDEX` (reprise de B1, morceaux de 1000), `sync` qui indexe après le delta, rejeu qui
   reconstruit l'index ; tests `JudilibreDocumentTest` et `SearchIndexerIntegrationTest` (index absent sans le
   réglage, construit avec, recherche par zone, numéro, rang de publication, suppression propagée). Essai local
   sur 4 695 vraies décisions : 98,8 Mo, ≈ 1,3 × le texte (§6).
-- Mémoire : `ES_HEAP` vaut **déjà 3 Go** sur poney (`/opt/legi/.env`, `ES_MEM_LIMIT=6g`). Premier relevé
+- Mémoire : `ES_HEAP` vaut **déjà 3 Go** sur poney (`/opt/alex/alex_mcp/.env`, `ES_MEM_LIMIT=6g`). Premier relevé
   (2026-12-24 13:41) : 15,7 Go disponibles ; relevé toutes les 30 min pendant 24 h dans
   `/root/legi-b2-mem.log` sur poney. Si le minimum reste ≥ 12 Go : garder 3 Go de heap et porter
   `ES_MEM_LIMIT` à 8 Go (cache disque pour un index de ≈ 30 Go).
-- *Construit sur poney le 2026-12-24* (release v0.4.0, `LEGI_JUDILIBRE_INDEX=true` dans `/opt/legi/.env`,
+- *Construit sur poney le 2026-12-24* (release v0.4.0, `ALEX_MCP_JUDILIBRE_INDEX=true` dans `/opt/alex/alex_mcp/.env`,
   script `/root/legi-b2-build.sh`) : 2 294 087 documents, autant que `alex_mcp_judilibre.decision`, en 41 min ;
   outbox vide, `search_rebuild` à `DONE` ; **40,7 Go** juste après la construction ; disque à 28 %
   (115 Go utilisés, 300 Go libres). `ES_MEM_LIMIT` porté à 8 Go après la construction (heap 3 Go inchangé ;
@@ -236,9 +236,9 @@ Démarre dès la fin de l'étape A. Les phases B1 à B3 laissent l'API en `live`
 
 - `JudilibreSource`, `LocalJudilibreSource`, traduction `/search` ([§6](JUDILIBRE-importer.md)), `/decision`,
   `/taxonomy`, `/stats`, `/healthcheck` ; modes `live|shadow|local` ([§11](JUDILIBRE-importer.md)) ;
-  `LEGI_JUDILIBRE_MAX_STALENESS` (48h), `LEGI_JUDILIBRE_SHADOW_QUEUE` (1000), `LEGI_JUDILIBRE_SHADOW_THREADS`
+  `ALEX_MCP_JUDILIBRE_MAX_STALENESS` (48h), `ALEX_MCP_JUDILIBRE_SHADOW_QUEUE` (1000), `ALEX_MCP_JUDILIBRE_SHADOW_THREADS`
   (2), déclarés dans `application.yml` et `docker-compose.yml` ; démarrage refusé en `shadow`/`local` si
-  `LEGI_JUDILIBRE_INDEX=false`.
+  `ALEX_MCP_JUDILIBRE_INDEX=false`.
 - **Mode `shadow`** ([§11](JUDILIBRE-importer.md)), sur **100 % du trafic**, comparaison **par ids
   seulement** :
   - `/search` : requête ES traduite avec `_source: false`, sans surlignage ni Postgres, `size` = page live,
@@ -296,7 +296,7 @@ Démarre dès la fin de l'étape A. Les phases B1 à B3 laissent l'API en `live`
 
 ## Phase B4 — `shadow` en production, puis on laisse tourner
 
-- Dès la livraison de B3 : passer la production en `LEGI_JUDILIBRE_BACKEND=shadow` (`/opt/legi/.env`,
+- Dès la livraison de B3 : passer la production en `ALEX_MCP_JUDILIBRE_BACKEND=shadow` (`/opt/alex/alex_mcp/.env`,
   `docker compose up -d api`). Le mode `shadow` reste en place **sans échéance** : il ne coûte presque rien
   (comparaison par ids, aucun appel PISTE en plus) et il accumule les comparaisons au rythme du trafic réel.
 - Vérifier une fois après le passage : en-tête `X-Judilibre-Backend: live`, bloc `shadow` présent dans le
@@ -313,7 +313,7 @@ Démarre dès la fin de l'étape A. Les phases B1 à B3 laissent l'API en `live`
 - `legi_judilibre` reconstruit pour le champ `number_digits` (mapping changé, `/root/legi-b2-build.sh`) :
   2 294 087 documents en 40 min, **31,9 Go** (contre 40,7 Go pour la première construction, mesurée avant
   compactage) ; disque à 26 %.
-- `LEGI_JUDILIBRE_BACKEND=shadow` dans `/opt/legi/.env`. Piège rencontré : l'autodeploy ne met à jour que les
+- `ALEX_MCP_JUDILIBRE_BACKEND=shadow` dans `/opt/alex/alex_mcp/.env`. Piège rencontré : l'autodeploy ne met à jour que les
   images, pas `docker-compose.yml` ; l'ancien fichier ne transmettait pas la variable à l'API, restée en `live`.
   Il a fallu relancer `deploy/install.sh` (qui récupère les fichiers compose de `main`). À refaire à chaque
   release qui change `docker-compose.yml`.
@@ -347,7 +347,7 @@ visa exact `article L. 452-1 …` doit passer de 240 à 118 décisions. À mesur
 
 ### Après la décision de passer en `local`
 
-- `LEGI_JUDILIBRE_BACKEND=local`, `docker compose up -d api` ; vérifier l'en-tête `X-Judilibre-Backend: local`
+- `ALEX_MCP_JUDILIBRE_BACKEND=local`, `docker compose up -d api` ; vérifier l'en-tête `X-Judilibre-Backend: local`
   et le repli (`live`) en coupant ES quelques secondes sur la stack de test, pas en production.
 - Mettre à jour `docs/DATAMODEL.md`, `docs/MCP.md` (le quota PISTE n'est plus consommé par les recherches),
   `DEPLOY.md` (disque, heap ES, réglages de quota de l'importeur, modes).

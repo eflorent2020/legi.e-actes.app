@@ -73,7 +73,7 @@ public class McpServer {
     private final String version;
 
     McpServer(ObjectMapper mapper, LegifranceTools legifrance, JudilibreTools judilibre,
-            @Value("${legi.version:dev}") String version) {
+            @Value("${alex.alex_mcp.version:dev}") String version) {
         this.mapper = mapper;
         this.version = version;
         this.tools = Stream.concat(legifrance.tools().stream(), judilibre.tools().stream()).toList();

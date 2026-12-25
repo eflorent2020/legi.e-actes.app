@@ -1,6 +1,6 @@
 # Deployment (poney.pianoml.org)
 
-The stack runs in `/opt/legi` (Compose project `legi`) behind the host's shared edge Caddy, the same way as
+The stack runs in `/opt/alex/alex_mcp` (Compose project `legi`) behind the host's shared edge Caddy, the same way as
 the OCR API (`/opt/ocr`) and PianoML.
 
 - **The edge is not ours.** `/opt/pianoml/edge/caddy/Caddyfile` (Ansible-managed by PianoML) ends with
@@ -9,9 +9,9 @@ the OCR API (`/opt/ocr`) and PianoML.
 - **No published ports** in production (`docker-compose.prod.yml`): published ports bypass the host
   firewall. `api` and `web` join the `pianoml-edge` network as `mcp-api` / `mcp-web`; `db` and `es` stay on
   the stack's private network (the edge network is flat and shared with other stacks).
-- **Data on the host disk:** `/opt/legi/data/postgres` and `/opt/legi/data/elasticsearch` (bind mounts;
+- **Data on the host disk:** `/opt/alex/alex_mcp/data/postgres` and `/opt/alex/alex_mcp/data/elasticsearch` (bind mounts;
   the latter owned by uid 1000). Not covered by any host backup job yet.
-- **Secrets:** `/opt/legi/.env` (chmod 600), created once by `install.sh` with generated passwords.
+- **Secrets:** `/opt/alex/alex_mcp/.env` (chmod 600), created once by `install.sh` with generated passwords.
 
 ## Install / update
 
@@ -22,32 +22,36 @@ and the Caddy site from GitHub, so the host needs no source checkout:
 ```bash
 # from the repository root
 ssh root@poney.pianoml.org 'bash -s' < deploy/install.sh                         # follow :main
-ssh root@poney.pianoml.org 'LEGI_IMAGE_TAG=1.0.0 bash -s' < deploy/install.sh    # pin a release
+ssh root@poney.pianoml.org 'ALEX_MCP_IMAGE_TAG=1.0.0 bash -s' < deploy/install.sh    # pin a release
 ```
 
 It checks prerequisites (edge hook, network, Caddy container, DNS of the names the site file serves — including
 the old host it redirects from —, `vm.max_map_count`),
-fetches `docker-compose.yml`, `docker-compose.prod.yml`, `deploy/caddy/mcp.caddy` at `LEGI_REF` (default
-`main`), creates `.env` and the data directories once (later runs only rewrite `LEGI_API_IMAGE` /
-`LEGI_WEB_IMAGE`), runs `docker compose pull && up -d --no-build`, waits for every service to be healthy,
+fetches `docker-compose.yml`, `docker-compose.prod.yml`, `deploy/caddy/mcp.caddy` at `ALEX_MCP_REF` (default
+`main`), creates `.env` and the data directories once (later runs only rewrite `ALEX_MCP_API_IMAGE` /
+`ALEX_MCP_WEB_IMAGE`), runs `docker compose pull && up -d --no-build`, waits for every service to be healthy,
 installs the Caddy site (validate → reload, revert on failure) and checks both public URLs.
 Then run the e2e workflow: `gh workflow run e2e.yaml --repo eflorent2020/legi.e-actes.app`.
 
-Roll back by re-running with the previous `LEGI_IMAGE_TAG` (a release or `sha-<12>`). Migrations only move
+Roll back by re-running with the previous `ALEX_MCP_IMAGE_TAG` (a release or `sha-<12>`). Migrations only move
 forward: roll back across one only with a database backup.
 
 ### Domains
 
 | Variable | Default | What it is |
 |---|---|---|
-| `LEGI_WEB_DOMAIN` | `mcp.e-actes.app` | the public site, and the MCP URL `https://mcp.e-actes.app/mcp` |
-| `LEGI_API_DOMAIN` | `api.legi.e-actes.app` | the API host — **unchanged by the rebranding**, every API path stays there |
-| `LEGI_LEGACY_DOMAIN` | `legi.e-actes.app` | the former site domain, kept in the site file only for the redirect below |
-| `LEGI_CORS_ORIGINS` | `https://$LEGI_WEB_DOMAIN` (written by `install.sh`) | browser origins allowed to call the API; `application.yml` defaults to `http://localhost:4200` |
+| `ALEX_MCP_WEB_DOMAIN` | `mcp.e-actes.app` | the public site, and the MCP URL `https://mcp.e-actes.app/mcp` |
+| `ALEX_MCP_API_DOMAIN` | `api.legi.e-actes.app` | the API host — **unchanged by the rebranding**, every API path stays there |
+| `ALEX_MCP_LEGACY_DOMAIN` | `legi.e-actes.app` | the former site domain, kept in the site file only for the redirect below |
+| `ALEX_MCP_CORS_ORIGINS` | `https://$ALEX_MCP_WEB_DOMAIN` (written by `install.sh`) | browser origins allowed to call the API; `application.yml` defaults to `http://localhost:4200` |
 
 Since v0.8.0 the GHCR images and the edge aliases are `mcp-api` / `mcp-web` (Java package `fr.alex_app.mcp`,
-artifact `mcp_application`). The repository, the compose project (`legi`, so containers `legi-api-1`…), the
-systemd units (`legi-sync.*`) and the `LEGI_*` variables keep their names.
+artifact `mcp_application`). Since v0.9.0 the compose project is `alex_mcp` (containers `alex_mcp-api-1`…),
+the stack lives in `/opt/alex/alex_mcp`, the variables are `ALEX_MCP_*` (`.env`, `install.sh`:
+`ALEX_MCP_IMAGE_TAG`, `ALEX_MCP_REF`…) and the Spring properties `alex.alex_mcp.*`. Kept for the e-actes.app
+API, which shares the Postgres instance: the private network `legi_default` and the alias `legi-db-1`
+(docker-compose.prod.yml). The repository and the systemd units (`legi-sync.*`, `legi-autodeploy.*`) keep
+their names.
 `legi.e-actes.app` (the former address, "Légi") is kept **only** for a 301 redirect to `mcp.e-actes.app`;
 `/mcp*` still answers on that host, so an assistant configured with the old MCP URL keeps working.
 
@@ -62,7 +66,7 @@ and `install.sh`'s public checks are unaffected. Credentials: **test / test**.
 On the host, to make the site private:
 
 ```bash
-cd /opt/legi
+cd /opt/alex/alex_mcp
 echo 'SITE_AUTH=/etc/caddy/auth.caddy' >> .env
 docker compose up -d web
 ```
@@ -84,7 +88,7 @@ To make it public again: set `SITE_AUTH=/dev/null` in `.env` (or remove the line
 Postgres database `legi`, user `legi` (the e-actes.app API shares the instance with its own `eactes` schema
 and user: never touched from here). Schemas: `alex_mcp_legi` (Légifrance from the DILA archives),
 `alex_mcp_judilibre` (the JUDILIBRE copy), `alex_mcp` (Flyway history and technical tables); `public` is
-kept empty. The application sets its own search_path, so `LEGI_DB_URL` names the database only
+kept empty. The application sets its own search_path, so `ALEX_MCP_DB_URL` names the database only
 ([docs/DATAMODEL.md](docs/DATAMODEL.md)). `docker compose exec db psql -U legi -d legi`.
 
 One-shot scripts (not Flyway migrations: run once, by hand, application stopped) live in `deploy/oneshot/`;
@@ -94,7 +98,7 @@ One-shot scripts (not Flyway migrations: run once, by hand, application stopped)
 
 **JUDILIBRE copy** ([docs/JUDILIBRE-importer.md](docs/JUDILIBRE-importer.md), plan:
 [docs/JUDILIBRE-importer-plan.md](docs/JUDILIBRE-importer-plan.md)). The API stays a proxy (`live`); the importer
-keeps a full copy in the `alex_mcp_judilibre` schema, with its replay archives in `$LEGI_DATA_DIR/judilibre`:
+keeps a full copy in the `alex_mcp_judilibre` schema, with its replay archives in `$ALEX_MCP_DATA_DIR/judilibre`:
 
 - first full import (once, outside 23:45–00:15): `docker compose run --rm importer judilibre-full`
   (~1 h 15 of download); `legi-judilibre-resume.timer` resumes it hourly if it stopped (exit 75 = paused,
@@ -104,15 +108,15 @@ keeps a full copy in the `alex_mcp_judilibre` schema, with its replay archives i
   indicator (`WARNING`, served 200). In SQL: `SELECT jurisdiction, status, received, expected FROM alex_mcp_judilibre.slice`;
 - replay without the API: `docker compose run --rm importer reimport judilibre` (rebuilds the ES index too
   when it is enabled);
-- ES index `legi_judilibre` (phase B2, off by default): `LEGI_JUDILIBRE_INDEX=true` in `/opt/legi/.env`; the
+- ES index `legi_judilibre` (phase B2, off by default): `ALEX_MCP_JUDILIBRE_INDEX=true` in `/opt/alex/alex_mcp/.env`; the
   next importer command (`sync`, `search-sync`, `reindex`) builds it from Postgres (resumable, ≈ 30–35 GB
   estimated), then each `sync` applies the JUDILIBRE changes after the delta; a mapping change (new release)
   makes the next `sync` rebuild it;
-- service mode `LEGI_JUDILIBRE_BACKEND` in `/opt/legi/.env`, then `docker compose up -d api` (read at startup):
+- service mode `ALEX_MCP_JUDILIBRE_BACKEND` in `/opt/alex/alex_mcp/.env`, then `docker compose up -d api` (read at startup):
   `live` (default, the API as is), `shadow` (the API, compared in the background with the copy — ids only, no
   extra PISTE call; results in the `shadow` block of the status route, verdict `valide`), `local` (the copy,
-  live fallback when it is older than `LEGI_JUDILIBRE_MAX_STALENESS`, 48h, or fails). `shadow` and `local`
-  need `LEGI_JUDILIBRE_INDEX=true`. The answer header `X-Judilibre-Backend` says who answered (live or local).
+  live fallback when it is older than `ALEX_MCP_JUDILIBRE_MAX_STALENESS`, 48h, or fails). `shadow` and `local`
+  need `ALEX_MCP_JUDILIBRE_INDEX=true`. The answer header `X-Judilibre-Backend` says who answered (live or local).
 
 Pipeline and data model: [docs/DATAMODEL.md](docs/DATAMODEL.md). On the host:
 
@@ -135,7 +139,7 @@ Pipeline and data model: [docs/DATAMODEL.md](docs/DATAMODEL.md). On the host:
   rebuilds its search indices. The API
   keeps serving the old data until the full dump's transaction commits (~6 min for 2.8M documents,
   ~25 min total), so no downtime; the nightly `sync` is unaffected (it resumes from the new runs).
-- Archives: `/opt/legi/data/dila/` (kept; owned by uid 10001, the image's user).
+- Archives: `/opt/alex/alex_mcp/data/dila/` (kept; owned by uid 10001, the image's user).
 
 ### Automatic deploy (systemd timer)
 
@@ -150,20 +154,20 @@ images. The database, Elasticsearch and the one-shot `importer` are never touche
 label), validates them against this host's `.env`, installs them (the previous ones kept as `*.prev`) and then
 recreates `api` and `web`; `COMPOSE_SYNC=0` in `autodeploy.env` turns that off. `.env`, the Caddy sites, the
 systemd units and `legi-sync` still go through `deploy/install.sh`. This stack publishes `:main` on every merge to `main` (build.yaml has no release channel),
-so the timer deploys each merged pull request; `LEGI_IMAGE_TAG=X.Y.Z` in `.env` pins the host instead.
+so the timer deploys each merged pull request; `ALEX_MCP_IMAGE_TAG=X.Y.Z` in `.env` pins the host instead.
 
 ```bash
 systemctl start legi-autodeploy.service                         # deploy now, without waiting for the tick
 journalctl -u legi-autodeploy.service -f                        # follow a run
 DRY_RUN=1 /usr/local/sbin/legi-autodeploy                       # pull and report, change nothing
-echo 'ENABLED=0' >> /opt/legi/autodeploy.env                    # kill switch, no unit change
+echo 'ENABLED=0' >> /opt/alex/alex_mcp/autodeploy.env                    # kill switch, no unit change
 systemctl disable --now legi-autodeploy.timer                   # stop checking entirely
 ```
 
 ## Operations
 
 ```bash
-cd /opt/legi
+cd /opt/alex/alex_mcp
 docker compose ps
 docker compose logs -f api
 docker compose exec db psql -U legi legi
@@ -174,7 +178,7 @@ API contracts: `https://api.legi.e-actes.app/swagger-ui.html` — the spec selec
 swagger (served from `/legifrance-v2.json`, operations under `/legifrance`; implemented operations answer
 like the live PISTE API, the others 501 until implemented) and the JUDILIBRE contract of the Cour de
 cassation (served from `/judilibre.json`; operations under `/judilibre`, proxied to the live JUDILIBRE API
-on PISTE — the app credentials live in `/opt/legi/.env`, `LEGI_JUDILIBRE_CLIENT_ID/SECRET`; without them
+on PISTE — the app credentials live in `/opt/alex/alex_mcp/.env`, `ALEX_MCP_JUDILIBRE_CLIENT_ID/SECRET`; without them
 the proxy answers 502).
 
 Health: `https://api.legi.e-actes.app/healthz/readiness` (api + Postgres + Elasticsearch),
@@ -184,7 +188,7 @@ MCP server: `https://mcp.e-actes.app/mcp` (also `https://legi.e-actes.app/mcp` a
 `https://api.legi.e-actes.app/mcp`) — it lives in the api container (`fr.alex_app.mcp.mcp`), the edge only
 routes `/mcp*` to `mcp-api` (tools, clients and coverage in [docs/MCP.md](docs/MCP.md)). `POST /mcp` is
 authorized by **e-actes.app account tokens**: DPoP-bound ES256 access tokens issued by
-`https://api.e-actes.app` (`LEGI_AUTH_ISSUER`, JWKS at `<issuer>/.well-known/jwks.json`), resource
+`https://api.e-actes.app` (`ALEX_MCP_AUTH_ISSUER`, JWKS at `<issuer>/.well-known/jwks.json`), resource
 `https://mcp.e-actes.app`, scope `mcp:tools`, roles `CUSTOMER`/`FREEBIE` — verified offline by
 `fr.alex_app.mcp.auth` (e-actes.app/DESIGN.md §2); anonymous calls get `401` + a `DPoP` challenge, only the
 `GET /mcp` card is public. Its JUDILIBRE answers are cached in-process 1 day (saves the PISTE quota).
@@ -197,5 +201,5 @@ never the query, never the token).
 rm /opt/pianoml/edge/caddy/sites/mcp.caddy
 docker exec pianoml-edge-caddy-1 caddy validate --config /etc/caddy/Caddyfile \
   && docker exec pianoml-edge-caddy-1 caddy reload --config /etc/caddy/Caddyfile
-cd /opt/legi && docker compose down      # data stays in /opt/legi/data
+cd /opt/alex/alex_mcp && docker compose down      # data stays in /opt/alex/alex_mcp/data
 ```

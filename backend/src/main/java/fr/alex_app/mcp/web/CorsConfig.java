@@ -10,7 +10,7 @@ class CorsConfig implements WebMvcConfigurer {
 
     private final String[] origins;
 
-    CorsConfig(@Value("${legi.cors-origins}") String[] origins) {
+    CorsConfig(@Value("${alex.alex_mcp.cors-origins}") String[] origins) {
         this.origins = origins;
     }
 

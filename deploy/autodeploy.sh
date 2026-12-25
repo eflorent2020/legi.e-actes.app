@@ -5,7 +5,7 @@
 #   systemctl start legi-autodeploy.service        # deploy now
 #   journalctl -u legi-autodeploy.service -f       # follow a run
 #   DRY_RUN=1 /usr/local/sbin/legi-autodeploy      # pull and report, change nothing running
-#   echo 'ENABLED=0' >> /opt/legi/autodeploy.env   # kill switch, no unit change needed
+#   echo 'ENABLED=0' >> /opt/alex/alex_mcp/autodeploy.env   # kill switch, no unit change needed
 #
 # It moves the images and the two compose files that go with them: docker-compose.yml and
 # docker-compose.prod.yml are fetched at the commit the api image was built from (its
@@ -16,7 +16,7 @@
 set -Euo pipefail
 
 STACK=legi
-DIR=${AUTODEPLOY_DIR:-/opt/legi}
+DIR=${AUTODEPLOY_DIR:-/opt/alex/alex_mcp}
 SERVICES=${AUTODEPLOY_SERVICES:-api web}      # only what CI publishes; never the database
 HEALTH=${AUTODEPLOY_HEALTH:-docker compose exec -T api curl -fsS http://127.0.0.1:8080/healthz/readiness}
 WAIT=${AUTODEPLOY_WAIT:-300}                  # seconds a recreated service has to become healthy

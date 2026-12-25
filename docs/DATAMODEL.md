@@ -19,7 +19,7 @@ son propre utilisateur, et n'est pas gérée ici).
 | `public` | vide, gardé | — |
 
 Le `search_path` des connexions est `alex_mcp_legi, alex_mcp` (`spring.datasource.hikari.data-source-properties.currentSchema`,
-quel que soit `LEGI_DB_URL`) ; Flyway crée les trois schémas et garde son historique dans `alex_mcp`. Les noms
+quel que soit `ALEX_MCP_DB_URL`) ; Flyway crée les trois schémas et garde son historique dans `alex_mcp`. Les noms
 sont dans `fr.alex_app.mcp.Schemas`. Réorganisation de décembre 2026 (l'ancien `public` et `judilibre`) :
 `deploy/oneshot/2026-12-reorg-schemas.sql`.
 
@@ -80,7 +80,7 @@ Search: the shared `<prefix>_decisions` index (titre, juridiction, solution, som
 
 `backend/src/main/java/fr/alex_app/mcp/importer/` (same image as the API, command mode):
 
-1. The `.tar.gz` is streamed (never extracted). Parser threads (`LEGI_IMPORT_THREADS`, default 4) turn each
+1. The `.tar.gz` is streamed (never extracted). Parser threads (`ALEX_MCP_IMPORT_THREADS`, default 4) turn each
    document into rows; one writer thread sends them with `COPY` (8 MB batches).
 2. **Full**: one transaction: empty the dataset's tables (`TRUNCATE` for LEGI; `decision`/`decision_lien` for
    CAPP), drop their secondary indexes, `COPY` into them, recreate the indexes, commit, `ANALYZE`. The API
@@ -99,7 +99,7 @@ Commands (`docker compose run --rm importer <command>`): `sync [legi|capp]…` (
 every named dataset — by default all of them — full dump if none was imported yet, then the deltas newer than
 its last imported archive, then Elasticsearch; a failing dataset does not stop the others but fails the
 command), `import <archive>…`, `reimport [legi|capp]…` (fresh full re-import from the archives on disk, see
-DEPLOY.md), `reindex`, `search-sync`. Archives are kept in `$LEGI_DATA_DIR/dila/` to replay.
+DEPLOY.md), `reindex`, `search-sync`. Archives are kept in `$ALEX_MCP_DATA_DIR/dila/` to replay.
 A rebuild reads Postgres in keyset chunks of 5000 and records each acknowledged chunk in `search_rebuild`
 (`kind`, `index_name`, `started_at`, `last_key`, `docs`, `status`): an interrupted rebuild resumes in the same
 index. `search_outbox.enqueued_at` defaults to `clock_timestamp()` (time of the write, not of its transaction).

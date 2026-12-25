@@ -4,7 +4,7 @@ import java.nio.file.Path;
 
 /**
  * Réglages de l'importeur JUDILIBRE (docs/JUDILIBRE-importer-plan.md, tableau des défauts ; application.yml,
- * {@code legi.judilibre.import.*}).
+ * {@code alex.alex_mcp.judilibre.import.*}).
  *
  * @param rps              débit maximal de l'importeur, appels par seconde (16/s restent au proxy)
  * @param concurrency      requêtes /scan simultanées

@@ -17,7 +17,7 @@ import co.elastic.clients.elasticsearch.ElasticsearchClient;
 import tools.jackson.databind.ObjectMapper;
 
 /**
- * The service mode of the API (not of the importer): LEGI_JUDILIBRE_BACKEND, the local copy, the shadow
+ * The service mode of the API (not of the importer): ALEX_MCP_JUDILIBRE_BACKEND, the local copy, the shadow
  * comparison and the router the MCP tools and the REST proxy use (docs/JUDILIBRE-importer.md §11).
  */
 @Configuration
@@ -33,15 +33,15 @@ public class JudilibreModeConfig {
 
     @Bean
     LocalJudilibreSource localJudilibreSource(ElasticsearchClient es, JdbcTemplate jdbc, ObjectMapper json,
-            @Value("${legi.search.prefix:legi}") String prefix) {
+            @Value("${alex.alex_mcp.search.prefix:legi}") String prefix) {
         return new LocalJudilibreSource(es, jdbc, json, prefix, Clock.systemUTC());
     }
 
     @Bean(destroyMethod = "")
     Routing judilibreRouting(LocalJudilibreSource local, JdbcTemplate jdbc, ObjectMapper json,
-            @Value("${legi.judilibre.backend:live}") String backend, @Value("${legi.judilibre.index:false}") boolean index,
-            @Value("${legi.judilibre.max-staleness:48h}") Duration maxStaleness,
-            @Value("${legi.judilibre.shadow.threads:2}") int threads, @Value("${legi.judilibre.shadow.queue:1000}") int queue) {
+            @Value("${alex.alex_mcp.judilibre.backend:live}") String backend, @Value("${alex.alex_mcp.judilibre.index:false}") boolean index,
+            @Value("${alex.alex_mcp.judilibre.max-staleness:48h}") Duration maxStaleness,
+            @Value("${alex.alex_mcp.judilibre.shadow.threads:2}") int threads, @Value("${alex.alex_mcp.judilibre.shadow.queue:1000}") int queue) {
         JudilibreBackend mode = JudilibreBackend.parse(backend, index);
         CopyFreshness freshness = new CopyFreshness(jdbc, maxStaleness, Clock.systemUTC());
         ShadowComparator shadow = mode == JudilibreBackend.SHADOW

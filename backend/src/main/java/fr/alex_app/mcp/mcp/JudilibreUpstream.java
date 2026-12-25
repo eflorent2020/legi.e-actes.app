@@ -26,7 +26,7 @@ import tools.jackson.databind.ObjectMapper;
 
 /**
  * Appels sortants du serveur MCP vers l'API JUDILIBRE en production sur PISTE : mêmes URL et jeton OAuth
- * que le proxy web ({@link PisteAuth}, propriétés legi.judilibre.*), mais en interne au processus — le
+ * que le proxy web ({@link PisteAuth}, propriétés alex.alex_mcp.judilibre.*), mais en interne au processus — le
  * serveur MCP ne se rappelle pas lui-même. Les réponses (des GET, seules opérations du contrat) sont
  * cachées 1 jour, au plus 5000 : chaque réponse servie par le cache évite un appel au quota PISTE de
  * l'application, partagé avec les clients de l'API.
@@ -85,10 +85,10 @@ public class JudilibreUpstream implements fr.alex_app.mcp.judilibre.JudilibreSou
 
     @Autowired
     public JudilibreUpstream(ObjectMapper mapper,
-            @Value("${legi.judilibre.url:https://api.piste.gouv.fr/cassation/judilibre/v1.0}") String upstream,
-            @Value("${legi.piste.oauth-url:https://oauth.piste.gouv.fr/api/oauth/token}") String oauthUrl,
-            @Value("${legi.judilibre.client-id:}") String clientId,
-            @Value("${legi.judilibre.client-secret:}") String clientSecret) {
+            @Value("${alex.alex_mcp.judilibre.url:https://api.piste.gouv.fr/cassation/judilibre/v1.0}") String upstream,
+            @Value("${alex.alex_mcp.piste.oauth-url:https://oauth.piste.gouv.fr/api/oauth/token}") String oauthUrl,
+            @Value("${alex.alex_mcp.judilibre.client-id:}") String clientId,
+            @Value("${alex.alex_mcp.judilibre.client-secret:}") String clientSecret) {
         this(mapper, upstream, oauthUrl, clientId, clientSecret, Clock.systemUTC());
     }
 
@@ -143,7 +143,7 @@ public class JudilibreUpstream implements fr.alex_app.mcp.judilibre.JudilibreSou
             throw new UpstreamException("Judilibre : appel interrompu.");
         } catch (IOException e) {
             throw new UpstreamException(credsMissing(e)
-                    ? "Judilibre : les identifiants PISTE de ce serveur sont absents (LEGI_JUDILIBRE_CLIENT_ID/SECRET) : l'API JUDILIBRE n'est pas accessible pour l'instant — ne pas réessayer."
+                    ? "Judilibre : les identifiants PISTE de ce serveur sont absents (ALEX_MCP_JUDILIBRE_CLIENT_ID/SECRET) : l'API JUDILIBRE n'est pas accessible pour l'instant — ne pas réessayer."
                     : "Judilibre : impossible d'obtenir le jeton PISTE (" + e.getMessage() + ").");
         }
     }

@@ -37,7 +37,7 @@ The server name advertised in `initialize` (`serverInfo`) is **`mcp-e-actes`**. 
 
 A `501` never means “not found”: the operation is part of the served contract but is not implemented yet;
 the error text tells the assistant which tool to use instead, and it never retries. Without
-`LEGI_JUDILIBRE_CLIENT_ID/SECRET`, the Judilibre tools answer the same kind of readable error.
+`ALEX_MCP_JUDILIBRE_CLIENT_ID/SECRET`, the Judilibre tools answer the same kind of readable error.
 
 ## Authorization (e-actes.app accounts)
 
@@ -60,9 +60,9 @@ The contract is [`e-actes.app/DESIGN.md`](https://github.com/eflorent2020/e-acte
    `403` `error="insufficient_scope"`.
 
 Implementation: [`backend/src/main/java/fr/alex_app/mcp/auth/`](../backend/src/main/java/fr/alex_app/mcp/auth/)
-(`McpAuthFilter` on `POST /mcp`, Nimbus JOSE for the cryptography). Configuration `legi.auth.*`
-(`LEGI_AUTH_ISSUER`, `LEGI_AUTH_JWKS_URL`, `LEGI_AUTH_RESOURCE`, `LEGI_AUTH_SCOPE`, `LEGI_AUTH_CLIENT_ID`,
-`LEGI_AUTH_ROLES`, `LEGI_AUTH_PROTECT`); the defaults are the production values. Tokens live 5 min: the
+(`McpAuthFilter` on `POST /mcp`, Nimbus JOSE for the cryptography). Configuration `alex.alex_mcp.auth.*`
+(`ALEX_MCP_AUTH_ISSUER`, `ALEX_MCP_AUTH_JWKS_URL`, `ALEX_MCP_AUTH_RESOURCE`, `ALEX_MCP_AUTH_SCOPE`, `ALEX_MCP_AUTH_CLIENT_ID`,
+`ALEX_MCP_AUTH_ROLES`, `ALEX_MCP_AUTH_PROTECT`); the defaults are the production values. Tokens live 5 min: the
 client refreshes them with its refresh token, the server needs no revocation check. Logs and quotas use
 `sub` (the account) and `sid` (the device) — never the token or the proof.
 
@@ -80,7 +80,7 @@ signed per request and never reused.
 **MCP assistants** (Claude Code, hence Claudian in Obsidian, whatever model it runs; any MCP client with a preset
 client id, PKCE and a loopback callback) use the OAuth client `eactes-assistant`: the assistant signs in itself
 (`/mcp`, browser, consent on `https://www.e-actes.app/autoriser`) and gets **bearer** tokens for this server only
-(no `cnf`, no proof; `legi.auth.bearer-client-ids`, `LEGI_AUTH_BEARER_CLIENT_IDS`, default `eactes-assistant`, empty =
+(no `cnf`, no proof; `alex.alex_mcp.auth.bearer-client-ids`, `ALEX_MCP_AUTH_BEARER_CLIENT_IDS`, default `eactes-assistant`, empty =
 DPoP only). A token bound to a key is never accepted as bearer, and the desktop app keeps DPoP. The Obsidian plugin
 writes this entry in the vault's `.mcp.json`:
 
@@ -108,7 +108,7 @@ Without credentials the server answers `401` and the challenge above; `GET /mcp`
   `Tool` to `LegifranceTools` / `JudilibreTools`, whose parameters are declared once (`Params`: JSON
   schema for the assistant *and* validation of what comes back), and whose answers are formatted in
   French by pure functions (tests).
-- **Source**: the tools read JUDILIBRE through the mode's router (`LEGI_JUDILIBRE_BACKEND`, live by default,
+- **Source**: the tools read JUDILIBRE through the mode's router (`ALEX_MCP_JUDILIBRE_BACKEND`, live by default,
   see DEPLOY.md); each answer ends with a « Source : JUDILIBRE en direct » or « Source : copie locale du … »
   line.
 - **Quota**: `JudilibreUpstream` caches the upstream answers 1 day (LRU, 5000 entries, in-process) —

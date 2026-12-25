@@ -55,10 +55,10 @@ class McpApplicationTests {
 
     @DynamicPropertySource
     static void judilibreUpstream(DynamicPropertyRegistry registry) {
-        registry.add("legi.judilibre.url", PISTE::url);
-        registry.add("legi.piste.oauth-url", PISTE::oauthUrl);
-        registry.add("legi.judilibre.client-id", () -> "fake-id");
-        registry.add("legi.judilibre.client-secret", () -> "fake-secret");
+        registry.add("alex.alex_mcp.judilibre.url", PISTE::url);
+        registry.add("alex.alex_mcp.piste.oauth-url", PISTE::oauthUrl);
+        registry.add("alex.alex_mcp.judilibre.client-id", () -> "fake-id");
+        registry.add("alex.alex_mcp.judilibre.client-secret", () -> "fake-secret");
     }
 
     @BeforeEach
