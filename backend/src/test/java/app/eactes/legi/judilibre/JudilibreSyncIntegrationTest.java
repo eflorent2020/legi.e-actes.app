@@ -114,7 +114,7 @@ class JudilibreSyncIntegrationTest {
         assertThat(tables.apply("public")).isEmpty();
         assertThat(jdbc.queryForList("SELECT viewname FROM pg_views WHERE schemaname = 'alex_mcp_legi'", String.class))
                 .containsExactlyInAnyOrder("texte_courant", "article_courant", "section_courante");
-        assertThat(jdbc.queryForObject("SHOW search_path", String.class)).isEqualTo("alex_mcp_legi, alex_mcp");
+        assertThat(jdbc.queryForObject("SHOW search_path", String.class)).isEqualTo(app.eactes.legi.Schemas.SEARCH_PATH);
     }
 
     @Test
