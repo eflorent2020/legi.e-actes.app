@@ -41,7 +41,7 @@ the error text tells the assistant which tool to use instead, and it never retri
 ## Authorization (e-actes.app accounts)
 
 The contract is [`e-actes.app/DESIGN.md`](https://github.com/eflorent2020/e-actes.app/blob/main/DESIGN.md)
-(§2, “A service: checking authorization”); the API `api.e-actes.app` is the identity provider. On every
+(§2, “A service: checking authorization”); the API `api.alex-app.fr` is the identity provider. On every
 `POST /mcp`, in this order — any failure is a `401` with
 `WWW-Authenticate: DPoP error="invalid_token", algs="ES256"` (no detail on which check failed):
 
