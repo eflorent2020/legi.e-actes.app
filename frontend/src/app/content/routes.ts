@@ -12,7 +12,7 @@
  *   /mentions-legales /confidentialite /accessibilite
  */
 
-export const SITE_URL = 'https://mcp.e-actes.app';
+export const SITE_URL = 'https://mcp.alex-app.fr';
 
 export const ROUTES = {
   accueil: '/',

@@ -9,7 +9,7 @@ This script plays both sides against the built image, with real signatures (cryp
       public JWKS at /.well-known/jwks.json until killed. Point the API at it with ALEX_MCP_AUTH_JWKS_URL.
 
   mcp_token.py call --state state.json --issuer http://127.0.0.1:18090 --htu http://127.0.0.1:18090/mcp
-      Print two lines: a fresh access token (aud https://mcp.e-actes.app, scope mcp:tools, roles
+      Print two lines: a fresh access token (aud https://mcp.alex-app.fr, scope mcp:tools, roles
       USER+CUSTOMER, cnf.jkt bound to the device key) and the DPoP proof for that POST (htm, htu, ath,
       unique jti) — the two headers of an authorized call.
 
@@ -27,7 +27,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from cryptography.hazmat.primitives import hashes, serialization
 from cryptography.hazmat.primitives.asymmetric import ec, utils
 
-RESOURCE = "https://mcp.e-actes.app"
+RESOURCE = "https://mcp.alex-app.fr"
 SCOPE = "mcp:tools"
 CLIENT_ID = "eactes-desktop"
 

@@ -46,7 +46,7 @@ class SpecController {
             }
         }
         ObjectNode info = (ObjectNode) root.path("info");
-        info.put("description", "Légifrance-compatible API served by mcp.e-actes.app from the DILA open data. "
+        info.put("description", "Légifrance-compatible API served by mcp.alex-app.fr from the DILA open data. "
                 + "Every operation lives under the /legifrance prefix (POST /legifrance/consult/getArticle…); "
                 + "implemented operations answer like the live PISTE API, the others 501 Not Implemented until "
                 + "implemented. " + info.path("description").asString(""));
@@ -74,7 +74,7 @@ class SpecController {
             }
         }
         ObjectNode info = (ObjectNode) root.path("info");
-        info.put("description", "JUDILIBRE-compatible API served by mcp.e-actes.app: a mirror of the Cour de "
+        info.put("description", "JUDILIBRE-compatible API served by mcp.alex-app.fr: a mirror of the Cour de "
                 + "cassation contract, endpoints under /judilibre, proxied to the live JUDILIBRE API on PISTE "
                 + "(no authentication on our side). " + info.path("description").asString(""));
         return mapper.writeValueAsBytes(root);

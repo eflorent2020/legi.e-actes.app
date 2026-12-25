@@ -1,11 +1,10 @@
-# mcp.e-actes.app
+# mcp.alex-app.fr
 
-The product is **mcp.e-actes.app**: the public site and the MCP server live at
-https://mcp.e-actes.app. **The API host is unchanged** — https://api.legi.e-actes.app serves every API path
+The product is **mcp.alex-app.fr**: the public site and the MCP server live at
+https://mcp.alex-app.fr. **The API host is unchanged** — https://api.legi.e-actes.app serves every API path
 (`/swagger-ui.html`, `/legifrance-v2.json`, `/judilibre.json`, `/healthz/readiness`, `/mcp`). The former
-*Légi* address https://legi.e-actes.app is no longer the address of the service: it only answers with a 301
-redirect to the new site, except `/mcp*`, which keeps being served there. The repository, the `LEGI_*`
-environment variables and the `legi.*` configuration keys keep their names.
+addresses https://mcp.e-actes.app and https://legi.e-actes.app are no longer served (moved without redirect,
+v0.10.0). Variables are `ALEX_MCP_*`, configuration keys `alex.alex_mcp.*`; the repository keeps its name.
 
 Goal: serve the same API as Légifrance
 (PISTE swagger 2.4.2, vendored in [`backend/src/main/resources/openapi/`](backend/src/main/resources/openapi/README.md))
@@ -14,8 +13,8 @@ plus incremental `LEGI_*.tar.gz` deltas, the latter handy for tests).
 
 | Directory | What |
 |---|---|
-| [`backend/`](backend/) | API + MCP server (e-actes DPoP authorization), Spring Boot 4.2 / Java 25 → https://api.legi.e-actes.app, https://mcp.e-actes.app/mcp |
-| [`frontend/`](frontend/) | web client, Angular 22 (static build served by Caddy) → https://mcp.e-actes.app |
+| [`backend/`](backend/) | API + MCP server (e-actes DPoP authorization), Spring Boot 4.2 / Java 25 → https://api.legi.e-actes.app, https://mcp.alex-app.fr/mcp |
+| [`frontend/`](frontend/) | web client, Angular 22 (static build served by Caddy) → https://mcp.alex-app.fr |
 | [`deploy/`](deploy/) | edge Caddy site file, systemd nightly sync, host install script |
 | [`docs/`](docs/) | [data model and import pipeline](docs/DATAMODEL.md), [MCP server](docs/MCP.md) |
 | [`scripts/`](scripts/) | CI image smoke test |
@@ -24,12 +23,11 @@ plus incremental `LEGI_*.tar.gz` deltas, the latter handy for tests).
 ```
 Internet ─443─► edge Caddy (shared, /opt/pianoml/edge; TLS + Let's Encrypt)
                   │ sites/mcp.caddy
-                  ├─ mcp.e-actes.app       → mcp-web:8080  (Caddy, Angular static + /config.json)
+                  ├─ mcp.alex-app.fr       → mcp-web:8080  (Caddy, Angular static + /config.json)
                   │    └─ /mcp*            → mcp-api:8080  (the MCP server lives in the API)
-                  ├─ api.legi.e-actes.app  → mcp-api:8080  (Spring Boot, /mcp too)
-                  │                           ├─ db  postgres:19   (private network)
-                  │                           └─ es  elasticsearch:9.5 (private network)
-                  └─ legi.e-actes.app      → 301 → mcp.e-actes.app  (old address; /mcp* → mcp-api:8080)
+                  └─ api.legi.e-actes.app  → mcp-api:8080  (Spring Boot, /mcp too)
+                                              ├─ db  postgres:19   (private network)
+                                              └─ es  elasticsearch:9.5 (private network)
 ```
 
 The API serves the Légifrance contract under the `/legifrance` prefix (`POST /legifrance/consult/getArticle`,
@@ -48,10 +46,10 @@ The data comes from the DILA LEGI archives through the importer (same image,
 `docker compose run --rm importer sync`, nightly on the server): see [docs/DATAMODEL.md](docs/DATAMODEL.md).
 
 An MCP server lives in the API itself (`fr.alex_app.mcp.mcp`, JSON-RPC 2.0 over `POST /mcp`), advertised at
-https://mcp.e-actes.app/mcp: 7 French-law tools for AI assistants — `legifrance_consulter` /
+https://mcp.alex-app.fr/mcp: 7 French-law tools for AI assistants — `legifrance_consulter` /
 `legifrance_rechercher` and the Judilibre suite — answering formatted French text from the same services as
 the REST API. Calls are authorized by **e-actes.app account tokens**: DPoP-bound ES256 access tokens
-(`Authorization: DPoP <token>` + a `DPoP` proof per request, resource `https://mcp.e-actes.app`, scope
+(`Authorization: DPoP <token>` + a `DPoP` proof per request, resource `https://mcp.alex-app.fr`, scope
 `mcp:tools`, roles `CUSTOMER`/`FREEBIE`), verified offline against the issuer's JWKS — the contract is
 `e-actes.app/DESIGN.md` §2, the implementation `fr.alex_app.mcp.auth`, the details [docs/MCP.md](docs/MCP.md).
 Only the `GET /mcp` card is public.

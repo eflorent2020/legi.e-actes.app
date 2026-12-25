@@ -1,6 +1,6 @@
 # Hourly: resumes an unfinished JUDILIBRE full import (a no-op once it is done).
 [Unit]
-Description=mcp.e-actes.app: hourly resume of the JUDILIBRE full import
+Description=mcp.alex-app.fr: hourly resume of the JUDILIBRE full import
 
 [Timer]
 OnCalendar=hourly

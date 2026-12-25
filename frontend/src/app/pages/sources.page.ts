@@ -19,14 +19,14 @@ const SOURCE_ICONS: Record<string, string> = {
 };
 
 export const routeMeta: RouteMeta = {
-  title: 'Sources juridiques · DILA, Cour de cassation, JUDILIBRE — mcp.e-actes.app',
+  title: 'Sources juridiques · DILA, Cour de cassation, JUDILIBRE — mcp.alex-app.fr',
   meta: [
     {
       name: 'description',
       content:
         'Ce que votre assistant peut lire : les codes et lois de Légifrance à toute date, la jurisprudence de Judilibre, les arrêts sélectionnés par la Cour de cassation. Couverture, mise à jour et limites de chaque source.',
     },
-    { property: 'og:title', content: 'Sources juridiques — mcp.e-actes.app' },
+    { property: 'og:title', content: 'Sources juridiques — mcp.alex-app.fr' },
     {
       property: 'og:description',
       content:
@@ -39,7 +39,7 @@ export const routeMeta: RouteMeta = {
   jsonLd: {
     '@context': 'https://schema.org',
     '@type': 'ItemList',
-    name: 'Sources juridiques servies par mcp.e-actes.app',
+    name: 'Sources juridiques servies par mcp.alex-app.fr',
     url: `${SITE_URL}${ROUTES.sources}`,
     numberOfItems: DATASETS.length,
     itemListElement: DATASETS.map((dataset, position) => ({
@@ -347,7 +347,7 @@ export const routeMeta: RouteMeta = {
 })
 export default class SourcesPage {
   protected readonly ROUTES = ROUTES;
-  protected readonly writeHref = mailHref('mcp.e-actes.app — Nous écrire');
+  protected readonly writeHref = mailHref('mcp.alex-app.fr — Nous écrire');
 
   protected readonly chips = [
     'Légifrance',

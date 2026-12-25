@@ -2,10 +2,10 @@ import { ROUTES } from './routes';
 
 /** La marque, les liens, les coordonnées : tout ce qui se change au lancement. */
 export const SITE = {
-  name: 'mcp.e-actes.app',
-  legalName: 'mcp.e-actes.app par e-actes',
+  name: 'mcp.alex-app.fr',
+  legalName: 'mcp.alex-app.fr par e-actes',
   baseline: 'Le droit français, lu à la source par votre assistant.',
-  domain: 'mcp.e-actes.app',
+  domain: 'mcp.alex-app.fr',
   description:
     'Le serveur MCP d’e-actes.app : votre assistant IA lit les codes, les lois et la jurisprudence à la source, dans leur version applicable, et cite ce qu’il a lu. Pour les avocats, depuis e-actes.app ou depuis tout assistant compatible.',
 } as const;
@@ -29,14 +29,14 @@ export const HOST = {
   address: '8, rue de la Ville-l’Évêque, 75008 Paris, France',
 } as const;
 
-/** Les URL du service : le site est sur `mcp.e-actes.app`, l'API reste sur `api.legi.e-actes.app`. */
+/** Les URL du service : le site est sur `mcp.alex-app.fr`, l'API reste sur `api.legi.e-actes.app`. */
 export const LINKS = {
   api: 'https://api.legi.e-actes.app',
   legifranceContract: 'https://api.legi.e-actes.app/legifrance-v2.json',
   judilibreContract: 'https://api.legi.e-actes.app/judilibre.json',
-  mcp: 'https://mcp.e-actes.app/mcp',
+  mcp: 'https://mcp.alex-app.fr/mcp',
   readiness: '/healthz/readiness',
-  app: 'https://mcp.e-actes.app/app',
+  app: 'https://mcp.alex-app.fr/app',
   code: 'https://github.com/eflorent2020/legi.e-actes.app',
   /** Le plugin Obsidian pour cabinets d’avocats, qui branche son assistant sur ce serveur. */
   eactes: 'https://www.e-actes.app',

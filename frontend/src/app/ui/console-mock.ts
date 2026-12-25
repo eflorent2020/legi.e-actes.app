@@ -74,7 +74,7 @@ const RESULTS: Record<Tab, { query: string; meta: string; results: Result[]; foo
         ids: ['texte', 'référence', 'date'],
       },
     ],
-    foot: 'mcp.e-actes.app/mcp · compte e-actes.app',
+    foot: 'mcp.alex-app.fr/mcp · compte e-actes.app',
   },
 };
 
@@ -90,7 +90,7 @@ const RESULTS: Record<Tab, { query: string; meta: string; results: Result[]; foo
     <div class="console">
       <div class="console__bar">
         <span class="console__dots" aria-hidden="true"><i></i><i></i><i></i></span>
-        <span class="console__url">mcp.e-actes.app · application &amp; API</span>
+        <span class="console__url">mcp.alex-app.fr · application &amp; API</span>
       </div>
 
       <div class="console__tabs" role="tablist" aria-label="Usages illustrés">

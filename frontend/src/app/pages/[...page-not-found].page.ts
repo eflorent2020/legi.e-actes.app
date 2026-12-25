@@ -7,7 +7,7 @@ import { mailHref, parseLink } from '../ui/link';
 import { ROUTES } from '../content/routes';
 
 export const routeMeta: RouteMeta = {
-  title: 'Page introuvable — mcp.e-actes.app',
+  title: 'Page introuvable — mcp.alex-app.fr',
   meta: [
     { name: 'robots', content: 'noindex, follow' },
     { property: 'og:title', content: 'Page introuvable' },
@@ -114,7 +114,7 @@ export const routeMeta: RouteMeta = {
 })
 export default class PageIntrouvablePage {
   protected readonly ROUTES = ROUTES;
-  protected readonly brokenHref = mailHref('mcp.e-actes.app — Lien cassé');
+  protected readonly brokenHref = mailHref('mcp.alex-app.fr — Lien cassé');
 
   protected readonly links = [
     { label: 'Le serveur MCP, sept outils', to: `${ROUTES.fonctionnalites}#mcp`, icon: 'spark' },

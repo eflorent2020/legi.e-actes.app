@@ -12,7 +12,7 @@ import { fileURLToPath } from 'node:url';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const site = join(root, 'dist/analog/public');
-const SITE_URL = 'https://mcp.e-actes.app';
+const SITE_URL = 'https://mcp.alex-app.fr';
 const failures = [];
 
 if (!existsSync(site)) {

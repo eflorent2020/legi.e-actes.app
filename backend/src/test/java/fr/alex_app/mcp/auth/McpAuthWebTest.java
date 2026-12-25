@@ -57,14 +57,14 @@ class McpAuthWebTest {
     static void issuer(DynamicPropertyRegistry registry) {
         registry.add("alex.alex_mcp.auth.jwks-url", JWKS::url);
         registry.add("alex.alex_mcp.auth.protect", () -> "/mcp,/judilibre-copie/*");
-        registry.add("alex.alex_mcp.cors-origins", () -> "https://mcp.e-actes.app");
+        registry.add("alex.alex_mcp.cors-origins", () -> "https://mcp.alex-app.fr");
     }
 
     /** La requête vue de l'extérieur (l'edge Caddy) : c'est l'URL que les preuves DPoP nomment en {@code htu}. */
     private static RequestPostProcessor external() {
         return request -> {
             request.setScheme("https");
-            request.setServerName("mcp.e-actes.app");
+            request.setServerName("mcp.alex-app.fr");
             request.setServerPort(443);
             return request;
         };
@@ -111,7 +111,7 @@ class McpAuthWebTest {
                 .andExpect(status().isUnauthorized())
                 .andExpect(jsonPath("$.error").value("invalid_token"));
         // le prévol CORS reste libre
-        mvc.perform(options("/judilibre-copie/status").header("Origin", "https://mcp.e-actes.app")
+        mvc.perform(options("/judilibre-copie/status").header("Origin", "https://mcp.alex-app.fr")
                         .header("Access-Control-Request-Method", "GET"))
                 .andExpect(status().is(org.hamcrest.Matchers.not(401)));
     }
@@ -162,7 +162,7 @@ class McpAuthWebTest {
 
     @Test
     void corsPreflightPassesWithoutCredentials() throws Exception {
-        mvc.perform(options("/mcp").header("Origin", "https://mcp.e-actes.app")
+        mvc.perform(options("/mcp").header("Origin", "https://mcp.alex-app.fr")
                         .header("Access-Control-Request-Method", "POST")
                         .header("Access-Control-Request-Headers", "authorization,dpop,content-type"))
                 .andExpect(status().isOk())

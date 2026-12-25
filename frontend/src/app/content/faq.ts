@@ -23,14 +23,14 @@ export const HOME_FAQ = [
   },
   {
     q: 'Quel lien avec e-actes.app ?',
-    a: 'mcp.e-actes.app est la source juridique d’e-actes.app, le plugin Obsidian pour cabinets d’avocats. Dans e-actes.app, l’assistant critique vos conclusions ou cherche la jurisprudence sur une copie anonymisée du dossier, et lit le droit ici. Vous pouvez aussi utiliser le serveur seul, avec votre assistant habituel.',
+    a: 'mcp.alex-app.fr est la source juridique d’e-actes.app, le plugin Obsidian pour cabinets d’avocats. Dans e-actes.app, l’assistant critique vos conclusions ou cherche la jurisprudence sur une copie anonymisée du dossier, et lit le droit ici. Vous pouvez aussi utiliser le serveur seul, avec votre assistant habituel.',
   },
 ] as const;
 
 export const TECH_FAQ = [
   {
     q: 'Comment brancher mon assistant ?',
-    a: 'En déclarant l’adresse https://mcp.e-actes.app/mcp dans la configuration des serveurs MCP de votre assistant, avec votre compte e-actes.app. Le guide « Connecter un assistant IA au droit français » donne la marche à suivre.',
+    a: 'En déclarant l’adresse https://mcp.alex-app.fr/mcp dans la configuration des serveurs MCP de votre assistant, avec votre compte e-actes.app. Le guide « Connecter un assistant IA au droit français » donne la marche à suivre.',
   },
   {
     q: 'Y a-t-il une API pour un logiciel ?',

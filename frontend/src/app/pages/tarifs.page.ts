@@ -17,25 +17,25 @@ type Period = 'monthly' | 'yearly';
 const OFFER_NAMES = PLANS.map((plan) => `${plan.name}${plan.monthly === 0 ? ' (gratuite)' : ''}`).join(', ');
 
 export const routeMeta: RouteMeta = {
-  title: 'Tarifs — offres et abonnements — mcp.e-actes.app',
+  title: 'Tarifs — offres et abonnements — mcp.alex-app.fr',
   meta: [
     {
       name: 'description',
       content:
         `Les offres : ${OFFER_NAMES}. Trois mois gratuits pour essayer, puis un abonnement par utilisateur. Ce que chacune inclut, quotas et questions de facturation.`,
     },
-    { property: 'og:title', content: 'Tarifs de mcp.e-actes.app' },
+    { property: 'og:title', content: 'Tarifs de mcp.alex-app.fr' },
     {
       property: 'og:description',
       content: 'Trois mois gratuits pour essayer sur vos propres questions, puis 12 € par mois et par utilisateur.',
     },
-    { property: 'og:url', content: 'https://mcp.e-actes.app/tarifs' },
+    { property: 'og:url', content: 'https://mcp.alex-app.fr/tarifs' },
   ],
   jsonLd: [
     {
       '@context': 'https://schema.org',
       '@type': 'Product',
-      name: 'mcp.e-actes.app',
+      name: 'mcp.alex-app.fr',
       description: 'API du droit français : textes consolidés, jurisprudence, serveur MCP.',
       offers: PLANS.filter((plan) => plan.monthly !== null).map((plan) => ({
         '@type': 'Offer',
@@ -43,7 +43,7 @@ export const routeMeta: RouteMeta = {
         price: plan.monthly as number,
         priceCurrency: 'EUR',
         category: 'Subscription',
-        url: `https://mcp.e-actes.app/tarifs#${plan.id}`,
+        url: `https://mcp.alex-app.fr/tarifs#${plan.id}`,
       })),
     },
     {
@@ -182,8 +182,8 @@ export default class TarifsPage {
   protected readonly plans = PLANS;
   protected readonly faq = BILLING_FAQ;
 
-  protected readonly volumeHref = mailHref('mcp.e-actes.app — Un volume particulier');
-  protected readonly accessHref = mailHref('mcp.e-actes.app — Demander un accès');
+  protected readonly volumeHref = mailHref('mcp.alex-app.fr — Un volume particulier');
+  protected readonly accessHref = mailHref('mcp.alex-app.fr — Demander un accès');
 
   protected readonly period = signal<Period>('monthly');
 

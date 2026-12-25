@@ -9,19 +9,18 @@ ES256 access tokens, verified offline — see below); only the `GET /mcp` card i
 
 | | |
 |---|---|
-| Endpoints | `https://mcp.e-actes.app/mcp` (edge route `/mcp*` → the API) and `https://api.legi.e-actes.app/mcp` |
+| Endpoints | `https://mcp.alex-app.fr/mcp` (edge route `/mcp*` → the API) and `https://api.legi.e-actes.app/mcp` |
 | Transport | MCP “Streamable HTTP”: JSON-RPC 2.0 over `POST`, plain JSON answers (no session, no SSE stream) |
 | Methods | `initialize`, `ping`, `tools/list`, `tools/call` (JSON-RPC batches accepted, notifications → `202`) |
 | Protocol versions | `2025-06-18`, `2025-03-26`, `2024-11-05` |
-| Authorization | `Authorization: DPoP <access token>` + `DPoP: <proof>` on every `POST` — e-actes.app tokens, resource `https://mcp.e-actes.app`, scope `mcp:tools`, roles `CUSTOMER` or `FREEBIE`; `Authorization: Bearer` only for client `eactes-assistant` (MCP assistants: Claude Code / Claudian) |
+| Authorization | `Authorization: DPoP <access token>` + `DPoP: <proof>` on every `POST` — e-actes.app tokens, resource `https://mcp.alex-app.fr`, scope `mcp:tools`, roles `CUSTOMER` or `FREEBIE`; `Authorization: Bearer` only for client `eactes-assistant` (MCP assistants: Claude Code / Claudian) |
 | Answers | French text formatted for an assistant (references, identifiers, long texts chunked with a `debut` cursor) |
 | Code | [`backend/src/main/java/fr/alex_app/mcp/mcp/`](../backend/src/main/java/fr/alex_app/mcp/mcp/) — port of the MCP server of the Obsidian plugin `e-actes` (`src/mcp/`) |
 
 `GET /mcp` answers `405` with a JSON card (name, tools, how to connect) instead of a stack of HTML.
 
-The server name advertised in `initialize` (`serverInfo`) is **`mcp-e-actes`**. The former public address
-`https://legi.e-actes.app/mcp` still answers — the old host only 301-redirects to `mcp.e-actes.app`, and
-`/mcp*` keeps being routed to the API in place — but it is no longer the address to publish.
+The server name advertised in `initialize` (`serverInfo`) is **`mcp-e-actes`**. The former public
+addresses (`https://legi.e-actes.app/mcp`, `https://mcp.e-actes.app/mcp`) are no longer served.
 
 ## Tools
 
@@ -51,7 +50,7 @@ The contract is [`e-actes.app/DESIGN.md`](https://github.com/eflorent2020/e-acte
    (`none`, `HS256`, embedded `jwk`/`jku`/`x5u` are ignored, never followed).
 3. Signature by the JWKS entry with that `kid` (`https://api.e-actes.app/.well-known/jwks.json`, cached
    ≤ 10 min; an unknown `kid` refetches at most once per minute — keys rotate daily and on API restarts).
-4. Claims: `iss` = the issuer, `aud` contains `https://mcp.e-actes.app`, `exp`/`nbf` within 60 s of skew,
+4. Claims: `iss` = the issuer, `aud` contains `https://mcp.alex-app.fr`, `exp`/`nbf` within 60 s of skew,
    `client_id` = `eactes-desktop`.
 5. The `DPoP` proof (exactly one header): `dpop+jwt` ES256 signed by a public P-256 key, `htm`/`htu` of this
    request as the client sees it behind Caddy, `iat` within ±60 s, `ath` = base64url(sha256(token)), a `jti`
@@ -71,7 +70,7 @@ client refreshes them with its refresh token, the server needs no revocation che
 A client must speak the desktop flow of `DESIGN.md` §1: authorize the account once in the system browser
 (`https://www.e-actes.app/autoriser`, PKCE + DPoP key), then send on **every** request
 `Authorization: DPoP <access token>` and a fresh `DPoP` proof (`htm=POST`,
-`htu=https://mcp.e-actes.app/mcp`, `ath`, unique `jti`). The reference client is the e-actes desktop app
+`htu=https://mcp.alex-app.fr/mcp`, `ath`, unique `jti`). The reference client is the e-actes desktop app
 (Java reference: `DesktopApp.java` in the API's tests).
 
 A static-header configuration (`.mcp.json` with a fixed `Authorization` header) **cannot** work: a DPoP proof is
@@ -89,7 +88,7 @@ writes this entry in the vault's `.mcp.json`:
   "mcpServers": {
     "e-actes": {
       "type": "http",
-      "url": "https://mcp.e-actes.app/mcp",
+      "url": "https://mcp.alex-app.fr/mcp",
       "oauth": {
         "clientId": "eactes-assistant",
         "scopes": "mcp:tools",
@@ -131,6 +130,6 @@ tokens and proofs against a fake issuer JWKS, every refusal of DESIGN.md §2. `s
 exercises the built image end to end with a fake issuer (`scripts/mcp_token.py`): an article imported from
 the fixtures answers through `legifrance_consulter` and `legifrance_rechercher` with a DPoP token, and an
 unauthenticated call is challenged. The e2e workflow checks the live `/mcp` gate on both hosts
-(`mcp.e-actes.app`, `api.legi.e-actes.app`) daily. Field-level parity of `/search` with the live PISTE API:
+(`mcp.alex-app.fr`, `api.legi.e-actes.app`) daily. Field-level parity of `/search` with the live PISTE API:
 `tools/piste/compare.py` against the recorded `search-*.json` references (ranking, totals and facet counts
 are index-specific — documented gaps; the deterministic anchors are the article-number searches).

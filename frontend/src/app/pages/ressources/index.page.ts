@@ -38,16 +38,16 @@ const MONTHS = [
 ];
 
 export const routeMeta: RouteMeta = {
-  title: 'Ressources — guides pour les avocats — mcp.e-actes.app',
+  title: 'Ressources — guides pour les avocats — mcp.alex-app.fr',
   meta: [
     {
       name: 'description',
       content:
         'Des guides pour faire travailler un assistant IA sur le droit français : le brancher, lui faire lire un article à la bonne date, lui faire chercher la jurisprudence.',
     },
-    { property: 'og:title', content: 'Ressources — mcp.e-actes.app' },
+    { property: 'og:title', content: 'Ressources — mcp.alex-app.fr' },
     { property: 'og:description', content: 'Guides pour faire lire le droit français à votre assistant IA.' },
-    { property: 'og:url', content: 'https://mcp.e-actes.app/ressources' },
+    { property: 'og:url', content: 'https://mcp.alex-app.fr/ressources' },
   ],
 };
 

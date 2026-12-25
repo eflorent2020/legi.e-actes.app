@@ -1,4 +1,4 @@
-# mcp.e-actes.app (site) + api.legi.e-actes.app (API): Postgres + Elasticsearch + backend (Spring) + frontend (Angular, static).
+# mcp.alex-app.fr (site) + api.legi.e-actes.app (API): Postgres + Elasticsearch + backend (Spring) + frontend (Angular, static).
 #
 # This base file is the local stack: services publish on 127.0.0.1 only. On the server, .env sets
 #   COMPOSE_FILE=docker-compose.yml:docker-compose.prod.yml
