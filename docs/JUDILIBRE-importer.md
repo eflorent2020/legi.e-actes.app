@@ -484,6 +484,11 @@ Postgres, sans accents gommés, poids de publication ; l'idf, commun à toutes l
 change pas l'ordre) : recouvrement **0,49 → 0,95**, même première décision que le live sur les huit, totaux égaux.
 `document_version` 3 : la mise en production reconstruit l'index.
 
+**Mesuré sur l'index réel** (2026-12-25, v0.7.0, reconstruction de 2 297 745 documents en 49 min) : `exact`
+**0,96** (simulation 0,95), même première décision et mêmes totaux sur les huit requêtes ; les autres catégories
+inchangées (texte 0,77, visa 0,63, numéro et filtres 1,00). L'index passe de 30,8 à **38,5 Go** (+7,7 Go pour
+`text_exact`) ; disque de poney à 28 %.
+
 `mappings._meta.document_version` : changer la façon de construire les documents sans changer les champs
 fait aussi reconstruire l'index par le `sync` suivant (`SearchIndexer.mappingOutdated`).
 
