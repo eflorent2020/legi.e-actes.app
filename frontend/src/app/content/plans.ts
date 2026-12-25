@@ -61,7 +61,7 @@ export const PLANS: Plan[] = [
   {
     id: 'integrale',
     name: 'Intégrale',
-    tagline: 'Le serveur MCP, l’application e-actes et l’OCR',
+    tagline: 'Le serveur MCP, l’application alex-app.fr et l’OCR',
     monthly: 29,
     yearly: 290,
     priceNote: 'par utilisateur, TVA incluse',
@@ -69,7 +69,7 @@ export const PLANS: Plan[] = [
     for: 'Cabinets qui veulent l’ensemble : le droit à la source et la gestion du cabinet.',
     includes: [
       'Tout l’abonnement Cabinet, pour un usage professionnel',
-      'L’application e-actes pour Obsidian : dossiers, pièces, délais et audiences',
+      'L’application alex-app.fr pour Obsidian : dossiers, pièces, délais et audiences',
       'L’OCR inclus : PDF et images scannés convertis en Markdown',
     ],
     limits: '10 000 requêtes par mois.',

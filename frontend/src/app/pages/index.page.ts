@@ -290,7 +290,7 @@ export const routeMeta: RouteMeta = {
           headingId="accueil-tarifs"
           eyebrow="Tarifs"
           title="Trois mois pour essayer, puis un prix simple"
-          text="Un compte gratuit pour juger sur vos propres questions, puis deux offres par utilisateur : Cabinet, et Intégrale avec l’application e-actes et l’OCR."
+          text="Un compte gratuit pour juger sur vos propres questions, puis deux offres par utilisateur : Cabinet, et Intégrale avec l’application alex-app.fr et l’OCR."
         />
         <div class="plans">
           @for (plan of plans; track plan.id) {
@@ -349,7 +349,7 @@ export default class AccueilPage {
 
   protected readonly mcpConfig = `{
   "mcpServers": {
-    "mcp-e-actes": {
+    "mcp-alex-app": {
       "type": "http",
       "url": "https://mcp.alex-app.fr/mcp"
     }
