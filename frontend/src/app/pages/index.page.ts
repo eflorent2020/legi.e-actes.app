@@ -22,7 +22,7 @@ export const routeMeta: RouteMeta = {
     {
       name: 'description',
       content:
-        'Le serveur MCP d’e-actes.app : votre assistant IA lit les codes, les lois et la jurisprudence à la source, dans leur version applicable, et cite ce qu’il a lu. Légifrance et Judilibre, pour les avocats.',
+        'Le serveur MCP d’alex-app.fr : votre assistant IA lit les codes, les lois et la jurisprudence à la source, dans leur version applicable, et cite ce qu’il a lu. Légifrance et Judilibre, pour les avocats.',
     },
     { property: 'og:title', content: 'mcp.alex-app.fr · Le droit français lu à la source par votre assistant' },
     {
@@ -223,9 +223,9 @@ export const routeMeta: RouteMeta = {
           <div>
             <alex-mcp-section-head
               headingId="accueil-mcp"
-              eyebrow="Avec e-actes.app"
+              eyebrow="Avec alex-app.fr"
               title="Dans votre cabinet, sur un dossier anonymisé"
-              text="e-actes.app, le plugin Obsidian pour cabinets d'avocats, branche son assistant sur ce serveur. L'assistant travaille sur une copie du dossier où chaque nom est remplacé par un jeton, et lit le droit ici."
+              text="alex-app.fr, le plugin Obsidian pour cabinets d'avocats, branche son assistant sur ce serveur. L'assistant travaille sur une copie du dossier où chaque nom est remplacé par un jeton, et lit le droit ici."
             />
             <ul class="ticks">
               <li>
@@ -238,12 +238,12 @@ export const routeMeta: RouteMeta = {
               </li>
               <li>
                 <alex-mcp-icon name="check" [size]="18" />
-                <span>Sans e-actes.app, le serveur se branche sur tout assistant compatible MCP.</span>
+                <span>Sans alex-app.fr, le serveur se branche sur tout assistant compatible MCP.</span>
               </li>
             </ul>
             <p style="margin-top:1.75rem">
               <a class="btn btn--onDark" [href]="links.eactes" rel="noopener">
-                Découvrir e-actes.app
+                Découvrir alex-app.fr
                 <alex-mcp-icon name="external" [size]="16" />
               </a>
             </p>
@@ -253,7 +253,7 @@ export const routeMeta: RouteMeta = {
             <alex-mcp-code lang="échange" caption="Ce que fait l’assistant, sur la copie anonymisée" [code]="exchange" />
             <alex-mcp-code
               lang="json"
-              caption="Sans e-actes.app : l’adresse à déclarer dans votre assistant"
+              caption="Sans alex-app.fr : l’adresse à déclarer dans votre assistant"
               [code]="mcpConfig"
             />
           </div>
@@ -358,7 +358,7 @@ export default class AccueilPage {
 
   protected readonly links = LINKS;
 
-  /** Un échange type, dans e-actes.app : ce que l'assistant lit, ce qui part vers le serveur. */
+  /** Un échange type, dans alex-app.fr : ce que l'assistant lit, ce qui part vers le serveur. */
   protected readonly exchange = `Vous      Critique les conclusions adverses n°2
           du dossier 2026-014.
 

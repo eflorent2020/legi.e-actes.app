@@ -23,7 +23,7 @@ import { ROUTES } from '../content/routes';
             </span>
             <span class="logo__text">
               <span class="logo__name">MCP</span>
-              <span class="logo__sub">e-actes.app</span>
+              <span class="logo__sub">alex-app.fr</span>
             </span>
           </a>
 

@@ -42,7 +42,7 @@ côté de l’essentiel. Le serveur lui donne ce qu’il demande, et seulement c
 ## Le contexte du dossier
 
 La question de droit n’est que la moitié du contexte. L’autre moitié, c’est le dossier : les conclusions, les
-pièces, les délais. C’est le rôle d’e-actes.app, le plugin Obsidian pour cabinets d’avocats :
+pièces, les délais. C’est le rôle d’alex-app.fr, le plugin Obsidian pour cabinets d’avocats :
 
 - les dossiers y sont rangés en notes reliées, que l’assistant lit comme un collaborateur, en suivant les
   liens de l’acte vers les pièces ;
@@ -50,7 +50,7 @@ pièces, les délais. C’est le rôle d’e-actes.app, le plugin Obsidian pour 
   pièce ») ;
 - et il ne travaille que sur une **copie anonymisée**, où chaque nom est remplacé par un jeton.
 
-L’assistant lit le dossier dans e-actes.app et le droit sur mcp.alex-app.fr. Vers ce serveur ne partent que des
+L’assistant lit le dossier dans alex-app.fr et le droit sur mcp.alex-app.fr. Vers ce serveur ne partent que des
 questions de droit : jamais un nom, jamais un fait du dossier.
 
 ## Ce qui ne change pas

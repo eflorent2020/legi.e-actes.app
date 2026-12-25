@@ -1,7 +1,7 @@
 ---
 title: "Connecter un assistant IA au droit français"
 slug: connecter-un-assistant-ia-au-droit-francais
-description: "Avec e-actes.app ou avec votre assistant habituel : comment brancher mcp.alex-app.fr, comment poser vos questions pour obtenir des réponses vérifiables, et ce qu’il ne faut pas en attendre."
+description: "Avec alex-app.fr ou avec votre assistant habituel : comment brancher mcp.alex-app.fr, comment poser vos questions pour obtenir des réponses vérifiables, et ce qu’il ne faut pas en attendre."
 categorie: Guide
 date: 2026-12-21
 lecture: 6 min
@@ -14,13 +14,13 @@ d’aller lire le texte et la jurisprudence avant de répondre, et de vous en do
 
 ## Deux façons de le brancher
 
-**Avec e-actes.app.** Le plugin pour Obsidian branche son assistant sur ce serveur. Vous n’avez rien à
-configurer au-delà de votre compte e-actes.app, et l’assistant travaille sur une copie anonymisée de vos
+**Avec alex-app.fr.** Le plugin pour Obsidian branche son assistant sur ce serveur. Vous n’avez rien à
+configurer au-delà de votre compte alex-app.fr, et l’assistant travaille sur une copie anonymisée de vos
 dossiers.
 
 **Avec votre assistant habituel.** Tout assistant compatible MCP qui accepte un serveur par son adresse
 convient : Mistral, Claude, ChatGPT, … Il suffit de lui déclarer l’adresse du serveur, avec
-votre compte e-actes.app :
+votre compte alex-app.fr :
 
 ```json
 {
@@ -66,7 +66,7 @@ L’assistant n’envoie que les paramètres de ses recherches : un article, un 
 le dossier sur lequel il travaille. Le serveur ne stocke pas ces recherches : il ne garde que votre volume
 d’utilisation. Ce que l’assistant lit de
 vos documents part en revanche chez le fournisseur du modèle d’IA : sur un dossier client, faites-le travailler
-sur une copie anonymisée, comme le fait e-actes.app.
+sur une copie anonymisée, comme le fait alex-app.fr.
 
 ## Les limites, dites franchement
 
@@ -77,6 +77,6 @@ sur une copie anonymisée, comme le fait e-actes.app.
 
 ## Pour commencer
 
-1. Demandez votre accès en écrivant à [contact@e-actes.app](mailto:contact@e-actes.app).
-2. Installez e-actes.app, ou déclarez l’adresse du serveur dans votre assistant.
+1. Demandez votre accès en écrivant à [contact@alex-app.fr](mailto:contact@alex-app.fr).
+2. Installez alex-app.fr, ou déclarez l’adresse du serveur dans votre assistant.
 3. Posez une question dont vous connaissez la réponse, et comparez avec Légifrance.

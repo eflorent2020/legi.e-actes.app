@@ -74,7 +74,7 @@ const RESULTS: Record<Tab, { query: string; meta: string; results: Result[]; foo
         ids: ['texte', 'référence', 'date'],
       },
     ],
-    foot: 'mcp.alex-app.fr/mcp · compte e-actes.app',
+    foot: 'mcp.alex-app.fr/mcp · compte alex-app.fr',
   },
 };
 

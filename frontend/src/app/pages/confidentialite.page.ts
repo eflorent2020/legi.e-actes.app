@@ -96,9 +96,9 @@ export const routeMeta: RouteMeta = {
       </section>
 
       <section>
-        <h2>5. Votre compte e-actes.app</h2>
+        <h2>5. Votre compte alex-app.fr</h2>
         <p>
-          L’accès au serveur MCP passe par un compte e-actes.app et sa clé d’accès, qui sert à réguler
+          L’accès au serveur MCP passe par un compte alex-app.fr et sa clé d’accès, qui sert à réguler
           l’accès au service. Le compte regroupe : identité de l’abonné (nom, courriel, structure,
           coordonnées de facturation), clé d’accès, et volume d’utilisation. Il ne contient aucun dossier ni
           aucune recherche. Base légale : exécution du contrat.
