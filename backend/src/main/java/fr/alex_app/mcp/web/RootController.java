@@ -19,7 +19,7 @@ class RootController {
     @GetMapping("/")
     Map<String, String> root() {
         return Map.of(
-                "service", "legi-api",
+                "service", "mcp-api",
                 "version", version,
                 "health", "/healthz/readiness",
                 "docs", "/swagger-ui.html",

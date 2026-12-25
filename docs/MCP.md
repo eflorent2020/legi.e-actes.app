@@ -104,7 +104,7 @@ Without credentials the server answers `401` and the challenge above; `GET /mcp`
 
 ## Design notes
 
-- **No second service**: the MCP server is a `@RestController` of `legi-api`; adding a tool is adding a
+- **No second service**: the MCP server is a `@RestController` of `mcp-api`; adding a tool is adding a
   `Tool` to `LegifranceTools` / `JudilibreTools`, whose parameters are declared once (`Params`: JSON
   schema for the assistant *and* validation of what comes back), and whose answers are formatted in
   French by pure functions (tests).

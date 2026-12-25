@@ -24,12 +24,12 @@ plus incremental `LEGI_*.tar.gz` deltas, the latter handy for tests).
 ```
 Internet ─443─► edge Caddy (shared, /opt/pianoml/edge; TLS + Let's Encrypt)
                   │ sites/mcp.caddy
-                  ├─ mcp.e-actes.app       → legi-web:8080  (Caddy, Angular static + /config.json)
-                  │    └─ /mcp*            → legi-api:8080  (the MCP server lives in the API)
-                  ├─ api.legi.e-actes.app  → legi-api:8080  (Spring Boot, /mcp too)
+                  ├─ mcp.e-actes.app       → mcp-web:8080  (Caddy, Angular static + /config.json)
+                  │    └─ /mcp*            → mcp-api:8080  (the MCP server lives in the API)
+                  ├─ api.legi.e-actes.app  → mcp-api:8080  (Spring Boot, /mcp too)
                   │                           ├─ db  postgres:19   (private network)
                   │                           └─ es  elasticsearch:9.5 (private network)
-                  └─ legi.e-actes.app      → 301 → mcp.e-actes.app  (old address; /mcp* → legi-api:8080)
+                  └─ legi.e-actes.app      → 301 → mcp.e-actes.app  (old address; /mcp* → mcp-api:8080)
 ```
 
 The API serves the Légifrance contract under the `/legifrance` prefix (`POST /legifrance/consult/getArticle`,

@@ -97,7 +97,7 @@ class McpApplicationTests {
 
     @Test
     void rootAnswers() throws Exception {
-        mvc.perform(get("/")).andExpect(status().isOk()).andExpect(jsonPath("$.service").value("legi-api"));
+        mvc.perform(get("/")).andExpect(status().isOk()).andExpect(jsonPath("$.service").value("mcp-api"));
     }
 
     @Test

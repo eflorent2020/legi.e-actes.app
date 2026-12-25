@@ -10,24 +10,24 @@ mcp.e-actes.app {
 	# The MCP server lives in the API itself (fr.alex_app.mcp.mcp.McpServer, e-actes DPoP authorization on
 	# POST /mcp): same domain, path /mcp.
 	handle /mcp* {
-		reverse_proxy legi-api:8080
+		reverse_proxy mcp-api:8080
 	}
 
 	handle {
-		reverse_proxy legi-web:8080
+		reverse_proxy mcp-web:8080
 	}
 }
 
 api.legi.e-actes.app {
 	encode zstd gzip
-	reverse_proxy legi-api:8080
+	reverse_proxy mcp-api:8080
 }
 
 legi.e-actes.app {
 	# /mcp* still answers here: MCP clients POST without following redirects, and the configurations
 	# already handed out point at this host. Everything else follows the move to mcp.e-actes.app.
 	handle /mcp* {
-		reverse_proxy legi-api:8080
+		reverse_proxy mcp-api:8080
 	}
 
 	handle {

@@ -1,5 +1,5 @@
 # syntax=docker/dockerfile:1
-# legi-api: Spring Boot (Java 25). Build: docker build -t legi-api backend/
+# mcp-api: Spring Boot (Java 25). Build: docker build -t mcp-api backend/
 FROM maven:3.9.16-eclipse-temurin-25-noble AS build
 WORKDIR /src
 COPY .mvn .mvn
