@@ -460,7 +460,7 @@ de la première page parmi les ids live présents dans la copie :
 | texte | 0,26 | **0,73** | le texte entier noté comme un seul champ (`combined_fields`, BM25F sur les zones) au lieu d'un `simple_query_string` champ par champ ; les totaux étaient déjà égaux (mêmes décisions, autre ordre) |
 | filtres | 0,00 | **1,00** | sans `query`, JUDILIBRE ne renvoie rien (total 0), quels que soient les filtres : reproduit |
 | numero | 1,00 | 1,00 | — |
-| visa | 0,37 | à mesurer | JUDILIBRE indexe le visa **avec son HTML** (liens Légifrance) : le jeton d'URL `tab_selection` y trouve 66 548 décisions ; les URL allongent le champ et font baisser le score des visas récents. Le document indexe désormais le visa brut (`document_version` 2) |
+| visa | 0,37 | **0,63** | JUDILIBRE indexe le visa **avec son HTML** (liens Légifrance) : le jeton d'URL `tab_selection` y trouve 66 548 décisions ; les URL allongent le champ et font baisser le score des visas récents. Le document indexe désormais le visa brut (`document_version` 2) ; mesuré le 2026-12-25 après la reconstruction (2 294 478 documents, 30,8 Go). Reste un écart sur `operator=exact` : 240 décisions trouvées contre 118 au live |
 
 Autres règles du live relevées et reproduites : `sort=date` n'est appliqué que si `order` est fourni (sinon
 tri par score) ; `operator=exact` est une phrase sur les `.exact` pour `text` et les zones (sans poids), mais un
