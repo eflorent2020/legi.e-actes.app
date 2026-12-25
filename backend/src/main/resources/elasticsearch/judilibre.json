@@ -52,8 +52,7 @@
      "tokenizer": "standard",
      "filter": [
       "fr_elision",
-      "lowercase",
-      "asciifolding"
+      "lowercase"
      ]
     }
    },
@@ -70,7 +69,7 @@
  },
  "mappings": {
   "_meta": {
-   "document_version": 2
+   "document_version": 3
   },
   "dynamic": "strict",
   "properties": {
@@ -187,7 +186,8 @@
       "index_options": "offsets"
      }
     },
-    "index_options": "offsets"
+    "index_options": "offsets",
+    "copy_to": "text_exact"
    },
    "expose": {
     "type": "text",
@@ -199,7 +199,8 @@
       "index_options": "offsets"
      }
     },
-    "index_options": "offsets"
+    "index_options": "offsets",
+    "copy_to": "text_exact"
    },
    "moyens": {
     "type": "text",
@@ -211,7 +212,8 @@
       "index_options": "offsets"
      }
     },
-    "index_options": "offsets"
+    "index_options": "offsets",
+    "copy_to": "text_exact"
    },
    "motivations": {
     "type": "text",
@@ -223,7 +225,8 @@
       "index_options": "offsets"
      }
     },
-    "index_options": "offsets"
+    "index_options": "offsets",
+    "copy_to": "text_exact"
    },
    "dispositif": {
     "type": "text",
@@ -235,7 +238,8 @@
       "index_options": "offsets"
      }
     },
-    "index_options": "offsets"
+    "index_options": "offsets",
+    "copy_to": "text_exact"
    },
    "annexes": {
     "type": "text",
@@ -247,7 +251,8 @@
       "index_options": "offsets"
      }
     },
-    "index_options": "offsets"
+    "index_options": "offsets",
+    "copy_to": "text_exact"
    },
    "hors_zone": {
     "type": "text",
@@ -259,11 +264,16 @@
       "index_options": "offsets"
      }
     },
-    "index_options": "offsets"
+    "index_options": "offsets",
+    "copy_to": "text_exact"
    },
    "titlesAndSummaries": {
     "type": "text",
     "analyzer": "fr"
+   },
+   "text_exact": {
+    "type": "text",
+    "analyzer": "fr_exact"
    }
   }
  }

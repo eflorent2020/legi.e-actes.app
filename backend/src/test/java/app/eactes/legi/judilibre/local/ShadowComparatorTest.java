@@ -171,6 +171,7 @@ class ShadowComparatorTest {
             throw new IllegalStateException("unreadable");
         });
         shadow.submit("/search", search("bail"), 400, () -> null);      // rejected by the live API
+        shadow.drain();   // before the copy goes stale: the comparisons above must not see it
         fresh.stale = true;
         shadow.submit("/search", search("bail"), 200, () -> page(2, "a", "b"));
         shadow.drain();   // freshness is read on the comparison thread

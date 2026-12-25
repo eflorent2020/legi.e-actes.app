@@ -418,7 +418,8 @@ Un seul index (alias `<prefix>_judilibre` → `<prefix>_judilibre_<horodatage>`,
 | `themes` | `text` fr + `.exact` | champ de recherche `themes` (titrage) |
 | `summary` | `text` fr + `.exact` | champ `summary` |
 | `visa` | `text` fr + `.exact` | champ `visa` (= outil `judilibre_citant_article`) |
-| `introduction`, `expose`, `moyens`, `motivations`, `dispositif`, `annexes`, `hors_zone` | `text` fr + `.exact`, `index_options: offsets` | champs de recherche par zone, surlignage |
+| `introduction`, `expose`, `moyens`, `motivations`, `dispositif`, `annexes`, `hors_zone` | `text` fr + `.exact`, `index_options: offsets`, `copy_to: text_exact` | champs de recherche par zone, surlignage |
+| `text_exact` | `text` `fr_exact` (copie des zones, ni stocké ni surligné) | `operator=exact` sur le texte entier, comme `text.exact` de JUDILIBRE (traduction v3) |
 | `titlesAndSummaries` | `text` fr | recherche dans les titrages/sommaires multiples |
 
 Choix structurants :
@@ -440,7 +441,7 @@ variantes). Elle remplace le tableau prévu ci-dessous là où ils diffèrent :
 | Paramètre | JUDILIBRE (relevé) | Copie locale |
 |---|---|---|
 | `query` | `simple_query_string` sur `text`, OR par défaut, AND si `operator=and` | idem sur les zones + `hors_zone` (le texte indexé une fois) |
-| `operator=exact` | `"<query>"` sur `text.exact`, AND, sans flou | idem sur les `.exact` |
+| `operator=exact` | `"<query>"` sur `text.exact`, AND, sans flou | idem sur `text_exact` (v3), surligné dans les `.exact` des zones |
 | `field` | `summary^10`, `themes^10`, `visa^10`, `zoneMotivations^6`, `zoneDispositif^6`, `zoneExpose^3`, `zoneMoyens^3`, `zoneIntroduction^2`, `zoneAnnexes^2`, `text` | mêmes poids sur nos champs |
 | `theme` | valeurs ajoutées à la requête, champ `themes^10` seul | idem |
 | numéro de pourvoi | filtre `wildcard number *<chiffres>`, pas de requête texte | `wildcard number_digits` |
@@ -464,9 +465,24 @@ de la première page parmi les ids live présents dans la copie :
 
 Autres règles du live relevées et reproduites : `sort=date` n'est appliqué que si `order` est fourni (sinon
 tri par score) ; `operator=exact` est une phrase sur les `.exact` pour `text` et les zones (sans poids), mais un
-simple AND pondéré pour `visa`, `summary` et `themes`. Restent : la phrase exacte sur le texte entier (0,3 :
-JUDILIBRE la note sur un seul champ, nous sur sept) et l'ordre des ex æquo d'un tri par date (ordre interne
-de l'index, non reproductible).
+simple AND pondéré pour `visa`, `summary` et `themes`. Reste l'ordre des ex æquo d'un tri par date (ordre
+interne de l'index, non reproductible).
+
+*Traduction v3 (2026-12-25) : la phrase exacte.* Deux écarts trouvés sur huit requêtes `operator=exact` mises en
+cache (`bail commercial`, `faute inexcusable`, `trouble anormal de voisinage`, `perte de chance`, `rupture
+brutale`, `clause abusive`, `vice cache` en cour d'appel, `licenciement pour faute grave` à la chambre sociale) :
+
+- **les accents** : le `.exact` de JUDILIBRE met en minuscules mais **garde les accents**. « vice cache » en cour
+  d'appel : 20 décisions au live, 6 022 chez nous ; exactement 20 de nos 6 022 contiennent l'orthographe sans
+  accent (casse ignorée). `fr_exact` n'a plus `asciifolding` ;
+- **le classement** : JUDILIBRE note la phrase sur un seul champ, tout le texte (fréquence de la phrase, longueur
+  du texte entier) ; nous la notions sur sept champs, le meilleur l'emportant (recouvrement moyen 0,49). Nouveau
+  champ `text_exact` (copie des zones par `copy_to`), la phrase n'y est cherchée qu'une fois.
+
+Validé avant la reconstruction par une simulation sur poney (BM25 de la phrase sur le texte entier lu dans
+Postgres, sans accents gommés, poids de publication ; l'idf, commun à toutes les décisions d'une requête, ne
+change pas l'ordre) : recouvrement **0,49 → 0,95**, même première décision que le live sur les huit, totaux égaux.
+`document_version` 3 : la mise en production reconstruit l'index.
 
 `mappings._meta.document_version` : changer la façon de construire les documents sans changer les champs
 fait aussi reconstruire l'index par le `sync` suivant (`SearchIndexer.mappingOutdated`).
@@ -480,7 +496,7 @@ Traduction prévue avant la réalisation :
 | Paramètre | Requête ES |
 |---|---|
 | `query` + `operator=or/and` | `combined_fields` (ou `multi_match` sur les champs de `field`) avec `operator` |
-| `operator=exact` | `multi_match type=phrase` sur les sous-champs `.exact` |
+| `operator=exact` | phrase sur `text_exact` pour le texte entier, sur les sous-champs `.exact` pour une zone |
 | `query` ressemblant à un numéro (`\d{2}-\d{2}\.\d{3}`, RG…) | `should` supplémentaire `term` sur `numbers` (boost fort) |
 | `field` | liste des champs ES (table ci-dessus ; `text` = toutes les zones) |
 | `type, theme, chamber, formation, jurisdiction, location, publication, solution, withFileOfType, particularInterest` | `filter` `terms` / `term` ; **`jurisdiction` vide = `cc`** (comportement de l'API à reproduire) |
