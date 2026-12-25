@@ -62,7 +62,7 @@ public final class JudilibreRateLimiter {
         }
     }
 
-    /** Reprend la consommation du jour déjà enregistrée (judilibre.quota_usage), au démarrage. */
+    /** Reprend la consommation du jour déjà enregistrée (alex_mcp_judilibre.quota_usage), au démarrage. */
     public synchronized void restore(Scope scope, LocalDate onDay, long calls, long bytes) {
         if (onDay.equals(today())) {
             rollOver();

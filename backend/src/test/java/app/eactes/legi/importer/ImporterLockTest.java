@@ -29,6 +29,7 @@ class ImporterLockTest {
     static void setUp() {
         ds = new PGSimpleDataSource();
         ds.setUrl(PG.getJdbcUrl());
+        ds.setCurrentSchema(app.eactes.legi.Schemas.SEARCH_PATH);
         ds.setUser(PG.getUsername());
         ds.setPassword(PG.getPassword());
     }

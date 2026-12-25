@@ -79,7 +79,7 @@ for _ in $(seq 90); do
 done
 [ "$ready" = '{"status":"UP"}' ] || fail "readiness: '$ready'"
 grep -q '"service":"legi-api"' <<< "$(curl -fsS "http://127.0.0.1:$API_PORT/")" || fail "root banner"
-docker exec "$P-db" psql -U legi -d legi -tAc 'select 1 from flyway_schema_history limit 1' >/dev/null \
+docker exec "$P-db" psql -U legi -d legi -tAc 'select 1 from alex_mcp.flyway_schema_history limit 1' >/dev/null \
     || fail "flyway did not run"
 for _ in $(seq 30); do
     [ "$(docker inspect -f '{{.State.Health.Status}}' "$P-api")" = healthy ] && break
@@ -186,19 +186,19 @@ mcp '{"jsonrpc":"2.0","id":4,"method":"tools/call","params":{"name":"legifrance_
 if grep -q '"isError":true' /tmp/mcp-lf-search.json; then fail "mcp legifrance_rechercher: $(cat /tmp/mcp-lf-search.json)"; fi
 grep -q 'texte(s) Légifrance' /tmp/mcp-lf-search.json || fail "mcp legifrance_rechercher: $(cat /tmp/mcp-lf-search.json)"
 echo "search: NUM_ARTICLE + full text on the imported data, JURI 501, mcp legifrance_rechercher"
-runs=$(docker exec "$P-db" psql -U legi -d legi -tAc "select string_agg(dataset || ':' || kind || ':' || status, ',' order by id) from import_run")
+runs=$(docker exec "$P-db" psql -U legi -d legi -tAc "select string_agg(dataset || ':' || kind || ':' || status, ',' order by id) from alex_mcp.import_run")
 [ "$runs" = "LEGI:FULL:DONE,LEGI:DELTA:DONE,CAPP:FULL:DONE,CAPP:DELTA:DONE,CASS:FULL:DONE,CASS:DELTA:DONE" ] \
     || fail "import runs: $runs"
-etat=$(docker exec "$P-db" psql -U legi -d legi -tAc "select etat from article where id = 'LEGIARTI000006584697'")
+etat=$(docker exec "$P-db" psql -U legi -d legi -tAc "select etat from alex_mcp_legi.article where id = 'LEGIARTI000006584697'")
 [ "$etat" = ABROGE ] || fail "article state after the delta: $etat"
-titre=$(docker exec "$P-db" psql -U legi -d legi -tAc "select titre from decision where id = 'JURITEXT000006950181'")
+titre=$(docker exec "$P-db" psql -U legi -d legi -tAc "select titre from alex_mcp_legi.decision where id = 'JURITEXT000006950181'")
 case "$titre" in *rectificatif*) ;; *) fail "decision after the CAPP delta: $titre";; esac
-titre=$(docker exec "$P-db" psql -U legi -d legi -tAc "select titre from decision where id = 'JURITEXT000055128007'")
+titre=$(docker exec "$P-db" psql -U legi -d legi -tAc "select titre from alex_mcp_legi.decision where id = 'JURITEXT000055128007'")
 case "$titre" in *rectificatif*) ;; *) fail "decision after the CASS delta: $titre";; esac
-[ "$(docker exec "$P-db" psql -U legi -d legi -tAc 'select count(*) from decision')" = 3 ] \
+[ "$(docker exec "$P-db" psql -U legi -d legi -tAc 'select count(*) from alex_mcp_legi.decision')" = 3 ] \
     || fail "decision count after the jurisprudence deltas"
 # one JURITEXT id is shipped by both fonds (a DILA duplicate): both copies survive, distinct keys
-[ "$(docker exec "$P-db" psql -U legi -d legi -tAc 'select count(*) from decision where id = '"'"'JURITEXT000006950181'"'"'')" = 2 ] \
+[ "$(docker exec "$P-db" psql -U legi -d legi -tAc 'select count(*) from alex_mcp_legi.decision where id = '"'"'JURITEXT000006950181'"'"'')" = 2 ] \
     || fail "decision copies of the duplicated id"
 es_count() {
     docker exec "$P-es" curl -fsS -u "elastic:$PASS" "http://127.0.0.1:9200/$1/_count" \

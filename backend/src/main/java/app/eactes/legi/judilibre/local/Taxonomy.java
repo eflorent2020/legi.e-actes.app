@@ -15,7 +15,7 @@ import tools.jackson.databind.node.ArrayNode;
 import tools.jackson.databind.node.ObjectNode;
 
 /**
- * judilibre.taxonomy in memory (a few thousand labels, reloaded hourly): the {@code /taxonomy} answers and the
+ * alex_mcp_judilibre.taxonomy in memory (a few thousand labels, reloaded hourly): the {@code /taxonomy} answers and the
  * key → label resolution of {@code resolve_references=true}. Labels are per taxonomy id and context
  * (the jurisdiction); the empty context is JUDILIBRE's answer without context_value.
  */

@@ -13,7 +13,6 @@ import java.util.List;
 import java.util.Set;
 import java.util.stream.Stream;
 
-import org.flywaydb.core.Flyway;
 import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.MethodOrderer.OrderAnnotation;
@@ -57,9 +56,10 @@ class JudilibreSyncIntegrationTest {
     static void setUp() {
         PGSimpleDataSource ds = new PGSimpleDataSource();
         ds.setUrl(PG.getJdbcUrl());
+        ds.setCurrentSchema(app.eactes.legi.Schemas.SEARCH_PATH);
         ds.setUser(PG.getUsername());
         ds.setPassword(PG.getPassword());
-        Flyway.configure().dataSource(ds).load().migrate();
+        app.eactes.legi.Schemas.flyway(ds).load().migrate();
         jdbc = new JdbcTemplate(ds);
         store = new JudilibreStore(jdbc, new TransactionTemplate(new DataSourceTransactionManager(ds)), false);
         fake = new FakeJudilibre();
@@ -92,7 +92,7 @@ class JudilibreSyncIntegrationTest {
     }
 
     static long count(String where) {
-        return jdbc.queryForObject("SELECT count(*) FROM judilibre.decision WHERE " + where, Long.class);
+        return jdbc.queryForObject("SELECT count(*) FROM alex_mcp_judilibre.decision WHERE " + where, Long.class);
     }
 
     static DecisionRow row(String id, String juri, String version) {
@@ -101,15 +101,20 @@ class JudilibreSyncIntegrationTest {
 
     @Test
     @Order(1)
-    void laMigrationNeToucheNiPublicNiLeSearchPath() {
-        List<String> pub = jdbc.queryForList("SELECT tablename FROM pg_tables WHERE schemaname = 'public' "
-                + "AND tablename <> 'flyway_schema_history' ORDER BY 1", String.class);
-        assertThat(pub).doesNotContain("run", "slice", "tombstone", "history", "taxonomy", "sync_state");
-        assertThat(pub).contains("decision", "search_outbox", "import_run");
-        assertThat(jdbc.queryForObject("SHOW search_path", String.class)).isEqualTo("\"$user\", public");
-        assertThat(jdbc.queryForList("SELECT tablename FROM pg_tables WHERE schemaname = 'judilibre' ORDER BY 1",
-                String.class)).containsExactlyInAnyOrder("run", "decision", "tombstone", "taxonomy", "slice",
-                        "history", "sync_state", "stats_snapshot", "quota_usage", "shadow_daily", "shadow_miss");   // V6
+    void lesMigrationsRangentChaqueTableDansSonSchema() {
+        java.util.function.Function<String, List<String>> tables = schema -> jdbc.queryForList(
+                "SELECT tablename FROM pg_tables WHERE schemaname = ? ORDER BY 1", String.class, schema);
+        assertThat(tables.apply("alex_mcp_legi")).containsExactlyInAnyOrder("article", "texte_version", "texte_struct",
+                "section_ta", "structure_item", "lien", "eli_version", "eli_alias", "decision", "decision_lien");
+        assertThat(tables.apply("alex_mcp")).containsExactlyInAnyOrder("flyway_schema_history", "import_run",
+                "search_outbox", "search_rebuild");
+        assertThat(tables.apply("alex_mcp_judilibre")).containsExactlyInAnyOrder("run", "decision", "tombstone",
+                "taxonomy", "slice", "history", "sync_state", "stats_snapshot", "quota_usage", "shadow_daily",
+                "shadow_miss");   // V6
+        assertThat(tables.apply("public")).isEmpty();
+        assertThat(jdbc.queryForList("SELECT viewname FROM pg_views WHERE schemaname = 'alex_mcp_legi'", String.class))
+                .containsExactlyInAnyOrder("texte_courant", "article_courant", "section_courante");
+        assertThat(jdbc.queryForObject("SHOW search_path", String.class)).isEqualTo(app.eactes.legi.Schemas.SEARCH_PATH);
     }
 
     @Test
@@ -121,7 +126,7 @@ class JudilibreSyncIntegrationTest {
         // un lot plus ancien n'écrase pas une version plus récente
         int written = store.applyBatch(List.of(row("wr1", "zz", t1.toString())), t1, null, null, null, null);
         assertThat(written).isZero();
-        assertThat(jdbc.queryForObject("SELECT update_datetime FROM judilibre.decision WHERE id = 'wr1'",
+        assertThat(jdbc.queryForObject("SELECT update_datetime FROM alex_mcp_judilibre.decision WHERE id = 'wr1'",
                 java.sql.Timestamp.class).toInstant()).isEqualTo(t2);
         // supprimée à t3 : un lot récupéré avant t3 ne la réinsère pas
         Instant t3 = Instant.parse("2026-04-01T00:00:00Z");
@@ -132,7 +137,7 @@ class JudilibreSyncIntegrationTest {
         Instant t4 = Instant.parse("2026-05-01T00:00:00Z");
         store.applyBatch(List.of(row("wr1", "zz", t4.toString())), t4, null, null, null, null);
         assertThat(count("id = 'wr1'")).isOne();
-        assertThat(jdbc.queryForObject("SELECT count(*) FROM judilibre.tombstone WHERE id = 'wr1'", Long.class))
+        assertThat(jdbc.queryForObject("SELECT count(*) FROM alex_mcp_judilibre.tombstone WHERE id = 'wr1'", Long.class))
                 .isZero();
     }
 
@@ -148,7 +153,7 @@ class JudilibreSyncIntegrationTest {
         List<String> swept = store.sweep(runId, run.startedAt(), "zz", null, null);
         assertThat(swept).contains("swOld").doesNotContain("swLate");
         assertThat(count("id = 'swLate'")).isOne();
-        assertThat(jdbc.queryForObject("SELECT count(*) FROM judilibre.tombstone WHERE id = 'swOld'", Long.class))
+        assertThat(jdbc.queryForObject("SELECT count(*) FROM alex_mcp_judilibre.tombstone WHERE id = 'swOld'", Long.class))
                 .isOne();
         store.setRunStatus(runId, "DONE", null);
     }
@@ -171,13 +176,13 @@ class JudilibreSyncIntegrationTest {
         assertThat(count("jurisdiction = 'ca'")).isEqualTo(3);
         assertThat(count("id = 'cc1890'")).isOne();
         assertThat(count("id = 'ccNoDate'")).as("tranche « nodate »").isOne();
-        assertThat(jdbc.queryForObject("SELECT count(*) FROM judilibre.slice WHERE run_id = ? AND mode = 'nodate'",
+        assertThat(jdbc.queryForObject("SELECT count(*) FROM alex_mcp_judilibre.slice WHERE run_id = ? AND mode = 'nodate'",
                 Long.class, runId)).isEqualTo(1);
         assertThat(store.state().historyDate()).isNotNull();
         assertThat(store.state().lastFullRunId()).isEqualTo(runId);
-        assertThat(jdbc.queryForObject("SELECT count(*) FROM judilibre.stats_snapshot", Long.class)).isPositive();
-        assertThat(jdbc.queryForObject("SELECT count(*) FROM judilibre.taxonomy", Long.class)).isPositive();
-        assertThat(jdbc.queryForObject("SELECT sum(calls) FROM judilibre.quota_usage WHERE scope = 'full'",
+        assertThat(jdbc.queryForObject("SELECT count(*) FROM alex_mcp_judilibre.stats_snapshot", Long.class)).isPositive();
+        assertThat(jdbc.queryForObject("SELECT count(*) FROM alex_mcp_judilibre.taxonomy", Long.class)).isPositive();
+        assertThat(jdbc.queryForObject("SELECT sum(calls) FROM alex_mcp_judilibre.quota_usage WHERE scope = 'full'",
                 Long.class)).isPositive();
         try (Stream<Path> files = Files.walk(archives)) {
             assertThat(files.filter(p -> p.toString().endsWith(".ndjson.gz")).count()).isPositive();
@@ -219,21 +224,21 @@ class JudilibreSyncIntegrationTest {
         fake.gone.add("ghost");
         assertThat(sync(50_000).delta()).isEqualTo(JudilibreSync.Outcome.DONE);
         assertThat(count("id = 'cc26x'")).isOne();
-        assertThat(jdbc.queryForObject("SELECT text FROM judilibre.decision WHERE id = 'cc24a'", String.class))
+        assertThat(jdbc.queryForObject("SELECT text FROM alex_mcp_judilibre.decision WHERE id = 'cc24a'", String.class))
                 .contains(now.plusMillis(1).toString());
         assertThat(count("id IN ('cc25a', 'ghost')")).isZero();
-        assertThat(jdbc.queryForList("SELECT id FROM judilibre.tombstone", String.class)).contains("cc25a", "ghost");
+        assertThat(jdbc.queryForList("SELECT id FROM alex_mcp_judilibre.tombstone", String.class)).contains("cc25a", "ghost");
         assertThat(store.state().historyDate()).isAfterOrEqualTo(now.plusMillis(3)
                 .truncatedTo(java.time.temporal.ChronoUnit.MICROS));
         assertThat(store.state().lastDeltaOkAt()).isNotNull();
-        assertThat(jdbc.queryForObject("SELECT count(*) FROM judilibre.history WHERE NOT applied", Long.class))
+        assertThat(jdbc.queryForObject("SELECT count(*) FROM alex_mcp_judilibre.history WHERE NOT applied", Long.class))
                 .isZero();
     }
 
     @Test
     @Order(7)
     void repliParScanQuandLeDernierDeltaEstTropAncien() throws Exception {
-        jdbc.update("UPDATE judilibre.sync_state SET last_delta_ok_at = ?",
+        jdbc.update("UPDATE alex_mcp_judilibre.sync_state SET last_delta_ok_at = ?",
                 JudilibreStore.utc(Instant.now().minus(Duration.ofDays(8))));
         fake.put("fb1", "ca", THIS_YEAR + "-03-03", Instant.now().toString()); // mise à jour hors historique
         int updateScans = (int) fake.piste.requests().stream()
@@ -248,16 +253,16 @@ class JudilibreSyncIntegrationTest {
     @Test
     @Order(8)
     void controleEcartRefaitLaTranche() throws Exception {
-        jdbc.update("DELETE FROM judilibre.decision WHERE id = 'cc24b'"); // une décision perdue localement
+        jdbc.update("DELETE FROM alex_mcp_judilibre.decision WHERE id = 'cc24b'"); // une décision perdue localement
         assertThat(sync(50_000).check(Scope.DELTA)).isEqualTo(JudilibreSync.Outcome.DONE);
-        assertThat(jdbc.queryForObject("SELECT count(*) FROM judilibre.stats_snapshot WHERE jurisdiction = 'cc' "
+        assertThat(jdbc.queryForObject("SELECT count(*) FROM alex_mcp_judilibre.stats_snapshot WHERE jurisdiction = 'cc' "
                 + "AND year = 2024 AND remote_count <> local_count", Long.class)).isOne();
         assertThat(count("id = 'cc24b'")).as("tranche cc 2024 refaite").isOne();
         // contrôle suivant : plus d'écart sur les années passées
         sync(50_000).check(Scope.DELTA);
-        Instant last = jdbc.queryForObject("SELECT max(checked_at) FROM judilibre.stats_snapshot",
+        Instant last = jdbc.queryForObject("SELECT max(checked_at) FROM alex_mcp_judilibre.stats_snapshot",
                 java.sql.Timestamp.class).toInstant();
-        assertThat(jdbc.queryForObject("SELECT count(*) FROM judilibre.stats_snapshot WHERE checked_at = ? AND "
+        assertThat(jdbc.queryForObject("SELECT count(*) FROM alex_mcp_judilibre.stats_snapshot WHERE checked_at = ? AND "
                 + "year > 0 AND year < ? AND remote_count <> local_count", Long.class, JudilibreStore.utc(last),
                 THIS_YEAR)).isZero();
     }
@@ -265,11 +270,11 @@ class JudilibreSyncIntegrationTest {
     @Test
     @Order(9)
     void rejeuSansResurrectionEtPurgeDesArchives() throws Exception {
-        List<String> ids = jdbc.queryForList("SELECT id FROM judilibre.decision WHERE jurisdiction IN ('cc', 'ca') "
+        List<String> ids = jdbc.queryForList("SELECT id FROM alex_mcp_judilibre.decision WHERE jurisdiction IN ('cc', 'ca') "
                 + "ORDER BY id", String.class);
-        jdbc.update("DELETE FROM judilibre.decision WHERE jurisdiction IN ('cc', 'ca')");
+        jdbc.update("DELETE FROM alex_mcp_judilibre.decision WHERE jurisdiction IN ('cc', 'ca')");
         assertThat(sync(50_000).replay()).isEqualTo(JudilibreSync.Outcome.DONE);
-        assertThat(jdbc.queryForList("SELECT id FROM judilibre.decision WHERE jurisdiction IN ('cc', 'ca') "
+        assertThat(jdbc.queryForList("SELECT id FROM alex_mcp_judilibre.decision WHERE jurisdiction IN ('cc', 'ca') "
                 + "ORDER BY id", String.class)).isEqualTo(ids);
         assertThat(ids).doesNotContain("cc25a", "ghost");
 
@@ -301,21 +306,21 @@ class JudilibreSyncIntegrationTest {
         assertThat(alerts).doesNotContain("synchro_ancienne", "tranche_failed");
 
         long runId = store.createRun("DELTA");
-        jdbc.update("INSERT INTO judilibre.slice (run_id, jurisdiction, mode, date_start, date_end, status, "
+        jdbc.update("INSERT INTO alex_mcp_judilibre.slice (run_id, jurisdiction, mode, date_start, date_end, status, "
                 + "updated_at) VALUES (?, 'cc', 'update', '2026-01-01', '2026-01-02', 'FAILED', now() - interval "
                 + "'2 days')", runId);
         assertThat(String.valueOf(status.status().get("alertes"))).contains("tranche_failed");
         assertThat(status.status().get("ok")).isEqualTo(false);
-        jdbc.update("DELETE FROM judilibre.slice WHERE run_id = ?", runId);
+        jdbc.update("DELETE FROM alex_mcp_judilibre.slice WHERE run_id = ?", runId);
         store.setRunStatus(runId, "DONE", null);
     }
 
     @Test
     @Order(11)
     void pasDeDoublonNiDeLigneOrpheline() {
-        assertThat(jdbc.queryForObject("SELECT count(*) - count(DISTINCT id) FROM judilibre.decision", Long.class))
+        assertThat(jdbc.queryForObject("SELECT count(*) - count(DISTINCT id) FROM alex_mcp_judilibre.decision", Long.class))
                 .isZero();
-        List<String> runs = new ArrayList<>(jdbc.queryForList("SELECT status FROM judilibre.run WHERE status = "
+        List<String> runs = new ArrayList<>(jdbc.queryForList("SELECT status FROM alex_mcp_judilibre.run WHERE status = "
                 + "'RUNNING'", String.class));
         assertThat(runs).as("aucun passage resté RUNNING").isEmpty();
     }

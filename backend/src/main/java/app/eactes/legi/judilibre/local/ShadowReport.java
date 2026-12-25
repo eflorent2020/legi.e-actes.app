@@ -59,13 +59,13 @@ public final class ShadowReport {
                 SELECT category, sum(requests), sum(compared), sum(dropped), sum(live_errors), sum(live_errors_local_ok),
                        sum(live_rejected), sum(local_stale), sum(pending_sync), sum(live_ids), sum(not_synced),
                        sum(local_errors), sum(overlap_sum), sum(first_equal), sum(total_equal), sum(found)
-                FROM judilibre.shadow_daily WHERE translation_version = ? GROUP BY category""", rs -> {
+                FROM alex_mcp_judilibre.shadow_daily WHERE translation_version = ? GROUP BY category""", rs -> {
             sums.put(rs.getString(1), new Sums(rs.getLong(2), rs.getLong(3), rs.getLong(4), rs.getLong(5), rs.getLong(6),
                     rs.getLong(7), rs.getLong(8), rs.getLong(9), rs.getLong(10), rs.getLong(11), rs.getLong(12),
                     rs.getDouble(13), rs.getLong(14), rs.getLong(15), rs.getLong(16)));
         }, SearchTranslation.VERSION);
         Map<String, Object> days = jdbc.queryForMap(
-                "SELECT min(day)::text AS depuis, count(DISTINCT day) AS jours FROM judilibre.shadow_daily WHERE translation_version = ?",
+                "SELECT min(day)::text AS depuis, count(DISTINCT day) AS jours FROM alex_mcp_judilibre.shadow_daily WHERE translation_version = ?",
                 SearchTranslation.VERSION);
         return verdict(sums, backend, days.get("depuis"), ((Number) days.get("jours")).intValue());
     }

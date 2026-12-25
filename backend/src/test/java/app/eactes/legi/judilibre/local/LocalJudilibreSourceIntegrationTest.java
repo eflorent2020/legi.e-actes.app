@@ -13,7 +13,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
-import org.flywaydb.core.Flyway;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 import org.postgresql.ds.PGSimpleDataSource;
@@ -68,17 +67,18 @@ class LocalJudilibreSourceIntegrationTest {
     static void setUp() throws Exception {
         PGSimpleDataSource ds = new PGSimpleDataSource();
         ds.setUrl(PG.getJdbcUrl());
+        ds.setCurrentSchema(app.eactes.legi.Schemas.SEARCH_PATH);
         ds.setUser(PG.getUsername());
         ds.setPassword(PG.getPassword());
-        Flyway.configure().dataSource(ds).load().migrate();
+        app.eactes.legi.Schemas.flyway(ds).load().migrate();
         JdbcTemplate jdbc = new JdbcTemplate(ds);
         db = jdbc;
         for (String line : Files.readAllLines(Path.of("src/test/resources/judilibre/decisions-sample.ndjson"))) {
-            jdbc.update("INSERT INTO judilibre.decision (" + COLS + ") SELECT " + COLS
-                    + " FROM jsonb_populate_record(NULL::judilibre.decision, ?::jsonb)", line);
+            jdbc.update("INSERT INTO alex_mcp_judilibre.decision (" + COLS + ") SELECT " + COLS
+                    + " FROM jsonb_populate_record(NULL::alex_mcp_judilibre.decision, ?::jsonb)", line);
         }
         for (String line : Files.readAllLines(Path.of("src/test/resources/judilibre/taxonomy-sample.ndjson"))) {
-            jdbc.update("INSERT INTO judilibre.taxonomy SELECT * FROM jsonb_populate_record(NULL::judilibre.taxonomy, ?::jsonb)",
+            jdbc.update("INSERT INTO alex_mcp_judilibre.taxonomy SELECT * FROM jsonb_populate_record(NULL::alex_mcp_judilibre.taxonomy, ?::jsonb)",
                     line);
         }
         ElasticsearchClient es = ElasticsearchClient.of(b -> b.host("http://" + ES.getHost() + ":" + ES.getMappedPort(9200)));
@@ -236,8 +236,8 @@ class LocalJudilibreSourceIntegrationTest {
 
     @Test
     void shadowEcritSesAgregatsALArretEtLeStatutLesLit() throws Exception {
-        db.update("UPDATE judilibre.sync_state SET last_delta_ok_at = now()");
-        db.update("DELETE FROM judilibre.shadow_daily");
+        db.update("UPDATE alex_mcp_judilibre.sync_state SET last_delta_ok_at = now()");
+        db.update("DELETE FROM alex_mcp_judilibre.shadow_daily");
         CopyFreshness fresh = new CopyFreshness(db, java.time.Duration.ofHours(48), Clock.systemUTC());
         ShadowComparator shadow = new ShadowComparator(local, fresh, db, M, Clock.systemUTC(), 2, 100);
         Map<String, Object> query = q("query", "vie privée");
@@ -247,11 +247,11 @@ class LocalJudilibreSourceIntegrationTest {
                 q("id", "6ab4d73bc27382d0992e9286")));
         shadow.close();   // the API stopping: the current minute is written
 
-        assertThat(db.queryForObject("SELECT compared FROM judilibre.shadow_daily WHERE category = 'texte'", Long.class))
+        assertThat(db.queryForObject("SELECT compared FROM alex_mcp_judilibre.shadow_daily WHERE category = 'texte'", Long.class))
                 .isEqualTo(1);
-        assertThat(db.queryForObject("SELECT overlap_sum FROM judilibre.shadow_daily WHERE category = 'texte'", Double.class))
+        assertThat(db.queryForObject("SELECT overlap_sum FROM alex_mcp_judilibre.shadow_daily WHERE category = 'texte'", Double.class))
                 .isEqualTo(1.0);
-        assertThat(db.queryForObject("SELECT found FROM judilibre.shadow_daily WHERE category = 'decision'", Long.class))
+        assertThat(db.queryForObject("SELECT found FROM alex_mcp_judilibre.shadow_daily WHERE category = 'decision'", Long.class))
                 .isEqualTo(1);
         Map<String, Object> report = ShadowReport.of(db, "shadow");
         assertThat(report.get("valide")).as("one comparison is far from the samples").isNull();

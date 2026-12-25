@@ -1,12 +1,13 @@
 package app.eactes.legi.judilibre;
 
 /**
- * Les tables de la copie JUDILIBRE, toujours qualifiées par leur schéma : le search_path reste
- * {@code "$user", public} pour le code existant (docs/JUDILIBRE-importer.md §5, règles 1 à 3).
+ * Les tables de la copie JUDILIBRE, toujours qualifiées par leur schéma : le search_path
+ * ({@link app.eactes.legi.Schemas#SEARCH_PATH}) ne contient que les tables Légifrance et techniques, et
+ * {@code decision} existe dans les deux (docs/JUDILIBRE-importer.md §5, docs/DATAMODEL.md).
  */
 public final class JudilibreTables {
 
-    public static final String SCHEMA = "judilibre";
+    public static final String SCHEMA = app.eactes.legi.Schemas.JUDILIBRE;
 
     public static final String RUN = SCHEMA + ".run";
     public static final String DECISION = SCHEMA + ".decision";
@@ -18,7 +19,7 @@ public final class JudilibreTables {
     public static final String STATS_SNAPSHOT = SCHEMA + ".stats_snapshot";
     public static final String QUOTA_USAGE = SCHEMA + ".quota_usage";
 
-    /** Le kind de search_outbox (schéma public) des décisions JUDILIBRE. */
+    /** Le kind de search_outbox (schéma alex_mcp) des décisions JUDILIBRE. */
     public static final String OUTBOX_KIND = "judilibre";
 
     private JudilibreTables() {

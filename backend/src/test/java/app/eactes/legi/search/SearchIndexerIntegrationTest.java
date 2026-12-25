@@ -9,7 +9,6 @@ import java.util.List;
 import java.util.Set;
 import java.util.TreeSet;
 
-import org.flywaydb.core.Flyway;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -59,9 +58,10 @@ class SearchIndexerIntegrationTest {
     static void setUp() {
         PGSimpleDataSource ds = new PGSimpleDataSource();
         ds.setUrl(PG.getJdbcUrl());
+        ds.setCurrentSchema(app.eactes.legi.Schemas.SEARCH_PATH);
         ds.setUser(PG.getUsername());
         ds.setPassword(PG.getPassword());
-        Flyway.configure().dataSource(ds).load().migrate();
+        app.eactes.legi.Schemas.flyway(ds).load().migrate();
         jdbc = new JdbcTemplate(ds);
         es = ElasticsearchClient.of(b -> b.host("http://" + ES.getHost() + ":" + ES.getMappedPort(9200)));
         long importRun = jdbc.queryForObject("""
@@ -209,7 +209,7 @@ class SearchIndexerIntegrationTest {
         String text = api.remove("text").asString();
         for (int i = 0; i < 7; i++) {
             jdbc.update("""
-                    INSERT INTO judilibre.decision (id, jurisdiction, chamber, number, numbers, publication, decision_date,
+                    INSERT INTO alex_mcp_judilibre.decision (id, jurisdiction, chamber, number, numbers, publication, decision_date,
                         update_date, update_datetime, text, doc)
                     VALUES (?, 'cc', 'civ2', '18-19.080', '{18-19.080}', ?::text[], '2020-01-23', '2024-02-28', now(), ?, ?::jsonb)
                     ON CONFLICT (id) DO NOTHING""", "5fca5db8be79ae407b0af0a" + i, i == 0 ? "{b}" : "{}", text, api.toString());
@@ -240,7 +240,7 @@ class SearchIndexerIntegrationTest {
         assertThat(on.mappingOutdated(SearchIndexer.Kind.JUDILIBRE)).isFalse();
 
         // a deletion queued by the store reaches the index at the next sync
-        jdbc.update("DELETE FROM judilibre.decision WHERE id = '5fca5db8be79ae407b0af0a6'");
+        jdbc.update("DELETE FROM alex_mcp_judilibre.decision WHERE id = '5fca5db8be79ae407b0af0a6'");
         jdbc.update("INSERT INTO search_outbox (doc_id, kind) VALUES ('5fca5db8be79ae407b0af0a6', 'judilibre')");
         on.sync();
         es.indices().refresh(r -> r.index(alias));

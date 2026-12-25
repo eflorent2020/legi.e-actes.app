@@ -29,7 +29,7 @@ import tools.jackson.databind.ObjectMapper;
 /**
  * The {@code shadow} mode's light comparison (docs/JUDILIBRE-importer.md §11): the live answer is served; after
  * that, on a dedicated pool with a bounded queue, the same request is computed locally — ids and total only —
- * and the outcome is aggregated in memory, then added to judilibre.shadow_daily every minute and at shutdown.
+ * and the outcome is aggregated in memory, then added to alex_mcp_judilibre.shadow_daily every minute and at shutdown.
  *
  * <p>Every request gets one outcome. Only {@code compared} enters the rates: a live error, a request the live
  * API rejects, a stale copy or a decision published since the last sync are counted apart, so a JUDILIBRE
@@ -314,7 +314,7 @@ public class ShadowComparator implements AutoCloseable {
         }
     }
 
-    /** Adds the counters to judilibre.shadow_daily and the misses to judilibre.shadow_miss. */
+    /** Adds the counters to alex_mcp_judilibre.shadow_daily and the misses to alex_mcp_judilibre.shadow_miss. */
     public synchronized void flush() {
         if (jdbc == null) {
             return;
@@ -342,7 +342,7 @@ public class ShadowComparator implements AutoCloseable {
             rows.add(m);
         }
         if (!rows.isEmpty()) {
-            jdbc.batchUpdate("INSERT INTO judilibre.shadow_miss (at, translation_version, category, params, live_ids, "
+            jdbc.batchUpdate("INSERT INTO alex_mcp_judilibre.shadow_miss (at, translation_version, category, params, live_ids, "
                     + "local_ids, overlap) VALUES (?, " + SearchTranslation.VERSION + ", ?, ?::jsonb, ?, ?, ?)", rows, 100,
                     (ps, m) -> {
                         ps.setTimestamp(1, java.sql.Timestamp.from((Instant) m[0]));
@@ -352,8 +352,8 @@ public class ShadowComparator implements AutoCloseable {
                         ps.setArray(5, ps.getConnection().createArrayOf("text", ((List<?>) m[4]).toArray()));
                         ps.setDouble(6, (Double) m[5]);
                     });
-            jdbc.update("DELETE FROM judilibre.shadow_miss WHERE at < now() - interval '30 days' OR at < "
-                    + "(SELECT at FROM judilibre.shadow_miss ORDER BY at DESC OFFSET " + (MISS_ROWS - 1) + " LIMIT 1)");
+            jdbc.update("DELETE FROM alex_mcp_judilibre.shadow_miss WHERE at < now() - interval '30 days' OR at < "
+                    + "(SELECT at FROM alex_mcp_judilibre.shadow_miss ORDER BY at DESC OFFSET " + (MISS_ROWS - 1) + " LIMIT 1)");
         }
     }
 

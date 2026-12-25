@@ -13,7 +13,7 @@ import tools.jackson.databind.JsonNode;
 
 /**
  * The Elasticsearch document of a JUDILIBRE decision (index {@code <prefix>_judilibre},
- * docs/JUDILIBRE-importer.md §6), built from its row in judilibre.decision: short metadata from the columns,
+ * docs/JUDILIBRE-importer.md §6), built from its row in alex_mcp_judilibre.decision: short metadata from the columns,
  * the full text indexed once, cut into its zones ({@code doc.zones}: start/end offsets in the text), the text
  * outside every zone in {@code hors_zone}.
  */

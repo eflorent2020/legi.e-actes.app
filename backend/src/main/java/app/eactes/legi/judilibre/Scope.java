@@ -14,7 +14,7 @@ public enum Scope {
         this.db = db;
     }
 
-    /** La valeur de judilibre.quota_usage.scope. */
+    /** La valeur de alex_mcp_judilibre.quota_usage.scope. */
     public String db() {
         return db;
     }

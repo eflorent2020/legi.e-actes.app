@@ -12,7 +12,6 @@ import java.util.stream.Stream;
 import org.apache.commons.compress.archivers.tar.TarArchiveEntry;
 import org.apache.commons.compress.archivers.tar.TarArchiveOutputStream;
 import org.apache.commons.compress.compressors.gzip.GzipCompressorOutputStream;
-import org.flywaydb.core.Flyway;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.MethodOrderer;
 import org.junit.jupiter.api.Order;
@@ -52,9 +51,10 @@ class ArchiveImporterIntegrationTest {
     static void schema() {
         PGSimpleDataSource ds = new PGSimpleDataSource();
         ds.setUrl(PG.getJdbcUrl());
+        ds.setCurrentSchema(app.eactes.legi.Schemas.SEARCH_PATH);
         ds.setUser(PG.getUsername());
         ds.setPassword(PG.getPassword());
-        Flyway.configure().dataSource(ds).load().migrate();
+        app.eactes.legi.Schemas.flyway(ds).load().migrate();
         importer = new ArchiveImporter(ds, JsonMapper.builder().build(), 2);
         jdbc = new JdbcTemplate(ds);
     }

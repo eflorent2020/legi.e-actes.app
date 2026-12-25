@@ -13,7 +13,7 @@ import tools.jackson.databind.node.ObjectNode;
 
 /**
  * Une décision JUDILIBRE ({@code decisionFull}, réponse brute de /scan ou /decision avec
- * {@code resolve_references=false}) mise en colonnes pour judilibre.decision (docs/JUDILIBRE-importer.md §5) :
+ * {@code resolve_references=false}) mise en colonnes pour alex_mcp_judilibre.decision (docs/JUDILIBRE-importer.md §5) :
  * les colonnes servent à filtrer, trier, compter ; {@code doc} garde toute la réponse sauf le texte.
  *
  * @param version la version de la décision, pour la règle « jamais de régression » : {@code update_datetime},

@@ -51,7 +51,7 @@ public class JudilibreClient {
     static final int TRANSIENT_ATTEMPTS = 8;
     static final Duration REQUEST_TIMEOUT = Duration.ofSeconds(120);
 
-    /** Enregistre chaque appel (judilibre.quota_usage). */
+    /** Enregistre chaque appel (alex_mcp_judilibre.quota_usage). */
     public interface UsageSink {
         void record(Scope scope, long bytes, String rateLimitHeader);
     }
