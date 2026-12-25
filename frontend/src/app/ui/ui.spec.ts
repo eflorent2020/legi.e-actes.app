@@ -24,9 +24,9 @@ describe('parseLink', () => {
   });
 
   it('une URL complète sort du routage interne', () => {
-    expect(parseLink('https://api.legi.e-actes.app/swagger-ui.html')).toEqual({
+    expect(parseLink('https://api.mcp.alex-app.fr/swagger-ui.html')).toEqual({
       external: true,
-      route: 'https://api.legi.e-actes.app/swagger-ui.html',
+      route: 'https://api.mcp.alex-app.fr/swagger-ui.html',
     });
     expect(parseLink('http://exemple.fr/x?a=1#y').external).toBe(true);
   });

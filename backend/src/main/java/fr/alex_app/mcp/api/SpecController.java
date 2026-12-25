@@ -25,7 +25,7 @@ class SpecController {
     private final byte[] legifrance;
     private final byte[] judilibre;
 
-    SpecController(ObjectMapper mapper, @Value("${alex.alex_mcp.public-host:api.legi.e-actes.app}") String host)
+    SpecController(ObjectMapper mapper, @Value("${alex.alex_mcp.public-host:api.mcp.alex-app.fr}") String host)
             throws IOException {
         this.legifrance = legifrance(mapper, host);
         this.judilibre = judilibre(mapper);

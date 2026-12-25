@@ -323,7 +323,7 @@ export default class PourQuiPage {
     'Légifrance et Judilibre',
     'versions à date',
     'références vérifiables',
-    'avec ou sans e-actes.app',
+    'avec ou sans alex-app.fr',
   ];
 
   private readonly activatedRoute = inject(ActivatedRoute);

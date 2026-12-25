@@ -7,7 +7,7 @@ export const SITE = {
   baseline: 'Le droit français, lu à la source par votre assistant.',
   domain: 'mcp.alex-app.fr',
   description:
-    'Le serveur MCP d’e-actes.app : votre assistant IA lit les codes, les lois et la jurisprudence à la source, dans leur version applicable, et cite ce qu’il a lu. Pour les avocats, depuis e-actes.app ou depuis tout assistant compatible.',
+    'Le serveur MCP d’alex-app.fr : votre assistant IA lit les codes, les lois et la jurisprudence à la source, dans leur version applicable, et cite ce qu’il a lu. Pour les avocats, depuis alex-app.fr ou depuis tout assistant compatible.',
 } as const;
 
 /** L’éditeur du site, tel qu’il doit paraître en application de l’article 19 de la LCEN. */
@@ -15,7 +15,7 @@ export const EDITOR = {
   name: 'Maître Isabelle Rostaing-Tayard',
   profession: 'avocat au Barreau de Lyon (toque 1919), exerçant à titre individuel',
   address: '123 rue Garibaldi, 69006 Lyon',
-  email: 'contact@e-actes.app',
+  email: 'contact@alex-app.fr',
   siren: '529 672 735',
   vat: 'FR 10 529 672 735',
   director: 'Isabelle Rostaing-Tayard',
@@ -29,20 +29,20 @@ export const HOST = {
   address: '8, rue de la Ville-l’Évêque, 75008 Paris, France',
 } as const;
 
-/** Les URL du service : le site est sur `mcp.alex-app.fr`, l'API reste sur `api.legi.e-actes.app`. */
+/** Les URL du service : le site est sur `mcp.alex-app.fr`, l'API reste sur `api.mcp.alex-app.fr`. */
 export const LINKS = {
-  api: 'https://api.legi.e-actes.app',
-  legifranceContract: 'https://api.legi.e-actes.app/legifrance-v2.json',
-  judilibreContract: 'https://api.legi.e-actes.app/judilibre.json',
+  api: 'https://api.mcp.alex-app.fr',
+  legifranceContract: 'https://api.mcp.alex-app.fr/legifrance-v2.json',
+  judilibreContract: 'https://api.mcp.alex-app.fr/judilibre.json',
   mcp: 'https://mcp.alex-app.fr/mcp',
   readiness: '/healthz/readiness',
   app: 'https://mcp.alex-app.fr/app',
   code: 'https://github.com/eflorent2020/legi.e-actes.app',
   /** Le plugin Obsidian pour cabinets d’avocats, qui branche son assistant sur ce serveur. */
-  eactes: 'https://www.e-actes.app',
+  eactes: 'https://www.alex-app.fr',
   mail: {
-    contact: 'contact@e-actes.app',
-    privacy: 'dpo@e-actes.app',
+    contact: 'contact@alex-app.fr',
+    privacy: 'dpo@alex-app.fr',
   },
 } as const;
 
@@ -64,7 +64,7 @@ export const FOOTER_COLUMNS = [
       { label: 'Sources', path: ROUTES.sources },
       { label: 'Pour qui ?', path: ROUTES.pourQui },
       { label: 'Tarifs', path: ROUTES.tarifs },
-      { label: 'e-actes.app pour Obsidian', path: LINKS.eactes, external: true },
+      { label: 'alex-app.fr pour Obsidian', path: LINKS.eactes, external: true },
     ],
   },
   {

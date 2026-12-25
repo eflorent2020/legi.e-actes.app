@@ -7,7 +7,7 @@ outside the files: `pom.xml` generates the Java interfaces and models from the L
 JUDILIBRE endpoints are proxied, nothing is generated from them), `SpecController` serves the rewritten
 copies to Swagger UI and clients.
 
-The rewritten host is the API host, `api.legi.e-actes.app`, which the rebranding did not move: the product's
+The rewritten host is the API host, `api.mcp.alex-app.fr`, which the rebranding did not move: the product's
 site — and its public MCP server — is https://mcp.alex-app.fr, but every API path stays on the api host.
 
 ## `legifrance-v2.json` — the Légifrance API (swagger 2.0)
