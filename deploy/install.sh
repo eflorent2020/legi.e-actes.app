@@ -8,11 +8,11 @@
 #   2. compose files + Caddy site fetched from GitHub (ALEX_MCP_REF); .env created once (generated passwords,
 #      chmod 600), on updates only the image lines are rewritten; data directories on the host disk
 #   3. docker compose pull + up (never builds on the host), wait until every service is healthy
-#   4. nightly sync: systemd legi-sync.service + legi-sync.timer installed and enabled
+#   4. nightly sync: systemd alex-mcp-sync.service + alex-mcp-sync.timer installed and enabled
 #   5. Caddy site installed, `caddy validate` BEFORE `caddy reload` (the edge serves other sites: on a
 #      validation failure our file is reverted and nothing is reloaded)
 #   6. public checks over HTTPS
-#   7. autodeploy: /usr/local/sbin/legi-autodeploy + its timer, enabled once the checks above have passed
+#   7. autodeploy: /usr/local/sbin/alex-mcp-autodeploy + its timer, enabled once the checks above have passed
 set -euo pipefail
 
 REPO=${ALEX_MCP_REPO:-eflorent2020/legi.e-actes.app}
@@ -57,18 +57,18 @@ install -d -m 0755 "$DIR" "$DIR/deploy/caddy"
 tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT
 for file in docker-compose.yml docker-compose.prod.yml deploy/caddy/mcp.caddy \
-        deploy/systemd/legi-sync.service deploy/systemd/legi-sync.timer \
-        deploy/systemd/legi-judilibre-resume.service deploy/systemd/legi-judilibre-resume.timer \
-        deploy/autodeploy.sh deploy/systemd/legi-autodeploy.service deploy/systemd/legi-autodeploy.timer; do
+        deploy/systemd/alex-mcp-sync.service deploy/systemd/alex-mcp-sync.timer \
+        deploy/systemd/alex-mcp-judilibre-resume.service deploy/systemd/alex-mcp-judilibre-resume.timer \
+        deploy/autodeploy.sh deploy/systemd/alex-mcp-autodeploy.service deploy/systemd/alex-mcp-autodeploy.timer; do
     curl -fsSL "$RAW/$file" -o "$tmp/$(basename "$file")" || die "cannot fetch $RAW/$file"
 done
 install -m 0644 "$tmp/docker-compose.yml" "$tmp/docker-compose.prod.yml" "$DIR/"
 install -m 0644 "$tmp/mcp.caddy" "$DIR/deploy/caddy/mcp.caddy"
 install -d -m 0755 "$DIR/deploy/systemd"
-install -m 0644 "$tmp/legi-sync.service" "$tmp/legi-sync.timer" "$DIR/deploy/systemd/"
-install -m 0644 "$tmp/legi-judilibre-resume.service" "$tmp/legi-judilibre-resume.timer" "$DIR/deploy/systemd/"
+install -m 0644 "$tmp/alex-mcp-sync.service" "$tmp/alex-mcp-sync.timer" "$DIR/deploy/systemd/"
+install -m 0644 "$tmp/alex-mcp-judilibre-resume.service" "$tmp/alex-mcp-judilibre-resume.timer" "$DIR/deploy/systemd/"
 install -m 0755 "$tmp/autodeploy.sh" "$DIR/deploy/autodeploy.sh"
-install -m 0644 "$tmp/legi-autodeploy.service" "$tmp/legi-autodeploy.timer" "$DIR/deploy/systemd/"
+install -m 0644 "$tmp/alex-mcp-autodeploy.service" "$tmp/alex-mcp-autodeploy.timer" "$DIR/deploy/systemd/"
 cd "$DIR"
 
 set_env() {  # key value: rewrite or append one .env line
@@ -134,22 +134,22 @@ docker compose ps </dev/null
 docker compose exec -T api curl -fsS http://127.0.0.1:8080/healthz/readiness </dev/null && echo
 
 log "4. nightly sync (systemd)"
-if ! cmp -s deploy/systemd/legi-sync.service /etc/systemd/system/legi-sync.service \
-        || ! cmp -s deploy/systemd/legi-sync.timer /etc/systemd/system/legi-sync.timer; then
-    install -m 0644 deploy/systemd/legi-sync.service deploy/systemd/legi-sync.timer /etc/systemd/system/
+if ! cmp -s deploy/systemd/alex-mcp-sync.service /etc/systemd/system/alex-mcp-sync.service \
+        || ! cmp -s deploy/systemd/alex-mcp-sync.timer /etc/systemd/system/alex-mcp-sync.timer; then
+    install -m 0644 deploy/systemd/alex-mcp-sync.service deploy/systemd/alex-mcp-sync.timer /etc/systemd/system/
     systemctl daemon-reload
 fi
-systemctl enable --now legi-sync.timer
-for unit in legi-judilibre-resume.service legi-judilibre-resume.timer; do
+systemctl enable --now alex-mcp-sync.timer
+for unit in alex-mcp-judilibre-resume.service alex-mcp-judilibre-resume.timer; do
     if ! cmp -s "deploy/systemd/$unit" "/etc/systemd/system/$unit"; then
         install -m 0644 "deploy/systemd/$unit" /etc/systemd/system/
         systemctl daemon-reload
     fi
 done
-systemctl enable --now legi-judilibre-resume.timer
+systemctl enable --now alex-mcp-judilibre-resume.timer
 # `|| true`: head closing the pipe early gives systemctl a SIGPIPE, and `set -o pipefail` would
 # abort the whole deploy on that cosmetic line (observed twice: exit 141 after step 4).
-systemctl list-timers legi-sync.timer --no-pager | head -2 || true
+systemctl list-timers alex-mcp-sync.timer --no-pager | head -2 || true
 
 log "5. Caddy site"
 site="$CADDY_DIR/sites/mcp.caddy"
@@ -196,15 +196,15 @@ rm -f /tmp/mcp-challenge.h
 echo "mcp: https://$WEB_DOMAIN/mcp challenges anonymous calls (e-actes DPoP tokens, both domains)"
 
 log "7. autodeploy (systemd)"
-install -m 0755 "$DIR/deploy/autodeploy.sh" /usr/local/sbin/legi-autodeploy
-if ! cmp -s "$DIR/deploy/systemd/legi-autodeploy.service" /etc/systemd/system/legi-autodeploy.service \
-        || ! cmp -s "$DIR/deploy/systemd/legi-autodeploy.timer" /etc/systemd/system/legi-autodeploy.timer; then
-    install -m 0644 "$DIR/deploy/systemd/legi-autodeploy.service" "$DIR/deploy/systemd/legi-autodeploy.timer" \
+install -m 0755 "$DIR/deploy/autodeploy.sh" /usr/local/sbin/alex-mcp-autodeploy
+if ! cmp -s "$DIR/deploy/systemd/alex-mcp-autodeploy.service" /etc/systemd/system/alex-mcp-autodeploy.service \
+        || ! cmp -s "$DIR/deploy/systemd/alex-mcp-autodeploy.timer" /etc/systemd/system/alex-mcp-autodeploy.timer; then
+    install -m 0644 "$DIR/deploy/systemd/alex-mcp-autodeploy.service" "$DIR/deploy/systemd/alex-mcp-autodeploy.timer" \
         /etc/systemd/system/
     systemctl daemon-reload
     echo "units installed"
 fi
-systemctl enable --now legi-autodeploy.timer
+systemctl enable --now alex-mcp-autodeploy.timer
 if grep -qE '^(LEGI_(API|WEB)_IMAGE)=.*:[0-9]' .env; then
     echo "note: .env pins a version, so the timer will find nothing new. To follow main, set the"
     echo "      image lines to :main (the default of this script) and run it again."
@@ -214,9 +214,9 @@ fi
 cat <<EOF
 
 Deployed $API_IMAGE + $WEB_IMAGE: https://$WEB_DOMAIN  https://$API_DOMAIN
-Data: the timer imports new DILA archives nightly; to run it now: systemctl start legi-sync.service
-  (follow with journalctl -u legi-sync.service -f)
-Images: legi-autodeploy.timer recreates api/web within 3 min of a push to main
+Data: the timer imports new DILA archives nightly; to run it now: systemctl start alex-mcp-sync.service
+  (follow with journalctl -u alex-mcp-sync.service -f)
+Images: alex-mcp-autodeploy.timer recreates api/web within 3 min of a push to main
   (kill switch: ENABLED=0 in $DIR/autodeploy.env)
 Next, from a workstation with the GitHub CLI:
   gh workflow run e2e.yaml --repo $REPO && gh run watch --repo $REPO

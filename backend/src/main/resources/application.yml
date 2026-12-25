@@ -105,10 +105,10 @@ alex:
       # (mcp.alex-app.fr and api.mcp.alex-app.fr/mcp are the same server, the same resource).
       resource: ${ALEX_MCP_AUTH_RESOURCE:https://mcp.alex-app.fr}
       scope: ${ALEX_MCP_AUTH_SCOPE:mcp:tools}
-      client-id: ${ALEX_MCP_AUTH_CLIENT_ID:eactes-desktop}
+      client-id: ${ALEX_MCP_AUTH_CLIENT_ID:alex-desktop}
       # Clients admis en Bearer (jeton sans cnf, pas de preuve) : assistants MCP (Claude Code, lancé par Claudian ; e-actes.app DESIGN.md §1).
       # Vide : DPoP seulement.
-      bearer-client-ids: ${ALEX_MCP_AUTH_BEARER_CLIENT_IDS:eactes-assistant}
+      bearer-client-ids: ${ALEX_MCP_AUTH_BEARER_CLIENT_IDS:alex-assistant}
       roles: ${ALEX_MCP_AUTH_ROLES:CUSTOMER,FREEBIE}
       # Servlet paths requiring a token + proof: POST on /mcp (GET /mcp, the card, stays open), every method on the
       # others (the JUDILIBRE copy status). OPTIONS (CORS preflight) stays open everywhere.

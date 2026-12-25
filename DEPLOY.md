@@ -49,8 +49,8 @@ artifact `mcp_application`). Since v0.9.0 the compose project is `alex_mcp` (con
 the stack lives in `/opt/alex/alex_mcp`, the variables are `ALEX_MCP_*` (`.env`, `install.sh`:
 `ALEX_MCP_IMAGE_TAG`, `ALEX_MCP_REF`…) and the Spring properties `alex.alex_mcp.*`. Kept for the e-actes.app
 API, which shares the Postgres instance: the private network `legi_default` and the alias `legi-db-1`
-(docker-compose.prod.yml). The repository and the systemd units (`legi-sync.*`, `legi-autodeploy.*`) keep
-their names.
+(docker-compose.prod.yml). The systemd units are `alex-mcp-sync.*`, `alex-mcp-autodeploy.*` and
+`alex-mcp-judilibre-resume.*`; the repository keeps its name.
 The site moved to `mcp.alex-app.fr` in v0.10.0, without redirect, and the API to `api.mcp.alex-app.fr` in v0.10.1: `mcp.e-actes.app`, `legi.e-actes.app` and `api.legi.e-actes.app`
 are no longer served (the MCP token audience is now `https://mcp.alex-app.fr`, `ALEX_MCP_AUTH_RESOURCE`).
 
@@ -100,7 +100,7 @@ One-shot scripts (not Flyway migrations: run once, by hand, application stopped)
 keeps a full copy in the `alex_mcp_judilibre` schema, with its replay archives in `$ALEX_MCP_DATA_DIR/judilibre`:
 
 - first full import (once, outside 23:45–00:15): `docker compose run --rm importer judilibre-full`
-  (~1 h 15 of download); `legi-judilibre-resume.timer` resumes it hourly if it stopped (exit 75 = paused,
+  (~1 h 15 of download); `alex-mcp-judilibre-resume.timer` resumes it hourly if it stopped (exit 75 = paused,
   incomplete or yielded: resumed later);
 - then `sync` applies the JUDILIBRE delta nightly, and the /stats check on Sundays;
 - status (needs an e-actes token): `GET /judilibre-copie/status`; same alerts as the `judilibreCopie` health
@@ -119,11 +119,11 @@ keeps a full copy in the `alex_mcp_judilibre` schema, with its replay archives i
 
 Pipeline and data model: [docs/DATAMODEL.md](docs/DATAMODEL.md). On the host:
 
-- `legi-sync.timer` (installed by `install.sh`) runs `legi-sync.service` every night at 23:45 Paris time:
+- `alex-mcp-sync.timer` (installed by `install.sh`) runs `alex-mcp-sync.service` every night at 23:45 Paris time:
   `docker compose run --rm importer sync` — every dataset (LEGI codes/laws, CAPP + CASS jurisprudence).
   The first run downloads each full dump (LEGI ~1.3 GB, CAPP ~0.3 GB, CASS ~0.26 GB); a dataset that fails does not stop the others
   but fails the unit (journalctl shows it).
-- Run it now: `systemctl start legi-sync.service`; follow: `journalctl -u legi-sync.service -f`.
+- Run it now: `systemctl start alex-mcp-sync.service`; follow: `journalctl -u alex-mcp-sync.service -f`.
 - History: `docker compose exec db psql -U legi legi -c 'select dataset, archive, kind, status from import_run order by id'`.
 - Replay one archive: `docker compose run --rm importer import LEGI_20261216-221227.tar.gz`
   (a `DONE` archive is skipped). Rebuild the search indices: `docker compose run --rm importer reindex`.
@@ -142,25 +142,25 @@ Pipeline and data model: [docs/DATAMODEL.md](docs/DATAMODEL.md). On the host:
 
 ### Automatic deploy (systemd timer)
 
-`deploy/autodeploy.sh` is installed as `/usr/local/sbin/legi-autodeploy` by step 7 of `deploy/install.sh`, with
-`legi-autodeploy.timer` waking it every 3 minutes. A run pulls `api` and `web`, recreates only the services whose
+`deploy/autodeploy.sh` is installed as `/usr/local/sbin/alex-mcp-autodeploy` by step 7 of `deploy/install.sh`, with
+`alex-mcp-autodeploy.timer` waking it every 3 minutes. A run pulls `api` and `web`, recreates only the services whose
 container does not run the image its tag now points to, waits for them to be healthy, checks
-`http://127.0.0.1:8080/healthz/readiness`, writes `/var/lib/legi-autodeploy/state.json` and drops the replaced
+`http://127.0.0.1:8080/healthz/readiness`, writes `/var/lib/alex-mcp-autodeploy/state.json` and drops the replaced
 images. The database, Elasticsearch and the one-shot `importer` are never touched.
 
 **Images and compose files move here.** Each run also fetches `docker-compose.yml` and
 `docker-compose.prod.yml` at the commit the `api` image was built from (its `org.opencontainers.image.revision`
 label), validates them against this host's `.env`, installs them (the previous ones kept as `*.prev`) and then
 recreates `api` and `web`; `COMPOSE_SYNC=0` in `autodeploy.env` turns that off. `.env`, the Caddy sites, the
-systemd units and `legi-sync` still go through `deploy/install.sh`. This stack publishes `:main` on every merge to `main` (build.yaml has no release channel),
+systemd units and `alex-mcp-sync` still go through `deploy/install.sh`. This stack publishes `:main` on every merge to `main` (build.yaml has no release channel),
 so the timer deploys each merged pull request; `ALEX_MCP_IMAGE_TAG=X.Y.Z` in `.env` pins the host instead.
 
 ```bash
-systemctl start legi-autodeploy.service                         # deploy now, without waiting for the tick
-journalctl -u legi-autodeploy.service -f                        # follow a run
-DRY_RUN=1 /usr/local/sbin/legi-autodeploy                       # pull and report, change nothing
+systemctl start alex-mcp-autodeploy.service                         # deploy now, without waiting for the tick
+journalctl -u alex-mcp-autodeploy.service -f                        # follow a run
+DRY_RUN=1 /usr/local/sbin/alex-mcp-autodeploy                       # pull and report, change nothing
 echo 'ENABLED=0' >> /opt/alex/alex_mcp/autodeploy.env                    # kill switch, no unit change
-systemctl disable --now legi-autodeploy.timer                   # stop checking entirely
+systemctl disable --now alex-mcp-autodeploy.timer                   # stop checking entirely
 ```
 
 ## Operations

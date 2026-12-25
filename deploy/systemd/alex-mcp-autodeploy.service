@@ -1,6 +1,6 @@
-# Runs /usr/local/sbin/legi-autodeploy once (deploy/autodeploy.sh, installed by deploy/install.sh).
-#   systemctl start legi-autodeploy.service      # deploy now
-#   journalctl -u legi-autodeploy.service -f     # follow
+# Runs /usr/local/sbin/alex-mcp-autodeploy once (deploy/autodeploy.sh, installed by deploy/install.sh).
+#   systemctl start alex-mcp-autodeploy.service      # deploy now
+#   journalctl -u alex-mcp-autodeploy.service -f     # follow
 [Unit]
 Description=mcp.alex-app.fr: deploy new images pushed by CI
 Requires=docker.service
@@ -10,7 +10,7 @@ Wants=network-online.target
 [Service]
 Type=oneshot
 WorkingDirectory=/opt/alex/alex_mcp
-ExecStart=/usr/local/sbin/legi-autodeploy
+ExecStart=/usr/local/sbin/alex-mcp-autodeploy
 # A cold Maven image plus a Java boot: generous, the timer never overlaps thanks to the script's flock.
 TimeoutStartSec=15min
 Nice=10

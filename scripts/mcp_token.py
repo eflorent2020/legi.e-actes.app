@@ -29,7 +29,7 @@ from cryptography.hazmat.primitives.asymmetric import ec, utils
 
 RESOURCE = "https://mcp.alex-app.fr"
 SCOPE = "mcp:tools"
-CLIENT_ID = "eactes-desktop"
+CLIENT_ID = "alex-desktop"
 
 
 def b64url(data: bytes) -> str:
