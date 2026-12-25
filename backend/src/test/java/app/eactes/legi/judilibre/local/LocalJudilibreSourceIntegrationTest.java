@@ -120,6 +120,11 @@ class LocalJudilibreSourceIntegrationTest {
         JsonNode visa = local.get("/search", q("query", "code de procedure civile", "field", List.of("visa")));
         assertThat(ids(visa)).contains("6ad099957a102021375f4906");
         assertThat(visa.path("results").get(0).path("highlights").has("visa")).isTrue();
+        // v4: the visa is not stemmed, like JUDILIBRE's: « article » does not find a visa saying « Articles »
+        JsonNode article = local.get("/search", q("query", "article code civil", "field", List.of("visa"), "operator", "exact"));
+        assertThat(ids(article)).contains("6ad099957a102021375f4906").doesNotContain("6ab4d73bc27382d0992e9286");
+        assertThat(ids(local.get("/search", q("query", "articles code civil", "field", List.of("visa"), "operator", "exact"))))
+                .contains("6ab4d73bc27382d0992e9286");
 
         assertThat(ids(local.get("/search", q("query", "25-15.512")))).containsExactly("6ab4d73bc27382d0992e9286");
         assertThat(ids(local.get("/search", q("query", "2515512")))).containsExactly("6ab4d73bc27382d0992e9286");

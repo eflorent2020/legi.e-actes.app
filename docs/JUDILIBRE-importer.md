@@ -417,7 +417,7 @@ Un seul index (alias `<prefix>_judilibre` → `<prefix>_judilibre_<horodatage>`,
 | `theme` | `keyword` | filtre `theme` (matière) |
 | `themes` | `text` fr + `.exact` | champ de recherche `themes` (titrage) |
 | `summary` | `text` fr + `.exact` | champ `summary` |
-| `visa` | `text` fr + `.exact` | champ `visa` (= outil `judilibre_citant_article`) |
+| `visa` | `text` `fr_folded` (sans racinisation, document v4) + `.exact` | champ `visa` (= outil `judilibre_citant_article`) |
 | `introduction`, `expose`, `moyens`, `motivations`, `dispositif`, `annexes`, `hors_zone` | `text` fr + `.exact`, `index_options: offsets`, `copy_to: text_exact` | champs de recherche par zone, surlignage |
 | `text_exact` | `text` `fr_exact` (copie des zones, ni stocké ni surligné) | `operator=exact` sur le texte entier, comme `text.exact` de JUDILIBRE (traduction v3) |
 | `titlesAndSummaries` | `text` fr | recherche dans les titrages/sommaires multiples |
@@ -483,6 +483,19 @@ Validé avant la reconstruction par une simulation sur poney (BM25 de la phrase 
 Postgres, sans accents gommés, poids de publication ; l'idf, commun à toutes les décisions d'une requête, ne
 change pas l'ordre) : recouvrement **0,49 → 0,95**, même première décision que le live sur les huit, totaux égaux.
 `document_version` 3 : la mise en production reconstruit l'index.
+
+**Mesuré sur l'index réel** (2026-12-25, v0.7.0, reconstruction de 2 297 745 documents en 49 min) : `exact`
+**0,96** (simulation 0,95), même première décision et mêmes totaux sur les huit requêtes ; les autres catégories
+inchangées (texte 0,77, visa 0,63, numéro et filtres 1,00). L'index passe de 30,8 à **38,5 Go** (+7,7 Go pour
+`text_exact`) ; disque de poney à 28 %.
+
+*Visa sans racinisation (document v4, 2026-12-25).* L'écart du visa exact (`article L. 452-1 du code de la securite
+sociale` : 240 décisions contre 118 au live) ne venait pas du découpage de « 452-1 » : JUDILIBRE le coupe aussi en
+`452` et `1`. Il venait de la racinisation : `light_french` ramène « articles » et « article » à `articl`, le live
+non. Sur nos 240 visas, ceux qui contiennent tous les mots de la requête tels quels (minuscules, accents gommés,
+mots vides ignorés) sont **exactement 118**, et ce sont eux qui portent les dix premières décisions du live. Le
+visa est donc analysé par `fr_folded` (élision, minuscules, `asciifolding`, mots vides, sans racinisation) ;
+`document_version` 4 reconstruit l'index.
 
 `mappings._meta.document_version` : changer la façon de construire les documents sans changer les champs
 fait aussi reconstruire l'index par le `sync` suivant (`SearchIndexer.mappingOutdated`).
