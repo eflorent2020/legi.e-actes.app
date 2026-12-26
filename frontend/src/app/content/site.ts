@@ -29,6 +29,64 @@ export const HOST = {
   address: '8, rue de la Ville-l’Évêque, 75008 Paris, France',
 } as const;
 
+/**
+ * Les garanties de l'hébergeur, affichées en tête du pied de page. Ce sont celles
+ * de Scaleway, pas celles du service : le libellé le dit. Logos servis par le site
+ * (aucun CDN tiers), chacun renvoie à la preuve sur le Trust Center de Scaleway.
+ */
+const TRUST = 'https://security.scaleway.com/';
+export const HOST_TRUST = {
+  center: TRUST,
+  /** Notre accord de traitement, publié sur www.alex-app.fr : il couvre le service MCP et renvoie au DPA Scaleway. */
+  dpa: 'https://www.alex-app.fr/ressources/accord-de-traitement-des-donnees',
+  documents: `${TRUST}?itemName=documents&source=click`,
+  badges: [
+    {
+      label: 'RGPD',
+      detail: 'Règlement (UE) 2016/679',
+      pending: false,
+      src: '/hebergement/rgpd.svg',
+      width: 101,
+      height: 128,
+      href: `${TRUST}?itemUid=45220873-6e51-4dbb-b1b1-37d66ee9ef95&source=click`,
+    },
+    {
+      label: 'ISO/IEC 27001',
+      detail: 'Sécurité de l’information',
+      pending: false,
+      src: '/hebergement/iso.webp',
+      width: 128,
+      height: 128,
+      href: `${TRUST}?itemUid=1fed9faa-4a87-427c-9a95-96b4d6bf66b7&source=click`,
+    },
+    {
+      label: 'HDS',
+      detail: 'Données de santé',
+      pending: false,
+      src: '/hebergement/hds.webp',
+      width: 132,
+      height: 128,
+      href: `${TRUST}?itemUid=6ed037bc-4346-4495-9926-ea21b4c194f7&source=click`,
+    },
+    {
+      label: 'SecNumCloud',
+      detail: 'Qualification ANSSI en cours',
+      pending: true,
+      src: '/hebergement/secnumcloud.webp',
+      width: 265,
+      height: 128,
+      href: `${TRUST}?itemUid=4e7b2935-9412-42e1-a523-fe4f3eb9db3a&source=click`,
+    },
+  ],
+} as const;
+
+/** La licence du code source, rappelée en pied de page avec le lien vers le dépôt. */
+export const LICENSE = {
+  name: 'GNU GPL v3',
+  url: 'https://www.gnu.org/licenses/gpl-3.0.fr.html',
+  logo: '/licence/gplv3.png',
+} as const;
+
 /** Les URL du service : le site est sur `mcp.alex-app.fr`, l'API reste sur `api.mcp.alex-app.fr`. */
 export const LINKS = {
   api: 'https://api.mcp.alex-app.fr',

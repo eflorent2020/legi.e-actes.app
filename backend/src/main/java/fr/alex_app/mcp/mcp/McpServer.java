@@ -63,10 +63,8 @@ public class McpServer {
             + "publiques, le JORF, les conventions collectives ; la recherche ne couvre que les fonds ALL, "
             + "CODE_ETAT, CODE_DATE, LODA_ETAT, LODA_DATE) : l'appel répond 501, ne pas "
             + "réessayer — les codes et lois se consultent par identifiant (legifrance_consulter) et la "
-            + "jurisprudence se cherche avec judilibre_rechercher. Les recherches Judilibre atteignent "
-            + "l'API officielle en production, au quota limité : pas de recherches en rafale, et ne pas "
-            + "réessayer après une erreur 429. N'envoyer aucun nom de personne : seulement des notions "
-            + "juridiques, textes ou références.";
+            + "jurisprudence se cherche avec judilibre_rechercher. N'envoyer aucun nom de personne : "
+            + "seulement des notions juridiques, textes ou références.";
 
     private final ObjectMapper mapper;
     private final List<Tool> tools;

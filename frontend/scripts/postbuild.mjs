@@ -61,7 +61,7 @@ const sitemap = [
     .filter((route) => route !== '/404')
     .map(
       (route) =>
-        `  <url><loc>${SITE_URL}${route === '/' ? '/' : `${route}/`}</loc>` +
+        `  <url><loc>${SITE_URL}${route === '/' ? '/' : route}</loc>` +
         `<changefreq>monthly</changefreq><priority>${priority(route)}</priority></url>`,
     ),
   '</urlset>',
@@ -78,7 +78,23 @@ for (const file of files) {
     const dir = candidate === '/' ? site : join(site, candidate.slice(1));
     return file === join(dir, 'index.html');
   });
-  const text = readFileSync(file, 'utf8');
+  let text = readFileSync(file, 'utf8');
+
+  // Canonical + og:url par route : le gabarit index.html pointe vers l'accueil ; sans cette
+  // réécriture, Google traiterait toutes les pages comme des doublons de l'accueil. Les URLs du
+  // sitemap (sans slash final) et les 301 de Caddy s'alignent sur cette forme canonique.
+  if (route) {
+    const canonical = `${SITE_URL}${route === '/' ? '/' : route}`;
+    if (route === '/404') {
+      text = text.replace(/<link rel="canonical"[^>]*>\s*/, '');
+    } else {
+      text = text
+        .replace(/(<link rel="canonical" href=")[^"]*(")/, `$1${canonical}$2`)
+        .replace(/(<meta property="og:url" content=")[^"]*(")/, `$1${canonical}$2`);
+    }
+    writeFileSync(file, text, 'utf8');
+  }
+
   html += 1;
   bytes += statSync(file).size;
 

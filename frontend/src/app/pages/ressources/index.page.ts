@@ -170,7 +170,7 @@ export const routeMeta: RouteMeta = {
             </ul>
 
             <div class="notice" style="margin-top:1.5rem">
-              <h4>Une erreur dans un guide&nbsp;?</h4>
+              <h3>Une erreur dans un guide&nbsp;?</h3>
               <p class="small">
                 Les guides décrivent ce qui fonctionne aujourd’hui. Si un exemple ne répond pas comme écrit,
                 c’est un défaut : écrivez à

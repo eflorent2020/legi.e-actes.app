@@ -12,10 +12,6 @@
 	root * /srv
 	encode zstd gzip
 
-	# Temporary private mode: SITE_AUTH points to a basic_auth snippet (auth.caddy is baked into the
-	# image at /etc/caddy/auth.caddy), or /dev/null (default) for the public site. See DEPLOY.md.
-	import {$SITE_AUTH:/dev/null}
-
 	# Runtime settings, from the container environment (docker-compose.yml): one image for every environment.
 	handle /config.json {
 		header Content-Type application/json
@@ -26,6 +22,15 @@
 	handle /healthz {
 		respond "ok"
 	}
+
+	# URLs canoniques : sans slash final (sauf /) et sans /index.html, comme www.alex-app.fr.
+	# ?{query} préserve la query string ; /config.json et /healthz n'ont pas de slash final.
+	@trailingSlash path_regexp trailing ^/(.+)/$
+	redir @trailingSlash /{re.trailing.1}?{query} 301
+	@rootIndex path /index.html
+	redir @rootIndex /?{query} 301
+	@subIndex path_regexp subindex ^/(.+)/index\.html$
+	redir @subIndex /{re.subindex.1}?{query} 301
 
 	# Hashed bundles and fonts are immutable; documents must always be revalidated.
 	@hashed path_regexp -[0-9A-Za-z_-]{8}\.(js|css|woff2)$

@@ -4,7 +4,7 @@ import type { RouteMeta } from '@analogjs/router';
 
 import { LegiIcon } from '../ui/icon';
 import { LegalShell } from '../ui/legal-shell';
-import { EDITOR, HOST, LINKS, SITE } from '../content/site';
+import { EDITOR, HOST, LICENSE, LINKS, SITE } from '../content/site';
 import { ROUTES } from '../content/routes';
 
 export const routeMeta: RouteMeta = {
@@ -115,8 +115,15 @@ export const routeMeta: RouteMeta = {
         <p>
           Les contenus de source publique (textes, décisions, métadonnées) ne sont pas protégés par un
           droit d’auteur de notre fait. La création du site — rédaction, identité visuelle, code — est
-          protégée. Le code du site et du serveur est publié sous licence
-          <a [href]="links.code" rel="noopener">open source sur GitHub</a>, dans les termes de cette licence.
+          protégée. Le code du site et du serveur est un logiciel libre, publié
+          <a [href]="links.code" rel="noopener">sur GitHub</a> sous la
+          <a [href]="license.url" rel="noopener"
+            ><abbr title="GNU General Public License">licence publique générale GNU</abbr>, version 3</a
+          >
+          (GPLv3) : chacun peut l’utiliser, l’étudier, le modifier et le redistribuer, à condition que toute
+          version redistribuée — modifiée ou non — reste publiée sous la même licence, avec son code source.
+          Le texte de la licence fait foi ; il figure dans le fichier
+          <a [href]="links.code + '/blob/HEAD/LICENSE'" rel="noopener"><code>LICENSE</code></a> du dépôt.
         </p>
       </section>
 
@@ -158,6 +165,7 @@ export const routeMeta: RouteMeta = {
 export default class MentionsLegalesPage {
   protected readonly site = SITE;
   protected readonly links = LINKS;
+  protected readonly license = LICENSE;
   protected readonly editor = EDITOR;
   protected readonly host = HOST;
   protected readonly ROUTES = ROUTES;

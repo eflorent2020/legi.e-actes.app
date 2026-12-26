@@ -14,7 +14,7 @@ import { HOME_PREVIEW } from '../content/features';
 import { AUDIENCES } from '../content/audiences';
 import { PLANS } from '../content/plans';
 import { HOME_FAQ } from '../content/faq';
-import { ROUTES } from '../content/routes';
+import { ROUTES, SITE_URL } from '../content/routes';
 
 export const routeMeta: RouteMeta = {
   title: 'mcp.alex-app.fr · Le droit français lu à la source par votre assistant IA',
@@ -34,29 +34,47 @@ export const routeMeta: RouteMeta = {
     { property: 'og:url', content: 'https://mcp.alex-app.fr/' },
     { name: 'twitter:card', content: 'summary_large_image' },
   ],
-  jsonLd: {
-    '@context': 'https://schema.org',
-    '@type': 'SoftwareApplication',
-    name: 'mcp.alex-app.fr',
-    applicationCategory: 'LegalTech',
-    operatingSystem: 'Web',
-    url: 'https://mcp.alex-app.fr',
-    description: SITE.description,
-    offers: PLANS.map((plan) => ({
-      '@type': 'Offer',
-      name: plan.name,
-      price: plan.monthly ?? 0,
-      priceCurrency: 'EUR',
-      category: 'Subscription',
-    })),
-    featureList: [
-      'Serveur MCP pour assistants IA',
-      'Codes et lois consolidés, à toute date',
-      'Jurisprudence Judilibre',
-      'Décisions rendues au visa d’un article',
-      'Références vérifiables dans chaque réponse',
-    ],
-  },
+  jsonLd: [
+    {
+      '@context': 'https://schema.org',
+      '@type': 'SoftwareApplication',
+      name: 'mcp.alex-app.fr',
+      applicationCategory: 'LegalTech',
+      operatingSystem: 'Web',
+      url: SITE_URL,
+      description: SITE.description,
+      offers: PLANS.map((plan) => ({
+        '@type': 'Offer',
+        name: plan.name,
+        price: plan.monthly ?? 0,
+        priceCurrency: 'EUR',
+        category: 'Subscription',
+      })),
+      featureList: [
+        'Serveur MCP pour assistants IA',
+        'Codes et lois consolidés, à toute date',
+        'Jurisprudence Judilibre',
+        'Décisions rendues au visa d’un article',
+        'Références vérifiables dans chaque réponse',
+      ],
+    },
+    {
+      '@context': 'https://schema.org',
+      '@type': 'Organization',
+      name: 'alex-app.fr',
+      url: LINKS.alex,
+      logo: `${LINKS.alex}/brand/icon-512.png`,
+      email: LINKS.mail.contact,
+      sameAs: [LINKS.code],
+    },
+    {
+      '@context': 'https://schema.org',
+      '@type': 'WebSite',
+      name: 'mcp.alex-app.fr',
+      url: SITE_URL,
+      inLanguage: 'fr',
+    },
+  ],
 };
 
 @Component({
@@ -275,7 +293,7 @@ export const routeMeta: RouteMeta = {
               <span class="card__icon">
                 <alex-mcp-icon [name]="audience.icon" [size]="20" />
               </span>
-              <h4>{{ audience.label }}</h4>
+              <h3>{{ audience.label }}</h3>
               <p>{{ audience.title }}</p>
             </a>
           }

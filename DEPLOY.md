@@ -53,34 +53,6 @@ API, which shares the Postgres instance: the private network `legi_default` and 
 `alex-mcp-judilibre-resume.*`; the repository keeps its name.
 The MCP token audience is `https://mcp.alex-app.fr` (`ALEX_MCP_AUTH_RESOURCE`).
 
-### Temporary private site (password gate)
-
-There is no Apache in this stack (the site is served by Caddy), so an `.htaccess` would do nothing.
-The equivalent is `frontend/auth.caddy` (`basic_auth`, bcrypt), baked into the web image at
-`/etc/caddy/auth.caddy` and imported by `frontend/Caddyfile` only when `SITE_AUTH` points to it.
-The default (`/dev/null`, set in `docker-compose.yml`) keeps the site public, so the CI smoke test
-and `install.sh`'s public checks are unaffected. Credentials: **test / test**.
-
-On the host, to make the site private:
-
-```bash
-cd /opt/alex/alex_mcp
-echo 'SITE_AUTH=/etc/caddy/auth.caddy' >> .env
-docker compose up -d web
-```
-
-To make it public again: set `SITE_AUTH=/dev/null` in `.env` (or remove the line) and
-`docker compose up -d web` again. Neither needs an image rebuild.
-
-- `/healthz` (container healthcheck) and `/config.json` (install.sh check; only advertises the public
-  API URL) stay open; everything else — pages, assets, sitemap — requires the password.
-- Only the site is gated: `/mcp*` and `api.mcp.alex-app.fr` are routed to the API by the edge, outside the
-  site gate (`POST /mcp` has its own authorization, below; the REST data stays reachable through the API).
-- The e2e workflow (`e2e.yaml`) fetches the site without credentials: its web checks fail while the
-  gate is on — expected; run it again after reopening.
-- Change the password: `docker run --rm caddy:2.11.9-alpine caddy hash-password --plaintext '<pw>'
-  --algorithm bcrypt --bcrypt-cost 10`, put the hash in `frontend/auth.caddy`, rebuild the image.
-
 ## Database
 
 Postgres database `legi`, user `legi` (the alex-app.fr API shares the instance with its own `alex` schema
