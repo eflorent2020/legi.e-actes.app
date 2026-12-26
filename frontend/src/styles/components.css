@@ -692,6 +692,175 @@
   max-width: 46ch;
 }
 
+/* bandeau « hébergement certifié », en tête du pied de page */
+.site-footer__trust {
+  display: grid;
+  gap: 1.5rem 2.5rem;
+  align-items: center;
+  padding: clamp(1.25rem, 3vw, 1.75rem);
+  margin-block-end: clamp(2.5rem, 5vw, 3.5rem);
+  border: 1px solid var(--night-line);
+  border-radius: var(--r-lg, 14px);
+  background: rgba(168, 130, 255, 0.04);
+}
+
+@media (min-width: 960px) {
+  .site-footer__trust {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+}
+
+.site-footer__trust h4 {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-block-end: 0.6rem;
+}
+
+.site-footer__trust h4 alex-mcp-icon {
+  color: var(--brand);
+}
+
+.site-footer__trust-text p {
+  color: var(--night-mute);
+  line-height: 1.6;
+  font-size: var(--fs-200);
+  max-width: 62ch;
+}
+
+.site-footer__trust-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem 1.25rem;
+  margin-block-start: 0.75rem;
+}
+
+.site-footer__trust-links a {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+}
+
+.site-footer ul.trust-badges {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.75rem;
+}
+
+@media (min-width: 560px) {
+  .site-footer ul.trust-badges {
+    grid-template-columns: repeat(4, minmax(0, 8.5rem));
+  }
+}
+
+.site-footer a.trust-badge {
+  display: grid;
+  justify-items: center;
+  text-align: center;
+  gap: 0.2rem;
+  height: 100%;
+  padding: 0.6rem 0.5rem 0.7rem;
+  border: 1px solid var(--night-line);
+  border-radius: var(--r-md);
+  background: rgba(255, 255, 255, 0.02);
+  opacity: 1;
+  transition:
+    border-color 0.15s ease,
+    transform 0.15s ease;
+}
+
+.site-footer a.trust-badge:hover {
+  text-decoration: none;
+  border-color: var(--brand-soft-2);
+  transform: translateY(-2px);
+}
+
+/* les logos officiels sont dessinés pour un fond clair : on leur en donne un */
+.trust-badge__logo {
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  height: 4.25rem;
+  padding: 0.45rem;
+  border-radius: 8px;
+  background: #fff;
+  margin-block-end: 0.35rem;
+}
+
+.trust-badge__logo img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.trust-badge__label {
+  color: var(--ink);
+  font-weight: 600;
+  font-size: var(--fs-200);
+  line-height: 1.3;
+}
+
+.trust-badge__detail {
+  color: var(--night-mute);
+  font-size: var(--fs-100);
+  line-height: 1.35;
+}
+
+/* licence, en pied */
+.site-footer a.license-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.75rem;
+  color: var(--night-mute);
+  line-height: 1.45;
+}
+
+.site-footer a.license-badge:hover {
+  text-decoration: none;
+}
+
+.site-footer ul.site-footer__legal {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem 1.25rem;
+}
+
+.site-footer__copy {
+  flex: 1 1 32ch;
+  margin: 0;
+  line-height: 1.55;
+}
+
+.license-badge img {
+  height: 2.1rem;
+  width: auto;
+  padding: 0.25rem 0.4rem;
+  border-radius: 6px;
+  background: #fff;
+}
+
+.license-badge__cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  color: var(--night-text);
+}
+
+.site-footer a.license-badge:hover .license-badge__cta {
+  color: var(--brand-strong);
+  text-decoration: underline;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .site-footer a.trust-badge {
+    transition: none;
+  }
+  .site-footer a.trust-badge:hover {
+    transform: none;
+  }
+}
+
 /* --- maquette « console » --------------------------------------------------- */
 
 .console {
