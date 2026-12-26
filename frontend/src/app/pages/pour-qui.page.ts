@@ -222,7 +222,7 @@ export const routeMeta: RouteMeta = {
               <span class="card__icon">
                 <alex-mcp-icon [name]="u.icon" [size]="21" />
               </span>
-              <h4>{{ u.title }}</h4>
+              <h3>{{ u.title }}</h3>
               <p>{{ u.text }}</p>
             </article>
           }

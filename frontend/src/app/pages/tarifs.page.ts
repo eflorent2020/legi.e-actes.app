@@ -111,7 +111,7 @@ export const routeMeta: RouteMeta = {
         </div>
 
         <div class="notice notice--warn" style="margin-top:2.25rem">
-          <h4>Des tarifs de lancement</h4>
+          <h3>Des tarifs de lancement</h3>
           <p>
             Les montants ci-dessus ne monteront pas pour les abonnés qui entrent pendant le lancement. La
             page <a [routerLink]="ROUTES.sources">Sources</a> distingue, source par source, ce qui est servi

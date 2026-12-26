@@ -37,20 +37,23 @@ export const HOST = {
 const TRUST = 'https://security.scaleway.com/';
 export const HOST_TRUST = {
   center: TRUST,
-  dpa: `${TRUST}?itemUid=c4223a81-5840-4e11-ac9f-2b812794a67e&source=click`,
+  /** Notre accord de traitement, publié sur www.alex-app.fr : il couvre le service MCP et renvoie au DPA Scaleway. */
+  dpa: 'https://www.alex-app.fr/ressources/accord-de-traitement-des-donnees',
   documents: `${TRUST}?itemName=documents&source=click`,
   badges: [
     {
       label: 'RGPD',
       detail: 'Règlement (UE) 2016/679',
+      pending: false,
       src: '/hebergement/rgpd.svg',
       width: 101,
       height: 128,
       href: `${TRUST}?itemUid=45220873-6e51-4dbb-b1b1-37d66ee9ef95&source=click`,
     },
     {
-      label: 'ISO/IEC 27001:2022',
+      label: 'ISO/IEC 27001',
       detail: 'Sécurité de l’information',
+      pending: false,
       src: '/hebergement/iso.webp',
       width: 128,
       height: 128,
@@ -58,7 +61,8 @@ export const HOST_TRUST = {
     },
     {
       label: 'HDS',
-      detail: 'Hébergeur de données de santé',
+      detail: 'Données de santé',
+      pending: false,
       src: '/hebergement/hds.webp',
       width: 132,
       height: 128,
@@ -67,6 +71,7 @@ export const HOST_TRUST = {
     {
       label: 'SecNumCloud',
       detail: 'Qualification ANSSI en cours',
+      pending: true,
       src: '/hebergement/secnumcloud.webp',
       width: 265,
       height: 128,

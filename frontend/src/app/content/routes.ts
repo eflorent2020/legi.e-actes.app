@@ -9,6 +9,7 @@
  *   /pour-qui             Avocats, juristes, étudiants, éditeurs
  *   /tarifs               Offres et abonnements
  *   /ressources           Guides et actualités (contus markdown, pré-rendus)
+ *   /licence              Licence GPLv3 du code source : texte intégral + LICENSE.md téléchargeable
  *   /mentions-legales /confidentialite /accessibilite
  */
 
@@ -21,6 +22,7 @@ export const ROUTES = {
   pourQui: '/pour-qui',
   tarifs: '/tarifs',
   ressources: '/ressources',
+  licence: '/licence',
   mentionsLegales: '/mentions-legales',
   confidentialite: '/confidentialite',
   accessibilite: '/accessibilite',
@@ -45,6 +47,7 @@ export const PRERENDER_ROUTES: string[] = [
   ROUTES.pourQui,
   ROUTES.tarifs,
   ROUTES.ressources,
+  ROUTES.licence,
   ROUTES.mentionsLegales,
   ROUTES.confidentialite,
   ROUTES.accessibilite,
