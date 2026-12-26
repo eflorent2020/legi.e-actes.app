@@ -344,8 +344,7 @@ public class JudilibreTools {
         return new Tool("jurisprudence_question", "Jurisprudence sur une question de droit",
                 "Sur une question de droit (pas les faits d'une affaire), les décisions publiées au Bulletin "
                 + "les plus pertinentes ET les plus récentes de la Cour de cassation, pour apprécier un "
-                + "moyen : solution établie, évolution, revirement, jurisprudence contraire. Deux appels à "
-                + "l'API. Exemple : question=« faute inexcusable rechute indemnisation », chambre=[« civ2 »].",
+                + "moyen : solution établie, évolution, revirement, jurisprudence contraire. Exemple : question=« faute inexcusable rechute indemnisation », chambre=[« civ2 »].",
                 params,
                 args -> {
                     int taille = Params.clampInt(args.get("taille"), 1, 20, 5);
