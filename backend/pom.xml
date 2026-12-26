@@ -10,7 +10,7 @@
 	</parent>
 	<groupId>fr.alex_app</groupId>
 	<artifactId>mcp_application</artifactId>
-	<version>0.12.1</version>
+	<version>0.12.2</version>
 	<name>mcp_application</name>
 	<description>Legifrance-compatible API over the DILA LEGI dataset</description>
 	<url/>
@@ -33,7 +33,7 @@
 		<commons-compress.version>1.28.0</commons-compress.version>
 		<jsoup.version>1.24.1</jsoup.version>
 		<!-- the version Spring Security 7.2.1 is built against (same as the alex-app.fr API) -->
-		<nimbus-jose-jwt.version>10.9.1</nimbus-jose-jwt.version>
+		<nimbus-jose-jwt.version>10.11.1</nimbus-jose-jwt.version>
 	</properties>
 	<dependencies>
 		<dependency>
