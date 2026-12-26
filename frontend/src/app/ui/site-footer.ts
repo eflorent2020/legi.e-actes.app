@@ -1,12 +1,12 @@
 import { ChangeDetectionStrategy, Component } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { FOOTER_COLUMNS, LINKS, SITE } from '../content/site';
+import { FOOTER_COLUMNS, HOST, HOST_TRUST, LICENSE, LINKS, SITE } from '../content/site';
 import { ROUTES } from '../content/routes';
 import { ApiStatus } from './api-status';
 import { LegiIcon } from './icon';
 import { parseLink } from './link';
 
-/** Le pied de page : plan du site, accès techniques, mentions, statut du service. */
+/** Le pied de page : hébergement certifié, plan du site, mentions, licence, statut du service. */
 @Component({
   selector: 'alex-mcp-site-footer',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -14,6 +14,55 @@ import { parseLink } from './link';
   template: `
     <footer class="site-footer">
       <div class="wrap">
+        <section class="site-footer__trust" aria-labelledby="footer-trust-title">
+          <div class="site-footer__trust-text">
+            <h2 id="footer-trust-title">
+              <alex-mcp-icon name="shield" [size]="16" /> Hébergement certifié
+            </h2>
+            <p>
+              Le service est hébergé en France par {{ host.short }}, sur une infrastructure 100 %
+              européenne. Les certifications affichées sont celles de l’hébergeur ; nos propres
+              engagements figurent dans notre accord de traitement des données.
+            </p>
+            <p class="site-footer__trust-links">
+              <a [href]="trust.dpa" rel="noopener">
+                Accord de traitement des données (DPA) <alex-mcp-icon name="external" [size]="13" />
+              </a>
+              <a [href]="trust.center" rel="noopener">
+                <span lang="en">Trust Center</span> Scaleway <alex-mcp-icon name="external" [size]="13" />
+              </a>
+            </p>
+          </div>
+          <ul class="trust-badges">
+            @for (badge of trust.badges; track badge.label) {
+              <li>
+                <a
+                  class="trust-badge"
+                  [href]="badge.href"
+                  rel="noopener"
+                  [attr.aria-label]="badge.label + ' — ' + badge.detail + ' (Trust Center Scaleway)'"
+                >
+                  <span class="trust-badge__logo" [class.trust-badge__logo--pending]="badge.pending">
+                    <img
+                      [src]="badge.src"
+                      alt=""
+                      [width]="badge.width"
+                      [height]="badge.height"
+                      loading="lazy"
+                      decoding="async"
+                    />
+                    @if (badge.pending) {
+                      <span class="trust-badge__tag">en cours</span>
+                    }
+                  </span>
+                  <span class="trust-badge__label">{{ badge.label }}</span>
+                  <span class="trust-badge__detail">{{ badge.detail }}</span>
+                </a>
+              </li>
+            }
+          </ul>
+        </section>
+
         <div class="site-footer__top">
           <div class="site-footer__brand">
             <a class="logo" [routerLink]="ROUTES.accueil">
@@ -27,15 +76,14 @@ import { parseLink } from './link';
             </a>
             <p>{{ site.description }}</p>
             <p class="footer-note">
-              Aucune télémétrie, aucune publicité, aucun cookie de suivi : ni sur ce site, ni dans
-              le service.
+              Aucune publicité, aucun cookie de suivi, aucune télémétrie dans le service.
             </p>
             <alex-mcp-api-status />
           </div>
 
           @for (column of columns; track column.title) {
             <div>
-              <h4>{{ column.title }}</h4>
+              <h2>{{ column.title }}</h2>
               <ul>
                 @for (link of column.links; track link.label) {
                   <li>
@@ -60,11 +108,22 @@ import { parseLink } from './link';
         </div>
 
         <div class="site-footer__bottom">
-          <p>
+          <a
+            class="license-badge"
+            [routerLink]="ROUTES.licence"
+            aria-label="Lire la licence GNU GPL v3 du code source"
+          >
+            <img [src]="license.logo" alt="" width="127" height="51" loading="lazy" decoding="async" />
+            <span>
+              Logiciel libre sous <abbr title="GNU General Public License, version 3">GPLv3</abbr><br />
+              <span class="license-badge__cta">Lire la licence</span>
+            </span>
+          </a>
+          <p class="site-footer__copy">
             © {{ year }} alex-app.fr · {{ site.domain }} — service indépendant, sans lien avec la DILA,
             Légifrance ou la Cour de cassation, dont il diffuse les données ouvertes.
           </p>
-          <ul class="cluster" style="list-style:none;padding:0;margin:0">
+          <ul class="site-footer__legal">
             <li><a [routerLink]="ROUTES.mentionsLegales">Mentions légales</a></li>
             <li><a [routerLink]="ROUTES.confidentialite">Confidentialité</a></li>
             <li><a [routerLink]="ROUTES.accessibilite">Accessibilité</a></li>
@@ -80,6 +139,9 @@ import { parseLink } from './link';
 export class SiteFooter {
   protected readonly site = SITE;
   protected readonly links = LINKS;
+  protected readonly host = { name: HOST.name, short: HOST.name.replace(/ SAS$/, '') };
+  protected readonly trust = HOST_TRUST;
+  protected readonly license = LICENSE;
 
   /**
    * Le pied est le plan du site : certaines entrées portent une ancre

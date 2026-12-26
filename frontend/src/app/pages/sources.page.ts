@@ -200,7 +200,7 @@ export const routeMeta: RouteMeta = {
           <article class="feature feature--stack" [id]="d.id">
             <div>
               <p class="eyebrow">{{ d.code }}</p>
-              <h3 class="feature__title">{{ d.name }}</h3>
+              <h2 class="feature__title">{{ d.name }}</h2>
               <p class="muted">{{ d.role }}</p>
 
               <dl class="kv">
@@ -211,7 +211,7 @@ export const routeMeta: RouteMeta = {
               </dl>
 
               @if (d.coverage?.length) {
-                <h4 class="subhead">Ouverture par juridiction</h4>
+                <h3 class="subhead">Ouverture par juridiction</h3>
                 <dl class="kv kv--coverage">
                   @for (c of d.coverage; track c.where) {
                     <dt>{{ c.where }}</dt>
@@ -220,7 +220,7 @@ export const routeMeta: RouteMeta = {
                 </dl>
               }
 
-              <h4 class="subhead">Ce qu’il contient</h4>
+              <h3 class="subhead">Ce qu’il contient</h3>
               <ul class="ticks">
                 @for (c of d.contains; track c) {
                   <li>
@@ -230,7 +230,7 @@ export const routeMeta: RouteMeta = {
                 }
               </ul>
 
-              <h4 class="subhead">Ce qu’il ne contient pas</h4>
+              <h3 class="subhead">Ce qu’il ne contient pas</h3>
               <ul class="ticks ticks--cross">
                 @for (m of d.missing; track m) {
                   <li>

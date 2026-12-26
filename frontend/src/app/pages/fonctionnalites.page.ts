@@ -73,7 +73,7 @@ export const routeMeta: RouteMeta = {
                     <li>
                       <alex-mcp-icon name="check" [size]="18" />
                       <div>
-                        <h4>{{ point.label }}</h4>
+                        <h3>{{ point.label }}</h3>
                         <p>{{ point.detail }}</p>
                       </div>
                     </li>

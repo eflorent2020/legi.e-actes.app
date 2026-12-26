@@ -651,7 +651,7 @@
   line-height: 1.6;
 }
 
-.site-footer h4 {
+.site-footer h2 {
   font-family: var(--font-sans);
   font-size: var(--fs-200);
   letter-spacing: 0.1em;
@@ -690,6 +690,213 @@
   font-size: var(--fs-200);
   line-height: 1.55;
   max-width: 46ch;
+}
+
+/* bandeau « hébergement certifié », en tête du pied de page */
+.site-footer__trust {
+  display: grid;
+  gap: 1.5rem 2.5rem;
+  align-items: center;
+  padding: clamp(1.25rem, 3vw, 1.75rem);
+  margin-block-end: clamp(2.5rem, 5vw, 3.5rem);
+  border: 1px solid var(--night-line);
+  border-radius: var(--r-lg, 14px);
+  background: rgba(168, 130, 255, 0.04);
+}
+
+@media (min-width: 960px) {
+  .site-footer__trust {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+}
+
+.site-footer__trust h2 {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-block-end: 0.6rem;
+}
+
+.site-footer__trust h2 alex-mcp-icon {
+  color: var(--brand);
+}
+
+.site-footer__trust-text p {
+  color: var(--night-mute);
+  line-height: 1.6;
+  font-size: var(--fs-200);
+  max-width: 62ch;
+}
+
+.site-footer__trust-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem 1.25rem;
+  margin-block-start: 0.75rem;
+}
+
+.site-footer__trust-links a {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+}
+
+.site-footer ul.trust-badges {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.75rem;
+}
+
+@media (min-width: 560px) {
+  .site-footer ul.trust-badges {
+    grid-template-columns: repeat(4, minmax(0, 8.5rem));
+  }
+}
+
+.site-footer a.trust-badge {
+  display: grid;
+  justify-items: center;
+  text-align: center;
+  gap: 0.2rem;
+  height: 100%;
+  padding: 0.6rem 0.5rem 0.7rem;
+  border: 1px solid var(--night-line);
+  border-radius: var(--r-md);
+  background: rgba(255, 255, 255, 0.02);
+  opacity: 1;
+  transition:
+    border-color 0.15s ease,
+    transform 0.15s ease;
+}
+
+.site-footer a.trust-badge:hover {
+  text-decoration: none;
+  border-color: var(--brand-soft-2);
+  transform: translateY(-2px);
+}
+
+/* les logos officiels sont dessinés pour un fond clair : on leur en donne un */
+.trust-badge__logo {
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  height: 4.25rem;
+  padding: 0.45rem;
+  border-radius: 8px;
+  background: #fff;
+  margin-block-end: 0.35rem;
+}
+
+.trust-badge__logo img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+/* Qualification non obtenue (SecNumCloud) : le logo officiel reste sur pastille blanche,
+   avec une étiquette « en cours » sombre, bien visible sous le logo (comme www.alex-app.fr). */
+.trust-badge__logo--pending {
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: 0.2rem;
+  color: #5b5470;
+}
+
+.trust-badge__logo--pending img {
+  height: 2.5rem;
+  width: auto;
+}
+
+.trust-badge__tag {
+  font-size: 0.55rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+/* --- page licence ----------------------------------------------------------- */
+
+.licence__text {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font-family: var(--font-mono);
+  font-size: 0.8125rem;
+  line-height: 1.75;
+  color: var(--night-text);
+  background: var(--paper-2);
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+  padding: 1.25rem 1.4rem;
+  max-width: 80ch;
+}
+
+.trust-badge__label {
+  color: var(--ink);
+  font-weight: 600;
+  font-size: var(--fs-200);
+  line-height: 1.3;
+}
+
+.trust-badge__detail {
+  color: var(--night-mute);
+  font-size: var(--fs-100);
+  line-height: 1.35;
+}
+
+/* licence, en pied */
+.site-footer a.license-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.75rem;
+  color: var(--night-mute);
+  line-height: 1.45;
+}
+
+.site-footer a.license-badge:hover {
+  text-decoration: none;
+}
+
+.site-footer ul.site-footer__legal {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem 1.25rem;
+}
+
+.site-footer__copy {
+  flex: 1 1 32ch;
+  margin: 0;
+  line-height: 1.55;
+}
+
+.license-badge img {
+  height: 2.1rem;
+  width: auto;
+  padding: 0.25rem 0.4rem;
+  border-radius: 6px;
+  background: #fff;
+}
+
+.license-badge__cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  color: var(--night-text);
+}
+
+.site-footer a.license-badge:hover .license-badge__cta {
+  color: var(--brand-strong);
+  text-decoration: underline;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .site-footer a.trust-badge {
+    transition: none;
+  }
+  .site-footer a.trust-badge:hover {
+    transform: none;
+  }
 }
 
 /* --- maquette « console » --------------------------------------------------- */
@@ -1469,7 +1676,7 @@ table.compare .access--wait {
   margin-block-start: 1.4rem;
 }
 
-.feature__points h4 {
+.feature__points h3 {
   font-family: var(--font-sans);
   font-size: var(--fs-400);
   font-weight: 650;
@@ -1704,10 +1911,15 @@ table.compare .access--wait {
   color: #f5d3a8;
 }
 
-.notice h4 {
+.notice h3 {
   font-family: var(--font-sans);
   font-size: var(--fs-400);
   margin-block-end: 0.3rem;
+}
+
+/* Les sous-titres de fiche (sources) passent h3 pour la hiérarchie : même taille qu'avant (h4). */
+h3.subhead {
+  font-size: var(--fs-500);
 }
 
 /* --- appels à l'action ------------------------------------------------------ */

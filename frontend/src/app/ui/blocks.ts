@@ -44,7 +44,7 @@ export class FaqList {
         <p class="plan__badge">{{ plan().badge }}</p>
       }
       <div>
-        <h3 class="plan__name">{{ plan().name }}</h3>
+        <h2 class="plan__name">{{ plan().name }}</h2>
         <p class="plan__tag">{{ plan().tagline }}</p>
       </div>
 
