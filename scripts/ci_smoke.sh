@@ -207,6 +207,22 @@ es_count() {
 [ "$(es_count legi_articles)" = 1 ] || fail "legi_articles count: $(es_count legi_articles)"
 [ "$(es_count legi_textes)" = 2 ] || fail "legi_textes count: $(es_count legi_textes)"
 [ "$(es_count legi_decisions)" = 3 ] || fail "legi_decisions count: $(es_count legi_decisions)"
+# /stats: platform counters from Postgres (docs/STATS.md), public, cached 24h, ETag/304
+stats=$(curl -fsS "http://127.0.0.1:$API_PORT/stats")
+grep -q '"legifrance"' <<< "$stats" || fail "/stats: no legifrance block ($stats)"
+grep -q '"jurisprudence"' <<< "$stats" || fail "/stats: no jurisprudence block ($stats)"
+grep -q '"judilibre"' <<< "$stats" || fail "/stats: no judilibre block ($stats)"
+dec=$(python3 -c 'import json,sys; print(json.load(sys.stdin)["jurisprudence"]["decisions"])' <<< "$stats")
+[ "$dec" = 3 ] || fail "/stats jurisprudence.decisions: $dec (expected 3)"
+art=$(python3 -c 'import json,sys; print(json.load(sys.stdin)["legifrance"]["articles"])' <<< "$stats")
+[ "$art" -ge 1 ] || fail "/stats legifrance.articles: $art (expected >= 1)"
+hdr=$(curl -fsS -D - -o /dev/null "http://127.0.0.1:$API_PORT/stats" | tr -d '\r')
+etag=$(awk -F': ' 'tolower($1)=="etag"{print $2}' <<< "$hdr")
+[ -n "$etag" ] || fail "/stats: no ETag header"
+grep -qi '^cache-control:.*max-age=86400' <<< "$hdr" || fail "/stats: Cache-Control not 24h ($(grep -i '^cache-control' <<< "$hdr"))"
+code=$(curl -s -o /dev/null -w '%{http_code}' -H "If-None-Match: $etag" "http://127.0.0.1:$API_PORT/stats")
+[ "$code" = 304 ] || fail "/stats If-None-Match: $code (expected 304)"
+echo "stats: /stats counters (decisions=3), ETag/304, Cache-Control 24h"
 rm -rf "$ARCHIVES"
 echo "importer: LEGI + CAPP + CASS full/delta into Postgres, Elasticsearch indexed"
 

@@ -58,6 +58,6 @@ setting needed: *Actions → General → Allow GitHub Actions to create and appr
 ## Rules of thumb
 
 - Database migrations only move forward: a rollback across a migration needs a database backup.
-- Tests: see AGENT.md (cccc cognitive complexity > 5, or a regex).
+- Tests: see AGENTS.md (cccc cognitive complexity > 5, or a regex).
 - With the `git-flow` CLI (`git flow init -d`), the same names apply: `feature/`, `release/`, `hotfix/`,
   version tag prefix `v`.

@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import type { RouteMeta } from '@analogjs/router';
 
@@ -8,8 +8,9 @@ import { FaqList, PlanCard } from '../ui/blocks';
 import { ConsoleMock } from '../ui/console-mock';
 import { CodeBlock } from '../ui/code-block';
 import { ApiStatus } from '../ui/api-status';
+import { StatsStore } from '../ui/stats';
 import { mailHref } from '../ui/link';
-import { LINKS, NUMBERS, PILLARS, SITE } from '../content/site';
+import { LINKS, PILLARS, SITE } from '../content/site';
 import { HOME_PREVIEW } from '../content/features';
 import { AUDIENCES } from '../content/audiences';
 import { PLANS } from '../content/plans';
@@ -127,7 +128,7 @@ export const routeMeta: RouteMeta = {
     <section class="band band--ink section--tight" aria-label="Le service en chiffres">
       <div class="wrap">
         <div class="stats">
-          @for (n of numbers; track n.value) {
+          @for (n of numbers(); track n.label) {
             <div>
               <p class="stat__value">{{ n.value }}</p>
               <p class="stat__label">{{ n.label }}</p>
@@ -199,7 +200,7 @@ export const routeMeta: RouteMeta = {
             </span>
             <h3>Légifrance, les codes et les lois</h3>
             <p>
-              Codes, lois, ordonnances, décrets et arrêtés consolidés : 1 845 958 articles, chacun dans
+              Codes, lois, ordonnances, décrets et arrêtés consolidés : {{ articles() }} articles, chacun dans
               toutes ses versions, avec sa place dans le code et ses liens vers les autres textes.
             </p>
             <ul class="chips" style="margin-top:1.1rem">
@@ -356,9 +357,11 @@ export const routeMeta: RouteMeta = {
   `,
 })
 export default class AccueilPage {
+  private readonly statsStore = inject(StatsStore);
   protected readonly ROUTES = ROUTES;
   protected readonly accessHref = mailHref('mcp.alex-app.fr — Demander un accès');
-  protected readonly numbers = NUMBERS;
+  protected readonly numbers = this.statsStore.homeNumbers;
+  protected readonly articles = this.statsStore.articles;
   protected readonly pillars = PILLARS;
   protected readonly preview = HOME_PREVIEW;
   protected readonly audiences = AUDIENCES;

@@ -151,12 +151,12 @@ export const FOOTER_COLUMNS = [
   },
 ] as const;
 
-/** Chiffres mesurés sur le dump complet DILA (docs/DATAMODEL.md) et annoncés par Judilibre. */
+/** Chiffres mesurés en production (docs/STATS.md) : repli statique, rafraîchi au navigateur par GET /stats. */
 export const NUMBERS = [
-  { value: '1 845 958', label: 'articles de codes et de textes', note: 'avec toutes leurs versions' },
-  { value: '155 512', label: 'lois, ordonnances, décrets, arrêtés', note: 'textes consolidés de Légifrance' },
+  { value: '1 856 641', label: 'articles de codes et de textes', note: 'avec toutes leurs versions' },
+  { value: '156 751', label: 'lois, ordonnances, décrets, arrêtés', note: 'textes consolidés de Légifrance' },
   { value: '219 804', label: 'arrêts sélectionnés', note: 'Cour de cassation et cours d’appel' },
-  { value: '1 300 000', label: 'décisions dans Judilibre', note: 'interrogée en direct' },
+  { value: '2 304 623', label: 'décisions dans Judilibre', note: 'interrogée en direct' },
 ] as const;
 
 /** Les trois promesses, reprises en accueil. */

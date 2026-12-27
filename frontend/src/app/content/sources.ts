@@ -24,7 +24,7 @@ export const DATASETS: Dataset[] = [
     origin: 'api.piste.gouv.fr, contrat JUDILIBRE 1.2.5 — Cour de cassation, gestion de la base depuis 2021',
     role: 'La base officielle de la Cour de cassation, qui publie en open data les décisions rendues publiquement par les juridictions judiciaires : Cour de cassation, cours d’appel, tribunaux judiciaires, conseils de prud’hommes, tribunaux de commerce.',
     volume: [
-      { value: '1 300 000', label: 'décisions dans la base officielle' },
+      { value: '2 304 623', label: 'décisions dans la base officielle' },
       { value: '20', label: 'paramètres de recherche' },
       { value: '1 jour', label: 'de conservation d’une réponse en cache' },
     ],
@@ -57,10 +57,10 @@ export const DATASETS: Dataset[] = [
     role:
       'Le droit écrit : codes en vigueur et non en vigueur, lois, ordonnances, décrets, arrêtés, textes non normatifs, avec toutes leurs versions.',
     volume: [
-      { value: '1 845 958', label: 'articles' },
-      { value: '155 512', label: 'textes' },
-      { value: '249 955', label: 'sections' },
-      { value: '409 210', label: 'listes de versions' },
+      { value: '1 856 641', label: 'articles' },
+      { value: '156 751', label: 'textes' },
+      { value: '250 950', label: 'sections' },
+      { value: '415 011', label: 'listes de versions' },
     ],
     update: 'Quotidiennement.',
     contains: [
@@ -84,7 +84,7 @@ export const DATASETS: Dataset[] = [
     role:
       'Une sélection éditoriale, pas la jurisprudence de la Cour dans son ensemble : les arrêts que le Service de documentation, des études et du rapport (SDER) a retenus pour le Bulletin.',
     volume: [
-      { value: '≈ 120 000', label: 'décisions' },
+      { value: '146 754', label: 'décisions' },
       { value: '264 Mo', label: 'dump complet' },
       { value: '6', label: 'chambres + mixes' },
     ],
@@ -108,7 +108,7 @@ export const DATASETS: Dataset[] = [
     role:
       'Une sélection restreinte : les arrêts rendus par les cours d’appel que le SDER retient pour leur intérêt juridique particulier — pas la masse des arrêts du fond, et pas la première instance.',
     volume: [
-      { value: '≈ 100 000', label: 'décisions' },
+      { value: '73 050', label: 'décisions' },
       { value: '292 Mo', label: 'dump complet' },
       { value: '36', label: 'cours d’appel' },
     ],
@@ -154,7 +154,7 @@ export const CORPORA_SERVED: Corpus[] = [
   {
     code: 'LEGI',
     name: 'Codes et lois',
-    what: '1 845 958 articles de codes et de textes, dans leur rédaction à toute date, avec leur structure et leurs liens.',
+    what: '1 856 641 articles de codes et de textes, dans leur rédaction à toute date, avec leur structure et leurs liens.',
     access: 'recherche par mots-clés · lecture d’un texte à une date',
     served: true,
   },

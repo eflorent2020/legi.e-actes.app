@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import type { RouteMeta } from '@analogjs/router';
 
@@ -6,8 +6,9 @@ import { LegiIcon } from '../ui/icon';
 import { PageHero } from '../ui/page-hero';
 import { SectionHead } from '../ui/section';
 import { FaqList } from '../ui/blocks';
+import { StatsStore } from '../ui/stats';
 import { mailHref } from '../ui/link';
-import { CORPORA_NEXT, CORPORA_SERVED, DATASETS, SOURCE_FAQ } from '../content/sources';
+import { CORPORA_NEXT, DATASETS, SOURCE_FAQ } from '../content/sources';
 import { ROUTES, SITE_URL } from '../content/routes';
 
 /** Icône de fiche, par identifiant de fond (les données ne portent pas d’icône). */
@@ -149,7 +150,7 @@ export const routeMeta: RouteMeta = {
               <tr class="compare__group">
                 <th colspan="3" scope="colgroup">Sources disponibles</th>
               </tr>
-              @for (corpus of served; track corpus.code) {
+              @for (corpus of served(); track corpus.code) {
                 <tr>
                   <th scope="row">
                     {{ corpus.code }}
@@ -195,7 +196,7 @@ export const routeMeta: RouteMeta = {
     <section class="band section" aria-label="Détail des fonds">
       <div class="wrap">
 
-        @for (d of sources; track d.id) {
+        @for (d of sources(); track d.id) {
           <!-- Une colonne : le texte du fond, puis ses chiffres. -->
           <article class="feature feature--stack" [id]="d.id">
             <div>
@@ -346,6 +347,7 @@ export const routeMeta: RouteMeta = {
   `,
 })
 export default class SourcesPage {
+  private readonly statsStore = inject(StatsStore);
   protected readonly ROUTES = ROUTES;
   protected readonly writeHref = mailHref('mcp.alex-app.fr — Nous écrire');
 
@@ -356,13 +358,15 @@ export default class SourcesPage {
     'mise à jour quotidienne',
   ];
 
-  protected readonly sources = DATASETS.map((dataset) => ({
-    ...dataset,
-    icon: SOURCE_ICONS[dataset.id] ?? 'database',
-  }));
+  protected readonly sources = computed(() =>
+    this.statsStore.datasets().map((dataset) => ({
+      ...dataset,
+      icon: SOURCE_ICONS[dataset.id] ?? 'database',
+    })),
+  );
 
   /** L’inventaire ligne par ligne : ce qui répond aujourd’hui, ce qui est en attente. */
-  protected readonly served = CORPORA_SERVED;
+  protected readonly served = this.statsStore.corporaServed;
   /** Corpus à venir : déclaré au contrat (donc 501), ou source publique à brancher. */
   protected readonly declaredNext = CORPORA_NEXT.filter((corpus) => corpus.declared);
   protected readonly openNext = CORPORA_NEXT.filter((corpus) => !corpus.declared);
