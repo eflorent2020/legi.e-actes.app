@@ -95,6 +95,9 @@ class McpApplicationTests {
     @MockitoBean
     SearchService search;
 
+    @MockitoBean
+    fr.alex_app.mcp.stats.StatsService stats;   // GET /stats : service simulé dans cette tranche web
+
     @Test
     void rootAnswers() throws Exception {
         mvc.perform(get("/")).andExpect(status().isOk()).andExpect(jsonPath("$.service").value("mcp-api"));
