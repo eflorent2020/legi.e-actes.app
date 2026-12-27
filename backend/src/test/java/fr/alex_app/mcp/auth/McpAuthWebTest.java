@@ -176,4 +176,11 @@ class McpAuthWebTest {
         mvc.perform(post("/legifrance/consult/getArticle").contentType(MediaType.APPLICATION_JSON).content("{}"))
                 .andExpect(status().isNotFound());
     }
+
+    @Test
+    void statsRouteIsPublic() throws Exception {
+        // /stats n'est pas dans protect : le filtre ne le challenge pas (404 ici, StatsController non chargé).
+        mvc.perform(get("/stats").with(external()))
+                .andExpect(status().isNotFound());
+    }
 }

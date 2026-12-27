@@ -61,6 +61,10 @@ and user: never touched from here). Schemas: `alex_mcp_legi` (Légifrance from t
 kept empty. The application sets its own search_path, so `ALEX_MCP_DB_URL` names the database only
 ([docs/DATAMODEL.md](docs/DATAMODEL.md)). `docker compose exec db psql -U legi -d legi`.
 
+The public `GET /stats` endpoint ([docs/STATS.md](docs/STATS.md)) serves the measured platform volumes with a
+per-source update date; Postgres only, cached 24 h (`ALEX_MCP_STATS_MAX_AGE`, default `24h`, ETag/304). The
+CI smoke test (`scripts/ci_smoke.sh`) checks its counters, cache headers and 304.
+
 One-shot scripts (not Flyway migrations: run once, by hand, application stopped) live in `deploy/oneshot/`;
 `2026-12-reorg-schemas.sql` moved the former `public` and `judilibre` schemas there (v0.8.0), with its rollback.
 
