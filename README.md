@@ -14,7 +14,7 @@ plus incremental `LEGI_*.tar.gz` deltas, the latter handy for tests).
 | [`backend/`](backend/) | API + MCP server (Alex DPoP authorization), Spring Boot 4.2 / Java 25 → https://api.mcp.alex-app.fr, https://mcp.alex-app.fr/mcp |
 | [`frontend/`](frontend/) | web client, Angular 22 (static build served by Caddy) → https://mcp.alex-app.fr |
 | [`deploy/`](deploy/) | edge Caddy site file, systemd nightly sync, host install script |
-| [`docs/`](docs/) | [data model and import pipeline](docs/DATAMODEL.md), [MCP server](docs/MCP.md) |
+| [`docs/`](docs/) | [data model and import pipeline](docs/DATAMODEL.md), [MCP server](docs/MCP.md), [platform stats API](docs/STATS.md) |
 | [`scripts/`](scripts/) | CI image smoke test |
 | [`.github/`](.github/) | CI/CD workflows, Dependabot |
 
@@ -42,6 +42,11 @@ credentials) and returns its answer as is. The Swagger UI spec selector offers t
 ("legifrance", "judilibre").
 The data comes from the DILA LEGI archives through the importer (same image,
 `docker compose run --rm importer sync`, nightly on the server): see [docs/DATAMODEL.md](docs/DATAMODEL.md).
+
+A public platform endpoint `GET /stats` ([docs/STATS.md](docs/STATS.md)) serves the measured volumes —
+Légifrance articles, texts and codes, CASS/CAPP decisions, Judilibre decisions — with a per-source update
+date, cached 24 h (ETag/304). It reads Postgres only (no PISTE call); the frontend consumes it with a static
+fallback. `/judilibre/stats` stays the JUDILIBRE contract, untouched.
 
 An MCP server lives in the API itself (`fr.alex_app.mcp.mcp`, JSON-RPC 2.0 over `POST /mcp`), advertised at
 https://mcp.alex-app.fr/mcp: 7 French-law tools for AI assistants — `legifrance_consulter` /
