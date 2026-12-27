@@ -18,3 +18,10 @@ src/dates.ts
           8           9    computeDeadline [function] (L138)   → > 5 : tests required
           4           5    normalizeDate [function] (L22)       → ≤ 5 : tests only if it contains a regex
 ```
+
+## Git flow (CONTRIBUTING.md)
+
+- Travail : `feat/*` (ou `fix/`, `chore/`, `perf/`, `docs/`) part de `develop`, PR vers **`develop`**
+  (`gh pr create --base develop`) — **jamais `main`**.
+- `main` n'accepte que `release/*` ou `hotfix/*`.
+- `ci.yaml` (« Git flow branch rules ») rejette sinon ; merge commit uniquement, tous les checks verts.
