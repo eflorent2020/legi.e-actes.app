@@ -25,3 +25,10 @@ src/dates.ts
   (`gh pr create --base develop`) — **jamais `main`**.
 - `main` n'accepte que `release/*` ou `hotfix/*`.
 - `ci.yaml` (« Git flow branch rules ») rejette sinon ; merge commit uniquement, tous les checks verts.
+
+## Release (CONTRIBUTING.md)
+
+- `gh workflow run release-start.yaml -f type=release -f bump=minor` (ou `patch`/`major`/`beta`/`current`) :
+  branche `release/X.Y.Z` depuis `develop`, version partout (`scripts/version.py`), CI, PR vers `main`.
+- Merger cette PR (merge commit) publie : tag `vX.Y.Z`, release GitHub, images `:X.Y.Z`, puis back-merge
+  `main` → `develop` à merger. Hotfix : `type=hotfix` (depuis `main`, `bump=patch`).

@@ -66,7 +66,7 @@ frontend/src/
 
 ## Tests
 
-Règle de [`AGENT.md`](../AGENT.md) : une fonction n'a de tests que si sa complexité cognitive (`bin/cccc`)
+Règle de [`AGENTS.md`](../AGENTS.md) : une fonction n'a de tests que si sa complexité cognitive (`bin/cccc`)
 dépasse 5, ou si elle contient une expression rationnelle. Aujourd'hui : `parseLink` (`ui/ui.spec.ts`) et les
 paliers de `/pour-qui` (`pages/pour-qui.spec.ts`).
 
