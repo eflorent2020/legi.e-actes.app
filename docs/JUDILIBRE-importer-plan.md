@@ -10,7 +10,7 @@
 > renvoient à la conception : [JUDILIBRE-importer.md](JUDILIBRE-importer.md).
 
 Conventions du dépôt : Java 25 / Spring Boot, migrations Flyway, tests JUnit + Testcontainers ; règle `cccc`
-(AGENT.md) : toute fonction de complexité cognitive > 5 a des tests ; messages et docs en français ou anglais
+(AGENTS.md) : toute fonction de complexité cognitive > 5 a des tests ; messages et docs en français ou anglais
 comme les fichiers voisins. Une PR par phase, sur une branche `feature/judilibre-<phase>`.
 
 Quotas à appliquer partout ([§4](JUDILIBRE-importer.md)), d'après l'en-tête `x-rate-limit` observé :
