@@ -17,18 +17,18 @@ import { HOME_FAQ } from '../content/faq';
 import { ROUTES, SITE_URL } from '../content/routes';
 
 export const routeMeta: RouteMeta = {
-  title: 'mcp.alex-app.fr · Le droit français lu à la source par votre assistant IA',
+  title: 'Serveur MCP du droit français — Légifrance & Judilibre',
   meta: [
     {
       name: 'description',
       content:
-        'Le serveur MCP d’alex-app.fr : votre assistant IA lit les codes, les lois et la jurisprudence à la source, dans leur version applicable, et cite ce qu’il a lu. Légifrance et Judilibre, pour les avocats.',
+        'Connectez Claude, ChatGPT ou votre assistant IA au droit français : Légifrance et Judilibre à la source, dans leur version applicable, citations vérifiables.',
     },
-    { property: 'og:title', content: 'mcp.alex-app.fr · Le droit français lu à la source par votre assistant' },
+    { property: 'og:title', content: 'Serveur MCP du droit français — Légifrance & Judilibre' },
     {
       property: 'og:description',
       content:
-        'Votre assistant IA ne cite plus le droit de mémoire : il lit l’article à la bonne date et les décisions qui l’appliquent, puis répond avec leurs références.',
+        'Connectez Claude, ChatGPT ou votre assistant IA au droit français : Légifrance et Judilibre à la source, dans leur version applicable, citations vérifiables.',
     },
     { property: 'og:type', content: 'website' },
     { property: 'og:url', content: 'https://mcp.alex-app.fr/' },
