@@ -224,8 +224,11 @@ Les ventilations (nature, fond, juridiction) font partie de la réponse unique d
   prérendu), `/config.json` → `apiUrl` → `GET /stats` ; un seul fetch par session, partagé par les pages.
 - Formatage : `Intl.NumberFormat('fr-FR')` → espaces insécables fines, typographie identique à l'actuelle
   (« 1 856 641 »).
-- `content/site.ts` (`NUMBERS`) et `content/sources.ts` **restent** : labels, notes et valeurs de repli.
-  Erreur ou absence de l'API → chiffres statiques ; le HTML prérendu les conserve (SEO, pas de layout shift).
+- `content/site.ts` (`NUMBERS`) et `content/sources.ts` portent labels, notes et **valeurs de repli = chiffres
+  mesurés en production** (actualisés périodiquement). Erreur ou absence de l'API → ces chiffres statiques ;
+  le HTML prérendu les conserve (SEO, pas de layout shift). Les constantes éditoriales (paramètres de
+  recherche, TTL du cache, taille des dumps, chambres / cours d'appel) restent statiques : ce ne sont pas des
+  compteurs de données (les distincts SQL donneraient 37 cours d'appel / 7 chambres, pas les 36 / 6 éditoriaux).
 - Bindings : bloc stats de `index.page.ts` (+ la prose « 1 845 958 articles »), chiffres par source de
   `sources.page.ts`.
 - Note Judilibre adaptée à `source` : « base officielle, contrôle du 26/12/2026 » (`controle_distant`) ou
