@@ -192,7 +192,9 @@ class ArticleView {
         // Chronological, like the live API: by publication date of the linked text (stable otherwise).
         rows = new java.util.ArrayList<>(rows);
         rows.sort(java.util.Comparator.comparing((Map<String, Object> r) -> {
-            Map<String, Object> t = publis.get((String) r.get("cidtexte"));
+            // cidtexte nul ⇒ pas de texte lié. Map.of().get(null) lèverait une NPE : on garde la clé nulle.
+            String cid = (String) r.get("cidtexte");
+            Map<String, Object> t = cid == null ? null : publis.get(cid);
             return t == null ? null : Publication.date(t);
         }, java.util.Comparator.nullsLast(java.util.Comparator.naturalOrder())));
         ArrayNode modifs = o.putArray("lienModifications");
@@ -208,7 +210,8 @@ class ArticleView {
             ArrayNode target = "CITATION".equals(type) ? citations : CONCORDANCES.contains(type) ? concordes : autres;
             ObjectNode n = target.addObject();
             String cible = (String) r.get("id");
-            Map<String, Object> t = publis.get((String) r.get("cidtexte"));
+            String cidtexte = (String) r.get("cidtexte");
+            Map<String, Object> t = cidtexte == null ? null : publis.get(cidtexte);
             LocalDate publi = t == null ? null : Publication.date(t);
             n.put("textCid", (String) r.get("cidtexte"));
             n.put("textTitle", (String) r.get("libelle"));
@@ -235,7 +238,8 @@ class ArticleView {
             Map<String, Map<String, Object>> textes) {
         ObjectNode n = Piste.object();
         String cible = (String) r.get("id");
-        Map<String, Object> t = textes.get((String) r.get("cidtexte"));
+        String cidtexte = (String) r.get("cidtexte");
+        Map<String, Object> t = cidtexte == null ? null : textes.get(cidtexte);
         LocalDate publi = t == null ? null : Publication.date(t);
         LocalDate cibleDebut = debuts.get(cible);
         boolean articleTarget = cible != null && cible.contains("ARTI");
