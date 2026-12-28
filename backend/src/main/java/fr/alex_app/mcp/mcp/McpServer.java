@@ -194,9 +194,15 @@ public class McpServer {
             String text = tool.run(params.path("arguments"));
             log.info("mcp: {} {} ({} ms)", client, name, System.currentTimeMillis() - t0);
             return ok(id, content(text, false));
-        } catch (Exception e) {
+        } catch (ToolError | IllegalArgumentException e) {
+            // erreur attendue (outil, argument invalide) : message lisible, sans stack trace
             String message = e.getMessage() == null ? e.getClass().getSimpleName() : e.getMessage();
             log.info("mcp: {} {} ({} ms) : {}", client, name, System.currentTimeMillis() - t0, message);
+            return ok(id, content(message, true));
+        } catch (Exception e) {
+            // erreur inattendue : stack trace journalisée pour le diagnostic (jamais rendue au client)
+            String message = e.getMessage() == null ? e.getClass().getSimpleName() : e.getMessage();
+            log.warn("mcp: {} {} ({} ms) : {}", client, name, System.currentTimeMillis() - t0, message, e);
             return ok(id, content(message, true));
         }
     }
