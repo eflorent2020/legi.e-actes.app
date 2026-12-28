@@ -138,8 +138,27 @@ public class LegifranceTools {
         }
         String head = String.join(" — ", parts);
         String cid = a.path("cid").asString("");
-        return head + "\nid : " + a.path("id").asString("") + (cid.isEmpty() ? "" : " (cid " + cid + ")")
+        String id = a.path("id").asString("");
+        String url = articleUrl(a, id);
+        return head + "\nid : " + id + (cid.isEmpty() ? "" : " (cid " + cid + ")")
+                + (url.isEmpty() ? "" : "\nurl : " + url)
                 + "\n\n" + Texts.stripHtml(firstText(a, "texteHtml", "texte"));
+    }
+
+    /**
+     * URL publique Légifrance de l'article : {@code /codes/article_lc/} si le texte porteur est un code,
+     * {@code /loda/article_lc/} sinon (loi, décret, arrêté…). Vide si la nature du texte est inconnue :
+     * on ne fournit pas de lien inventé (la nature vient de {@code textTitles}, réponse de getArticle).
+     */
+    private static String articleUrl(JsonNode a, String id) {
+        if (id.isEmpty()) {
+            return "";
+        }
+        String nature = a.path("textTitles").path(0).path("nature").asString("");
+        if ("CODE".equals(nature)) {
+            return "https://www.legifrance.gouv.fr/codes/article_lc/" + id;
+        }
+        return nature.isEmpty() ? "" : "https://www.legifrance.gouv.fr/loda/article_lc/" + id;
     }
 
     /** « en vigueur du AAAA-MM-JJ[ au AAAA-MM-JJ] » (les dates 2999 = ouvert). */

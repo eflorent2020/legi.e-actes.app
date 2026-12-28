@@ -128,6 +128,24 @@ class McpFormatTest {
     }
 
     @Test
+    void articleAvecUrlPublique() {
+        JsonNode code = M.readTree("""
+                {"id":"LEGIARTI000006422426","num":"180","etat":"VIGUEUR",
+                 "textTitles":[{"titre":"Code civil","nature":"CODE"}],"texte":"Corps"}""");
+        assertTrue(LegifranceTools.formatArticle(code)
+                .contains("url : https://www.legifrance.gouv.fr/codes/article_lc/LEGIARTI000006422426"));
+        JsonNode loda = M.readTree("""
+                {"id":"LEGIARTI000006326898","num":"3","etat":"ABROGE",
+                 "textTitles":[{"titre":"Arrêté","nature":"ARRETE"}],"texte":"Corps"}""");
+        assertTrue(LegifranceTools.formatArticle(loda)
+                .contains("url : https://www.legifrance.gouv.fr/loda/article_lc/LEGIARTI000006326898"));
+        // nature du texte inconnue : pas de lien inventé
+        JsonNode sansNature = M.readTree("""
+                {"id":"LEGIARTI000000000001","num":"1","textTitles":[{"titre":"Texte"}],"texte":"Corps"}""");
+        assertTrue(!LegifranceTools.formatArticle(sansNature).contains("url :"));
+    }
+
+    @Test
     void arborescenceSectionsEtArticles() {
         JsonNode tree = M.readTree("""
                 {"title":"Code civil","id":"LEGITEXT000006070721",
