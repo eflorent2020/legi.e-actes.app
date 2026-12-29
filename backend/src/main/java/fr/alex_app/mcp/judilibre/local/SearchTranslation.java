@@ -32,13 +32,19 @@ import tools.jackson.databind.node.ObjectNode;
  * the accents (JUDILIBRE finds 20 « vice cache » at the cours d'appel, the literal spelling, not the 6 022
  * « vice caché »). Simulated on eight exact queries: first-page overlap 0.49 → 0.95, same first decision in all.
  *
+ * <p>Version 4 (2026-12-29): JUDILIBRE's fallback. An {@code operator=and} text query that finds nothing is run
+ * again with {@code or}, and the answer says {@code relaxed} ({@link #relaxed}). Measured live on « obligation de
+ * conseil information prestataire informatique client profane » (cc, Bulletin): 0 with {@code and}, then 64 530
+ * with {@code relaxed} — the local copy with {@code or} finds 64 531, the same first four decisions. The long
+ * questions assistants ask were answered by nothing locally (shadow: 7 of the 11 worst misses of v3).
+ *
  * <p>{@link #VERSION} is part of every shadow measurement: any change to this translation increments it, and
  * the comparisons start again from zero for the new version (§11).
  */
 public final class SearchTranslation {
 
     /** Version of this translation (shadow measurements are kept per version). */
-    public static final int VERSION = 3;
+    public static final int VERSION = 4;
 
     static final int MAX_PAGE_SIZE = 50;
     static final int MAX_WINDOW = 10_000;
@@ -333,6 +339,19 @@ public final class SearchTranslation {
             }
         }
         return echo;
+    }
+
+    /**
+     * JUDILIBRE's fallback when a text query finds nothing: the same request with {@code operator=or}, or null when
+     * there is nothing to relax (no {@code and}: OR already, or an exact phrase, kept as is).
+     */
+    public static Map<String, List<String>> relaxed(Map<String, List<String>> params) {
+        if (!first(params, "operator").equalsIgnoreCase("and")) {
+            return null;
+        }
+        Map<String, List<String>> or = new LinkedHashMap<>(params);
+        or.put("operator", List.of("or"));
+        return or;
     }
 
     static String first(Map<String, List<String>> params, String name) {
