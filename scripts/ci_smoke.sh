@@ -172,11 +172,12 @@ mcp '{"jsonrpc":"2.0","id":3,"method":"tools/call","params":{"name":"legifrance_
 if grep -q '"isError":true' /tmp/mcp-call.json; then fail "mcp legifrance_consulter: $(cat /tmp/mcp-call.json)"; fi
 grep -q 'LEGIARTI000006584697' /tmp/mcp-call.json || fail "mcp legifrance_consulter: no article ($(cat /tmp/mcp-call.json))"
 echo "mcp: legifrance_consulter served from the imported data"
-# Légifrance search: the imported fixture article answers by number and by full text
+# Légifrance search: the imported fixture article answers by number and by full text. It is ABROGE (in force
+# 2007-01-01 → 2009-05-14): « en vigueur » searches keep the versions in force today only, so ask for every version.
 search() { curl -fsS -X POST -H 'Content-Type: application/json' -d "$1" "http://127.0.0.1:$API_PORT/legifrance/search"; }
-body=$(search '{"fond":"CODE_ETAT","recherche":{"champs":[{"typeChamp":"NUM_ARTICLE","operateur":"ET","criteres":[{"valeur":"L641-7","operateur":"ET","typeRecherche":"UN_DES_MOTS"}]}],"pageNumber":1,"pageSize":10}}')
+body=$(search '{"fond":"CODE_ETAT","enVigueur":false,"recherche":{"champs":[{"typeChamp":"NUM_ARTICLE","operateur":"ET","criteres":[{"valeur":"L641-7","operateur":"ET","typeRecherche":"UN_DES_MOTS"}]}],"pageNumber":1,"pageSize":10}}')
 grep -q 'LEGIARTI000006584697' <<< "$body" || fail "search NUM_ARTICLE: $body"
-body=$(search '{"fond":"ALL","recherche":{"champs":[{"typeChamp":"ALL","operateur":"ET","criteres":[{"valeur":"appellation","operateur":"ET","typeRecherche":"TOUS_LES_MOTS_DANS_UN_CHAMP"}]}],"pageNumber":1,"pageSize":10}}')
+body=$(search '{"fond":"ALL","enVigueur":false,"recherche":{"champs":[{"typeChamp":"ALL","operateur":"ET","criteres":[{"valeur":"appellation","operateur":"ET","typeRecherche":"TOUS_LES_MOTS_DANS_UN_CHAMP"}]}],"pageNumber":1,"pageSize":10}}')
 grep -q '"totalResultNumber":[1-9]' <<< "$body" || fail "search full text: $body"
 code=$(curl -s -o /dev/null -w '%{http_code}' -X POST -H 'Content-Type: application/json' \
     -d '{"fond":"JURI","recherche":{"champs":[{"typeChamp":"ALL","criteres":[{"valeur":"x"}]}]}}' \
