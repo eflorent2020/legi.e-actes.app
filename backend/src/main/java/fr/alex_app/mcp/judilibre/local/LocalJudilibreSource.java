@@ -127,22 +127,61 @@ public class LocalJudilibreSource implements JudilibreSource, ShadowComparator.L
     /** Only the ids and the total of a /search (shadow mode: no _source, no highlight, no Postgres). */
     @Override
     public Ids searchIds(Map<String, ?> query) throws IOException {
-        SearchTranslation.Translation t = SearchTranslation.of(params(query));
+        Searched s = searched(params(query), false);
+        return new Ids(s.hits().stream().map(Hit::id).toList(), s.total(), s.translation().category());
+    }
+
+    /**
+     * A /search run: the translation, then, like JUDILIBRE, the same request with {@code or} when an {@code and}
+     * text query finds nothing ({@code relaxed}: the answer then carries the relaxed results, and its highlights).
+     * No text: nothing, like JUDILIBRE. {@code highlight}: false for the shadow (ids only).
+     */
+    private Searched searched(Map<String, List<String>> params, boolean highlight) throws IOException {
+        SearchTranslation.Translation t = SearchTranslation.of(params);
         if (t.empty()) {
-            return new Ids(List.of(), 0, t.category());
+            return new Searched(t, t, null, false);
         }
-        t.body().remove("highlight");
-        SearchResponse<Void> res = run(t.body());
-        return new Ids(res.hits().hits().stream().map(Hit::id).toList(),
-                res.hits().total() == null ? 0 : res.hits().total().value(), t.category());
+        SearchResponse<Void> res = run(body(t, highlight));
+        boolean relaxed = total(res) == 0 && t.hasQuery();
+        Map<String, List<String>> or = relaxed ? SearchTranslation.relaxed(params) : null;
+        if (or == null) {
+            return new Searched(t, t, res, relaxed);
+        }
+        SearchTranslation.Translation r = SearchTranslation.of(or);
+        return new Searched(t, r, run(body(r, highlight)), true);
+    }
+
+    private static ObjectNode body(SearchTranslation.Translation t, boolean highlight) {
+        if (!highlight) {
+            t.body().remove("highlight");
+        }
+        return t.body();
+    }
+
+    private static long total(SearchResponse<Void> res) {
+        return res == null || res.hits().total() == null ? 0 : res.hits().total().value();
+    }
+
+    /** `translation`: the request as asked (echo, page); `ran`: the one whose results are served (highlights). */
+    private record Searched(SearchTranslation.Translation translation, SearchTranslation.Translation ran,
+            SearchResponse<Void> response, boolean relaxed) {
+
+        long total() {
+            return LocalJudilibreSource.total(response);
+        }
+
+        List<Hit<Void>> hits() {
+            return response == null ? List.of() : response.hits().hits();
+        }
     }
 
     JsonNode search(Map<String, List<String>> params) throws IOException {
-        SearchTranslation.Translation t = SearchTranslation.of(params);
-        SearchResponse<Void> res = t.empty() ? null : run(t.body());   // no text: nothing, like JUDILIBRE
-        long total = res == null || res.hits().total() == null ? 0 : res.hits().total().value();
+        Searched s = searched(params, true);
+        SearchTranslation.Translation t = s.translation();
+        SearchResponse<Void> res = s.response();
+        long total = s.total();
         double max = res == null || res.hits().maxScore() == null ? 0 : res.hits().maxScore();
-        List<Hit<Void>> hits = res == null ? List.of() : res.hits().hits();
+        List<Hit<Void>> hits = s.hits();
         Map<String, JsonNode> docs = docs(hits.stream().map(Hit::id).toList());
         boolean resolve = "true".equalsIgnoreCase(SearchTranslation.first(params, "resolve_references"));
 
@@ -156,7 +195,7 @@ public class LocalJudilibreSource implements JudilibreSource, ShadowComparator.L
         page.put("next_page", next < total && next < SearchTranslation.MAX_WINDOW ? pageLink(params, t.page() + 1) : null);
         page.put("took", res == null ? 0 : res.took());
         page.put("max_score", max);
-        page.put("relaxed", total == 0 && t.hasQuery());
+        page.put("relaxed", s.relaxed());
         ArrayNode results = page.putArray("results");
         for (Hit<Void> h : hits) {
             JsonNode doc = docs.get(h.id());
@@ -165,7 +204,7 @@ public class LocalJudilibreSource implements JudilibreSource, ShadowComparator.L
             }
             ObjectNode r = results.addObject();
             r.put("score", max > 0 && h.score() != null ? h.score() / max : 0);
-            r.set("highlights", highlights(h, t.highlights()));
+            r.set("highlights", highlights(h, s.ran().highlights()));
             for (String f : SHORT_FIELDS) {
                 if (doc.has(f)) {
                     r.set(f, doc.get(f));

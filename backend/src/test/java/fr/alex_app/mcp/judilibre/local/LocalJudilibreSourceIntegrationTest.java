@@ -176,6 +176,21 @@ class LocalJudilibreSourceIntegrationTest {
     }
 
     @Test
+    void andSansResultatAssoupliEnOrCommeJudilibre() throws Exception {
+        // v4: « zzzz » is in no decision; JUDILIBRE answers the same request with OR, relaxed
+        Map<String, Object> query = q("query", "vie privée zzzz", "operator", "and");
+        JsonNode page = local.get("/search", query);
+        assertThat(page.path("relaxed").asBoolean()).isTrue();
+        assertThat(page.path("total").asLong()).isPositive();
+        assertThat(ids(page)).contains("6ab4d73bc27382d0992e9286", "6b192dd16c2e177812c63ca1");
+        assertThat(page.path("query").path("operator").asString()).as("the request as asked is echoed").isEqualTo("and");
+        assertThat(page.path("results").get(0).path("highlights").path("text").get(0).asString()).contains("<em>");
+        assertThat(local.searchIds(query).ids()).as("the shadow compares the relaxed ids").isEqualTo(ids(page));
+        // found with AND: not relaxed
+        assertThat(local.get("/search", q("query", "vie privée", "operator", "and")).path("relaxed").asBoolean()).isFalse();
+    }
+
+    @Test
     void searchIdsEgalAuxIdsDeLaPage() throws Exception {
         Map<String, Object> query = q("query", "vie privée", "page_size", 5);
         LocalJudilibreSource.Ids light = local.searchIds(query);

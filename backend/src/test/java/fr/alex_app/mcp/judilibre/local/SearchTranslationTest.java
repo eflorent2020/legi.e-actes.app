@@ -25,6 +25,22 @@ class SearchTranslationTest {
         return m;
     }
 
+    @Test
+    void assouplissementAndEnOrCommeJudilibre() {
+        Map<String, List<String>> and = p("query", "obligation de conseil prestataire profane", "operator", "AND",
+                "jurisdiction", "cc", "publication", "b");
+        Map<String, List<String>> or = SearchTranslation.relaxed(and);
+        assertThat(or).containsEntry("operator", List.of("or"))
+                .containsEntry("query", List.of("obligation de conseil prestataire profane"))
+                .containsEntry("publication", List.of("b"));
+        assertThat(and).containsEntry("operator", List.of("AND"));   // the request as asked is kept
+        assertThat(bool(SearchTranslation.of(or)).toString()).contains("\"operator\":\"or\"");
+        // nothing to relax: OR already (default), or an exact phrase
+        assertThat(SearchTranslation.relaxed(p("query", "faute inexcusable"))).isNull();
+        assertThat(SearchTranslation.relaxed(p("query", "faute inexcusable", "operator", "or"))).isNull();
+        assertThat(SearchTranslation.relaxed(p("query", "faute inexcusable", "operator", "exact"))).isNull();
+    }
+
     static JsonNode bool(SearchTranslation.Translation t) {
         return t.body().path("query").path("function_score").path("query").path("bool");
     }
@@ -142,7 +158,7 @@ class SearchTranslationTest {
         assertThat(SearchTranslation.of(p("jurisdiction", "tcom")).empty()).isTrue();
         assertThat(SearchTranslation.of(p("query", "21-14.567")).empty()).isFalse();
         assertThat(SearchTranslation.of(p("theme", "x")).empty()).isFalse();
-        assertThat(SearchTranslation.VERSION).isEqualTo(3);
+        assertThat(SearchTranslation.VERSION).isEqualTo(4);
     }
 
     @Test

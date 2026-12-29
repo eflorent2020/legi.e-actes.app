@@ -448,7 +448,7 @@ variantes). Elle remplace le tableau prévu ci-dessous là où ils diffèrent :
 | tri | `_score` puis `decision_date` desc ; `sort=date` : `decision_date` selon `order` | idem |
 | score servi | rapporté au meilleur (le premier vaut 1) | idem |
 | surlignage | `text` (ou les champs demandés, sauf `themes`) | zones regroupées sous `text`, ou par champ |
-| `relaxed` | vrai quand une requête texte ne trouve rien | idem |
+| `relaxed` | vrai quand une requête texte ne trouve rien ; une requête `operator=and` sans résultat est alors relancée en `or` et sert ces résultats | idem (v4) |
 
 **Version 2 (2026-12-24)**, mesurée hors trafic : 22 requêtes envoyées une fois au live (réponses gardées sur
 poney, `/root/parity/live`), rejouées sur une API temporaire en mode `local` branchée sur l'index réel, recouvrement
@@ -469,6 +469,13 @@ interne de l'index, non reproductible).
 *Traduction v3 (2026-12-25) : la phrase exacte.* Deux écarts trouvés sur huit requêtes `operator=exact` mises en
 cache (`bail commercial`, `faute inexcusable`, `trouble anormal de voisinage`, `perte de chance`, `rupture
 brutale`, `clause abusive`, `vice cache` en cour d'appel, `licenciement pour faute grave` à la chambre sociale) :
+
+*Traduction v4 (2026-12-29) : l'assouplissement.* Le shadow v3 montrait 7 des 11 pires écarts sans aucun
+résultat local : des questions longues en langage naturel avec `operator=and` (« obligation de conseil information
+prestataire informatique client profane »). JUDILIBRE, quand la requête AND ne trouve rien, la relance en OR et
+répond `relaxed: true` (relevé en direct : 64 530 décisions) ; la copie se contentait de dire `relaxed` avec 0
+résultat. Elle relance désormais en `or` (`SearchTranslation.relaxed`) : 64 531 décisions, les quatre premières
+identiques au live. L'écho de la requête garde l'opérateur demandé ; le shadow compare les ids assouplis.
 
 - **les accents** : le `.exact` de JUDILIBRE met en minuscules mais **garde les accents**. « vice cache » en cour
   d'appel : 20 décisions au live, 6 022 chez nous ; exactement 20 de nos 6 022 contiennent l'orthographe sans
