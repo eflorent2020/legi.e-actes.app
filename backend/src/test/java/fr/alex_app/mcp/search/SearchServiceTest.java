@@ -5,6 +5,7 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import java.time.LocalDate;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -135,6 +136,28 @@ class SearchServiceTest {
         // CODE_DATE sans enVigueur : les deux branches code
         ObjectNode qd = SearchService.articleQuery(parse(req("CODE_DATE", "ALL", "divorce", "UN_DES_MOTS")), M);
         assertTrue(qd.path("query").path("bool").path("filter").get(0).path("terms").path("fond").toString().contains("code_non_vigueur"));
+    }
+
+    @Test
+    void requeteEnVigueurVersionsDuJourSeulement() {
+        // CODE_ETAT (en vigueur par défaut) : seules les versions en vigueur le jour de la recherche, pas les
+        // versions passées que le fonds code_en_vigueur contient aussi (CPC 905 : 12 versions, une seule en vigueur)
+        LocalDate jour = LocalDate.of(2026, 12, 29);
+        String filtre = SearchService.articleQuery(parse(req("CODE_ETAT", "NUM_ARTICLE", "905", "UN_DES_MOTS")), M, jour)
+                .path("query").path("bool").path("filter").toString();
+        assertTrue(filtre.contains("{\"range\":{\"date_debut\":{\"lte\":\"2026-12-29\"}}}"), filtre);
+        assertTrue(filtre.contains("{\"range\":{\"date_fin\":{\"gt\":\"2026-12-29\"}}}"), filtre);
+        // historique demandé (CODE_DATE, en_vigueur=false) : toutes les versions
+        assertFalse(SearchService.articleQuery(parse(req("CODE_DATE", "NUM_ARTICLE", "905", "UN_DES_MOTS")), M, jour)
+                .path("query").path("bool").path("filter").toString().contains("date_fin"));
+        // période de version donnée : elle seule s'applique, pas la date du jour
+        ObjectNode r = req("CODE_ETAT", "NUM_ARTICLE", "905", "UN_DES_MOTS");
+        ObjectNode dates = ((ObjectNode) r.path("recherche")).putArray("filtres").addObject();
+        dates.put("facette", "DATE_VERSION");
+        dates.putObject("dates").put("start", "2020-01-01").put("end", "2020-12-31");
+        String periode = SearchService.articleQuery(parse(r), M, jour).path("query").path("bool").path("filter").toString();
+        assertFalse(periode.contains("2026-12-29"), periode);
+        assertTrue(periode.contains("\"date_fin\":{\"gte\":\"2020-01-01\"}"), periode);
     }
 
     @Test

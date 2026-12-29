@@ -4,6 +4,7 @@ import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.text.Normalizer;
 import java.time.LocalDate;
+import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -62,6 +63,8 @@ public class SearchService {
     private static final LocalDate END = LocalDate.of(2999, 1, 1);
     /** Extracts shown per text; the rest is moreArticlesCount (PISTE shows a handful, not every article). */
     private static final int EXTRACTS_PER_TEXT = 3;
+    /** Legal dates are French dates: « in force today » is today in Paris. */
+    private static final ZoneId PARIS = ZoneId.of("Europe/Paris");
     private static final int EXCERPT_CHARS = 150;
     /** Terms aggregation cap: beyond this, totals and text facets count the top texts only (documented). */
     private static final int FACET_TEXTS = 10_000;
@@ -168,13 +171,31 @@ public class SearchService {
 
     /** The _search body for legi_articles: matching articles, collapsed by text, extracts as inner hits. */
     static ObjectNode articleQuery(Spec s, ObjectMapper json) {
+        return articleQuery(s, json, LocalDate.now(PARIS));
+    }
+
+    /**
+     * Same, `today` given (tests). In force (`enVigueur`, no DATE_VERSION window of its own): only the article
+     * versions in force on `today`. The fonds `code_en_vigueur` / `TNC_en_vigueur` hold the texts in force with every
+     * past version of their articles (MODIFIE, ABROGE…): without this filter, the oldest versions came first
+     * (extracts sorted by date_debut) and the version in force could be left out of the 3 extracts.
+     */
+    static ObjectNode articleQuery(Spec s, ObjectMapper json, LocalDate today) {
         ObjectNode q = json.createObjectNode();
         q.put("from", (s.page() - 1) * s.pageSize());
         q.put("size", s.pageSize());
         q.put("track_total_hits", true);
         List<String> fields = articleFields(s);
+        ObjectNode filters = filters(s, json);
+        if (inForceOnly(s)) {
+            ArrayNode f = (ArrayNode) filters.path("filter");
+            f.add(range(json, "date_debut", null, today.toString()));
+            ObjectNode fin = json.createObjectNode();
+            fin.putObject("range").putObject("date_fin").put("gt", today.toString());
+            f.add(fin);
+        }
         ObjectNode query = fields.isEmpty() ? matchNone(json)
-                : bool(champsQuery(s.champs(), s, fields, json), filters(s, json), json);
+                : bool(champsQuery(s.champs(), s, fields, json), filters, json);
         q.set("query", query);
         ObjectNode collapse = q.putObject("collapse");
         collapse.put("field", "texte_cid");
@@ -192,6 +213,11 @@ public class SearchService {
         sort.addObject().put("_score", "desc");
         sort.addObject().put("id", "asc");
         return q;
+    }
+
+    /** Article versions in force today only: `enVigueur`, unless the request sets its own DATE_VERSION window. */
+    static boolean inForceOnly(Spec s) {
+        return s.enVigueur() && s.filtres().stream().noneMatch(f -> f.facette().equals("DATE_VERSION") && (f.start() != null || f.end() != null));
     }
 
     /** The _search body for legi_textes: texts whose own title/number matches (no matching article). */
