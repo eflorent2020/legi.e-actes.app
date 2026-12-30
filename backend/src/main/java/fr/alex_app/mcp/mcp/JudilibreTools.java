@@ -206,11 +206,25 @@ public class JudilibreTools {
         return "id : " + d.path("id").asString("") + (ecli.isEmpty() ? "" : " · " + ecli);
     }
 
-    /** Un résultat de recherche : référence, identifiant, sommaire, 3 extraits surlignés. (fonction pure, testée) */
+    /**
+     * URL publique de la décision sur le site de la Cour de cassation (Judilibre : aussi les cours d'appel et
+     * tribunaux) ; vide sans identifiant, pas de lien inventé. Citée par l'assistant en lien markdown (INSTRUCTIONS).
+     * (fonction pure, testée)
+     */
+    static String decisionUrl(JsonNode d) {
+        String id = d.path("id").asString("");
+        return id.isEmpty() ? "" : "https://www.courdecassation.fr/decision/" + id;
+    }
+
+    /** Un résultat de recherche : référence, identifiant, lien, sommaire, 3 extraits surlignés. (fonction pure, testée) */
     static List<String> formatResult(JsonNode d, int index) {
         List<String> out = new ArrayList<>();
         out.add("\n" + index + ". " + reference(d));
         out.add("   " + idLine(d));
+        String url = decisionUrl(d);
+        if (!url.isEmpty()) {
+            out.add("   url : " + url);
+        }
         String info = infoLine(d, false);
         if (!info.isEmpty()) {
             out.add("   " + info);
@@ -250,6 +264,10 @@ public class JudilibreTools {
         List<String> out = new ArrayList<>();
         out.add(reference(d));
         out.add(idLine(d));
+        String url = decisionUrl(d);
+        if (!url.isEmpty()) {
+            out.add("url : " + url);
+        }
         String info = infoLine(d, true);
         if (!info.isEmpty()) {
             out.add(info);
