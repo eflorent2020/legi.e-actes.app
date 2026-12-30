@@ -283,6 +283,7 @@ class McpFormatTest {
         JsonNode first = r.path("results").get(0);
         assertTrue(txt.startsWith(r.path("total").asInt() + " décision(s) Judilibre (page 0)."), txt.substring(0, 60));
         assertTrue(txt.contains("id : " + first.path("id").asString() + " · " + first.path("ecli").asString()));
+        assertTrue(txt.contains("   url : https://www.courdecassation.fr/decision/" + first.path("id").asString()), "lien de chaque décision");
         assertTrue(txt.contains(JudilibreTools.reference(first)));
         assertTrue(txt.contains("**"), "surlignage");
         assertTrue(txt.contains("Page suivante : page=1."));
@@ -293,7 +294,9 @@ class McpFormatTest {
     void reponseReelleDeDecision() throws Exception {
         String txt = JudilibreTools.formatDecision(fixture("judilibre-decision.json"));
         assertTrue(txt.startsWith("Cour de cassation, Deuxième chambre civile, 2020-01-23, n° 18-19.080\n"
-                + "id : 5fca5db8be79ae407b0af0ae · ECLI:FR:CCASS:2020:C200085"), txt.substring(0, 120));
+                + "id : 5fca5db8be79ae407b0af0ae · ECLI:FR:CCASS:2020:C200085\n"
+                + "url : https://www.courdecassation.fr/decision/5fca5db8be79ae407b0af0ae"), txt.substring(0, 200));
+        assertEquals("", JudilibreTools.decisionUrl(M.createObjectNode()), "sans identifiant : pas de lien inventé");
         assertTrue(txt.contains("publication : Publié au Bulletin"));
         assertTrue(txt.contains("Visa : Article L. 431-2 et L. 441-2 du code de la sécurité sociale."));
         assertTrue(!txt.contains("<a ") && !txt.contains("href="), "liens HTML du visa retirés");
