@@ -29,7 +29,7 @@
 	<properties>
 		<java.version>25</java.version>
 		<openapi-generator.version>7.28.0</openapi-generator.version>
-		<springdoc.version>3.3.0</springdoc.version>
+		<springdoc.version>3.3.1</springdoc.version>
 		<commons-compress.version>1.28.0</commons-compress.version>
 		<jsoup.version>1.24.1</jsoup.version>
 		<!-- the version Spring Security 7.2.1 is built against (same as the alex-app.fr API) -->
