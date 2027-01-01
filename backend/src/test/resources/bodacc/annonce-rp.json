@@ -1,0 +1,25 @@
+{
+ "total_count": 1,
+ "results": [
+  {
+   "id": "A202602384036",
+   "publicationavis": "A",
+   "parution": "20260238",
+   "dateparution": "2026-12-11",
+   "numeroannonce": 4036,
+   "typeavis": "annonce",
+   "typeavis_lib": "Avis initial",
+   "familleavis": "collective",
+   "familleavis_lib": "Procédures collectives",
+   "numerodepartement": "84",
+   "departement_nom_officiel": "Vaucluse",
+   "tribunal": "Greffe du Tribunal Judiciaire d'Avignon",
+   "commercant": "DUPONT, Jeanne",
+   "ville": "CAVAILLON",
+   "cp": "84300",
+   "listepersonnes": "{\"personne\": {\"typePersonne\": \"pp\", \"nonInscrit\": \"N\", \"nom\": \"DUPONT\", \"prenom\": \"Jeanne\", \"activite\": \"Non précisé\", \"adressePP\": {\"nomVoie\": \"7 rue des Lilas\", \"codePostal\": \"84300\", \"ville\": \"CAVAILLON\"}}}",
+   "jugement": "{\"type\": \"initial\", \"famille\": \"Extrait de jugement\", \"nature\": \"Autre jugement et ordonnance\", \"date\": \"2026-07-01\", \"complementJugement\": \"Prononce le rétablissement personnel sans LJ - N° RG : 26/01019\"}",
+   "url_complete": "https://www.bodacc.fr/pages/annonces-commerciales-detail/?q.id=id:A202602384036"
+  }
+ ]
+}

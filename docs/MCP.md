@@ -1,7 +1,7 @@
 # The MCP server (…/mcp)
 
 A [Model Context Protocol](https://modelcontextprotocol.io) server giving AI assistants access to
-the official French legal databases. It lives **inside the API** (`fr.alex_app.mcp.mcp.McpServer`, same
+the official French legal databases and the BODACC. It lives **inside the API** (`fr.alex_app.mcp.mcp.McpServer`, same
 Spring Boot process as `/legifrance` and `/judilibre`): the tools call the same services as the REST API —
 codes and statutes from the DILA open data (Postgres + Elasticsearch), Judilibre through the backend's
 proxy to the live JUDILIBRE API on PISTE. Calls are authorized by **alex-app.fr account tokens** (DPoP-bound
@@ -32,6 +32,8 @@ The server name advertised in `initialize` (`serverInfo`) is **`mcp-alex-app`**.
 | `judilibre_citant_article` | Decisions citing a given statute article (the “textes appliqués” zone), most recent first | ✅ |
 | `jurisprudence_question` | On a legal question: the most relevant *and* the most recent published decisions (two calls, deduplicated) | ✅ |
 | `judilibre_taxonomie` | Possible values of a search filter (`chamber`, `solution`, `location`…) | ✅ |
+| `bodacc_annonce` | Full text of a BODACC notice by its id (`A202602384036`) or its bodacc.fr URL: persons, establishments, judgment, deed, previous notice | ✅ live BODACC open API of the DILA (OpenDataSoft, no credentials; `alex.alex_mcp.bodacc.url`), cached 10 min |
+| `bodacc_retablissement_personnel` | Rétablissement personnel (with/without liquidation, opening, closing) and surendettement notices, recognised from the judgment text and classified; optional rétablissement professionnel; name and court filtered server side (never sent to the DILA) | ✅ same API (`/exports/json`, then classified here) — design: [BODACC-conception.md](BODACC-conception.md) |
 
 A `501` never means “not found”: the operation is part of the served contract but is not implemented yet;
 the error text tells the assistant which tool to use instead, and it never retries. Without

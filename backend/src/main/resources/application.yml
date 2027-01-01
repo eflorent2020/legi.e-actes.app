@@ -90,6 +90,9 @@ alex:
       check:
         # Count the to_be_deleted decisions in the /stats comparison (rule fixed after the first full import).
         count-to-be-deleted: ${ALEX_MCP_JUDILIBRE_COUNT_TO_BE_DELETED:true}
+    bodacc:
+      # The BODACC open API of the DILA (OpenDataSoft Explore v2.1, no credentials) behind the bodacc_* MCP tools.
+      url: ${ALEX_MCP_BODACC_URL:https://bodacc-datadila.opendatasoft.com/api/explore/v2.1/catalog/datasets/annonces-commerciales}
     public-host: ${ALEX_MCP_PUBLIC_HOST:api.mcp.alex-app.fr}
     # GET /stats (docs/STATS.md) : compteurs plateforme, publics. Validité du cache HTTP ; le cache mémoire
     # est piloté par les marqueurs d'import, pas par cette TTL.

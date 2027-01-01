@@ -26,11 +26,13 @@ import org.springframework.test.context.DynamicPropertySource;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 
+import fr.alex_app.mcp.bodacc.BodaccClient;
 import fr.alex_app.mcp.consult.ArticleService;
 import fr.alex_app.mcp.consult.ArticleLinkService;
 import fr.alex_app.mcp.consult.SectionService;
 import fr.alex_app.mcp.consult.TextService;
 import fr.alex_app.mcp.api.NotImplementedException;
+import fr.alex_app.mcp.mcp.BodaccTools;
 import fr.alex_app.mcp.mcp.JudilibreTools;
 import fr.alex_app.mcp.mcp.JudilibreUpstream;
 import fr.alex_app.mcp.mcp.LegifranceTools;
@@ -44,7 +46,7 @@ import org.springframework.context.annotation.Import;
  */
 @WebMvcTest
 // the MCP server is a controller of this slice: its tool beans need the (mocked) JUDILIBRE upstream
-@Import({LegifranceTools.class, JudilibreTools.class})
+@Import({LegifranceTools.class, JudilibreTools.class, BodaccTools.class})
 @TestMethodOrder(OrderAnnotation.class)
 class McpApplicationTests {
 
@@ -70,6 +72,9 @@ class McpApplicationTests {
     static void stopFakePiste() {
         PISTE.close();
     }
+
+    @MockitoBean
+    BodaccClient bodacc;
 
     @MockitoBean
     ArticleService articles;   // data access is covered against the real API by tools/piste/compare.py
