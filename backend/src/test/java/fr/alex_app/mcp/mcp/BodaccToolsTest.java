@@ -98,7 +98,7 @@ class BodaccToolsTest {
                 + "   id : A202602384036 · url : https://www.bodacc.fr/"), t);
         assertTrue(t.contains("Clôture du rétablissement personnel avec liquidation judiciaire (insuffisance d'actif)"), t);
         assertFalse(t.contains("LEROY") || t.contains("MOREAU"), t);
-        assertTrue(t.endsWith(BodaccTools.COUVERTURE), t);
+        assertTrue(t.endsWith(fr.alex_app.mcp.mcp.bodacc.RetablissementTool.COUVERTURE), t);
     }
 
     @Test

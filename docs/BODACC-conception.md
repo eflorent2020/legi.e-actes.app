@@ -1,6 +1,6 @@
 # Outils MCP BODACC — conception
 
-Statut : **en cours** (1er janvier 2027). Option A (proxy de l'API en direct) retenue ; implémentés : `bodacc_rechercher`, `bodacc_annonce`, `bodacc_entreprise`, `bodacc_procedures_collectives`, `bodacc_retablissement_personnel`, `bodacc_referentiel` (paquet `fr.alex_app.mcp.bodacc`, outils `BodaccTools`).
+Statut : **en cours** (1er janvier 2027). Option A (proxy de l'API en direct) retenue ; implémentés : `bodacc_rechercher`, `bodacc_annonce`, `bodacc_entreprise`, `bodacc_procedures_collectives`, `bodacc_retablissement_personnel`, `bodacc_referentiel` (paquet `fr.alex_app.mcp.bodacc`, un outil par classe dans `fr.alex_app.mcp.mcp.bodacc`, assemblés par `BodaccTools`).
 
 ## 1. La source : l'API BODACC (OpenDataSoft, DILA)
 
