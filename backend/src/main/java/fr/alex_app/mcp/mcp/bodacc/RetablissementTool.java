@@ -34,7 +34,7 @@ public final class RetablissementTool {
     /** Champs rapatriés pour une liste (l'export complet alourdirait la réponse sans servir). */
     private static final String CHAMPS_LISTE = "id,publicationavis,numeroannonce,dateparution,typeavis,typeavis_lib,"
             + "familleavis,familleavis_lib,numerodepartement,departement_nom_officiel,tribunal,commercant,ville,cp,"
-            + "jugement,url_complete";
+            + "jugement,url_complete,listepersonnes,registre";
 
     private final ObjectMapper mapper;
     private final BodaccClient client;
@@ -61,6 +61,7 @@ public final class RetablissementTool {
                 .add("inclure_professionnel", Params.Param.bool("Inclure le rétablissement professionnel "
                         + "(≈ 1 700 annonces ; défaut false)."))
                 .add("limite", Params.Param.integer("Nombre d'annonces rendues (défaut 20).").between(1, 50))
+                .add(Criteres.MASQUER, Criteres.masquerParam())
                 .add("debut", Params.Param.integer("Rang de la première annonce rendue (défaut 0), pour la "
                         + "suite d'une liste.").between(0, 100_000));
         return new Tool("bodacc_retablissement_personnel", "BODACC : rétablissement personnel et surendettement",
@@ -135,7 +136,7 @@ public final class RetablissementTool {
             Annonce a = new Annonce(r, mapper);
             Categorie c = RetablissementPersonnel.classer(a.complementJugement(), a.famille());
             if (f.retient(a, c)) {
-                retenues.add(new Classee(a, c));
+                retenues.add(new Classee(Criteres.rendue(a, args, mapper), c));
             }
         }
         return listeRp(retenues, f);
