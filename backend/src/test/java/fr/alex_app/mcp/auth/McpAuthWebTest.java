@@ -24,10 +24,12 @@ import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
 import org.springframework.test.web.servlet.request.RequestPostProcessor;
 
+import fr.alex_app.mcp.bodacc.BodaccClient;
 import fr.alex_app.mcp.consult.ArticleLinkService;
 import fr.alex_app.mcp.consult.ArticleService;
 import fr.alex_app.mcp.consult.SectionService;
 import fr.alex_app.mcp.consult.TextService;
+import fr.alex_app.mcp.mcp.BodaccTools;
 import fr.alex_app.mcp.mcp.JudilibreTools;
 import fr.alex_app.mcp.mcp.JudilibreUpstream;
 import fr.alex_app.mcp.mcp.LegifranceTools;
@@ -41,7 +43,7 @@ import fr.alex_app.mcp.search.SearchService;
  * preuves sont signés pour de vrai, sur la clé que l'émetteur simulé publie au {@code kid} du jeton.
  */
 @WebMvcTest(McpServer.class)
-@Import({LegifranceTools.class, JudilibreTools.class, McpAuthConfig.class})
+@Import({LegifranceTools.class, JudilibreTools.class, BodaccTools.class, McpAuthConfig.class})
 class McpAuthWebTest {
 
     private static final FakeJwks JWKS = new FakeJwks();
@@ -98,6 +100,9 @@ class McpAuthWebTest {
 
     @MockitoBean
     JudilibreUpstream upstream;
+
+    @MockitoBean
+    BodaccClient bodacc;
 
     /** Les deux en-têtes que le desktop met sur chaque appel d'un service. */
     private MockHttpServletRequestBuilder authorized(MockHttpServletRequestBuilder request) throws Exception {
