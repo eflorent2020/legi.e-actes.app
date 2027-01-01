@@ -25,7 +25,7 @@ class HistoriqueTest {
 
     @Test
     void syntheseDUneEntreprise() throws IOException {
-        String s = Historique.synthese("123456789", entreprise());
+        String s = Historique.synthese("123 456 789", entreprise());
         assertEquals("""
                 EXEMPLE BOIS — SIREN 123 456 789
                 Forme juridique : Société par actions simplifiée

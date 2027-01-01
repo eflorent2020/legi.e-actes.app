@@ -4,10 +4,13 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 
+import fr.alex_app.mcp.bodacc.Annonce;
 import fr.alex_app.mcp.bodacc.Curseur;
+import fr.alex_app.mcp.bodacc.Masquage;
 import fr.alex_app.mcp.bodacc.Odsql;
 import fr.alex_app.mcp.mcp.Params;
 import fr.alex_app.mcp.mcp.ToolError;
+import tools.jackson.databind.ObjectMapper;
 
 /**
  * Critères communs des recherches BODACC (bodacc_rechercher, bodacc_procedures_collectives) : valeurs
@@ -22,7 +25,21 @@ public final class Criteres {
     /** Plafond de l'API : offset + limit ≤ 10 000. */
     public static final int MAX_FENETRE = 10_000;
 
+    /** Paramètre réservé au plugin alex-app.fr (bac à sable) : voir {@link Masquage}. */
+    public static final String MASQUER = "masquer_personnes";
+
     private Criteres() {
+    }
+
+    /** Déclaration du paramètre {@link #MASQUER}. */
+    public static Params.Param masquerParam() {
+        return Params.Param.bool("Réservé au plugin alex-app.fr (bac à sable) : données des personnes physiques "
+                + "masquées ou marquées ⟦P:…⟧, ⟦ID:…⟧. Ne pas utiliser.");
+    }
+
+    /** L'annonce telle que rendue à l'assistant : masquée si {@code masquer_personnes} est demandé. */
+    public static Annonce rendue(Annonce a, Map<String, Object> args, ObjectMapper mapper) {
+        return Params.bool(args, MASQUER, false) ? Masquage.masquer(a, mapper) : a;
     }
 
     /** Clause where de la recherche, d'après les critères (valeurs contrôlées et échappées). */

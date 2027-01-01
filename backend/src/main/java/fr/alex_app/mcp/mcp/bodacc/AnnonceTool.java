@@ -31,6 +31,7 @@ public final class AnnonceTool {
         Params params = new Params(mapper)
                 .add("id", Params.Param.string("Identifiant de l'annonce (ex. A202602384036 : bulletin, n° de "
                         + "parution, n° d'annonce), ou son URL bodacc.fr.").required())
+                .add(Criteres.MASQUER, Criteres.masquerParam())
                 .add("debut", Params.Param.integer("Pour lire la suite d'une annonce longue : position (en "
                         + "caractères) indiquée à la fin de la réponse précédente.").between(0, 10_000_000));
         return new Tool("bodacc_annonce", "BODACC : une annonce complète",
@@ -51,7 +52,7 @@ public final class AnnonceTool {
             throw new ToolError("Annonce BODACC introuvable : " + id + ". Vérifier l'identifiant (bulletin A, B "
                     + "ou C suivi du numéro de parution et du numéro d'annonce).");
         }
-        String text = AnnonceFormat.complete(new Annonce(results.get(0), mapper));
+        String text = AnnonceFormat.complete(Criteres.rendue(new Annonce(results.get(0), mapper), args, mapper));
         return Texts.chunk(text, Params.clampInt(args.get("debut"), 0, Integer.MAX_VALUE, 0));
     }
 }

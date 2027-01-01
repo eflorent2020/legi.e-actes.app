@@ -322,4 +322,13 @@ class BodaccToolsTest {
                 "à défaut de terme, cherche dans les définitions");
         assertTrue(call("bodacc_referentiel", "{\"quoi\":\"glossaire\",\"terme\":\"zzz\"}").startsWith("Aucun terme"));
     }
+
+    @Test
+    void masquerPersonnesPourLeBacASable() throws Exception {
+        String t = call("bodacc_retablissement_personnel", "{\"masquer_personnes\":true,\"nom\":\"dupont\"}");
+        assertTrue(t.contains("⟦P:DUPONT, Jeanne⟧ (CAVAILLON)"), t);
+        assertTrue(t.contains("id : ⟦ID:A202602384036⟧") && !t.contains("bodacc.fr") && !t.contains("84300")
+                && !t.contains("26/01019"), t);
+        assertFalse(call("bodacc_retablissement_personnel", "{\"nom\":\"dupont\"}").contains("⟦"), "sans le paramètre : inchangé");
+    }
 }

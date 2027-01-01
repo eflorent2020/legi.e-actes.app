@@ -214,3 +214,11 @@ ajoute `where (dateparution < d) or (dateparution = d and id < i)`. On évite ai
 4. `bodacc_procedures_collectives`, `bodacc_referentiel`, `bodacc_statistiques`.
 5. Mise à jour de `docs/MCP.md` (tableau des outils, carte `GET /mcp`), test de bout en bout.
 6. Décider de l'option B au vu de l'usage.
+
+## 6. Bac à sable du plugin : `masquer_personnes`
+
+Paramètre réservé au plugin alex-app.fr (ajouté par ses hooks Claude Code et son plugin OpenCode, invisible pour le
+modèle) : pour une annonce qui concerne une personne physique, noms entourés de `⟦P:…⟧`, identifiant de
+`⟦ID:…⟧`, URL et avis précédent retirés, adresses réduites à la ville, SIREN, répertoire des métiers, codes postaux et
+n° RG masqués, y compris dans les textes libres (`fr.alex_app.mcp.bodacc.Masquage`). Le plugin remplace ensuite les
+marques par les jetons de la copie anonymisée. Les annonces des personnes morales sont rendues telles quelles.
