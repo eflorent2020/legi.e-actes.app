@@ -32,6 +32,8 @@ The server name advertised in `initialize` (`serverInfo`) is **`mcp-alex-app`**.
 | `judilibre_citant_article` | Decisions citing a given statute article (the “textes appliqués” zone), most recent first | ✅ |
 | `jurisprudence_question` | On a legal question: the most relevant *and* the most recent published decisions (two calls, deduplicated) | ✅ |
 | `judilibre_taxonomie` | Possible values of a search filter (`chamber`, `solution`, `location`…) | ✅ |
+| `bodacc_rechercher` | Multi-criteria search over the 52 M BODACC notices: full text (or exact phrase), family, notice type, bulletin, SIREN, name, département, postcode, town, court, dates; cursor pagination (`curseur` = date:rank, past the API's 10 000 offset cap) | ✅ live BODACC open API (`/records`); the name searched **is** sent to the DILA |
+| `bodacc_entreprise` | A company's whole BODACC history by SIREN: summary (name, form, address, registration, last accounts filing, proceedings with the latest judgment, striking-off) then chronology, accounts filings optional | ✅ same API (`/exports/json`) |
 | `bodacc_annonce` | Full text of a BODACC notice by its id (`A202602384036`) or its bodacc.fr URL: persons, establishments, judgment, deed, previous notice | ✅ live BODACC open API of the DILA (OpenDataSoft, no credentials; `alex.alex_mcp.bodacc.url`), cached 10 min |
 | `bodacc_retablissement_personnel` | Rétablissement personnel (with/without liquidation, opening, closing) and surendettement notices, recognised from the judgment text and classified; optional rétablissement professionnel; name and court filtered server side (never sent to the DILA) | ✅ same API (`/exports/json`, then classified here) — design: [BODACC-conception.md](BODACC-conception.md) |
 

@@ -79,6 +79,88 @@ public final class AnnonceFormat {
         return out.toString().stripTrailing();
     }
 
+    /** Longueur maximale d'un résumé. */
+    public static final int RESUME = 240;
+
+    /**
+     * Ce que dit l'annonce, en une ligne : nature et texte du jugement, catégorie de l'acte (vente, création,
+     * immatriculation), modification, radiation, dépôt des comptes, ou texte divers ; "" si rien n'est lisible.
+     */
+    public static String resume(Annonce a) {
+        JsonNode j = a.bloc("jugement");
+        String r;
+        if (!j.isMissingNode()) {
+            r = joinNonBlank(" : ", j.path("nature").asString(""), j.path("complementJugement").asString(""));
+        } else {
+            r = joinNonBlank(" · ", acte(a.bloc("acte")), a.bloc("modificationsgenerales").path("descriptif").asString(""),
+                    radiation(a.bloc("radiationaurcs")), depot(a.bloc("depot")),
+                    a.bloc("divers").path("texte").asString(""));
+        }
+        String t = r.strip().replaceAll("\\s+", " ");
+        return t.length() <= RESUME ? t : t.substring(0, RESUME) + "…";
+    }
+
+    private static String acte(JsonNode acte) {
+        for (String k : List.of("vente", "creation", "immatriculation")) {
+            JsonNode n = acte.path(k);
+            String cat = n.path("categorie" + Character.toUpperCase(k.charAt(0)) + k.substring(1)).asString("");
+            if (!cat.isEmpty()) {
+                return cat;
+            }
+        }
+        return acte.path("descriptif").asString("");
+    }
+
+    private static String radiation(JsonNode r) {
+        if (r.isMissingNode()) {
+            return "";
+        }
+        String date = r.path("dateCessationActivitePP").asString("");
+        String commentaire = r.path("commentaire").asString("");
+        return joinNonBlank(" ", commentaire.isEmpty() ? "Radiation" : commentaire,
+                date.isEmpty() ? "" : "(cessation d'activité le " + date + ")");
+    }
+
+    private static String depot(JsonNode d) {
+        if (d.isMissingNode()) {
+            return "";
+        }
+        String cloture = d.path("dateCloture").asString("");
+        return joinNonBlank(" ", d.path("typeDepot").asString("Dépôt"),
+                cloture.isEmpty() ? "" : "— exercice clos le " + cloture);
+    }
+
+    /** Nom d'une personne du BODACC : dénomination, ou « Nom Prénom » ; "" sans personne. */
+    public static String nom(JsonNode p) {
+        String d = p.path("denomination").asString("");
+        return d.isEmpty() ? joinNonBlank(" ", p.path("nom").asString(""), p.path("prenom").asString("")) : d;
+    }
+
+    /** SIREN lisible d'une annonce (« 552 032 534 ») d'après le champ « registre », "" sans immatriculation. */
+    public static String siren(Annonce a) {
+        for (JsonNode r : a.raw().path("registre")) {
+            String d = r.asString("").replaceAll("\\s", "");
+            if (d.matches("\\d{9}")) {
+                return d.substring(0, 3) + " " + d.substring(3, 6) + " " + d.substring(6);
+            }
+        }
+        return "";
+    }
+
+    /** Une annonce dans une liste de résultats : date, bulletin, famille, qui, où, résumé, identifiant. */
+    public static String carte(Annonce a) {
+        String type = a.text("typeavis");
+        String tete = joinNonBlank(" · ", a.text("dateparution"), "BODACC " + a.text("publicationavis"),
+                a.text("familleavis_lib"), "annonce".equals(type) ? "" : a.text("typeavis_lib"));
+        String sirenLu = siren(a);
+        String qui = joinNonBlank(" — ", a.text("commercant"), sirenLu.isEmpty() ? "" : "SIREN " + sirenLu,
+                joinNonBlank(" ", a.text("cp"), a.text("ville")));
+        String resume = resume(a);
+        return tete + "\n   " + qui + (a.text("tribunal").isEmpty() ? "" : "\n   " + a.text("tribunal"))
+                + (resume.isEmpty() ? "" : "\n   " + resume) + "\n   id : " + a.id()
+                + (a.text("url_complete").isEmpty() ? "" : " · url : " + a.text("url_complete"));
+    }
+
     /** En-tête : « BODACC A n° 4036 du 2026-12-11 — Procédures collectives », identifiants, lieu, lien. */
     static String entete(Annonce a) {
         List<String> lines = new ArrayList<>();

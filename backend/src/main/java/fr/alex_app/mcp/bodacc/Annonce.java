@@ -45,12 +45,26 @@ public final class Annonce {
         }
     }
 
+    /** La ligne brute de l'API. */
+    public JsonNode raw() {
+        return record;
+    }
+
     public String id() {
         return text("id");
     }
 
     public String famille() {
         return text("familleavis");
+    }
+
+    /**
+     * La première personne concernée (bloc « listepersonnes », objet ou tableau) ; {@link MissingNode} sans
+     * personne.
+     */
+    public JsonNode personne() {
+        JsonNode p = bloc("listepersonnes").path("personne");
+        return p.isArray() ? p.path(0) : p;
     }
 
     /** Le texte libre du jugement (« complementJugement »), "" sans jugement. */

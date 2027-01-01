@@ -125,12 +125,12 @@ class McpServerTest {
     }
 
     @Test
-    void toolsListExposeLesNeufOutils() throws Exception {
+    void toolsListExposeLesOnzeOutils() throws Exception {
         JsonNode tools = rpc("{\"jsonrpc\":\"2.0\",\"id\":6,\"method\":\"tools/list\"}").path("result").path("tools");
-        assertEquals(9, tools.size());
+        assertEquals(11, tools.size());
         for (String name : new String[] {"legifrance_rechercher", "legifrance_consulter", "judilibre_rechercher",
                 "judilibre_citant_article", "jurisprudence_question", "judilibre_decision", "judilibre_taxonomie",
-                "bodacc_annonce", "bodacc_retablissement_personnel"}) {
+                "bodacc_annonce", "bodacc_retablissement_personnel", "bodacc_rechercher", "bodacc_entreprise"}) {
             assertTrue(find(tools, name) != null, name + " manquant");
         }
         JsonNode search = find(tools, "judilibre_rechercher");
@@ -281,7 +281,7 @@ class McpServerTest {
         JsonNode card = mapper.readTree(body);
         assertEquals("mcp-alex-app", card.path("service").asString());
         assertEquals("POST /mcp", card.path("endpoint").asString());
-        assertEquals(9, card.path("tools").size());
+        assertEquals(11, card.path("tools").size());
         assertTrue(card.path("auth").asString().contains("DPoP"));
     }
 

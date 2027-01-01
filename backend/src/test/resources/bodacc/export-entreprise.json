@@ -1,0 +1,140 @@
+[
+ {
+  "id": "B202602000003",
+  "publicationavis": "B",
+  "dateparution": "2026-11-02",
+  "numeroannonce": 3,
+  "typeavis": "annonce",
+  "typeavis_lib": "Avis initial",
+  "familleavis": "radiation",
+  "familleavis_lib": "Radiations",
+  "numerodepartement": "13",
+  "departement_nom_officiel": "Bouches-du-Rhône",
+  "tribunal": "Greffe du Tribunal de Commerce de Marseille",
+  "commercant": "EXEMPLE BOIS",
+  "ville": "Marseille",
+  "cp": "13001",
+  "registre": [
+   "123456789",
+   "123 456 789"
+  ],
+  "url_complete": "https://www.bodacc.fr/pages/annonces-commerciales-detail/?q.id=id:B202602000003",
+  "listepersonnes": "{\"personne\": {\"typePersonne\": \"pm\", \"numeroImmatriculation\": {\"numeroIdentification\": \"123 456 789\", \"codeRCS\": \"RCS\", \"nomGreffeImmat\": \"Marseille\"}, \"denomination\": \"EXEMPLE BOIS\", \"formeJuridique\": \"Société par actions simplifiée\", \"activite\": \"Menuiserie\", \"adresseSiegeSocial\": {\"numeroVoie\": \"1\", \"typeVoie\": \"rue\", \"nomVoie\": \"du Port\", \"codePostal\": \"13001\", \"ville\": \"Marseille\"}}}",
+  "radiationaurcs": "{\"commentaire\": \"Radiation du registre du commerce et des sociétés.\"}"
+ },
+ {
+  "id": "A202601500002",
+  "publicationavis": "A",
+  "dateparution": "2026-06-15",
+  "numeroannonce": 2,
+  "typeavis": "annonce",
+  "typeavis_lib": "Avis initial",
+  "familleavis": "collective",
+  "familleavis_lib": "Procédures collectives",
+  "numerodepartement": "13",
+  "departement_nom_officiel": "Bouches-du-Rhône",
+  "tribunal": "Greffe du Tribunal de Commerce de Marseille",
+  "commercant": "EXEMPLE BOIS",
+  "ville": "Marseille",
+  "cp": "13001",
+  "registre": [
+   "123456789",
+   "123 456 789"
+  ],
+  "url_complete": "https://www.bodacc.fr/pages/annonces-commerciales-detail/?q.id=id:A202601500002",
+  "listepersonnes": "{\"personne\": {\"typePersonne\": \"pm\", \"numeroImmatriculation\": {\"numeroIdentification\": \"123 456 789\", \"codeRCS\": \"RCS\", \"nomGreffeImmat\": \"Marseille\"}, \"denomination\": \"EXEMPLE BOIS\", \"formeJuridique\": \"Société par actions simplifiée\", \"activite\": \"Menuiserie\", \"adresseSiegeSocial\": {\"numeroVoie\": \"1\", \"typeVoie\": \"rue\", \"nomVoie\": \"du Port\", \"codePostal\": \"13001\", \"ville\": \"Marseille\"}}}",
+  "jugement": "{\"type\": \"initial\", \"famille\": \"Jugement d'ouverture\", \"nature\": \"Jugement d'ouverture de liquidation judiciaire\", \"date\": \"2026-06-10\", \"complementJugement\": \"Jugement prononçant la liquidation judiciaire, date de cessation des paiements le 1er mai 2026.\"}"
+ },
+ {
+  "id": "C202601200001",
+  "publicationavis": "C",
+  "dateparution": "2026-05-20",
+  "numeroannonce": 1,
+  "typeavis": "annonce",
+  "typeavis_lib": "Avis initial",
+  "familleavis": "dpc",
+  "familleavis_lib": "Dépôts des comptes",
+  "numerodepartement": "13",
+  "departement_nom_officiel": "Bouches-du-Rhône",
+  "tribunal": "Greffe du Tribunal de Commerce de Marseille",
+  "commercant": "EXEMPLE BOIS",
+  "ville": "Marseille",
+  "cp": "13001",
+  "registre": [
+   "123456789",
+   "123 456 789"
+  ],
+  "url_complete": "https://www.bodacc.fr/pages/annonces-commerciales-detail/?q.id=id:C202601200001",
+  "listepersonnes": "{\"personne\": {\"typePersonne\": \"pm\", \"numeroImmatriculation\": {\"numeroIdentification\": \"123 456 789\", \"codeRCS\": \"RCS\", \"nomGreffeImmat\": \"Marseille\"}, \"denomination\": \"EXEMPLE BOIS\", \"formeJuridique\": \"Société par actions simplifiée\", \"activite\": \"Menuiserie\", \"adresseSiegeSocial\": {\"numeroVoie\": \"1\", \"typeVoie\": \"rue\", \"nomVoie\": \"du Port\", \"codePostal\": \"13001\", \"ville\": \"Marseille\"}}}",
+  "depot": "{\"dateCloture\": \"2025-12-31\", \"typeDepot\": \"Comptes annuels et rapports\"}"
+ },
+ {
+  "id": "B202500900004",
+  "publicationavis": "B",
+  "dateparution": "2025-04-01",
+  "numeroannonce": 4,
+  "typeavis": "rectificatif",
+  "typeavis_lib": "Avis rectificatif",
+  "familleavis": "modification",
+  "familleavis_lib": "Modifications diverses",
+  "numerodepartement": "13",
+  "departement_nom_officiel": "Bouches-du-Rhône",
+  "tribunal": "Greffe du Tribunal de Commerce de Marseille",
+  "commercant": "EXEMPLE BOIS",
+  "ville": "Marseille",
+  "cp": "13001",
+  "registre": [
+   "123456789",
+   "123 456 789"
+  ],
+  "url_complete": "https://www.bodacc.fr/pages/annonces-commerciales-detail/?q.id=id:B202500900004",
+  "listepersonnes": "{\"personne\": {\"typePersonne\": \"pm\", \"numeroImmatriculation\": {\"numeroIdentification\": \"123 456 789\", \"codeRCS\": \"RCS\", \"nomGreffeImmat\": \"Marseille\"}, \"denomination\": \"EXEMPLE BOIS\", \"formeJuridique\": \"Société par actions simplifiée\", \"activite\": \"Menuiserie\", \"adresseSiegeSocial\": {\"numeroVoie\": \"1\", \"typeVoie\": \"rue\", \"nomVoie\": \"du Port\", \"codePostal\": \"13001\", \"ville\": \"Marseille\"}}}",
+  "modificationsgenerales": "{\"descriptif\": \"modification survenue sur le capital (augmentation)\"}"
+ },
+ {
+  "id": "C202500800005",
+  "publicationavis": "C",
+  "dateparution": "2025-03-10",
+  "numeroannonce": 5,
+  "typeavis": "annonce",
+  "typeavis_lib": "Avis initial",
+  "familleavis": "dpc",
+  "familleavis_lib": "Dépôts des comptes",
+  "numerodepartement": "13",
+  "departement_nom_officiel": "Bouches-du-Rhône",
+  "tribunal": "Greffe du Tribunal de Commerce de Marseille",
+  "commercant": "EXEMPLE BOIS",
+  "ville": "Marseille",
+  "cp": "13001",
+  "registre": [
+   "123456789",
+   "123 456 789"
+  ],
+  "url_complete": "https://www.bodacc.fr/pages/annonces-commerciales-detail/?q.id=id:C202500800005",
+  "listepersonnes": "{\"personne\": {\"typePersonne\": \"pm\", \"numeroImmatriculation\": {\"numeroIdentification\": \"123 456 789\", \"codeRCS\": \"RCS\", \"nomGreffeImmat\": \"Marseille\"}, \"denomination\": \"EXEMPLE BOIS\", \"formeJuridique\": \"Société par actions simplifiée\", \"activite\": \"Menuiserie\", \"adresseSiegeSocial\": {\"numeroVoie\": \"1\", \"typeVoie\": \"rue\", \"nomVoie\": \"du Port\", \"codePostal\": \"13001\", \"ville\": \"Marseille\"}}}",
+  "depot": "{\"dateCloture\": \"2024-12-31\", \"typeDepot\": \"Comptes annuels et rapports\"}"
+ },
+ {
+  "id": "A202000100006",
+  "publicationavis": "A",
+  "dateparution": "2020-01-15",
+  "numeroannonce": 6,
+  "typeavis": "annonce",
+  "typeavis_lib": "Avis initial",
+  "familleavis": "immatriculation",
+  "familleavis_lib": "Immatriculations",
+  "numerodepartement": "13",
+  "departement_nom_officiel": "Bouches-du-Rhône",
+  "tribunal": "Greffe du Tribunal de Commerce de Marseille",
+  "commercant": "EXEMPLE BOIS",
+  "ville": "Marseille",
+  "cp": "13001",
+  "registre": [
+   "123456789",
+   "123 456 789"
+  ],
+  "url_complete": "https://www.bodacc.fr/pages/annonces-commerciales-detail/?q.id=id:A202000100006",
+  "listepersonnes": "{\"personne\": {\"typePersonne\": \"pm\", \"numeroImmatriculation\": {\"numeroIdentification\": \"123 456 789\", \"codeRCS\": \"RCS\", \"nomGreffeImmat\": \"Marseille\"}, \"denomination\": \"EXEMPLE BOIS\", \"formeJuridique\": \"Société par actions simplifiée\", \"activite\": \"Menuiserie\", \"adresseSiegeSocial\": {\"numeroVoie\": \"1\", \"typeVoie\": \"rue\", \"nomVoie\": \"du Port\", \"codePostal\": \"13001\", \"ville\": \"Marseille\"}}}",
+  "acte": "{\"immatriculation\": {\"categorieImmatriculation\": \"Immatriculation d'une personne morale\"}, \"dateImmatriculation\": \"2020-01-02\"}"
+ }
+]
