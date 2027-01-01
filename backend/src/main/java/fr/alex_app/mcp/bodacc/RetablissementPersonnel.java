@@ -106,6 +106,20 @@ public final class RetablissementPersonnel {
         return m.find() ? m.group(1).replace(" ", "") : "";
     }
 
+    /**
+     * Tous les mots de {@code cherche} figurent-ils dans {@code texte}, dans n'importe quel ordre, ponctuation ignorée ?
+     * « TEODORE Carole » est dans « TEODORE, Carole » ; « avignon » dans « Greffe du Tribunal Judiciaire d'Avignon ».
+     */
+    public static boolean contientMots(String texte, String cherche) {
+        String t = " " + normalize(texte).replaceAll("[^\\p{L}\\p{N}]+", " ") + " ";
+        for (String mot : normalize(cherche).split("[^\\p{L}\\p{N}]+")) {
+            if (!mot.isEmpty() && !t.contains(mot)) {
+                return false;
+            }
+        }
+        return true;
+    }
+
     /** Minuscules, sans accents, apostrophes droites, blancs réduits : la forme comparée. */
     public static String normalize(String s) {
         if (s == null) {
