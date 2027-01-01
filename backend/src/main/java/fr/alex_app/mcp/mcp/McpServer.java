@@ -34,7 +34,7 @@ import tools.jackson.databind.node.ObjectNode;
  * {@code mcp:tools}, rôles {@code CUSTOMER} ou {@code FREEBIE}) — alex-app.fr DESIGN.md §2. Le GET reste
  * public : c'est la carte de visite.
  *
- * Les outils ({@link LegifranceTools}, {@link JudilibreTools}) interrogent les mêmes services que l'API :
+ * Les outils ({@link LegifranceTools}, {@link JudilibreTools}, {@link BodaccTools}) interrogent les mêmes services que l'API :
  * Légifrance depuis les données ouvertes DILA, Judilibre via le proxy PISTE (quota limité — d'où le cache
  * de {@link JudilibreUpstream} et les consignes aux assistants dans les instructions). Port du serveur
  * MCP du plugin Obsidian Alex (src/mcp/). Le journal ne garde que l'adresse IP, l'identité du compte
@@ -55,9 +55,9 @@ public class McpServer {
     private static final Logger log = LoggerFactory.getLogger(McpServer.class);
 
     private static final String INSTRUCTIONS = "Accès aux bases juridiques officielles françaises, servies par "
-            + "mcp.alex-app.fr : Légifrance (codes, lois et décrets, des données ouvertes DILA) et Judilibre "
+            + "mcp.alex-app.fr : Légifrance (codes, lois et décrets, des données ouvertes DILA), Judilibre "
             + "(décisions de la Cour de cassation, des cours d'appel, des tribunaux judiciaires et de "
-            + "commerce). Utiliser ces outils pour VÉRIFIER tout article ou toute décision cité : ne jamais "
+            + "commerce) et le BODACC (annonces civiles et commerciales). Utiliser ces outils pour VÉRIFIER tout article ou toute décision cité : ne jamais "
             + "inventer de droit. Citer l'identifiant (LEGIARTI…, numéro de pourvoi, ECLI) des sources "
             + "utilisées ; quand l'outil fournit une URL (« url : … »), citer la source sous forme de lien "
             + "markdown « [libellé](url) » plutôt qu'en texte brut. Certaines opérations Légifrance ne sont "
@@ -65,18 +65,21 @@ public class McpServer {
             + "publiques, le JORF, les conventions collectives ; la recherche ne couvre que les fonds ALL, "
             + "CODE_ETAT, CODE_DATE, LODA_ETAT, LODA_DATE) : l'appel répond 501, ne pas "
             + "réessayer — les codes et lois se consultent par identifiant (legifrance_consulter) et la "
-            + "jurisprudence se cherche avec judilibre_rechercher. N'envoyer aucun nom de personne : "
-            + "seulement des notions juridiques, textes ou références.";
+            + "jurisprudence se cherche avec judilibre_rechercher. N'envoyer aucun nom de personne aux outils "
+            + "Légifrance et Judilibre : seulement des notions juridiques, textes ou références. Le BODACC "
+            + "(outils bodacc_*, API ouverte de la DILA) publie des annonces légales nominatives (procédures "
+            + "collectives, rétablissement personnel…) : citer l'identifiant et l'URL bodacc.fr de chaque annonce "
+            + "utilisée, rappeler sa date de parution et ne pas en déduire la situation actuelle d'une personne.";
 
     private final ObjectMapper mapper;
     private final List<Tool> tools;
     private final String version;
 
-    McpServer(ObjectMapper mapper, LegifranceTools legifrance, JudilibreTools judilibre,
+    McpServer(ObjectMapper mapper, LegifranceTools legifrance, JudilibreTools judilibre, BodaccTools bodacc,
             @Value("${alex.alex_mcp.version:dev}") String version) {
         this.mapper = mapper;
         this.version = version;
-        this.tools = Stream.concat(legifrance.tools().stream(), judilibre.tools().stream()).toList();
+        this.tools = Stream.of(legifrance.tools(), judilibre.tools(), bodacc.tools()).flatMap(List::stream).toList();
     }
 
     /** Un message JSON-RPC, ou un lot : réponses aux messages portant un id, 202 si tout est notification. */
