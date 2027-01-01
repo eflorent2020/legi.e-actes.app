@@ -50,6 +50,7 @@ public final class RechercherTool {
                 .add("date_max", Params.Param.string("Parue jusqu'à cette date.").date(true))
                 .add("tri", Params.Param.string("recent (défaut) : les plus récentes d'abord ; ancien.").oneOf(Criteres.TRIS))
                 .add("limite", Params.Param.integer("Annonces rendues (défaut 10).").between(1, 50))
+                .add(Criteres.MASQUER, Criteres.masquerParam())
                 .add("curseur", Params.Param.string("Pour la page suivante : valeur « curseur » indiquée à la fin "
                         + "de la réponse précédente (mêmes critères)."));
         return new Tool("bodacc_rechercher", "BODACC : rechercher des annonces",
@@ -75,7 +76,7 @@ public final class RechercherTool {
         q.put("offset", curseur == null ? "0" : String.valueOf(curseur.rang()));
         JsonNode res = client.records(q);
         List<Annonce> page = new ArrayList<>();
-        res.path("results").forEach(r -> page.add(new Annonce(r, mapper)));
+        res.path("results").forEach(r -> page.add(Criteres.rendue(new Annonce(r, mapper), args, mapper)));
         return listeRecherche(page, res.path("total_count").asInt(), curseur, limite);
     }
 

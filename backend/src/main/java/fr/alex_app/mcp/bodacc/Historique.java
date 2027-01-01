@@ -43,11 +43,11 @@ public final class Historique {
         return java.util.Collections.unmodifiableMap(m);
     }
 
-    /** Synthèse d'un historique ; {@code recentes} : les annonces, les plus récentes d'abord (non vide). */
-    public static String synthese(String siren, List<Annonce> recentes) {
+    /** Synthèse d'un historique ; {@code sirenLu} : SIREN tel qu'affiché ; {@code recentes} : les annonces, les plus récentes d'abord (non vide). */
+    public static String synthese(String sirenLu, List<Annonce> recentes) {
         List<String> l = new ArrayList<>();
         l.add(AnnonceFormat.joinNonBlank(" — ", dernier(recentes, a -> AnnonceFormat.nom(a.personne())),
-                "SIREN " + siren.substring(0, 3) + " " + siren.substring(3, 6) + " " + siren.substring(6)));
+                "SIREN " + sirenLu));
         add(l, "Forme juridique", dernier(recentes, a -> a.personne().path("formeJuridique").asString("")));
         add(l, "Activité", dernier(recentes, a -> activite(a.personne())));
         add(l, "Adresse", dernier(recentes, a -> adresse(a.personne())));

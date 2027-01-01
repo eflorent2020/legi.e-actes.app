@@ -49,6 +49,7 @@ public final class ProceduresTool {
                 .add("date_max", Params.Param.string("Parue jusqu'à cette date.").date(true))
                 .add("tri", Params.Param.string("recent (défaut) ; ancien.").oneOf(Criteres.TRIS))
                 .add("limite", Params.Param.integer("Annonces rendues (défaut 10).").between(1, 50))
+                .add(Criteres.MASQUER, Criteres.masquerParam())
                 .add("curseur", Params.Param.string("Pour la page suivante : valeur « curseur » indiquée à la fin "
                         + "de la réponse précédente (mêmes critères)."));
         return new Tool("bodacc_procedures_collectives", "BODACC : procédures collectives par nature de jugement",
@@ -73,7 +74,7 @@ public final class ProceduresTool {
         String raw = Params.str(args, "curseur");
         Curseur depart = raw == null ? null : Curseur.parse(raw);
         String where = Odsql.and(List.of(Procedures.clause(natures), Criteres.where(args)));
-        Lecture l = new Lecture(depart, natures, limite);
+        Lecture l = new Lecture(depart, natures, limite, args);
         for (int lot = 0; lot < MAX_LOTS && !l.complete(); lot++) {
             l.lire(client.records(lotQuery(where, l.cur, recentes)));
         }
@@ -101,11 +102,13 @@ public final class ProceduresTool {
         final List<Jugee> retenues = new ArrayList<>();
         final List<Procedures.Nature> natures;
         final int limite;
+        final Map<String, Object> args;
         Curseur cur;
         boolean fini;
         int total = -1;
 
-        Lecture(Curseur depart, List<Procedures.Nature> natures, int limite) {
+        Lecture(Curseur depart, List<Procedures.Nature> natures, int limite, Map<String, Object> args) {
+            this.args = args;
             this.cur = depart;
             this.natures = natures;
             this.limite = limite;
@@ -127,7 +130,7 @@ public final class ProceduresTool {
                 lues.add(a.text("dateparution"));
                 Procedures.Nature n = nature(a);
                 if (natures.isEmpty() || natures.contains(n)) {
-                    retenues.add(new Jugee(a, n));
+                    retenues.add(new Jugee(Criteres.rendue(a, args, mapper), n));
                 }
             }
             fini = lues.size() == rows.size() && rows.size() < LOT;
