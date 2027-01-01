@@ -28,7 +28,7 @@
 	</scm>
 	<properties>
 		<java.version>25</java.version>
-		<openapi-generator.version>7.28.0</openapi-generator.version>
+		<openapi-generator.version>7.29.0</openapi-generator.version>
 		<springdoc.version>3.3.0</springdoc.version>
 		<commons-compress.version>1.28.0</commons-compress.version>
 		<jsoup.version>1.24.1</jsoup.version>
