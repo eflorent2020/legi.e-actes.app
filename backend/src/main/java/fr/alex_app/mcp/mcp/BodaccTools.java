@@ -14,6 +14,7 @@ import fr.alex_app.mcp.bodacc.BodaccClient;
 import fr.alex_app.mcp.bodacc.Curseur;
 import fr.alex_app.mcp.bodacc.Historique;
 import fr.alex_app.mcp.bodacc.Odsql;
+import fr.alex_app.mcp.bodacc.Procedures;
 import fr.alex_app.mcp.bodacc.RetablissementPersonnel;
 import fr.alex_app.mcp.bodacc.RetablissementPersonnel.Categorie;
 import tools.jackson.databind.JsonNode;
@@ -51,7 +52,8 @@ public class BodaccTools {
     public BodaccTools(ObjectMapper mapper, BodaccClient client) {
         this.mapper = mapper;
         this.client = client;
-        this.tools = List.of(rechercherTool(), annonceTool(), entrepriseTool(), retablissementTool());
+        this.tools = List.of(rechercherTool(), annonceTool(), entrepriseTool(), proceduresTool(), retablissementTool(),
+                referentielTool());
     }
 
     public List<Tool> tools() {
@@ -237,6 +239,207 @@ public class BodaccTools {
         }
         if (to < chrono.size()) {
             out.append("\n[Suite : rappeler l'outil avec debut=").append(to).append(".]");
+        }
+        return out.toString();
+    }
+
+    // ------------------------------------------------------------------ bodacc_procedures_collectives
+
+    /** Lignes lues par appel, et appels au plus par réponse, pour remplir une page après vérification locale. */
+    static final int LOT = 100;
+    static final int MAX_LOTS = 4;
+
+    private Tool proceduresTool() {
+        StringBuilder natures = new StringBuilder();
+        for (Procedures.Nature n : Procedures.Nature.values()) {
+            natures.append(natures.isEmpty() ? "" : " ; ").append(n.code).append(" : ").append(n.libelle);
+        }
+        Params params = new Params(mapper)
+                .add("nature", Params.Param.strings("Natures de jugement (défaut : toutes). " + natures + ".")
+                        .oneOf(Procedures.Nature.codes()))
+                .add("siren", Params.Param.string("SIREN (9 chiffres, espaces permis) ou SIRET."))
+                .add("departement", Params.Param.string("Département (ex. 84, 2A, 974)."))
+                .add("tribunal", Params.Param.string("Partie du nom du greffe (ex. « Avignon »)."))
+                .add("date_min", Params.Param.string("Parue depuis cette date.").date(true))
+                .add("date_max", Params.Param.string("Parue jusqu'à cette date.").date(true))
+                .add("tri", Params.Param.string("recent (défaut) ; ancien.").oneOf(TRIS))
+                .add("limite", Params.Param.integer("Annonces rendues (défaut 10).").between(1, 50))
+                .add("curseur", Params.Param.string("Pour la page suivante : valeur « curseur » indiquée à la fin "
+                        + "de la réponse précédente (mêmes critères)."));
+        return new Tool("bodacc_procedures_collectives", "BODACC : procédures collectives par nature de jugement",
+                "Annonces BODACC des procédures collectives (sauvegarde, redressement, liquidation judiciaires), de "
+                        + "conciliation et de rétablissement professionnel, filtrées par nature de jugement "
+                        + "normalisée (ouverture, conversion, plan, clôture, sanction, état des créances…), lieu, "
+                        + "tribunal, SIREN et période. La nature est reconnue au libellé DILA et au texte du "
+                        + "jugement (les tribunaux judiciaires publient souvent « Autre jugement et ordonnance »). "
+                        + "Rend la nature, la personne, le SIREN, le résumé du jugement et l'identifiant.",
+                params, this::procedures);
+    }
+
+    /** Une annonce retenue et sa nature normalisée. */
+    record Jugee(Annonce annonce, Procedures.Nature nature) {
+    }
+
+    String procedures(Map<String, Object> args) {
+        List<String> codes = Params.list(args, "nature");
+        List<Procedures.Nature> natures = codes == null ? List.of() : codes.stream().map(Procedures.Nature::of).toList();
+        boolean recentes = !"ancien".equals(Params.str(args, "tri"));
+        int limite = Params.clampInt(args.get("limite"), 1, 50, 10);
+        String raw = Params.str(args, "curseur");
+        Curseur depart = raw == null ? null : Curseur.parse(raw);
+        String where = Odsql.and(List.of(Procedures.clause(natures), rechercheWhere(args)));
+        Lecture l = new Lecture(depart, natures, limite);
+        for (int lot = 0; lot < MAX_LOTS && !l.complete(); lot++) {
+            l.lire(client.records(lotQuery(where, l.cur, recentes)));
+        }
+        return listeProcedures(l.retenues, l.total, depart, l.fini ? null : l.cur);
+    }
+
+    /** Requête d'un lot de {@link #LOT} annonces à partir du curseur. */
+    private static Map<String, String> lotQuery(String where, Curseur cur, boolean recentes) {
+        if (cur != null && cur.rang() + LOT > MAX_FENETRE) {
+            throw new ToolError("Plus de " + MAX_FENETRE + " annonces parues le même jour pour ces critères : "
+                    + "resserrer la recherche (nature, département, tribunal…).");
+        }
+        String dir = recentes ? "desc" : "asc";
+        Map<String, String> q = new LinkedHashMap<>();
+        q.put("where", Odsql.and(List.of(where, cur == null ? "" : cur.clause(recentes))));
+        q.put("order_by", "dateparution " + dir + ", id " + dir);
+        q.put("limit", String.valueOf(LOT));
+        q.put("offset", cur == null ? "0" : String.valueOf(cur.rang()));
+        return q;
+    }
+
+    /**
+     * Lecture par lots : les annonces sont classées ici et seules celles des natures demandées sont retenues ;
+     * le curseur avance sur les annonces lues (retenues ou non), pas au-delà de la dernière retenue.
+     */
+    private final class Lecture {
+
+        final List<Jugee> retenues = new ArrayList<>();
+        final List<Procedures.Nature> natures;
+        final int limite;
+        Curseur cur;
+        boolean fini;
+        int total = -1;
+
+        Lecture(Curseur depart, List<Procedures.Nature> natures, int limite) {
+            this.cur = depart;
+            this.natures = natures;
+            this.limite = limite;
+        }
+
+        boolean complete() {
+            return fini || retenues.size() >= limite;
+        }
+
+        void lire(JsonNode res) {
+            total = total < 0 ? res.path("total_count").asInt() : total;
+            JsonNode rows = res.path("results");
+            List<String> lues = new ArrayList<>();
+            for (JsonNode r : rows) {
+                if (retenues.size() == limite) {
+                    break;
+                }
+                Annonce a = new Annonce(r, mapper);
+                lues.add(a.text("dateparution"));
+                Procedures.Nature n = nature(a);
+                if (natures.isEmpty() || natures.contains(n)) {
+                    retenues.add(new Jugee(a, n));
+                }
+            }
+            fini = lues.size() == rows.size() && rows.size() < LOT;
+            cur = lues.isEmpty() ? cur : Curseur.suivant(cur, lues);
+        }
+    }
+
+    private static Procedures.Nature nature(Annonce a) {
+        JsonNode j = a.bloc("jugement");
+        return Procedures.classer(a.famille(), j.path("nature").asString(""), j.path("complementJugement").asString(""));
+    }
+
+    /** Page de résultats : volume côté DILA, annonces avec leur nature, curseur de la suite. */
+    static String listeProcedures(List<Jugee> retenues, int total, Curseur depart, Curseur suite) {
+        if (retenues.isEmpty() && suite == null) {
+            return depart == null ? "Aucune annonce de procédure ne correspond à ces critères."
+                    : "Aucune annonce de plus : la liste est terminée.";
+        }
+        StringBuilder out = new StringBuilder();
+        out.append(total).append(" annonce(s) candidates côté DILA").append(depart == null ? "" : " à partir du curseur " + depart)
+                .append(" ; ").append(retenues.size()).append(" retenue(s) ici après vérification de la nature :\n");
+        for (int i = 0; i < retenues.size(); i++) {
+            Jugee j = retenues.get(i);
+            out.append('\n').append(i + 1).append(". [").append(j.nature().libelle).append("] ")
+                    .append(AnnonceFormat.carte(j.annonce())).append('\n');
+        }
+        if (suite != null) {
+            out.append("\n[Suite : rappeler l'outil avec les mêmes critères et curseur=").append(suite).append(".]");
+        }
+        return out.toString().stripTrailing();
+    }
+
+    // ------------------------------------------------------------------ bodacc_referentiel
+
+    static final List<String> REFERENTIELS = List.of("familles", "types_avis", "bulletins", "natures_procedures",
+            "categories_rp", "glossaire");
+
+    private Tool referentielTool() {
+        Params params = new Params(mapper)
+                .add("quoi", Params.Param.string("familles, types_avis, bulletins, natures_procedures (filtre nature "
+                        + "de bodacc_procedures_collectives), categories_rp (filtre categorie de "
+                        + "bodacc_retablissement_personnel), glossaire (définitions officielles du BODACC).")
+                        .oneOf(REFERENTIELS).required())
+                .add("terme", Params.Param.string("glossaire : terme ou mot cherché (ex. « conciliation »)."));
+        return new Tool("bodacc_referentiel", "BODACC : valeurs des filtres et glossaire",
+                "Valeurs possibles des filtres des outils bodacc_* (familles d'avis, types d'avis, bulletins, "
+                        + "natures de jugement, catégories de rétablissement personnel) et glossaire officiel du "
+                        + "BODACC (définitions de la DILA : liquidation judiciaire, conciliation, dépôt des comptes…).",
+                params, this::referentiel);
+    }
+
+    String referentiel(Map<String, Object> args) {
+        String quoi = Params.str(args, "quoi");
+        return switch (quoi) {
+            case "familles" -> "Familles d'avis (filtre famille) :\n" + String.join("\n",
+                    Historique.FAMILLES.entrySet().stream().map(e -> "- " + e.getKey() + " : " + e.getValue()).toList());
+            case "types_avis" -> "Types d'avis (filtre type_avis) :\n- annonce : avis initial\n- rectificatif : avis "
+                    + "rectificatif (corrige un avis précédent)\n- annulation : avis d'annulation";
+            case "bulletins" -> "Bulletins (filtre bulletin) :\n- A : ventes et cessions, immatriculations, créations, "
+                    + "procédures collectives, conciliation, rétablissement\n- B : modifications diverses, radiations\n"
+                    + "- C : dépôts des comptes";
+            case "natures_procedures" -> "Natures de jugement (filtre nature de bodacc_procedures_collectives) :\n"
+                    + String.join("\n", List.of(Procedures.Nature.values()).stream()
+                            .map(n -> "- " + n.code + " : " + n.libelle).toList());
+            case "categories_rp" -> "Catégories (filtre categorie de bodacc_retablissement_personnel) :\n"
+                    + String.join("\n", List.of(Categorie.values()).stream().map(c -> "- " + c.code + " : " + c.libelle).toList());
+            default -> glossaire(Params.str(args, "terme"));
+        };
+    }
+
+    private String glossaire(String terme) {
+        List<JsonNode> entrees = new ArrayList<>();
+        client.exportDataset("glossaire", Map.of("order_by", "terme")).forEach(entrees::add);
+        String cherche = terme == null ? null : RetablissementPersonnel.normalize(terme);
+        List<JsonNode> retenues = entrees.stream().filter(e -> cherche == null
+                || RetablissementPersonnel.normalize(e.path("terme").asString("")).contains(cherche)).toList();
+        if (retenues.isEmpty() && cherche != null) {
+            retenues = entrees.stream().filter(e -> RetablissementPersonnel.normalize(e.path("definition").asString(""))
+                    .contains(cherche)).toList();
+        }
+        if (retenues.isEmpty()) {
+            return "Aucun terme du glossaire BODACC ne correspond à « " + terme + " ».";
+        }
+        if (cherche == null) {
+            return "Glossaire BODACC (" + retenues.size() + " termes ; préciser terme pour les définitions) :\n"
+                    + String.join(" · ", retenues.stream().map(e -> e.path("terme").asString("")).toList());
+        }
+        StringBuilder out = new StringBuilder("Glossaire BODACC (DILA) :");
+        for (JsonNode e : retenues) {
+            out.append("\n\n").append(e.path("terme").asString("")).append(" : ").append(e.path("definition").asString("").strip());
+            String lien = e.path("lien").asString("");
+            if (!lien.isEmpty()) {
+                out.append("\n  Voir : ").append(AnnonceFormat.joinNonBlank(" — ", e.path("titre_lien").asString(""), lien));
+            }
         }
         return out.toString();
     }

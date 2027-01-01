@@ -12,6 +12,7 @@ import static org.mockito.Mockito.when;
 import java.io.IOException;
 import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
+import java.util.List;
 import java.util.Map;
 
 import org.junit.jupiter.api.BeforeEach;
@@ -208,5 +209,117 @@ class BodaccToolsTest {
         when(client.export(anyMap())).thenReturn(M.createArrayNode());
         assertTrue(call("bodacc_entreprise", "{\"siren\":\"999999999\"}").startsWith("Aucune annonce BODACC pour le SIREN 999999999"));
         assertThrows(IllegalArgumentException.class, () -> call("bodacc_entreprise", "{}"));
+    }
+
+    // ------------------------------------------------------------------ bodacc_procedures_collectives
+
+    /** Une annonce de procédure collective fictive. */
+    private static tools.jackson.databind.node.ObjectNode row(String id, String date, String nature) {
+        tools.jackson.databind.node.ObjectNode j = M.createObjectNode().put("nature", nature).put("date", date);
+        return M.createObjectNode().put("id", id).put("dateparution", date).put("publicationavis", "A")
+                .put("familleavis", "collective").put("familleavis_lib", "Procédures collectives").put("typeavis", "annonce")
+                .put("commercant", "SOCIETE " + id).put("jugement", M.writeValueAsString(j));
+    }
+
+    private static JsonNode page(int total, JsonNode... rows) {
+        tools.jackson.databind.node.ObjectNode p = M.createObjectNode().put("total_count", total);
+        tools.jackson.databind.node.ArrayNode a = p.putArray("results");
+        for (JsonNode r : rows) {
+            a.add(r);
+        }
+        return p;
+    }
+
+    private static JsonNode lot(int n, String date, String nature, int start) {
+        tools.jackson.databind.node.ArrayNode a = M.createArrayNode();
+        for (int i = 0; i < n; i++) {
+            a.add(row("A" + (start + i), date, nature));
+        }
+        return a;
+    }
+
+    @Test
+    void proceduresRemplitLaPageEtReprend() throws Exception {
+        // 1er lot : 100 annonces du 12-20, une seule ouverture de RJ (rang 50) ; 2e lot : 100 du 12-19, ouvertures dès le 3e rang
+        tools.jackson.databind.node.ArrayNode lot1 = (tools.jackson.databind.node.ArrayNode) lot(100, "2026-12-20",
+                "Jugement de clôture pour insuffisance d'actif", 0);
+        lot1.set(49, row("A049", "2026-12-20", "Jugement d'ouverture d'une procédure de redressement judiciaire"));
+        tools.jackson.databind.node.ArrayNode lot2 = (tools.jackson.databind.node.ArrayNode) lot(100, "2026-12-19",
+                "Jugement d'ouverture d'une procédure de redressement judiciaire", 100);
+        lot2.set(0, row("A100", "2026-12-19", "Dépôt de l'état des créances"));
+        when(client.records(anyMap())).thenReturn(page(500, toArray(lot1)), page(500, toArray(lot2)));
+        String t = call("bodacc_procedures_collectives", "{\"nature\":[\"ouverture_rj\"],\"departement\":\"84\",\"limite\":3}");
+        @SuppressWarnings("unchecked")
+        ArgumentCaptor<Map<String, String>> q = ArgumentCaptor.forClass(Map.class);
+        org.mockito.Mockito.verify(client, org.mockito.Mockito.times(2)).records(q.capture());
+        Map<String, String> first = q.getAllValues().get(0);
+        Map<String, String> second = q.getAllValues().get(1);
+        assertTrue(first.get("where").contains("(jugement like \"ouvre la procédure de redressement\")")
+                && first.get("where").endsWith("and (numerodepartement = \"84\")"), first.get("where"));
+        assertEquals("100", first.get("limit"));
+        assertEquals("0", first.get("offset"));
+        assertTrue(second.get("where").endsWith("and (dateparution <= date'2026-12-20')"), second.get("where"));
+        assertEquals("100", second.get("offset"));
+        assertTrue(t.startsWith("500 annonce(s) candidates côté DILA ; 3 retenue(s) ici après vérification de la nature :"), t);
+        assertTrue(t.contains("1. [Ouverture d'un redressement judiciaire] 2026-12-20 · BODACC A · Procédures collectives\n   SOCIETE A049"), t);
+        assertTrue(t.contains("3. [Ouverture d'un redressement judiciaire] 2026-12-19") && t.contains("SOCIETE A102"), t);
+        // 3 annonces du 12-19 lues (A100 écartée, A101 et A102 retenues)
+        assertTrue(t.endsWith("[Suite : rappeler l'outil avec les mêmes critères et curseur=2026-12-19:3.]"), t);
+    }
+
+    private static JsonNode[] toArray(JsonNode array) {
+        List<JsonNode> l = new java.util.ArrayList<>();
+        array.forEach(l::add);
+        return l.toArray(new JsonNode[0]);
+    }
+
+    @Test
+    void proceduresFinDeListe() throws Exception {
+        when(client.records(anyMap())).thenReturn(page(2, row("A1", "2026-12-20", "Jugement arrêtant un plan de cession"),
+                row("A2", "2026-12-19", "Jugement de faillite personnelle")));
+        String t = call("bodacc_procedures_collectives", "{\"tri\":\"ancien\",\"curseur\":\"2026-12-01:2\"}");
+        Map<String, String> q = sentQuery(false);
+        assertEquals("dateparution asc, id asc", q.get("order_by"));
+        assertEquals("2", q.get("offset"));
+        assertTrue(q.get("where").endsWith("and (dateparution >= date'2026-12-01')"), q.get("where"));
+        assertTrue(t.contains("[Plan de cession]") && t.contains("[Faillite personnelle ou interdiction de gérer]"), t);
+        assertFalse(t.contains("[Suite"), "liste terminée : pas de curseur");
+    }
+
+    @Test
+    void proceduresVides() throws Exception {
+        when(client.records(anyMap())).thenReturn(page(0));
+        assertEquals("Aucune annonce de procédure ne correspond à ces critères.",
+                call("bodacc_procedures_collectives", "{\"nature\":[\"plan_cession\"]}"));
+        assertThrows(IllegalArgumentException.class,
+                () -> call("bodacc_procedures_collectives", "{\"nature\":[\"faillite\"]}"));
+        assertThrows(ToolError.class, () -> call("bodacc_procedures_collectives", "{\"curseur\":\"2026-01-01:9950\"}"));
+    }
+
+    // ------------------------------------------------------------------ bodacc_referentiel
+
+    @Test
+    void referentielStatique() throws Exception {
+        assertTrue(call("bodacc_referentiel", "{\"quoi\":\"familles\"}").contains("- dpc : Dépôts des comptes"));
+        assertTrue(call("bodacc_referentiel", "{\"quoi\":\"bulletins\"}").contains("- C : dépôts des comptes"));
+        assertTrue(call("bodacc_referentiel", "{\"quoi\":\"types_avis\"}").contains("- rectificatif"));
+        assertTrue(call("bodacc_referentiel", "{\"quoi\":\"natures_procedures\"}").contains("- ouverture_lj : Ouverture d'une liquidation judiciaire"));
+        assertTrue(call("bodacc_referentiel", "{\"quoi\":\"categories_rp\"}").contains("- rp_sans_lj : "));
+        assertThrows(IllegalArgumentException.class, () -> call("bodacc_referentiel", "{}"));
+    }
+
+    @Test
+    void referentielGlossaire() throws Exception {
+        when(client.exportDataset(org.mockito.ArgumentMatchers.eq("glossaire"), anyMap())).thenReturn(M.readTree("""
+                [{"terme":"Conciliation","definition":"Procédure amiable. ","lien":"https://exemple.fr/F1","titre_lien":"Procédure de conciliation"},
+                 {"terme":"Conciliateur","definition":"Mandataire désigné pour la conciliation.","lien":null},
+                 {"terme":"Passif","definition":"Ensemble des dettes.","lien":null}]"""));
+        assertEquals("Glossaire BODACC (3 termes ; préciser terme pour les définitions) :\nConciliation · Conciliateur · Passif",
+                call("bodacc_referentiel", "{\"quoi\":\"glossaire\"}"));
+        assertEquals("Glossaire BODACC (DILA) :\n\nConciliation : Procédure amiable.\n  Voir : Procédure de conciliation — "
+                + "https://exemple.fr/F1", call("bodacc_referentiel", "{\"quoi\":\"glossaire\",\"terme\":\"conciliation\"}"));
+        assertTrue(call("bodacc_referentiel", "{\"quoi\":\"glossaire\",\"terme\":\"dettes\"}").contains("Passif : Ensemble des dettes."),
+                "à défaut de terme, cherche dans les définitions");
+        assertTrue(call("bodacc_referentiel", "{\"quoi\":\"glossaire\",\"terme\":\"zzz\"}").startsWith("Aucun terme"));
     }
 }

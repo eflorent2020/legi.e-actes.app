@@ -85,8 +85,22 @@ public class BodaccClient {
         return get("/exports/json", query);
     }
 
+    /**
+     * GET /exports/json d'un autre jeu du même catalogue (« glossaire », « ac_mapping_famille_avis »…) : petits
+     * jeux de référence, servis par le cache comme le reste.
+     */
+    public JsonNode exportDataset(String dataset, Map<String, String> query) {
+        if (!dataset.matches("[a-z0-9_-]+")) {
+            throw new IllegalArgumentException("jeu de données invalide : " + dataset);
+        }
+        return getUrl(url(base.substring(0, base.lastIndexOf('/') + 1) + dataset, "/exports/json", query));
+    }
+
     private JsonNode get(String path, Map<String, String> query) {
-        String url = url(base, path, query);
+        return getUrl(url(base, path, query));
+    }
+
+    private JsonNode getUrl(String url) {
         Cached hit = cache.get(url);
         if (hit != null && clock.instant().isBefore(hit.expiry())) {
             return hit.value();

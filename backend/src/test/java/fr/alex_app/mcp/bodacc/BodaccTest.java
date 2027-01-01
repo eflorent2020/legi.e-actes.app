@@ -171,6 +171,10 @@ class BodaccTest {
             assertEquals(1, ods.requests().size(), "seconde réponse servie par le cache");
             assertEquals("/ods/records", ods.requests().get(0).path());
             assertEquals("?where=id+%3D+%22A1%22", BodaccClient.url("", "", q), "valeurs vides omises");
+            ods.route("/glossaire/exports/json", FakePiste.Response.json(200, "[]"));
+            assertEquals(0, c.exportDataset("glossaire", Map.of()).size());
+            assertEquals("/glossaire/exports/json", ods.requests().get(1).path(), "jeu voisin du même catalogue");
+            assertThrows(IllegalArgumentException.class, () -> c.exportDataset("../x", Map.of()));
             BodaccClient.BodaccException e = assertThrows(BodaccClient.BodaccException.class, () -> c.export(q));
             assertEquals("BODACC : requête refusée (400) : ODSQL query is malformed", e.getMessage());
         }
