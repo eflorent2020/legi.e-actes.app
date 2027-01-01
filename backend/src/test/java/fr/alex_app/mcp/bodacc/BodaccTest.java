@@ -1,6 +1,7 @@
 package fr.alex_app.mcp.bodacc;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -100,6 +101,16 @@ class BodaccTest {
         assertEquals("25/611", RetablissementPersonnel.numeroRg("RG n° 25 / 611, audience"));
         assertEquals("", RetablissementPersonnel.numeroRg("sans numéro"));
         assertEquals("", RetablissementPersonnel.numeroRg(null));
+    }
+
+    @Test
+    void filtreNomMotAMot() {
+        assertTrue(RetablissementPersonnel.contientMots("TEODORE, Carole", "TEODORE Carole"));
+        assertTrue(RetablissementPersonnel.contientMots("TEODORE, Carole", "carole teodore"));
+        assertTrue(RetablissementPersonnel.contientMots("Greffe du Tribunal Judiciaire d'Avignon", "avignon"));
+        assertTrue(RetablissementPersonnel.contientMots("DUPONT, Jeanne", "dupont"));
+        assertFalse(RetablissementPersonnel.contientMots("DUPONT, Jeanne", "Jeanne MARTIN"));
+        assertTrue(RetablissementPersonnel.contientMots("x", ", "), "rien à chercher");
     }
 
     @Test

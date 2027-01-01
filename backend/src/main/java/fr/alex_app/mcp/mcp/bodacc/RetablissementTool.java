@@ -120,8 +120,7 @@ public final class RetablissementTool {
         }
 
         private static boolean contient(String texte, String cherche) {
-            return cherche == null || RetablissementPersonnel.normalize(texte)
-                    .contains(RetablissementPersonnel.normalize(cherche));
+            return cherche == null || RetablissementPersonnel.contientMots(texte, cherche);
         }
     }
 
