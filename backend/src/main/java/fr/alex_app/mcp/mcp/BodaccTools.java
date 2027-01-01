@@ -11,6 +11,8 @@ import org.springframework.stereotype.Component;
 import fr.alex_app.mcp.bodacc.Annonce;
 import fr.alex_app.mcp.bodacc.AnnonceFormat;
 import fr.alex_app.mcp.bodacc.BodaccClient;
+import fr.alex_app.mcp.bodacc.Curseur;
+import fr.alex_app.mcp.bodacc.Historique;
 import fr.alex_app.mcp.bodacc.Odsql;
 import fr.alex_app.mcp.bodacc.RetablissementPersonnel;
 import fr.alex_app.mcp.bodacc.RetablissementPersonnel.Categorie;
@@ -19,11 +21,13 @@ import tools.jackson.databind.ObjectMapper;
 
 /**
  * Outils MCP BODACC (Bulletin officiel des annonces civiles et commerciales), servis en direct par l'API
- * ouverte de la DILA ({@link BodaccClient}) : une annonce complète par son identifiant, et les annonces de
- * rétablissement personnel et de surendettement, classées. Conception : docs/BODACC-conception.md.
+ * ouverte de la DILA ({@link BodaccClient}) : recherche multicritère, annonce complète par son identifiant,
+ * historique d'une entreprise par son SIREN, annonces de rétablissement personnel et de surendettement
+ * classées. Conception : docs/BODACC-conception.md.
  *
- * Les filtres nominatifs (nom, tribunal) sont appliqués ici, après réception : aucun nom de personne n'est
- * envoyé à l'API de la DILA.
+ * Dans bodacc_retablissement_personnel, les filtres nominatifs (nom, tribunal) sont appliqués ici, après
+ * réception : aucun nom de personne n'est envoyé à l'API de la DILA. bodacc_rechercher, elle, transmet le nom
+ * cherché (recherche sur 52 millions d'annonces, impossible à filtrer ici).
  */
 @Component
 public class BodaccTools {
@@ -47,11 +51,194 @@ public class BodaccTools {
     public BodaccTools(ObjectMapper mapper, BodaccClient client) {
         this.mapper = mapper;
         this.client = client;
-        this.tools = List.of(annonceTool(), retablissementTool());
+        this.tools = List.of(rechercherTool(), annonceTool(), entrepriseTool(), retablissementTool());
     }
 
     public List<Tool> tools() {
         return tools;
+    }
+
+    // ------------------------------------------------------------------ bodacc_rechercher
+
+    static final List<String> TYPES_AVIS = List.of("annonce", "rectificatif", "annulation");
+    static final List<String> BULLETINS = List.of("A", "B", "C");
+    static final List<String> TRIS = List.of("recent", "ancien");
+
+    /** Plafond de l'API : offset + limit ≤ 10 000. */
+    static final int MAX_FENETRE = 10_000;
+
+    private Tool rechercherTool() {
+        Params params = new Params(mapper)
+                .add("texte", Params.Param.string("Mots cherchés dans toute l'annonce (plein texte, approché)."))
+                .add("expression_exacte", Params.Param.bool("texte cherché comme expression exacte (défaut false)."))
+                .add("famille", Params.Param.strings("Familles d'avis : " + String.join(", ",
+                        Historique.FAMILLES.entrySet().stream().map(e -> e.getKey() + " (" + e.getValue() + ")").toList())
+                        + ".").oneOf(List.copyOf(Historique.FAMILLES.keySet())))
+                .add("type_avis", Params.Param.string("annonce (avis initial), rectificatif, annulation.").oneOf(TYPES_AVIS))
+                .add("bulletin", Params.Param.string("A : ventes, créations, procédures ; B : modifications, "
+                        + "radiations ; C : dépôts des comptes.").oneOf(BULLETINS))
+                .add("siren", Params.Param.string("SIREN (9 chiffres, espaces permis) ou SIRET."))
+                .add("nom", Params.Param.string("Dénomination ou nom de la personne (transmis à l'API de la DILA)."))
+                .add("departement", Params.Param.string("Département (ex. 84, 2A, 974)."))
+                .add("code_postal", Params.Param.string("Code postal (5 chiffres)."))
+                .add("ville", Params.Param.string("Ville."))
+                .add("tribunal", Params.Param.string("Partie du nom du greffe (ex. « Avignon »)."))
+                .add("date_min", Params.Param.string("Parue depuis cette date.").date(true))
+                .add("date_max", Params.Param.string("Parue jusqu'à cette date.").date(true))
+                .add("tri", Params.Param.string("recent (défaut) : les plus récentes d'abord ; ancien.").oneOf(TRIS))
+                .add("limite", Params.Param.integer("Annonces rendues (défaut 10).").between(1, 50))
+                .add("curseur", Params.Param.string("Pour la page suivante : valeur « curseur » indiquée à la fin "
+                        + "de la réponse précédente (mêmes critères)."));
+        return new Tool("bodacc_rechercher", "BODACC : rechercher des annonces",
+                "Recherche multicritère dans les 52 millions d'annonces du BODACC (ventes et cessions, "
+                        + "immatriculations, créations, procédures collectives, modifications, radiations, dépôts "
+                        + "des comptes…) : texte, famille, SIREN, nom, lieu, tribunal, période. Rend pour chaque "
+                        + "annonce la date, la famille, la personne, le SIREN, un résumé et l'identifiant (texte "
+                        + "complet : bodacc_annonce ; tout l'historique d'une entreprise : bodacc_entreprise).",
+                params, this::rechercher);
+    }
+
+    /** Clause where de la recherche, d'après les critères (valeurs contrôlées et échappées). */
+    static String rechercheWhere(Map<String, Object> args) {
+        List<String> w = new ArrayList<>();
+        String texte = Params.str(args, "texte");
+        if (texte != null) {
+            w.add(Odsql.search(null, texte, Params.bool(args, "expression_exacte", false)));
+        }
+        List<String> familles = Params.list(args, "famille");
+        if (familles != null) {
+            w.add(Odsql.or(familles.stream().map(f -> "familleavis = " + Odsql.quote(f)).toList()));
+        }
+        eq(w, "typeavis", Params.str(args, "type_avis"));
+        eq(w, "publicationavis", Params.str(args, "bulletin"));
+        String siren = Params.str(args, "siren");
+        eq(w, "registre", siren == null ? null : Odsql.siren(siren));
+        String nom = Params.str(args, "nom");
+        if (nom != null) {
+            w.add(Odsql.or(List.of(Odsql.search("commercant", nom, false), Odsql.search("listepersonnes", nom, false))));
+        }
+        String dep = Params.str(args, "departement");
+        eq(w, "numerodepartement", dep == null ? null : Odsql.departement(dep));
+        String cp = Params.str(args, "code_postal");
+        if (cp != null && !cp.matches("\\d{5}")) {
+            throw new IllegalArgumentException("code_postal invalide : « " + cp + " » (5 chiffres attendus).");
+        }
+        eq(w, "cp", cp);
+        like(w, "ville", Params.str(args, "ville"));
+        like(w, "tribunal", Params.str(args, "tribunal"));
+        dates(w, Params.str(args, "date_min"), Params.str(args, "date_max"));
+        return Odsql.and(w);
+    }
+
+    private static void eq(List<String> w, String field, String value) {
+        if (value != null) {
+            w.add(field + " = " + Odsql.quote(value));
+        }
+    }
+
+    private static void like(List<String> w, String field, String value) {
+        if (value != null) {
+            w.add(field + " like " + Odsql.quote(value));
+        }
+    }
+
+    private static void dates(List<String> w, String min, String max) {
+        if (min != null) {
+            w.add("dateparution >= " + Odsql.date(min));
+        }
+        if (max != null) {
+            w.add("dateparution <= " + Odsql.date(max));
+        }
+    }
+
+    String rechercher(Map<String, Object> args) {
+        boolean recentes = !"ancien".equals(Params.str(args, "tri"));
+        int limite = Params.clampInt(args.get("limite"), 1, 50, 10);
+        String raw = Params.str(args, "curseur");
+        Curseur curseur = raw == null ? null : Curseur.parse(raw);
+        if (curseur != null && curseur.rang() + limite > MAX_FENETRE) {
+            throw new ToolError("Plus de " + MAX_FENETRE + " annonces parues le même jour pour ces critères : "
+                    + "resserrer la recherche (famille, département, texte…).");
+        }
+        String dir = recentes ? "desc" : "asc";
+        Map<String, String> q = new LinkedHashMap<>();
+        q.put("where", Odsql.and(List.of(rechercheWhere(args), curseur == null ? "" : curseur.clause(recentes))));
+        q.put("order_by", "dateparution " + dir + ", id " + dir);
+        q.put("limit", String.valueOf(limite));
+        q.put("offset", curseur == null ? "0" : String.valueOf(curseur.rang()));
+        JsonNode res = client.records(q);
+        List<Annonce> page = new ArrayList<>();
+        res.path("results").forEach(r -> page.add(new Annonce(r, mapper)));
+        return listeRecherche(page, res.path("total_count").asInt(), curseur, limite);
+    }
+
+    /** Page de résultats : total, annonces, curseur de la suite s'il en reste. */
+    static String listeRecherche(List<Annonce> page, int total, Curseur curseur, int limite) {
+        if (page.isEmpty()) {
+            return curseur == null ? "Aucune annonce BODACC ne correspond à ces critères."
+                    : "Aucune annonce de plus : la liste est terminée.";
+        }
+        StringBuilder out = new StringBuilder();
+        out.append(total).append(curseur == null ? " annonce(s) au BODACC pour ces critères ; les " + page.size() + " premières :"
+                : " annonce(s) à partir du curseur " + curseur + " ; les " + page.size() + " suivantes :").append('\n');
+        for (int i = 0; i < page.size(); i++) {
+            out.append('\n').append(i + 1).append(". ").append(AnnonceFormat.carte(page.get(i))).append('\n');
+        }
+        if (page.size() == limite && total > page.size()) {
+            Curseur next = Curseur.suivant(curseur, page.stream().map(a -> a.text("dateparution")).toList());
+            out.append("\n[Suite : rappeler l'outil avec les mêmes critères et curseur=").append(next).append(".]");
+        }
+        return out.toString().stripTrailing();
+    }
+
+    // ------------------------------------------------------------------ bodacc_entreprise
+
+    private Tool entrepriseTool() {
+        Params params = new Params(mapper)
+                .add("siren", Params.Param.string("SIREN (9 chiffres, espaces permis) ou SIRET. Sans SIREN : le "
+                        + "trouver avec bodacc_rechercher (nom, ville).").required())
+                .add("inclure_depots", Params.Param.bool("Lister aussi chaque dépôt des comptes dans la chronologie "
+                        + "(défaut false : seul le dernier figure dans la synthèse)."))
+                .add("limite", Params.Param.integer("Annonces de la chronologie rendues (défaut 30).").between(1, 100))
+                .add("debut", Params.Param.integer("Rang de la première annonce de la chronologie (défaut 0).")
+                        .between(0, 100_000));
+        return new Tool("bodacc_entreprise", "BODACC : historique d'une entreprise",
+                "Toutes les annonces BODACC d'une entreprise par son SIREN : synthèse (dénomination, forme, "
+                        + "adresse, immatriculation, dernier dépôt des comptes, procédures collectives ou de "
+                        + "rétablissement avec le dernier jugement publié, radiation) puis chronologie, les plus "
+                        + "récentes d'abord. Pour vérifier la santé d'un cocontractant, d'un débiteur ou d'un "
+                        + "adversaire.",
+                params, this::entreprise);
+    }
+
+    String entreprise(Map<String, Object> args) {
+        String siren = Odsql.siren(Params.str(args, "siren"));
+        Map<String, String> q = new LinkedHashMap<>();
+        q.put("where", "registre = " + Odsql.quote(siren));
+        q.put("order_by", "dateparution desc, id desc");
+        List<Annonce> annonces = new ArrayList<>();
+        client.export(q).forEach(r -> annonces.add(new Annonce(r, mapper)));
+        if (annonces.isEmpty()) {
+            return "Aucune annonce BODACC pour le SIREN " + siren + " (ou SIREN inconnu). Vérifier le numéro, ou "
+                    + "chercher par nom avec bodacc_rechercher.";
+        }
+        boolean depots = Params.bool(args, "inclure_depots", false);
+        List<Annonce> chrono = annonces.stream().filter(a -> depots || !"dpc".equals(a.famille())).toList();
+        int from = Math.min(Params.clampInt(args.get("debut"), 0, 100_000, 0), chrono.size());
+        int to = Math.min(chrono.size(), from + Params.clampInt(args.get("limite"), 1, 100, 30));
+        StringBuilder out = new StringBuilder(Historique.synthese(siren, annonces));
+        out.append("\n\nChronologie, les plus récentes d'abord").append(depots || chrono.size() == annonces.size()
+                ? "" : " (hors " + (annonces.size() - chrono.size()) + " dépôts des comptes : inclure_depots=true pour les voir)")
+                .append(chrono.isEmpty() ? " : aucune autre annonce." : " — rangs " + (from + 1) + " à " + to + " sur " + chrono.size() + " :");
+        for (int i = from; i < to; i++) {
+            Annonce a = chrono.get(i);
+            out.append("\n- ").append(AnnonceFormat.joinNonBlank(" · ", a.text("dateparution"), a.text("familleavis_lib"),
+                    "annonce".equals(a.text("typeavis")) ? "" : a.text("typeavis_lib"), AnnonceFormat.resume(a), "id " + a.id()));
+        }
+        if (to < chrono.size()) {
+            out.append("\n[Suite : rappeler l'outil avec debut=").append(to).append(".]");
+        }
+        return out.toString();
     }
 
     // ------------------------------------------------------------------ bodacc_annonce

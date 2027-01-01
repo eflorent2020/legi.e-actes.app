@@ -64,6 +64,24 @@ public final class Odsql {
                 + "ex. A202602384036, ou l'URL bodacc.fr de l'annonce).");
     }
 
+    /** SIREN à 9 chiffres, espaces et points retirés ; un SIRET (14 chiffres) donne son SIREN. Erreur lisible sinon. */
+    public static String siren(String raw) {
+        String d = raw.replaceAll("[\\s.]", "");
+        if (d.matches("\\d{14}")) {
+            d = d.substring(0, 9);
+        }
+        if (!d.matches("\\d{9}")) {
+            throw new IllegalArgumentException("siren invalide : « " + raw + " » (9 chiffres attendus, ex. 552 032 534).");
+        }
+        return d;
+    }
+
+    /** Recherche plein texte ODSQL, sur tous les champs ou sur {@code field} ; {@code exacte} : expression exacte. */
+    public static String search(String field, String text, boolean exacte) {
+        String t = exacte ? "\"" + text.replace("\"", " ").strip() + "\"" : text;
+        return "search(" + (field == null ? "" : field + ", ") + quote(t) + ")";
+    }
+
     /** Conjonction des clauses non vides, chacune entre parenthèses ; "" s'il n'y en a aucune. */
     public static String and(List<String> clauses) {
         return join(clauses, " and ");
