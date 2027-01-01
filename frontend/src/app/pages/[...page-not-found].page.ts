@@ -118,7 +118,7 @@ export default class PageIntrouvablePage {
 
   protected readonly links = [
     { label: 'Le serveur MCP, sept outils', to: `${ROUTES.fonctionnalites}#mcp`, icon: 'spark' },
-    { label: 'Sources : Légifrance et JUDILIBRE', to: ROUTES.sources, icon: 'book' },
+    { label: 'Sources : Légifrance, JUDILIBRE, BODACC', to: ROUTES.sources, icon: 'book' },
     { label: 'Offres et tarifs', to: ROUTES.tarifs, icon: 'tag' },
     { label: 'Guides et actualités', to: ROUTES.ressources, icon: 'file' },
   ];

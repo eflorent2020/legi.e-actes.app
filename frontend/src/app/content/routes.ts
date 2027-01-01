@@ -5,7 +5,7 @@
  * Arborescence (voir `docs/FRONTEND.md`) :
  *   /                     Accueil — acquisition
  *   /fonctionnalites      Ce que fait le produit — présentation et conversion
- *   /sources              Légifrance et Judilibre — la donnée
+ *   /sources              Légifrance, Judilibre, BODACC — la donnée
  *   /pour-qui             Avocats, juristes, étudiants, éditeurs
  *   /tarifs               Offres et abonnements
  *   /ressources           Guides et actualités (contus markdown, pré-rendus)
