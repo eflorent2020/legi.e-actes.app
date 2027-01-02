@@ -123,6 +123,33 @@ export const DATASETS: Dataset[] = [
       'Les décisions de première instance (elles ne sont pas dans ce fond)',
     ],
   },
+  {
+    id: 'bodacc',
+    code: 'BODACC',
+    name: 'BODACC — les annonces civiles et commerciales',
+    origin: 'API ouverte de la DILA, bodacc-datadila.opendatasoft.com (jeu « annonces-commerciales »), licence ouverte',
+    role:
+      'Le Bulletin officiel des annonces civiles et commerciales : la publicité légale de la vie des entreprises, des procédures collectives et du rétablissement personnel. Publié par la DILA à partir des avis des greffes.',
+    volume: [
+      { value: '51 945 608', label: 'annonces depuis 2008' },
+      { value: '3', label: 'bulletins : A, B et C' },
+      { value: '11', label: 'familles d’avis' },
+      { value: '10 min', label: 'de conservation d’une réponse en cache' },
+    ],
+    update: 'En direct : chaque recherche interroge l’API de la DILA ; le BODACC paraît chaque jour ouvré.',
+    contains: [
+      'Bulletin A : ventes et cessions de fonds, immatriculations, créations, procédures collectives, conciliation, rétablissement professionnel',
+      'Bulletin B : modifications et radiations ; bulletin C : dépôts des comptes',
+      'L’historique complet d’une entreprise par son SIREN, avec la dernière procédure publiée',
+      'Les procédures collectives par nature de jugement : ouverture, conversion, plan, clôture, sanction',
+      'Les décisions de rétablissement personnel et de surendettement, reconnues au texte du jugement',
+    ],
+    missing: [
+      'La totalité des décisions de rétablissement personnel : l’open data n’en contient qu’une faible part (25 annonces au 2 janvier 2027) — une absence n’y prouve rien, la publication se vérifie auprès du greffe',
+      'Les annonces antérieures à 2008, et celles publiées au bulletin (PDF) sans entrer dans l’open data',
+      'La situation actuelle d’une entreprise : une annonce vaut à sa date de parution, le registre fait foi',
+    ],
+  },
 ];
 
 /**
@@ -163,6 +190,13 @@ export const CORPORA_SERVED: Corpus[] = [
     name: 'Arrêts sélectionnés',
     what: 'La sélection de la Cour de cassation et d’arrêts de cours d’appel à intérêt juridique particulier : 219 804 décisions.',
     access: 'avec la jurisprudence Judilibre',
+    served: true,
+  },
+  {
+    code: 'BODACC',
+    name: 'Annonces légales',
+    what: '51 945 608 annonces depuis 2008 : ventes et cessions, immatriculations, modifications, radiations, dépôts des comptes, procédures collectives, rétablissement personnel.',
+    access: 'recherche · annonce · historique d’un SIREN · procédures par nature de jugement · rétablissement personnel',
     served: true,
   },
 ];
@@ -225,13 +259,6 @@ export const CORPORA_NEXT: Corpus[] = [
     declared: true,
   },
   {
-    code: 'BODACC',
-    name: 'Annonces légales',
-    what: 'Bulletin officiel des annonces civiles et commerciales.',
-    access: 'prochainement…',
-    served: false,
-  },
-  {
     code: 'BOFiP',
     name: 'Finances publiques',
     what: 'Doctrine fiscale — bulletin officiel des finances publiques : instructions fiscales, rescrits, BOI.',
@@ -258,11 +285,15 @@ export const CORPORA_NEXT: Corpus[] = [
 export const SOURCE_FAQ = [
   {
     q: 'Est-ce la même chose que Légifrance ?',
-    a: 'Ce sont les mêmes données : les archives ouvertes que la DILA publie pour Légifrance, et la base Judilibre de la Cour de cassation. La différence est l’usage : Légifrance est un site à consulter, ce serveur est une source que votre assistant lit lui-même. Le texte fait foi dans sa publication officielle ; nous le transportons, nous ne l’éditons pas.',
+    a: 'Ce sont les mêmes données : les archives ouvertes que la DILA publie pour Légifrance, la base Judilibre de la Cour de cassation et l’API ouverte du BODACC. La différence est l’usage : Légifrance est un site à consulter, ce serveur est une source que votre assistant lit lui-même. Le texte fait foi dans sa publication officielle ; nous le transportons, nous ne l’éditons pas.',
   },
   {
     q: 'Pourquoi une décision que je sais rendue ne revient-elle pas ?',
     a: 'Trois causes à ne pas confondre. La décision a pu être rendue hors audience publique : la chambre du conseil n’est pas diffusée, ce qui exclut la majorité du contentieux familial devant le juge aux affaires familiales. Elle peut être absente d’une sélection (CASS, CAPP), ce qui ne dit rien de son existence. Enfin, la juridiction a pu rejoindre Judilibre récemment : cours d’appel depuis avril 2022, tribunaux de commerce depuis fin 2024, tribunaux judiciaires et conseils de prud’hommes en matière civile depuis le 30 septembre 2025.',
+  },
+  {
+    q: 'L’assistant ne trouve pas un rétablissement personnel au BODACC : la décision n’a-t-elle pas été publiée ?',
+    a: 'Pas forcément. L’open data du BODACC ne contient qu’une faible part des décisions de rétablissement personnel : les greffes des tribunaux judiciaires les y versent rarement. Une absence ne prouve donc pas l’absence de publication ; la date de publication se vérifie auprès du greffe, avec le numéro RG et la date du jugement, ou dans le bulletin (PDF) sur bodacc.fr. Les procédures collectives des entreprises, elles, y sont bien présentes.',
   },
   {
     q: 'Et si une donnée manque ou est fausse ?',
