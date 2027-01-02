@@ -94,3 +94,10 @@ ssh root@poney.pianoml.org 'bash -s' < deploy/install.sh
 ```
 
 See [DEPLOY.md](DEPLOY.md).
+
+## License
+
+[AGPL-3.0-only](LICENSE) — GNU Affero General Public License v3, without the "or later" clause.
+The MCP server and its website are under the same license: anyone running a modified version as a
+network service must offer its source to the users interacting with it (section 13). Third-party
+dependencies keep their own licenses.

@@ -9,7 +9,7 @@
  *   /pour-qui             Avocats, juristes, étudiants, éditeurs
  *   /tarifs               Offres et abonnements
  *   /ressources           Guides et actualités (contus markdown, pré-rendus)
- *   /licence              Licence GPLv3 du code source : texte intégral + LICENSE.md téléchargeable
+ *   /licence              Licence AGPLv3 du code source : texte intégral + LICENSE.md téléchargeable
  *   /mentions-legales /confidentialite /accessibilite
  */
 

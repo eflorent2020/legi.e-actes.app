@@ -111,11 +111,11 @@ import { parseLink } from './link';
           <a
             class="license-badge"
             [routerLink]="ROUTES.licence"
-            aria-label="Lire la licence GNU GPL v3 du code source"
+            aria-label="Lire la licence GNU Affero GPL v3 du code source"
           >
-            <img [src]="license.logo" alt="" width="127" height="51" loading="lazy" decoding="async" />
+            <img [src]="license.logo" alt="" width="155" height="51" loading="lazy" decoding="async" />
             <span>
-              Logiciel libre sous <abbr title="GNU General Public License, version 3">GPLv3</abbr><br />
+              Logiciel libre sous <abbr title="GNU Affero General Public License, version 3">AGPLv3</abbr><br />
               <span class="license-badge__cta">Lire la licence</span>
             </span>
           </a>
