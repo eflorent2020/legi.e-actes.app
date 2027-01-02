@@ -17,21 +17,22 @@ const SOURCE_ICONS: Record<string, string> = {
   cass: 'seal',
   capp: 'landmark',
   judilibre: 'refresh',
+  bodacc: 'briefcase',
 };
 
 export const routeMeta: RouteMeta = {
-  title: 'Sources juridiques · DILA, Cour de cassation, JUDILIBRE — mcp.alex-app.fr',
+  title: 'Sources juridiques · DILA, Cour de cassation, JUDILIBRE, BODACC — mcp.alex-app.fr',
   meta: [
     {
       name: 'description',
       content:
-        'Ce que votre assistant peut lire : les codes et lois de Légifrance à toute date, la jurisprudence de Judilibre, les arrêts sélectionnés par la Cour de cassation. Couverture, mise à jour et limites de chaque source.',
+        'Ce que votre assistant peut lire : les codes et lois de Légifrance à toute date, la jurisprudence de Judilibre, les arrêts sélectionnés par la Cour de cassation et les annonces légales du BODACC. Couverture, mise à jour et limites de chaque source.',
     },
     { property: 'og:title', content: 'Sources juridiques — mcp.alex-app.fr' },
     {
       property: 'og:description',
       content:
-        'Légifrance et Judilibre, sans réécriture : ce que chaque source contient, ce qu’elle ne contient pas, et ce que vaut un silence de l’assistant.',
+        'Légifrance, Judilibre et le BODACC, sans réécriture : ce que chaque source contient, ce qu’elle ne contient pas, et ce que vaut un silence de l’assistant.',
     },
     { property: 'og:type', content: 'website' },
     { property: 'og:url', content: `${SITE_URL}${ROUTES.sources}` },
@@ -125,8 +126,8 @@ export const routeMeta: RouteMeta = {
     <alex-mcp-page-hero
       crumb="Sources juridiques"
       eyebrow="Sources juridiques"
-      title="D’où viennent les textes et les décisions"
-      lede="Les textes consolidés de Légifrance et deux sélections d’arrêts, publiés par la Direction de l’information légale et administrative (DILA), et la base Judilibre de la Cour de cassation. Nous ne réécrivons rien : voici ce que chaque source contient, et ce qu’elle ne contient pas."
+      title="D’où viennent les textes, les décisions et les annonces"
+      lede="Les textes consolidés de Légifrance, deux sélections d’arrêts et les annonces légales du BODACC, publiés par la Direction de l’information légale et administrative (DILA), et la base Judilibre de la Cour de cassation. Nous ne réécrivons rien : voici ce que chaque source contient, et ce qu’elle ne contient pas."
       [chips]="chips"
     >
     </alex-mcp-page-hero>
@@ -354,6 +355,7 @@ export default class SourcesPage {
   protected readonly chips = [
     'Légifrance',
     'Judilibre',
+    'BODACC',
     'licence ouverte',
     'mise à jour quotidienne',
   ];
