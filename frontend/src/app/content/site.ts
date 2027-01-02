@@ -82,9 +82,9 @@ export const HOST_TRUST = {
 
 /** La licence du code source, rappelée en pied de page avec le lien vers le dépôt. */
 export const LICENSE = {
-  name: 'GNU GPL v3',
-  url: 'https://www.gnu.org/licenses/gpl-3.0.fr.html',
-  logo: '/licence/gplv3.png',
+  name: 'GNU AGPL v3',
+  url: 'https://www.gnu.org/licenses/agpl-3.0.fr.html',
+  logo: '/licence/agplv3.png',
 } as const;
 
 /** Les URL du service : le site est sur `mcp.alex-app.fr`, l'API reste sur `api.mcp.alex-app.fr`. */

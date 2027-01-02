@@ -118,10 +118,12 @@ export const routeMeta: RouteMeta = {
           protégée. Le code du site et du serveur est un logiciel libre, publié
           <a [href]="links.code" rel="noopener">sur GitHub</a> sous la
           <a [href]="license.url" rel="noopener"
-            ><abbr title="GNU General Public License">licence publique générale GNU</abbr>, version 3</a
+            ><abbr title="GNU Affero General Public License">licence publique générale GNU Affero</abbr>, version 3</a
           >
-          (GPLv3) : chacun peut l’utiliser, l’étudier, le modifier et le redistribuer, à condition que toute
+          (AGPLv3) : chacun peut l’utiliser, l’étudier, le modifier et le redistribuer, à condition que toute
           version redistribuée — modifiée ou non — reste publiée sous la même licence, avec son code source.
+          La même obligation de source s’applique aux versions modifiées exploitées en service sur un réseau
+          (section 13).
           Le texte de la licence fait foi ; il figure dans le fichier
           <a [href]="links.code + '/blob/HEAD/LICENSE'" rel="noopener"><code>LICENSE</code></a> du dépôt.
         </p>
